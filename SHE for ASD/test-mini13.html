@@ -187,7 +187,7 @@
     /* Top bar: Back (left) and language (right) on the same row */
     #langBox { top: 14px !important; right: 14px !important; }
     #langBtn { min-height: 40px; padding: 0 16px !important; box-sizing: border-box; }
-    body > div[id]:not(#welcome):not(#setupWizard):not(#recBar):not(#langBox):not([id*="Modal"]):not([id*="opup"]) { padding-top: 14px !important; }
+    body > div[id]:not(#welcome):not(#setupWizard):not(#recBar):not(#langBox):not([id*="Modal"]):not([id*="opup"]):not(#situationsPage):not(#toiletPage):not(#showerPage):not(#underwearPage):not(#discussPage):not(#picturePage):not(#videoPage) { padding-top: 14px !important; }
     body > div[id] > button:first-child { min-height: 40px; padding: 0 16px !important; margin-bottom: 10px !important; box-sizing: border-box; }
     #backToHomeBtn { background: linear-gradient(145deg, #66BB6A, #43A047) !important; box-shadow: 0 4px 15px rgba(67,160,71,0.35) !important; }
     #backToLearningBtn { background: white !important; color: #1565C0 !important; box-shadow: 0 2px 10px rgba(0,0,0,0.1) !important; }
@@ -255,6 +255,15 @@
     .msi-toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 100px; z-index: 3000; background: #263238; color: white; border-radius: 14px; padding: 12px 14px 16px; display: flex; align-items: center; gap: 12px; max-width: min(92vw, 520px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); font-size: 14px; overflow: hidden; box-sizing: border-box; }
     .mt-msg { flex: 1; line-height: 1.4; }
     .mt-undo { background: #FFC107; color: #3E2723; border: none; border-radius: 10px; min-height: 40px; padding: 0 14px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    /* Narrow phones / large text: answer cards shrink and wrap instead of running off screen */
+    html, body { overflow-x: hidden; }
+    #greenOption, #yellowOption, #redOption { min-width: 0 !important; flex: 1 1 0 !important; padding-left: 6px !important; padding-right: 6px !important; }
+    [id$="OptionA"], [id$="OptionB"] { min-width: 0 !important; flex: 1 1 0 !important; }
+    [id^="socialScenario"] p, #feedbackText, [id$="Question"] { overflow-wrap: anywhere; }
+    /* Show whole answer pictures (no cropped heads) */
+    [id^="socialScenario"] [id$="OptionA"] img, [id^="socialScenario"] [id$="OptionB"] img { object-fit: contain !important; background: #FFF8E1; width: 100% !important; }
+    /* Pages that clipped/scrolled their own content broke the pinned Back button's position: clip without creating a scroll box */
+    body > div[id][style*="overflow: hidden"], body > div[id][style*="overflow-y: auto"] { overflow: clip !important; }
     /* Back stays reachable while scrolling */
     .pr-back, body > div[id] > button:first-child { position: sticky !important; top: 14px; z-index: 60; }
     .pr-done { display: block; margin: 18px auto 0; min-height: 50px; padding: 0 36px; border: none; border-radius: 26px; background: linear-gradient(145deg, #66BB6A, #43A047); color: white; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(67,160,71,0.35); }
@@ -287,6 +296,7 @@
     #optionsContainer button { text-align: left; display: flex; flex-direction: column; gap: 2px; }
     #optionsContainer button small { font-weight: 500; color: #607D8B; font-size: 12px; }
     #optionsContainer button.rel-glow { border-color: #43A047 !important; background: #E8F5E9 !important; box-shadow: 0 0 0 3px rgba(67,160,71,0.35); }
+    .q-listen { display: block; margin: 4px auto 8px; min-width: 48px; min-height: 40px; border: none; border-radius: 20px; background: #E3F2FD; font-size: 20px; cursor: pointer; }
     #relHint { display: block; margin: 8px auto 0; min-height: 40px; padding: 0 18px; border: 2px solid #FFC107; background: #FFF8E1; color: #5D4037; border-radius: 20px; font-weight: 700; cursor: pointer; }
     /* Answer feedback */
     #feedbackContainer #feedbackText { white-space: normal !important; overflow-wrap: anywhere; max-width: 640px; margin-left: auto !important; margin-right: auto !important; line-height: 1.5; }
@@ -11301,6 +11311,15 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         var isBack = function(el) { return /back|←/i.test((el.id || '') + ' ' + (el.getAttribute('onclick') || '') + ' ' + el.textContent.slice(0, 20)); };
         var fm = page.querySelector('.fm-next:not([disabled])');
         if (usable(fm)) return fm;
+        var isExercise = /^(scenario|socialScenario\d?|emotion\w*Match|relationshipPractice|boundariesRules|situations|toilet|shower|underwear|discuss|picture|video|\w+QuizPage|showeringQuiz)/.test(page.id) && !/^showerSteps/.test(page.id);
+        if (isExercise) {
+            var answered = [].some.call(page.querySelectorAll('[id*="Feedback"], [id*="feedback"]'), function(f) { return f.offsetParent !== null && f.textContent.trim().length > 3; });
+            if (!answered) {
+                var q = all.find(function(el) { return /speak\w*Question|Scenario\w*Btn|^speakText/i.test((el.id || '') + ' ' + (el.getAttribute('onclick') || '')) && /🔊|listen|听|dengar/i.test(el.textContent + (el.getAttribute('aria-label') || '')); })
+                    || all.find(function(el) { return el.getAttribute('aria-label') === 'Listen' || /🔊/.test(el.textContent); });
+                if (q) return q; // press and listen to the question first
+            }
+        }
         var next = all.find(function(el) { return !isBack(el) && /next|start|continue|complete|下一|开始|继续|完成|seterusnya|mula|lengkap/i.test((el.id || '') + ' ' + el.textContent); });
         if (next) return next;
         if (page.id === 'subModulePage') {
@@ -11681,7 +11700,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
     var ver = document.createElement('p');
     ver.id = 'appVersion';
     ver.style.cssText = 'text-align:center;font-size:12px;color:#90A4AE;margin:24px 0 0;';
-    ver.textContent = 'My Safety Island · v1.9 (2 Nov 2026)';
+    ver.textContent = 'My Safety Island · v2.0 (2 Nov 2026)';
     document.getElementById('parentPortal').appendChild(ver);
     function renderChecklist() {
         var p = prof();
@@ -11786,6 +11805,20 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
     });
     function doneLabels() { document.querySelectorAll('.msi-done').forEach(function(b) { b.textContent = '✓ ' + ({ en: 'Done', my: 'Selesai', zh: '完成' }[currentLang] || 'Done'); }); }
     doneLabels();
+
+    // ---------- A Listen button for exercise questions that had none ----------
+    function addListen(afterEl, id, getText) {
+        if (!afterEl || document.getElementById(id)) return;
+        var b = document.createElement('button');
+        b.id = id; b.type = 'button'; b.className = 'q-listen'; b.textContent = '🔊'; b.setAttribute('aria-label', 'Listen');
+        b.onclick = function(e) { e.stopPropagation(); speak(getText()); };
+        afterEl.insertAdjacentElement('afterend', b);
+    }
+    ['emotionMatch', 'emotionSadMatch', 'emotionAngryMatch', 'emotionScaredMatch'].forEach(function(k) {
+        var sub = document.getElementById(k + 'Subtitle');
+        addListen(sub, 'speakQuestion_' + k, function() { return sub.textContent; });
+    });
+    addListen(document.getElementById('questionText'), 'speakQuestion_relationship', function() { return document.getElementById('questionText').textContent; });
 
     // ---------- Relationship practice: picture clues, fewer choices first, hint ----------
     var hintBtn = document.createElement('button'); hintBtn.id = 'relHint'; hintBtn.type = 'button';
