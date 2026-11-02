@@ -71,7 +71,7 @@
         .floating-word { opacity: 1 !important; }
     }
     /* Focus Mode */
-    .fm-hidden { display: none !important; }
+    .fm-hidden, .fm-wait { display: none !important; }
     .fm-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; max-width: 500px; margin: 16px auto 0; background: white; border-radius: 18px; padding: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); box-sizing: border-box; }
     .fm-btn { min-height: 52px; min-width: 110px; padding: 0 18px; border: none; border-radius: 14px; background: #E3F2FD; color: #1565C0; font-size: 17px; font-weight: 700; cursor: pointer; }
     .fm-btn.fm-next { background: #7E57C2; color: white; }
@@ -121,7 +121,7 @@
     .v-row input { width: 24px; height: 24px; accent-color: #7E57C2; flex-shrink: 0; }
     .v-rec { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid #ECEFF1; font-size: 13px; color: #455A64; }
     .v-rec span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .v-rec button { min-width: 40px; min-height: 40px; border: none; border-radius: 10px; background: #ECEFF1; cursor: pointer; font-size: 16px; }
+    .v-rec button { min-width: 40px; min-height: 40px; padding: 0 10px; font-size: 13px !important; font-weight: 600; white-space: nowrap; border: none; border-radius: 10px; background: #ECEFF1; cursor: pointer; font-size: 16px; }
     #recBar { position: fixed; left: 12px; right: 12px; bottom: 96px; z-index: 1800; max-width: 520px; margin: 0 auto; background: #263238; color: white; border-radius: 18px; padding: 14px; box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
     .rb-top { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
     .rb-x { background: none; border: none; color: #B0BEC5; font-size: 20px; cursor: pointer; min-width: 40px; min-height: 40px; }
@@ -166,13 +166,82 @@
     #skillTrainerPage > div:not(:first-child) { max-width: 760px; margin-left: auto !important; margin-right: auto !important; }
     @media (max-width: 560px) {
         /* Facial Expression pages: picture above the list instead of squeezed side by side */
-        [id^="emotion"] div[style*="display: flex; gap: 20px; max-width: 700px"] { flex-direction: column; align-items: stretch; }
+        [id^="emotion"] div[style*="display: flex; gap: 20px; max-width: 700px"] { flex-direction: column; align-items: stretch; gap: 10px !important; }
         /* Wet Dream steps: smaller picture so the text has room */
         #wetDreamPage div[style*="display: flex; align-items: center; gap: 15px"] img { width: 88px !important; height: auto !important; flex-shrink: 0; }
     }
+    #situationsPage, #toiletPage, #showerPage, #underwearPage, #discussPage, #picturePage, #videoPage { padding-top: 64px !important; }
     @media (max-width: 900px) {
         /* these pages have no Back button on top, so keep their titles clear of the language button */
         #situationsPage, #toiletPage, #showerPage, #underwearPage, #discussPage, #picturePage, #videoPage { padding-top: 72px !important; }
+    }
+    .v-steps { margin: 4px 0 10px; padding-left: 22px; font-size: 14px; line-height: 1.55; color: #37474F; }
+    .v-steps li { margin-bottom: 6px; }
+    .rb-fin { background: #43A047; color: white; border: none; border-radius: 10px; min-height: 40px; padding: 0 14px; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .rb-lbl { font-size: 13px; color: #B0BEC5; margin-top: 8px; }
+    .rb-idle { font-size: 15px !important; color: #CFD8DC; }
+    .sw-langs { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 6px 0 4px; }
+    .sw-lang { min-height: 40px; padding: 0 14px; border: 2px solid #E3F2FD; background: #F8FBFF; border-radius: 20px; font-weight: 700; color: #455A64; cursor: pointer; font-size: 14px; }
+    .sw-lang.on { border-color: #1E88E5; background: #E3F2FD; color: #1565C0; }
+    /* ===== One-screen layout ===== */
+    /* Top bar: Back (left) and language (right) on the same row */
+    #langBox { top: 14px !important; right: 14px !important; }
+    #langBtn { min-height: 40px; padding: 0 16px !important; box-sizing: border-box; }
+    body > div[id]:not(#welcome):not(#setupWizard):not(#recBar):not(#langBox):not([id*="Modal"]):not([id*="opup"]) { padding-top: 14px !important; }
+    body > div[id] > button:first-child { min-height: 40px; padding: 0 16px !important; margin-bottom: 10px !important; box-sizing: border-box; }
+    #backToHomeBtn { background: linear-gradient(145deg, #66BB6A, #43A047) !important; box-shadow: 0 4px 15px rgba(67,160,71,0.35) !important; }
+    #backToLearningBtn { background: white !important; color: #1565C0 !important; box-shadow: 0 2px 10px rgba(0,0,0,0.1) !important; }
+    #boundariesRulesPage div[style*="position: fixed"] { position: static !important; margin-top: 12px; }
+    /* Body parts: size the pictures to the screen height (images are about 3:4) */
+    #bodyContainer { max-width: min(900px, 72vh) !important; }
+    #practiceMode > div[style*="max-width: 450px"] { max-width: min(450px, 40vh) !important; }
+    @media (max-width: 560px) {
+        #situationsPage, #toiletPage, #showerPage, #underwearPage, #discussPage, #picturePage, #videoPage { padding-top: 64px !important; }
+        body > div[id] > h1, body > div[id] > div > h1 { font-size: 21px !important; margin-top: 4px !important; margin-bottom: 8px !important; line-height: 1.25; }
+        body > div[id] > p:not(.pr-sub) { margin-bottom: 14px !important; }
+        .instruction-box { padding: 10px 14px !important; margin-bottom: 10px !important; }
+        body > div[id]:not([id^="parent"]):not(#progressReportPage):not(#bodyPartsPage) img { max-height: 34vh; object-fit: contain; }
+        body.focus-mode .fm-hidden + .fm-bar, body.focus-mode .fm-bar { margin-top: 10px; }
+        .draggable-img, .tooth-draggable-img, .shower-draggable-img { width: 66px !important; height: 66px !important; }
+        #draggableContainer, #toothDraggableContainer, #showerDraggableContainer { gap: 8px !important; }
+        [id^="emotion"] div[style*="max-width: 700px"] img { max-height: 20vh !important; width: auto !important; margin: 0 auto; }
+        [id^="emotion"] div[style*="max-width: 700px"] > div > div { padding: 8px 12px !important; }
+        [id^="socialScenario"] img { max-height: 20vh !important; }
+        [id^="socialScenario"] [id$="OptionA"] img, [id^="socialScenario"] [id$="OptionB"] img { max-height: 12vh !important; }
+        [id^="socialScenario"] h1 { margin-bottom: 10px !important; }
+        #relationshipPracticePage img, #boundariesRulesPage img, #scenarioPage img { max-height: 20vh !important; }
+        #skillTrainerPage img { max-height: 22vh !important; }
+        #optionsContainer button { padding: 10px 14px !important; min-height: 44px; }
+        #boundariesYesBtn, #boundariesNoBtn { padding: 8px 22px !important; }
+    }
+    @media (min-width: 561px) {
+        body > div[id]:not([id^="parent"]):not(#progressReportPage):not(#bodyPartsPage) img { max-height: 30vh; object-fit: contain; }
+        [id^="bodyEmotion"] img { max-height: 17vh !important; width: auto !important; }
+        [id^="socialScenario"] img { max-height: 26vh !important; width: auto !important; margin: 0 auto; }
+        [id^="socialScenario"] [id$="OptionA"] img, [id^="socialScenario"] [id$="OptionB"] img { max-height: 15vh !important; width: 100% !important; }
+        .draggable-img, .tooth-draggable-img, .shower-draggable-img { width: 64px !important; height: 64px !important; }
+        .drop-zone, .tooth-drop-zone, .shower-drop-zone { max-width: 76px; }
+        [data-slot] { padding: 4px !important; }
+        div:has(> [data-slot]) { margin-bottom: 14px !important; gap: 8px !important; }
+        #optionsContainer button { padding: 8px 14px !important; min-height: 40px; margin: 0 !important; }
+        #relationshipPracticePage p { margin-top: 6px !important; margin-bottom: 8px !important; }
+        #optionsContainer { gap: 6px !important; display: flex !important; flex-direction: column; }
+        #relationshipPracticePage div[style*="font-size: 6"], #relationshipPracticePage div[style*="font-size: 8"] { font-size: 44px !important; }
+        #bodyContainer { max-width: min(900px, 62vh) !important; }
+        #practiceMode > div[style*="max-width: 450px"] { max-width: min(450px, 38vh) !important; }
+        body > div[id] > h1, body > div[id] > div > h1 { margin-top: 0 !important; margin-bottom: 8px !important; }
+    }
+    /* Short phones (e.g. iPhone SE): tighter pictures and spacing */
+    @media (max-width: 560px) and (max-height: 760px) {
+        body > div[id]:not([id^="parent"]):not(#progressReportPage):not(#bodyPartsPage) img { max-height: 22vh; }
+        [id^="emotion"] div[style*="max-width: 700px"] img { max-height: 15vh !important; }
+        [id^="socialScenario"] img { max-height: 15vh !important; }
+        [id^="socialScenario"] [id$="OptionA"] img, [id^="socialScenario"] [id$="OptionB"] img { max-height: 9vh !important; }
+        body > div[id] > h1, body > div[id] > div > h1 { font-size: 19px !important; }
+        body > div[id] > p:not(.pr-sub) { font-size: 13px !important; margin-bottom: 8px !important; }
+        .draggable-img, .tooth-draggable-img, .shower-draggable-img { width: 56px !important; height: 56px !important; }
+        .drop-zone, .tooth-drop-zone, .shower-drop-zone { max-width: 70px; }
+        nav { padding-top: 6px !important; padding-bottom: 6px !important; }
     }
     </style>
 </head>
@@ -300,10 +369,10 @@
         
         <div style="text-align: center; margin-top: 30px; display: flex; gap: 15px; justify-content: center;">
             <button id="backToLearningBtn" style="padding: 15px 25px; background: linear-gradient(145deg, #90CAF9, #64B5F6); border: none; border-radius: 30px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(100,181,246,0.4);">
-                ← <span id="backToLearningText">Back to Learning</span>
+                ↺ <span id="backToLearningText">Learn again</span>
             </button>
             <button id="backToHomeBtn" style="padding: 15px 25px; background: linear-gradient(145deg, #FFB74D, #FFA726); border: none; border-radius: 30px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(255,167,38,0.4);">
-                🏠 <span id="backToHomeText">Back to Contents</span>
+                ✓ <span id="backToHomeText">Done</span>
             </button>
         </div>
     </div>
@@ -5462,8 +5531,8 @@ function updateLanguage(lang) {
     if (document.getElementById('bpPracticeInstruction')) {
         document.getElementById('bpPracticeInstruction').innerHTML = t.practiceInstruction;
         document.getElementById('bpPracticeLegendPrivate').textContent = t.legendPrivate;
-        document.getElementById('backToLearningText').textContent = t.backToLearning;
-        document.getElementById('backToHomeText').textContent = t.backToContents;
+        document.getElementById('backToLearningText').textContent = { en: 'Learn again', my: 'Belajar semula', zh: '再学一次' }[lang] || 'Learn again';
+        document.getElementById('backToHomeText').textContent = { en: 'Done', my: 'Selesai', zh: '完成' }[lang] || 'Done';
         document.getElementById('nextPageText').textContent = t.nextPage;
     }
     
@@ -10275,7 +10344,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
     var FOCUS_PAGES = ['typesOfTouchPage', 'greenLightPage', 'greenLightPage2', 'yellowLightPage', 'yellowLightPage2', 'redLightPage', 'redLightPage2',
         'commonChangesBodyGrowthPage', 'commonChangesHairChangesPage', 'commonChangesSkinChangesPage', 'commonChangesEmotionalChangesPage', 'commonChangesOtherChangesPage',
         'morningHygienePage', 'morningHygienePage2', 'toiletRoutinePage', 'handWashingPage', 'toothBrushingPage', 'showerStepsPage',
-        'wetDreamPage', 'masturbationRulesPage', 'masturbationHygienePage', 'masturbationPrivacyPage', 'menstruationPage', 'relationshipCategorisationPage'];
+        'wetDreamPage', 'masturbationRulesPage', 'masturbationHygienePage', 'masturbationPrivacyPage', 'menstruationPage', 'relationshipCategorisationPage', 'skillTrainerPage', 'groundingPage'];
     var SITUATION_RIGHT = ['bedroomCard', 'doorClosedCard', 'showerPrivateCard', 'underwearBedroomCard', 'secretCard', 'tellingCard', 'tidyCard'];
     var SITUATION_WRONG = ['livingRoomCard', 'doorOpenCard', 'showerPublicCard', 'classroomCard', 'eatingCard', 'sendingCard', 'messyCard'];
     var TXT = {
@@ -10468,17 +10537,20 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
     };
 
     // --- Focus Mode ---
-    function focusOn() { try { return localStorage.getItem(FOCUS_KEY) === '1'; } catch (e) { return false; } }
+    function focusOn() { try { return localStorage.getItem(FOCUS_KEY) !== '0'; } catch (e) { return true; } } // on unless a parent turned it off
     function findCards(page) {
+        var steps = [].filter.call(page.children, function(k) { return /Step\d+$/.test(k.id); });
+        if (steps.length >= 2) return { box: steps[steps.length - 1], cards: steps };
         var best = null, cards = [];
         page.querySelectorAll('div').forEach(function(d) {
             if (d.closest('.fm-bar')) return;
-            var kids = [].filter.call(d.children, function(k) { return k.tagName === 'DIV' && k.offsetHeight > 60 && k.querySelector('img,h3,h4'); });
+            var kids = [].filter.call(d.children, function(k) { return k.tagName === 'DIV' && k.offsetHeight > 60 && (k.querySelector('img,h3,h4') || k.textContent.trim().length > 30); });
             if (kids.length > cards.length) { cards = kids; best = d; }
         });
         return cards.length >= 2 ? { box: best, cards: cards } : null;
     }
     function clearFocus(page) {
+        (page || document).querySelectorAll('.fm-wait').forEach(function(el) { el.classList.remove('fm-wait'); });
         (page || document).querySelectorAll('.fm-hidden').forEach(function(el) { el.classList.remove('fm-hidden'); });
         (page || document).querySelectorAll('.fm-bar').forEach(function(el) { el.remove(); });
     }
@@ -10488,12 +10560,18 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         if (!f) return;
         var bar = document.createElement('div');
         bar.className = 'fm-bar';
-        f.box.parentNode.insertBefore(bar, f.box.nextSibling);
+        var lastCard = f.cards[f.cards.length - 1];
+        lastCard.parentNode.insertBefore(bar, lastCard.nextSibling); // bar sits right under the card
+        // Other navigation buttons on the page (not the top Back) wait until the last card
+        var others = [].filter.call(page.querySelectorAll('button'), function(b) {
+            return !b.closest('.fm-bar') && !f.cards.some(function(c) { return c.contains(b); }) && b !== page.firstElementChild && !/^back/i.test(b.id || '') && b.textContent.trim().length > 1;
+        });
         var idx = 0;
         function show(i, speakIt) {
             idx = i;
             var T = tx();
             f.cards.forEach(function(c, j) { c.classList.toggle('fm-hidden', j !== i); });
+            others.forEach(function(b) { b.classList.toggle('fm-wait', i !== f.cards.length - 1); });
             var dots = f.cards.map(function(c, j) { return '<span class="fm-dot' + (j === i ? ' on' : '') + '"></span>'; }).join('');
             bar.innerHTML = '<button class="fm-btn" ' + (i === 0 ? 'disabled' : '') + '>← ' + T.prev + '</button>' +
                 '<div class="fm-mid"><div>' + (i + 1) + ' / ' + f.cards.length + '</div><div>' + dots + '</div></div>' +
@@ -10561,24 +10639,27 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
               readVoice: 'Reading voice', voiceAuto: 'Default for this language', pitch: 'Pitch', speed: 'Speed', lower: 'Lower', higher: 'Higher', slower: 'Slower', faster: 'Faster',
               test: '▶ Test voice', resetVoice: 'Reset', voiceNote: 'Available voices (male/female) depend on this device. Voice names often say Male or Female.',
               testLine: 'Hello! Let us learn together today.', own: 'Your own voice', ownDesc: 'Turn on Recording Mode, then go through the lessons. Each time a line would be read aloud, it appears at the bottom with a Record button. Your recording then replaces the computer voice for that line.',
+              ownSteps: ["Tap “Start recording” below. Recording Mode turns on and the lessons open.", "Open a lesson. Every sentence the app reads aloud appears in a dark bar at the bottom of the screen.", "Tap ● Record, read the sentence in the bar aloud, then tap ■ Stop. A ✓ shows it is saved.", "Tap 🔊 next to other sentences to bring them into the bar, and record them too.", "When you are done, tap “Finish” in the bar. Your child will now hear your voice for those sentences."], recLangNote: "Recordings are saved separately for each language. To record in another language, change the language at the top right first.", startRec: "🎙 Start recording", finishRec: "Finish", recIdle: "Recording Mode is on. Open a lesson: each sentence read aloud will appear here for you to record.", recordedIn: "Sentences recorded in English", fTag: "Female", mTag: "Male", auto: "Automatic",
               recMode: 'Recording Mode', useRec: 'Play my recordings to my child', recorded: 'Lines recorded (this language)', deleteAll: 'Delete all recordings', deleteAllConfirm: 'Delete all your recordings on this device?',
-              readThis: 'Read aloud:', rec: '● Record', stop: '■ Stop', listen: '▶ Listen', del: '🗑', micError: 'Microphone not available. Please allow microphone access.', none: 'No recordings yet.' },
+              readThis: 'Read aloud:', rec: '● Record', stop: '■ Stop', listen: '▶ Listen', del: '🗑 Delete', play: '▶ Play', playHint: 'Play this recording', delHint: 'Delete this recording', micError: 'Microphone not available. Please allow microphone access.', none: 'No recordings yet.' },
         my: { topics: 'Topik', topicsDesc: 'Pilih topik yang boleh dilihat oleh anak anda.', show: 'Tunjuk', guided: 'Bersama ibu bapa', hide: 'Sembunyi',
               guidedTitle: 'Belajar bersama', guidedDesc: 'Topik ini ditetapkan untuk dipelajari bersama ibu bapa. Ibu bapa, sila masukkan kata laluan.', wrongPass: 'Kata laluan salah!',
               enter: 'Masuk', cancel: 'Batal', voice: 'Suara', voiceDesc: 'Suara bacaan, nada dan kelajuan, atau rakam suara anda sendiri.',
               readVoice: 'Suara bacaan', voiceAuto: 'Lalai untuk bahasa ini', pitch: 'Nada', speed: 'Kelajuan', lower: 'Rendah', higher: 'Tinggi', slower: 'Perlahan', faster: 'Laju',
               test: '▶ Uji suara', resetVoice: 'Set semula', voiceNote: 'Suara yang tersedia (lelaki/perempuan) bergantung pada peranti ini.',
               testLine: 'Helo! Mari kita belajar bersama hari ini.', own: 'Suara anda sendiri', ownDesc: 'Hidupkan Mod Rakaman, kemudian lalui pelajaran. Setiap ayat yang akan dibaca akan muncul di bawah dengan butang Rakam. Rakaman anda akan menggantikan suara komputer untuk ayat itu.',
+              ownSteps: ["Tekan “Mula merakam” di bawah. Mod Rakaman dihidupkan dan pelajaran dibuka.", "Buka satu pelajaran. Setiap ayat yang dibaca oleh aplikasi akan muncul dalam bar gelap di bahagian bawah skrin.", "Tekan ● Rakam, baca ayat dalam bar dengan kuat, kemudian tekan ■ Henti. Tanda ✓ menunjukkan ia telah disimpan.", "Tekan 🔊 di sebelah ayat lain untuk memaparkannya dalam bar, dan rakam juga.", "Apabila selesai, tekan “Selesai” dalam bar. Anak anda kini akan mendengar suara anda untuk ayat-ayat tersebut."], recLangNote: "Rakaman disimpan berasingan untuk setiap bahasa. Untuk merakam dalam bahasa lain, tukar bahasa di bahagian atas kanan dahulu.", startRec: "🎙 Mula merakam", finishRec: "Selesai", recIdle: "Mod Rakaman dihidupkan. Buka satu pelajaran: setiap ayat yang dibaca akan muncul di sini untuk anda rakam.", recordedIn: "Ayat dirakam dalam Bahasa Melayu", fTag: "Wanita", mTag: "Lelaki", auto: "Automatik",
               recMode: 'Mod Rakaman', useRec: 'Mainkan rakaman saya kepada anak', recorded: 'Ayat dirakam (bahasa ini)', deleteAll: 'Padam semua rakaman', deleteAllConfirm: 'Padam semua rakaman anda pada peranti ini?',
-              readThis: 'Baca dengan kuat:', rec: '● Rakam', stop: '■ Henti', listen: '▶ Dengar', del: '🗑', micError: 'Mikrofon tidak tersedia. Sila benarkan akses mikrofon.', none: 'Belum ada rakaman.' },
+              readThis: 'Baca dengan kuat:', rec: '● Rakam', stop: '■ Henti', listen: '▶ Dengar', del: '🗑 Padam', play: '▶ Main', playHint: 'Mainkan rakaman ini', delHint: 'Padam rakaman ini', micError: 'Mikrofon tidak tersedia. Sila benarkan akses mikrofon.', none: 'Belum ada rakaman.' },
         zh: { topics: '课程主题', topicsDesc: '选择孩子可以看到的主题。', show: '显示', guided: '家长陪同', hide: '隐藏',
               guidedTitle: '一起学习', guidedDesc: '此主题设置为需家长陪同学习。请家长输入密码。', wrongPass: '密码错误！',
               enter: '进入', cancel: '取消', voice: '语音', voiceDesc: '朗读声音、音调和语速，或录制您自己的声音。',
               readVoice: '朗读声音', voiceAuto: '此语言的默认声音', pitch: '音调', speed: '语速', lower: '低', higher: '高', slower: '慢', faster: '快',
               test: '▶ 试听', resetVoice: '重置', voiceNote: '可用的声音（男声/女声）取决于此设备。',
               testLine: '你好！今天我们一起学习吧。', own: '您自己的声音', ownDesc: '开启录音模式，然后浏览课程。每当有句子要朗读时，它会出现在底部并带有录音按钮。您的录音将替代该句的电脑语音。',
+              ownSteps: ["点击下方“开始录音”。录音模式将开启并打开课程。", "打开一节课程。应用朗读的每一句话都会出现在屏幕底部的深色栏中。", "点击 ● 录音，大声读出栏中的句子，然后点击 ■ 停止。出现 ✓ 表示已保存。", "点击其他句子旁的 🔊，把它们显示到栏中并继续录音。", "完成后，点击栏中的“完成”。孩子之后就会听到您为这些句子录制的声音。"], recLangNote: "录音按语言分别保存。如需录制其他语言，请先在右上角切换语言。", startRec: "🎙 开始录音", finishRec: "完成", recIdle: "录音模式已开启。打开一节课程：朗读的每一句话都会显示在这里供您录音。", recordedIn: "已录制的中文句子", fTag: "女声", mTag: "男声", auto: "自动",
               recMode: '录音模式', useRec: '给孩子播放我的录音', recorded: '已录制句数（当前语言）', deleteAll: '删除所有录音', deleteAllConfirm: '删除此设备上的所有录音？',
-              readThis: '请朗读：', rec: '● 录音', stop: '■ 停止', listen: '▶ 试听', del: '🗑', micError: '无法使用麦克风，请允许麦克风权限。', none: '还没有录音。' }
+              readThis: '请朗读：', rec: '● 录音', stop: '■ 停止', listen: '▶ 试听', del: '🗑 删除', play: '▶ 播放', playHint: '播放这段录音', delHint: '删除这段录音', micError: '无法使用麦克风，请允许麦克风权限。', none: '还没有录音。' }
     };
     function T() { return TXT[currentLang] || TXT.en; }
     function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
@@ -10704,7 +10785,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         if (voiceCfg.gender && !msiVoiceFor()) pitch = Math.max(0.1, Math.min(2, pitch * (voiceCfg.gender === 'female' ? 1.25 : 0.75)));
         return { rate: voiceCfg.rate, pitch: pitch, gender: voiceCfg.gender };
     };
-    window.msiSetVoiceGender = function(g) { voiceCfg.gender = g; store(VOICE_KEY, voiceCfg); };
+    window.msiSetVoiceGender = function(g) { voiceCfg.gender = g; voiceCfg.voices = {}; store(VOICE_KEY, voiceCfg); };
 
     // ---------- Recorded voice (IndexedDB) ----------
     var db = null, recURL = {}, recCount = {};
@@ -10767,16 +10848,36 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         document.getElementById('recBar').style.display = 'block';
         renderRecBar();
     }
+    function finishRecording() {
+        if (mediaRec && mediaRec.state === 'recording') mediaRec.stop();
+        recMode = false; barText = '';
+        document.getElementById('recBar').style.display = 'none';
+        showPage('parentVoice');
+    }
+    function startRecording() {
+        recMode = true; barText = '';
+        showPage('contents');
+        document.getElementById('recBar').style.display = 'block';
+        renderRecBar();
+    }
     function renderRecBar() {
         var x = T(), k = key(barText), rec = mediaRec && mediaRec.state === 'recording';
-        document.getElementById('recBar').innerHTML =
-            '<div class="rb-top"><b>🎙 ' + x.readThis + '</b><button class="rb-x" aria-label="Close" onclick="document.getElementById(\'recBar\').style.display=\'none\'">✕</button></div>' +
+        var bar = document.getElementById('recBar');
+        var top = '<div class="rb-top"><b>🎙 ' + x.recMode + '</b><button class="rb-fin" id="rbFin">✓ ' + x.finishRec + '</button></div>';
+        if (!barText) {
+            bar.innerHTML = top + '<div class="rb-text rb-idle"></div>';
+            bar.querySelector('.rb-text').textContent = x.recIdle;
+            document.getElementById('rbFin').onclick = finishRecording;
+            return;
+        }
+        bar.innerHTML = top + '<div class="rb-lbl">' + x.readThis + '</div>' +
             '<div class="rb-text"></div>' +
             '<div class="rb-btns"><button class="rb-rec' + (rec ? ' on' : '') + '" id="rbRec">' + (rec ? x.stop : x.rec) + '</button>' +
             '<button id="rbPlay"' + (rec ? ' disabled' : '') + '>' + x.listen + '</button>' +
-            (recURL[k] && !rec ? '<button id="rbDel" aria-label="Delete">' + x.del + '</button>' : '') +
+            (recURL[k] && !rec ? '<button id="rbDel" title="' + x.delHint + '" aria-label="' + x.delHint + '">' + x.del + '</button>' : '') +
             (recURL[k] && !rec ? '<span class="rb-ok">✓</span>' : '') + '</div>';
         document.querySelector('#recBar .rb-text').textContent = barText;
+        document.getElementById('rbFin').onclick = finishRecording;
         document.getElementById('rbRec').onclick = toggleRecord;
         document.getElementById('rbPlay').onclick = function() {
             var was = recMode; recMode = false; speak(barText); recMode = was;
@@ -10807,8 +10908,11 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
     function renderVoicePage() {
         var t = translations[currentLang], x = T();
         var vs = langVoices(), sel = voiceCfg.voices[currentLang] || '';
-        var opts = '<option value="">' + x.voiceAuto + '</option>' + vs.map(function(v) {
-            return '<option value="' + v.name.replace(/"/g, '&quot;') + '"' + (v.name === sel ? ' selected' : '') + '>' + v.name + ' (' + v.lang + ')</option>';
+        var g = voiceCfg.gender, tag = function(v) { var vg = voiceGender(v.name); return vg === 'female' ? ' · ' + x.fTag : vg === 'male' ? ' · ' + x.mTag : ''; };
+        vs = vs.slice().sort(function(a, b) { return (voiceGender(b.name) === g) - (voiceGender(a.name) === g); });
+        var autoV = (function() { var keep = voiceCfg.voices[currentLang]; voiceCfg.voices[currentLang] = ''; var v = msiVoiceFor(); voiceCfg.voices[currentLang] = keep; return v; })();
+        var opts = '<option value="">' + x.auto + (autoV ? ': ' + autoV.name : (g ? ' (' + (g === 'female' ? x.fTag : x.mTag) + ')' : '')) + '</option>' + vs.map(function(v) {
+            return '<option value="' + v.name.replace(/"/g, '&quot;') + '"' + (v.name === sel ? ' selected' : '') + '>' + v.name + tag(v) + '</option>';
         }).join('');
         var mine = Object.keys(recURL).filter(function(k) { return k.indexOf(currentLang + '|') === 0; });
         var h = '<button class="pr-back" onclick="showPage(\'parentPortal\')">← ' + (t.back || 'Back') + '</button>' +
@@ -10819,10 +10923,12 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
             '<label class="v-lbl">' + x.speed + ' <span>' + x.slower + '</span><input type="range" id="vRate" min="0.5" max="1.3" step="0.05" value="' + voiceCfg.rate + '"><span>' + x.faster + '</span></label>' +
             '<div style="display:flex;gap:10px;margin-top:12px;"><button class="v-btn" id="vTest">' + x.test + '</button><button class="v-btn v-plain" id="vReset">' + x.resetVoice + '</button></div>' +
             '<p class="pr-muted" style="font-size:12px;margin-top:10px;">' + x.voiceNote + '</p></div>' +
-            '<div class="pr-card"><h2 class="pr-h2">🎙 ' + x.own + '</h2><p class="pr-muted" style="font-size:13px;line-height:1.5;">' + x.ownDesc + '</p>' +
+            '<div class="pr-card"><h2 class="pr-h2">🎙 ' + x.own + '</h2>' + '<ol class="v-steps">' + x.ownSteps.map(function(st) { return '<li>' + st + '</li>'; }).join('') + '</ol>' +
+            '<button class="v-btn" id="vStartRec" style="width:100%;margin:6px 0 10px;">' + x.startRec + '</button>' +
+            '<p class="pr-muted" style="font-size:12px;line-height:1.5;margin:0 0 6px;">🌐 ' + x.recLangNote + '</p>' +
             '<label class="v-row"><span>' + x.recMode + '</span><input type="checkbox" id="vRecMode"' + (recMode ? ' checked' : '') + '></label>' +
             '<label class="v-row"><span>' + x.useRec + '</span><input type="checkbox" id="vUseRec"' + (useRec ? ' checked' : '') + '></label>' +
-            '<p style="font-weight:700;color:#1565C0;margin:12px 0 6px;">' + x.recorded + ': ' + mine.length + '</p><div id="vList"></div>' +
+            '<p style="font-weight:700;color:#1565C0;margin:12px 0 6px;">' + x.recordedIn + ': ' + mine.length + '</p><div id="vList"></div>' +
             (mine.length ? '<button class="pr-reset" id="vDelAll">' + x.deleteAll + '</button>' : '') + '</div>';
         document.getElementById('parentVoiceBody').innerHTML = h;
         var list = document.getElementById('vList');
@@ -10830,18 +10936,29 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         mine.forEach(function(k) {
             var row = document.createElement('div'); row.className = 'v-rec';
             var s = document.createElement('span'); s.textContent = k.slice(k.indexOf('|') + 1);
-            var p = document.createElement('button'); p.textContent = '▶'; p.setAttribute('aria-label', 'Play');
+            var p = document.createElement('button'); p.textContent = x.play; p.title = x.playHint; p.setAttribute('aria-label', x.playHint);
             p.onclick = function() { player.src = recURL[k]; player.play(); };
-            var d = document.createElement('button'); d.textContent = '🗑'; d.setAttribute('aria-label', 'Delete');
+            var d = document.createElement('button'); d.textContent = x.del; d.title = x.delHint; d.setAttribute('aria-label', x.delHint);
             d.onclick = function() { delRec(k); renderVoicePage(); };
             row.appendChild(s); row.appendChild(p); row.appendChild(d); list.appendChild(row);
         });
-        document.getElementById('vSel').onchange = function() { voiceCfg.voices[currentLang] = this.value; store(VOICE_KEY, voiceCfg); };
+        document.getElementById('vSel').onchange = function() {
+            voiceCfg.voices[currentLang] = this.value;
+            var vg = this.value ? voiceGender(this.value) : null;
+            if (vg) voiceCfg.gender = vg; // keep the Female/Male buttons in step with the chosen voice
+            store(VOICE_KEY, voiceCfg);
+            renderVoicePage();
+        };
+        document.getElementById('vStartRec').onclick = startRecording;
         document.getElementById('vPitch').oninput = function() { voiceCfg.pitch = parseFloat(this.value); store(VOICE_KEY, voiceCfg); };
         document.getElementById('vRate').oninput = function() { voiceCfg.rate = parseFloat(this.value); store(VOICE_KEY, voiceCfg); };
         document.getElementById('vTest').onclick = function() { var u = useRec; useRec = false; speak(x.testLine); useRec = u; };
         document.getElementById('vReset').onclick = function() { voiceCfg = { pitch: 1, rate: 0.9, voices: {}, gender: voiceCfg.gender }; store(VOICE_KEY, voiceCfg); renderVoicePage(); };
-        document.getElementById('vRecMode').onchange = function() { recMode = this.checked; if (!recMode) document.getElementById('recBar').style.display = 'none'; };
+        document.getElementById('vRecMode').onchange = function() {
+            recMode = this.checked; barText = '';
+            var bar = document.getElementById('recBar');
+            if (recMode) { bar.style.display = 'block'; renderRecBar(); } else bar.style.display = 'none';
+        };
         document.getElementById('vUseRec').onchange = function() { useRec = this.checked; store(REC_ON_KEY, useRec); };
         var da = document.getElementById('vDelAll');
         if (da) da.onclick = function() { if (confirm(x.deleteAllConfirm)) { mine.forEach(delRec); renderVoicePage(); } };
@@ -10879,7 +10996,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         var r = origLang.apply(this, arguments);
         refreshLabels();
         Object.keys(EXTRA).forEach(function(k) { if (document.getElementById(EXTRA[k][0]).style.display === 'block') EXTRA[k][1](); });
-        if (document.getElementById('recBar').style.display === 'block') renderRecBar();
+        if (document.getElementById('recBar').style.display === 'block') { barText = ''; renderRecBar(); }
         if (currentPage === 'contents') hideEmptyModules();
         return r;
     };
@@ -10920,7 +11037,6 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         if (profile.hideOpp) msiSetTopic(opp, 'hide');
         else if (msiTopicMode(opp) === 'hide') msiSetTopic(opp, 'guided');
         if (msiTopicMode(own) === 'hide') msiSetTopic(own, 'guided');
-        msiSetVoiceGender(profile.voice);
     }
 
     // Body parts: use the child's gender, optionally hide the other body
@@ -10953,6 +11069,9 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         var p2 = document.getElementById('swPass2') ? document.getElementById('swPass2').value : '';
         document.getElementById('setupWizard').innerHTML =
             '<div class="sw-card"><div style="font-size:56px;text-align:center;">🏝️</div>' +
+            '<div class="sw-langs">' + [['en', 'English'], ['my', 'Bahasa Melayu'], ['zh', '中文']].map(function(l) {
+                return '<button type="button" class="sw-lang' + (currentLang === l[0] ? ' on' : '') + '" onclick="updateLanguage(\'' + l[0] + '\')">' + l[1] + '</button>';
+            }).join('') + '</div>' +
             '<h1 class="sw-h1">' + x.title + '</h1><p class="sw-desc">' + x.desc + '</p>' +
             (needPass ? '<label class="sw-lbl">🔒 ' + x.pass + '<input type="password" id="swPass" autocomplete="new-password"></label>' +
                         '<label class="sw-lbl">' + x.confirm + '<input type="password" id="swPass2" autocomplete="new-password"></label>' : '') +
@@ -10983,8 +11102,10 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         if (!draft.child || !draft.voice) return fail(x.errPick);
         if (p) localStorage.setItem('parentPortalPassword', p.value);
         profile = { child: draft.child, voice: draft.voice, hideOpp: draft.hideOpp };
+        profile.lang = currentLang;
         saveProfile();
         applyProfile();
+        msiSetVoiceGender(profile.voice);
         currentGender = profile.child;
         document.getElementById('setupWizard').style.display = 'none';
         showPage('welcome');
@@ -11025,7 +11146,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         saveProfile();
         applyProfile();
         if (field === 'child') currentGender = val;
-        if (field === 'voice') speak(translations[currentLang].welcomeTitle || 'My Safety Island');
+        if (field === 'voice') { msiSetVoiceGender(val); speak(translations[currentLang].welcomeTitle || 'My Safety Island'); }
         renderProfileCard();
         renderVoiceGenderCard();
         if (currentPage === 'parentVoice') showPage('parentVoice');
@@ -11041,6 +11162,9 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
     window.updateLanguage = function() {
         var r = origLang.apply(this, arguments);
         if (document.getElementById('setupWizard').style.display !== 'none') renderWizard();
+        var bp = document.getElementById('bpPageTitle');
+        if (bp) bp.textContent = translations[currentLang].sub1_1 || bp.textContent;
+        if (profile && profile.lang !== currentLang) { profile.lang = currentLang; saveProfile(); }
         if (currentPage === 'parentTopics') renderProfileCard();
         if (currentPage === 'parentVoice') renderVoiceGenderCard();
         return r;
@@ -11188,6 +11312,24 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         var t = translations[currentLang];
         document.querySelectorAll('.modal-cancel').forEach(function(b) { b.textContent = t.genderCancel || 'Cancel'; });
         document.getElementById('backFromPortalText').textContent = t.back || 'Back';
+        // Safety net: translate any [data-key] label and any button label still showing a known English phrase
+        var en = translations.en;
+        document.querySelectorAll('[data-key]').forEach(function(el) {
+            var k = el.getAttribute('data-key');
+            if (el.children.length === 0 && typeof t[k] === 'string' && t[k].indexOf('<') === -1) el.textContent = t[k];
+        });
+        var LISTEN = { en: '🔊 Listen', my: '🔊 Dengar', zh: '🔊 听一听' };
+        document.querySelectorAll('button').forEach(function(b) {
+            if (b.children.length === 0 && (b.dataset.listen || b.textContent.trim() === '🔊 Listen')) { b.dataset.listen = '1'; b.textContent = LISTEN[currentLang] || LISTEN.en; }
+        });
+        document.querySelectorAll('button span[id$="Text"]').forEach(function(el) {
+            if (!el.dataset.en) el.dataset.en = el.textContent.trim();
+            var src = el.dataset.en;
+            ['nextPage', 'backToModule', 'back', 'next'].some(function(k) {
+                if (en[k] === src && t[k]) { el.textContent = t[k]; return true; }
+                return false;
+            });
+        });
     }
 
     // Close the top-most open pop-up; returns true if one was closed
@@ -11306,8 +11448,9 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
     window.updateLanguage = function() { var r = origLang.apply(this, arguments); addHints(); return r; };
 })();
 
-// Initialize
-updateLanguage('en');
+document.getElementById('langBtn').parentNode.id = 'langBox';
+// Initialize (in the language the parent chose, if any)
+updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en');
 </script>
 
 </body>
