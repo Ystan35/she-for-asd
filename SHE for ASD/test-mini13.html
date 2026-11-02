@@ -1,9 +1,12 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SHE for ASD - My Safety Island</title>
+    <meta name="description" content="My Safety Island: body safety, emotions, puberty and relationships learning for autistic children, in English, Bahasa Melayu and Chinese.">
+    <meta name="theme-color" content="#90CAF9">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏝️</text></svg>">
     <style>
     @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
     @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
@@ -5413,6 +5416,7 @@ function showFeedback(partKey, isPrivate) {
 }
 
 function updateLanguage(lang) {
+    document.documentElement.lang = lang === 'my' ? 'ms' : lang;
     currentLang = lang;
     var t = translations[lang];
     
