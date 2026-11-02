@@ -11632,6 +11632,12 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
     var ck = document.createElement('div'); ck.id = 'parentChecklist';
     var cards = document.querySelector('#parentPortal .portal-card').parentNode;
     cards.parentNode.insertBefore(ck, cards);
+    // Version label, so parents and testers can tell which build they are using
+    var ver = document.createElement('p');
+    ver.id = 'appVersion';
+    ver.style.cssText = 'text-align:center;font-size:12px;color:#90A4AE;margin:24px 0 0;';
+    ver.textContent = 'My Safety Island · v1.5 (2 Nov 2026)';
+    document.getElementById('parentPortal').appendChild(ver);
     function renderChecklist() {
         var p = prof();
         if (!p || p.setupDone) { ck.innerHTML = ''; return; }
