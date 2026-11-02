@@ -275,6 +275,13 @@
     #optionsContainer button small { font-weight: 500; color: #607D8B; font-size: 12px; }
     #optionsContainer button.rel-glow { border-color: #43A047 !important; background: #E8F5E9 !important; box-shadow: 0 0 0 3px rgba(67,160,71,0.35); }
     #relHint { display: block; margin: 8px auto 0; min-height: 40px; padding: 0 18px; border: 2px solid #FFC107; background: #FFF8E1; color: #5D4037; border-radius: 20px; font-weight: 700; cursor: pointer; }
+    /* Answer feedback */
+    #feedbackContainer #feedbackText { white-space: normal !important; overflow-wrap: anywhere; max-width: 640px; margin-left: auto !important; margin-right: auto !important; line-height: 1.5; }
+    #msiBadge { position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%) scale(1); z-index: 2600; background: white; border-radius: 24px; padding: 18px 34px; box-shadow: 0 12px 40px rgba(0,0,0,0.25); text-align: center; pointer-events: none; animation: badgeIn 0.35s ease-out; transition: opacity 0.4s, transform 0.4s; }
+    #msiBadge.out { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+    #msiBadge .mb-check { width: 64px; height: 64px; margin: 0 auto 6px; border-radius: 50%; background: #43A047; color: white; font-size: 40px; font-weight: 800; line-height: 64px; }
+    #msiBadge .mb-text { font-size: 24px; font-weight: 800; color: #2E7D32; }
+    @keyframes badgeIn { from { opacity: 0; transform: translate(-50%, -50%) scale(0.7); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
     </style>
 </head>
 <body>
@@ -2529,7 +2536,7 @@
 <!-- Feedback Popup -->
 <div id="feedbackPopup" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; border-radius: 20px; padding: 25px 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.3); z-index: 3000; text-align: center; min-width: 200px;">
     <div id="feedbackIcon" style="font-size: 60px; margin-bottom: 10px;"></div>
-    <div id="feedbackText" style="font-size: 20px; font-weight: 700; color: #333;"></div>
+    <div id="feedbackPopupText" style="font-size: 20px; font-weight: 700; color: #333;"></div>
     <div id="feedbackLabel" style="font-size: 14px; color: #666; margin-top: 5px;"></div>
 </div>
 
@@ -5505,7 +5512,7 @@ function showFeedback(partKey, isPrivate) {
     var typeText = isPrivate ? bt.private : bt.public;
     
     document.getElementById('feedbackIcon').textContent = isPrivate ? '🔒' : '🌟';
-    document.getElementById('feedbackText').textContent = partName;
+    document.getElementById('feedbackPopupText').textContent = partName;
     document.getElementById('feedbackLabel').textContent = typeText;
     document.getElementById('feedbackPopup').style.display = 'block';
     
@@ -9412,7 +9419,7 @@ function renderPracticeMode(gender) {
                 
                 // Show correct feedback popup - using the full text with correct language
                 document.getElementById('feedbackIcon').textContent = '✅';
-                document.getElementById('feedbackText').textContent = text;
+                document.getElementById('feedbackPopupText').textContent = text;
                 document.getElementById('feedbackLabel').textContent = '';
                 document.getElementById('feedbackPopup').style.display = 'block';
                 speak(text);
@@ -9585,7 +9592,7 @@ function renderBody(gender) {
 
 function showSparkleFeedback(partKey, text) {
     document.getElementById('feedbackIcon').textContent = '🔒';
-    document.getElementById('feedbackText').textContent = sparklesTrans[currentLang][partKey] || sparklesTrans[currentLang].private;
+    document.getElementById('feedbackPopupText').textContent = sparklesTrans[currentLang][partKey] || sparklesTrans[currentLang].private;
     document.getElementById('feedbackLabel').textContent = sparklesTrans[currentLang].private || 'Private';
     document.getElementById('feedbackPopup').style.display = 'block';
     
@@ -9598,7 +9605,7 @@ function showSparkleFeedback(partKey, text) {
 
 function showSparkleFeedbackPublic(partKey, text) {
     document.getElementById('feedbackIcon').textContent = '🌿';
-    document.getElementById('feedbackText').textContent = sparklesTrans[currentLang][partKey] || partKey.charAt(0).toUpperCase() + partKey.slice(1);
+    document.getElementById('feedbackPopupText').textContent = sparklesTrans[currentLang][partKey] || partKey.charAt(0).toUpperCase() + partKey.slice(1);
     document.getElementById('feedbackLabel').textContent = sparklesTrans[currentLang].public || 'Public';
     document.getElementById('feedbackPopup').style.display = 'block';
     
@@ -11644,7 +11651,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
     var ver = document.createElement('p');
     ver.id = 'appVersion';
     ver.style.cssText = 'text-align:center;font-size:12px;color:#90A4AE;margin:24px 0 0;';
-    ver.textContent = 'My Safety Island · v1.6 (2 Nov 2026)';
+    ver.textContent = 'My Safety Island · v1.7 (2 Nov 2026)';
     document.getElementById('parentPortal').appendChild(ver);
     function renderChecklist() {
         var p = prof();
@@ -11812,6 +11819,150 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
         doneLabels();
         return r;
     };
+})();
+
+// ===== Clear answer feedback: chime, badge, no stale colours, never stuck below the fold =====
+(function() {
+    var ctx = null;
+    function audio() { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); } catch (e) { ctx = null; } return ctx; }
+    function tone(freq, start, dur, vol, type) {
+        var c = audio(); if (!c) return;
+        var o = c.createOscillator(), g = c.createGain(), t0 = c.currentTime + start;
+        o.type = type || 'sine'; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.05);
+    }
+    // soft, slightly slow "ting-ting" for a right answer; gentle low tone for a wrong one; short fanfare for finishing a topic
+    window.msiChime = function(kind) {
+        if (kind === 'wrong') { tone(330, 0, 0.35, 0.12, 'triangle'); tone(262, 0.22, 0.45, 0.12, 'triangle'); }
+        else if (kind === 'done') { tone(784, 0, 0.6, 0.18); tone(988, 0.28, 0.6, 0.18); tone(1319, 0.56, 1.0, 0.2); }
+        else { tone(1047, 0, 0.7, 0.18); tone(1319, 0.32, 0.9, 0.18); }
+    };
+    var SPEAK_DELAY = 750; // let the chime finish before the voice starts
+    function speakAfterChime(fn, kind) {
+        var said = null, orig = window.speak;
+        window.speak = function(text) { said = text; };
+        try { fn(); } finally { window.speak = orig; }
+        msiChime(kind);
+        if (said) setTimeout(function() { speak(said); }, SPEAK_DELAY);
+    }
+    var WORD = { en: 'Correct!', my: 'Betul!', zh: '正确！' };
+    function badge() {
+        var old = document.getElementById('msiBadge'); if (old) old.remove();
+        var b = document.createElement('div'); b.id = 'msiBadge';
+        b.innerHTML = '<div class="mb-check">✓</div><div class="mb-text"></div>';
+        b.querySelector('.mb-text').textContent = WORD[currentLang] || WORD.en;
+        document.body.appendChild(b);
+        setTimeout(function() { b.classList.add('out'); }, 1300);
+        setTimeout(function() { b.remove(); }, 1800);
+    }
+
+    // ---- Green / Yellow / Red scenario quiz ----
+    var OPTS = ['greenOption', 'yellowOption', 'redOption'], base = {}, solved = -1;
+    OPTS.forEach(function(id) { var e = document.getElementById(id); if (e) base[id] = { b: e.style.borderColor, bg: e.style.background }; });
+    function resetOpts() { OPTS.forEach(function(id) { var e = document.getElementById(id); if (e) { e.style.borderColor = base[id].b; e.style.background = base[id].bg; } }); }
+    var origSel = window.selectAnswer;
+    window.selectAnswer = function(answer) {
+        if (solved === currentScenarioIndex) return; // already answered correctly: ignore extra taps
+        var sc = shuffledScenarios[currentScenarioIndex], ok = sc && answer === sc.answer;
+        resetOpts();
+        var before = document.body.lastElementChild;
+        speakAfterChime(function() { origSel(answer); }, ok ? 'right' : 'wrong');
+        // drop the old floating confetti; show the clear badge instead
+        var last = document.body.lastElementChild;
+        if (last !== before && last && /🎉/.test(last.innerHTML) && last.style.position === 'fixed') last.remove();
+        var opt = document.getElementById(answer + 'Option');
+        if (ok) { solved = currentScenarioIndex; badge(); }
+        else setTimeout(function() { if (solved !== currentScenarioIndex) { opt.style.borderColor = base[opt.id].b; opt.style.background = base[opt.id].bg; } }, 1400);
+        // bring the explanation and Next button on screen
+        setTimeout(function() {
+            var nb = document.getElementById('nextScenarioBtn');
+            if (ok && nb) nb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            else document.getElementById('feedbackContainer').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 250);
+    };
+    var origNext = window.loadNextScenario;
+    window.loadNextScenario = function() {
+        if (currentScenarioIndex - roundStart + 1 >= ROUND) { roundBreak(); return; } // end of a round: take a break
+        solved = -1; resetOpts(); var r = origNext.apply(this, arguments); window.scrollTo({ top: 0, behavior: 'smooth' }); return r;
+    };
+    function nextLabel() {
+        var el = document.getElementById('nextScenarioText');
+        if (el) el.textContent = { en: 'Next question', my: 'Soalan seterusnya', zh: '下一题' }[currentLang] || 'Next question';
+    }
+    var origUpd = window.updateScenarioPage;
+    window.updateScenarioPage = function() { var r = origUpd.apply(this, arguments); nextLabel(); return r; };
+
+    // Short rounds of 6 questions with a calm break in between
+    var ROUND = 6, roundStart = 0;
+    var RT = { en: { title: 'Round finished!', text: 'You answered {n} questions. Well done!', more: 'Another round', back: 'Back to topics', rest: 'Take a break' },
+               my: { title: 'Pusingan selesai!', text: 'Anda telah menjawab {n} soalan. Syabas!', more: 'Satu pusingan lagi', back: 'Kembali ke topik', rest: 'Rehat dahulu' },
+               zh: { title: '这一轮完成了！', text: '你回答了 {n} 道题。做得好！', more: '再来一轮', back: '返回主题', rest: '休息一下' } };
+    function counter() {
+        var el = document.getElementById('scenarioProgress');
+        if (el) el.textContent = (currentScenarioIndex - roundStart + 1) + ' / ' + ROUND;
+    }
+    var origLoadSc = window.loadCurrentScenario;
+    window.loadCurrentScenario = function() { var r = origLoadSc.apply(this, arguments); counter(); return r; };
+    var origReset = window.resetScenarioState;
+    if (origReset) window.resetScenarioState = function() { roundStart = 0; solved = -1; return origReset.apply(this, arguments); };
+    function roundBreak() {
+        var x = RT[currentLang] || RT.en, m = document.getElementById('roundModal');
+        if (!m) { m = document.createElement('div'); m.id = 'roundModal'; m.className = 'modal-overlay'; document.body.appendChild(m); }
+        m.innerHTML = '<div class="modal cg"><div class="cg-burst">🌟</div><h2></h2><p></p><button id="rmMore"></button><button id="rmBack" class="cg-stay"></button></div>';
+        m.querySelector('h2').textContent = x.title;
+        m.querySelector('p').textContent = x.text.replace('{n}', ROUND);
+        document.getElementById('rmMore').textContent = '▶ ' + x.more;
+        document.getElementById('rmBack').textContent = x.back;
+        m.classList.add('active');
+        msiChime('done');
+        setTimeout(function() { speak(x.title + ' ' + x.text.replace('{n}', ROUND)); }, SPEAK_DELAY);
+        document.getElementById('rmMore').onclick = function() {
+            m.classList.remove('active');
+            roundStart = currentScenarioIndex + 1;
+            if (roundStart >= shuffledScenarios.length) { roundStart = 0; } // the original code reshuffles at the end
+            solved = -1; resetOpts(); origNext(); counter(); window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        document.getElementById('rmBack').onclick = function() { m.classList.remove('active'); renderSubModules(currentModuleId || 2); };
+    }
+
+    // ---- Chime on the other quizzes ----
+    var origCorrect = window.playCorrectSound, origWrong = window.playWrongSound;
+    window.playCorrectSound = function() { var a = arguments, s = this; speakAfterChime(function() { origCorrect.apply(s, a); }, 'right'); badge(); };
+    window.playWrongSound = function() { var a = arguments, s = this; speakAfterChime(function() { origWrong.apply(s, a); }, 'wrong'); };
+    var origCheck = window.checkAnswer;
+    window.checkAnswer = function(n) {
+        var q = shuffledQuestions[currentQuestionIndex], ok = q && n === q.answer, a = arguments, s = this;
+        speakAfterChime(function() { origCheck.apply(s, a); }, ok ? 'right' : 'wrong');
+        if (ok) badge();
+    };
+    var origBound = window.checkBoundariesAnswer;
+    window.checkBoundariesAnswer = function(u) {
+        if (boundariesAnswered) return origBound.apply(this, arguments);
+        var ok = u === boundariesQuestions[currentBoundariesIndex].correctAnswer, a = arguments, s = this;
+        speakAfterChime(function() { origBound.apply(s, a); }, ok ? 'right' : 'wrong');
+        if (ok) badge();
+    };
+    var RIGHT = ['bedroomCard', 'doorClosedCard', 'showerPrivateCard', 'underwearBedroomCard', 'secretCard', 'tellingCard', 'tidyCard'];
+    var WRONG = ['livingRoomCard', 'doorOpenCard', 'showerPublicCard', 'classroomCard', 'eatingCard', 'sendingCard', 'messyCard'];
+    document.addEventListener('click', function(e) {
+        var c = e.target.closest && e.target.closest('[id$="Card"]');
+        if (!c) return;
+        if (RIGHT.indexOf(c.id) !== -1) { msiChime('right'); badge(); } else if (WRONG.indexOf(c.id) !== -1) msiChime('wrong');
+    }, true);
+    var dragged = null;
+    document.addEventListener('dragstart', function(e) { dragged = e.target.closest && e.target.closest('[data-correct]'); }, true);
+    document.addEventListener('drop', function(e) {
+        var z = e.target.closest && e.target.closest('[data-slot]');
+        if (z && dragged) msiChime(dragged.getAttribute('data-correct') === z.getAttribute('data-slot') ? 'right' : 'wrong');
+    }, true);
+    // Fanfare when the congratulations pop-up opens
+    new MutationObserver(function() { var m = document.getElementById('congratsModal'); if (m && m.classList.contains('active')) msiChime('done'); })
+        .observe(document.getElementById('congratsModal'), { attributes: true, attributeFilter: ['class'] });
+
+    var origLang = window.updateLanguage;
+    window.updateLanguage = function() { var r = origLang.apply(this, arguments); nextLabel(); return r; };
+    nextLabel();
 })();
 
 // Initialize (in the language the parent chose, if any)
