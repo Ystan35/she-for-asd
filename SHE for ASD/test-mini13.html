@@ -102,6 +102,33 @@
     .pr-bar div { height: 100%; border-radius: 4px; }
     .pr-meta { font-size: 12px; color: #607D8B; }
     .pr-reset { display: block; margin: 10px auto 0; background: none; border: none; color: #C62828; text-decoration: underline; font-size: 14px; cursor: pointer; }
+    /* Parent controls */
+    .seg { display: flex; gap: 6px; margin-top: 8px; }
+    .seg-btn { flex: 1; min-height: 44px; border: 2px solid #CFD8DC; background: white; border-radius: 12px; font-size: 13px; font-weight: 600; color: #546E7A; cursor: pointer; padding: 4px; }
+    .seg-btn.on.show { border-color: #43A047; background: #E8F5E9; color: #2E7D32; }
+    .seg-btn.on.guided { border-color: #FB8C00; background: #FFF3E0; color: #E65100; }
+    .seg-btn.on.hide { border-color: #E53935; background: #FFEBEE; color: #C62828; }
+    .v-sel { width: 100%; padding: 12px; border: 2px solid #E3F2FD; border-radius: 12px; font-size: 15px; background: white; }
+    .v-lbl { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 14px; font-weight: 600; color: #37474F; }
+    .v-lbl span { font-size: 12px; font-weight: 400; color: #78909C; }
+    .v-lbl input { flex: 1; accent-color: #7E57C2; }
+    .v-btn { flex: 1; min-height: 46px; border: none; border-radius: 12px; background: #7E57C2; color: white; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .v-btn.v-plain { background: #ECEFF1; color: #546E7A; flex: 0 0 auto; padding: 0 18px; }
+    .v-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid #ECEFF1; font-size: 14px; font-weight: 600; color: #37474F; cursor: pointer; }
+    .v-row input { width: 24px; height: 24px; accent-color: #7E57C2; flex-shrink: 0; }
+    .v-rec { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid #ECEFF1; font-size: 13px; color: #455A64; }
+    .v-rec span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .v-rec button { min-width: 40px; min-height: 40px; border: none; border-radius: 10px; background: #ECEFF1; cursor: pointer; font-size: 16px; }
+    #recBar { position: fixed; left: 12px; right: 12px; bottom: 96px; z-index: 1800; max-width: 520px; margin: 0 auto; background: #263238; color: white; border-radius: 18px; padding: 14px; box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+    .rb-top { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+    .rb-x { background: none; border: none; color: #B0BEC5; font-size: 20px; cursor: pointer; min-width: 40px; min-height: 40px; }
+    .rb-text { font-size: 17px; line-height: 1.5; margin: 6px 0 12px; max-height: 30vh; overflow-y: auto; }
+    .rb-btns { display: flex; gap: 8px; align-items: center; }
+    .rb-btns button { min-height: 46px; padding: 0 16px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; background: #455A64; color: white; }
+    .rb-btns button.rb-rec { background: #E53935; flex: 1; }
+    .rb-btns button.rb-rec.on { background: #B71C1C; }
+    .rb-btns button:disabled { opacity: 0.4; }
+    .rb-ok { color: #69F0AE; font-size: 22px; font-weight: 800; }
     </style>
 </head>
 <body>
@@ -2371,6 +2398,12 @@
         <div class="portal-card" data-portal="handbook" style="background: linear-gradient(145deg, #7E57C2, #9575CD); padding: 25px; border-radius: 16px; cursor: pointer; box-shadow: 0 4px 15px rgba(126,87,194,0.3); transition: transform 0.2s; display: flex; align-items: center; gap: 15px;">
             <div style="font-size: 40px;">📖</div><div><span class="portal-label" data-key="handbook" style="font-size: 16px; font-weight: 700; color: white;">Parent Handbook</span></div>
         </div>
+        <div class="portal-card" data-portal="topics" style="background: linear-gradient(145deg, #26A69A, #4DB6AC); padding: 25px; border-radius: 16px; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.15); transition: transform 0.2s; display: flex; align-items: center; gap: 15px;">
+            <div style="font-size: 40px;">📚</div><div><span class="portal-label" style="font-size: 16px; font-weight: 700; color: white;">Topics</span></div>
+        </div>
+        <div class="portal-card" data-portal="voice" style="background: linear-gradient(145deg, #42A5F5, #64B5F6); padding: 25px; border-radius: 16px; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.15); transition: transform 0.2s; display: flex; align-items: center; gap: 15px;">
+            <div style="font-size: 40px;">🔊</div><div><span class="portal-label" style="font-size: 16px; font-weight: 700; color: white;">Voice</span></div>
+        </div>
     </div>
     <label for="focusToggle" style="max-width: 400px; margin: 20px auto 0; background: white; border-radius: 16px; padding: 18px 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); display: flex; gap: 14px; align-items: center; cursor: pointer; box-sizing: border-box;">
         <div style="font-size: 32px;">🎯</div>
@@ -2383,6 +2416,24 @@
 <div id="progressReportPage" style="display: none; min-height: 100vh; padding: 20px 20px 110px 20px; background: linear-gradient(180deg, #E3F2FD 0%, #BBDEFB 100%);">
     <div id="progressReportBody" style="max-width: 520px; margin: 0 auto;"></div>
 </div>
+
+<div id="parentTopicsPage" style="display: none; min-height: 100vh; padding: 20px 20px 110px 20px; background: linear-gradient(180deg, #E0F2F1 0%, #B2DFDB 100%);">
+    <div id="parentTopicsBody" style="max-width: 520px; margin: 0 auto;"></div>
+</div>
+<div id="parentVoicePage" style="display: none; min-height: 100vh; padding: 20px 20px 110px 20px; background: linear-gradient(180deg, #E3F2FD 0%, #BBDEFB 100%);">
+    <div id="parentVoiceBody" style="max-width: 520px; margin: 0 auto;"></div>
+</div>
+<div id="guidedModal" class="modal-overlay">
+    <div class="modal">
+        <h2 id="guidedTitle">Learn together</h2>
+        <p id="guidedDesc"></p>
+        <input type="password" id="guidedPass" placeholder="••••">
+        <button id="guidedEnter">Enter</button>
+        <p id="guidedError" class="error-msg"></p>
+        <button id="guidedCancel" style="margin-top: 12px; background: none; color: #718096; font-weight: 600; text-decoration: underline;">Cancel</button>
+    </div>
+</div>
+<div id="recBar" style="display: none;"></div>
 
 <!-- Parent Handbook Page -->
 <div id="parentHandbookPage" style="display: none; position: absolute; top: 0; left: 0; right: 0; min-height: 100vh; padding: 20px 20px 100px 20px; background: linear-gradient(180deg, #F3E5F5 0%, #E1BEE7 100%); overflow-y: auto; z-index: 1;">
@@ -4922,19 +4973,18 @@ function speak(text, onEnd) {
         if (currentLang === 'zh') {
             text = text.replace(/\//g, '和');
             text = text.replace(/"/g, '').replace(/"/g, '').replace(/'/g, '').replace(/'/g, '');
-            var utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = 'zh-CN';
-            utterance.rate = 0.9;
-            // Try to find a Chinese voice
-            var voices = window.speechSynthesis.getVoices();
-            var chineseVoice = voices.find(v => v.lang.includes('zh') && v.lang.includes('CN'));
-            if (chineseVoice) {
-                utterance.voice = chineseVoice;
-            }
-        } else {
-            var utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = currentLang === 'my' ? 'ms-MY' : 'en-US';
-            utterance.rate = 0.9;
+        }
+        var utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = currentLang === 'zh' ? 'zh-CN' : currentLang === 'my' ? 'ms-MY' : 'en-US';
+        var cfg = window.msiVoiceCfg ? msiVoiceCfg() : { pitch: 1, rate: 0.9 };
+        utterance.rate = cfg.rate;
+        utterance.pitch = cfg.pitch;
+        var chosen = window.msiVoiceFor ? msiVoiceFor() : null;
+        if (chosen) {
+            utterance.voice = chosen;
+        } else if (currentLang === 'zh') {
+            var chineseVoice = window.speechSynthesis.getVoices().find(v => v.lang.includes('zh') && v.lang.includes('CN'));
+            if (chineseVoice) utterance.voice = chineseVoice;
         }
         if (onEnd) {
             utterance.onend = onEnd;
@@ -10289,7 +10339,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         flush();
         var t = translations[currentLang], T = tx();
         var totalMs = 0, done = 0, total = 0, qa = 0, qc = 0;
-        Object.keys(SUB_PAGES).forEach(function(id) { total++; if (subDone(id)) done++; if (P.subs[id]) totalMs += P.subs[id].ms; });
+        Object.keys(SUB_PAGES).forEach(function(id) { if (window.msiTopicMode && msiTopicMode(id) === 'hide') return; total++; if (subDone(id)) done++; if (P.subs[id]) totalMs += P.subs[id].ms; });
         Object.keys(P.quiz).forEach(function(k) { qa += P.quiz[k].a; qc += P.quiz[k].c; });
         var acc = qa ? Math.round(qc / qa * 100) : null;
         var tile = function(v, l) { return '<div class="pr-tile"><div class="pr-val">' + v + '</div><div class="pr-lbl">' + l + '</div></div>'; };
@@ -10445,6 +10495,327 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
     };
     syncFocusClass();
     refreshPortalLabels();
+})();
+
+// ===== Parent controls: topic visibility, voice settings, recorded voice =====
+(function() {
+    var TOPIC_KEY = 'msiTopics', VOICE_KEY = 'msiVoice', REC_ON_KEY = 'msiUseRec';
+    var TXT = {
+        en: { topics: 'Topics', topicsDesc: 'Choose which topics your child can see.', show: 'Show', guided: 'With parent', hide: 'Hide',
+              guidedTitle: 'Learn together', guidedDesc: 'This topic is set to learn with a parent. Parent, please enter your password.', wrongPass: 'Incorrect password!',
+              enter: 'Enter', cancel: 'Cancel', voice: 'Voice', voiceDesc: 'Reading voice, pitch and speed, or record your own voice.',
+              readVoice: 'Reading voice', voiceAuto: 'Default for this language', pitch: 'Pitch', speed: 'Speed', lower: 'Lower', higher: 'Higher', slower: 'Slower', faster: 'Faster',
+              test: '▶ Test voice', resetVoice: 'Reset', voiceNote: 'Available voices (male/female) depend on this device. Voice names often say Male or Female.',
+              testLine: 'Hello! Let us learn together today.', own: 'Your own voice', ownDesc: 'Turn on Recording Mode, then go through the lessons. Each time a line would be read aloud, it appears at the bottom with a Record button. Your recording then replaces the computer voice for that line.',
+              recMode: 'Recording Mode', useRec: 'Play my recordings to my child', recorded: 'Lines recorded (this language)', deleteAll: 'Delete all recordings', deleteAllConfirm: 'Delete all your recordings on this device?',
+              readThis: 'Read aloud:', rec: '● Record', stop: '■ Stop', listen: '▶ Listen', del: '🗑', micError: 'Microphone not available. Please allow microphone access.', none: 'No recordings yet.' },
+        my: { topics: 'Topik', topicsDesc: 'Pilih topik yang boleh dilihat oleh anak anda.', show: 'Tunjuk', guided: 'Bersama ibu bapa', hide: 'Sembunyi',
+              guidedTitle: 'Belajar bersama', guidedDesc: 'Topik ini ditetapkan untuk dipelajari bersama ibu bapa. Ibu bapa, sila masukkan kata laluan.', wrongPass: 'Kata laluan salah!',
+              enter: 'Masuk', cancel: 'Batal', voice: 'Suara', voiceDesc: 'Suara bacaan, nada dan kelajuan, atau rakam suara anda sendiri.',
+              readVoice: 'Suara bacaan', voiceAuto: 'Lalai untuk bahasa ini', pitch: 'Nada', speed: 'Kelajuan', lower: 'Rendah', higher: 'Tinggi', slower: 'Perlahan', faster: 'Laju',
+              test: '▶ Uji suara', resetVoice: 'Set semula', voiceNote: 'Suara yang tersedia (lelaki/perempuan) bergantung pada peranti ini.',
+              testLine: 'Helo! Mari kita belajar bersama hari ini.', own: 'Suara anda sendiri', ownDesc: 'Hidupkan Mod Rakaman, kemudian lalui pelajaran. Setiap ayat yang akan dibaca akan muncul di bawah dengan butang Rakam. Rakaman anda akan menggantikan suara komputer untuk ayat itu.',
+              recMode: 'Mod Rakaman', useRec: 'Mainkan rakaman saya kepada anak', recorded: 'Ayat dirakam (bahasa ini)', deleteAll: 'Padam semua rakaman', deleteAllConfirm: 'Padam semua rakaman anda pada peranti ini?',
+              readThis: 'Baca dengan kuat:', rec: '● Rakam', stop: '■ Henti', listen: '▶ Dengar', del: '🗑', micError: 'Mikrofon tidak tersedia. Sila benarkan akses mikrofon.', none: 'Belum ada rakaman.' },
+        zh: { topics: '课程主题', topicsDesc: '选择孩子可以看到的主题。', show: '显示', guided: '家长陪同', hide: '隐藏',
+              guidedTitle: '一起学习', guidedDesc: '此主题设置为需家长陪同学习。请家长输入密码。', wrongPass: '密码错误！',
+              enter: '进入', cancel: '取消', voice: '语音', voiceDesc: '朗读声音、音调和语速，或录制您自己的声音。',
+              readVoice: '朗读声音', voiceAuto: '此语言的默认声音', pitch: '音调', speed: '语速', lower: '低', higher: '高', slower: '慢', faster: '快',
+              test: '▶ 试听', resetVoice: '重置', voiceNote: '可用的声音（男声/女声）取决于此设备。',
+              testLine: '你好！今天我们一起学习吧。', own: '您自己的声音', ownDesc: '开启录音模式，然后浏览课程。每当有句子要朗读时，它会出现在底部并带有录音按钮。您的录音将替代该句的电脑语音。',
+              recMode: '录音模式', useRec: '给孩子播放我的录音', recorded: '已录制句数（当前语言）', deleteAll: '删除所有录音', deleteAllConfirm: '删除此设备上的所有录音？',
+              readThis: '请朗读：', rec: '● 录音', stop: '■ 停止', listen: '▶ 试听', del: '🗑', micError: '无法使用麦克风，请允许麦克风权限。', none: '还没有录音。' }
+    };
+    function T() { return TXT[currentLang] || TXT.en; }
+    function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+    function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+    // ---------- Topic visibility ----------
+    var topics = load(TOPIC_KEY, {});
+    window.msiTopicMode = function(id) { return topics[id] || 'show'; };
+    function visibleItems(mid) { return subModulesData[mid].items.filter(function(it) { return msiTopicMode(it.id) !== 'hide'; }); }
+
+    var origRender = window.renderSubModules;
+    window.renderSubModules = function(moduleId) {
+        origRender.apply(this, arguments);
+        var cards = document.querySelectorAll('#subModuleList .submenu-card');
+        subModulesData[moduleId].items.forEach(function(it, i) {
+            var m = msiTopicMode(it.id);
+            if (!cards[i]) return;
+            if (m === 'hide') cards[i].style.display = 'none';
+            if (m === 'guided') cards[i].insertAdjacentHTML('beforeend', '<div style="margin-left:auto;font-size:22px;" aria-label="' + T().guided + '">👨‍👩‍👧</div>');
+        });
+    };
+    var guidedTarget = null;
+    var origOpen = window.openSubModule;
+    window.openSubModule = function(subId) {
+        if (msiTopicMode(subId) === 'hide') return;
+        if (msiTopicMode(subId) === 'guided' && guidedTarget !== subId) {
+            var t = T();
+            document.getElementById('guidedTitle').textContent = '👨‍👩‍👧 ' + t.guidedTitle;
+            document.getElementById('guidedDesc').textContent = t.guidedDesc;
+            document.getElementById('guidedEnter').textContent = t.enter;
+            document.getElementById('guidedCancel').textContent = t.cancel;
+            document.getElementById('guidedPass').value = '';
+            document.getElementById('guidedError').style.display = 'none';
+            document.getElementById('guidedModal').dataset.sub = subId;
+            document.getElementById('guidedModal').classList.add('active');
+            setTimeout(function() { document.getElementById('guidedPass').focus(); }, 50);
+            return;
+        }
+        guidedTarget = null;
+        return origOpen.apply(this, arguments);
+    };
+    function guidedSubmit() {
+        var pass = document.getElementById('guidedPass').value;
+        if (pass && pass === localStorage.getItem('parentPortalPassword')) {
+            document.getElementById('guidedModal').classList.remove('active');
+            guidedTarget = document.getElementById('guidedModal').dataset.sub;
+            openSubModule(guidedTarget);
+        } else {
+            var e = document.getElementById('guidedError');
+            e.textContent = T().wrongPass; e.style.display = 'block';
+        }
+    }
+    document.getElementById('guidedEnter').onclick = guidedSubmit;
+    document.getElementById('guidedPass').addEventListener('keydown', function(e) { if (e.key === 'Enter') guidedSubmit(); });
+    document.getElementById('guidedCancel').onclick = function() { document.getElementById('guidedModal').classList.remove('active'); };
+    // The built-in puberty passwords also accept the parent's own password
+    ['verifyVoiceNextPassword', 'verifyGirlPassword'].forEach(function(name) {
+        var orig = window[name], input = name === 'verifyGirlPassword' ? 'girlPassword' : 'voiceNextPassword';
+        window[name] = function() {
+            var el = document.getElementById(input), pp = localStorage.getItem('parentPortalPassword');
+            if (pp && el.value === pp) el.value = '300400';
+            return orig.apply(this, arguments);
+        };
+    });
+
+    function hideEmptyModules() {
+        document.querySelectorAll('.menu-card').forEach(function(card) {
+            card.style.display = visibleItems(card.getAttribute('data-module')).length ? 'flex' : 'none';
+        });
+    }
+
+    function renderTopicsPage() {
+        var t = translations[currentLang], x = T();
+        var h = '<button class="pr-back" onclick="showPage(\'parentPortal\')">← ' + (t.back || 'Back') + '</button>' +
+            '<h1 class="pr-h1">📚 ' + x.topics + '</h1><p class="pr-sub">' + x.topicsDesc + '</p>';
+        Object.keys(subModulesData).forEach(function(mid) {
+            var md = subModulesData[mid];
+            h += '<div class="pr-card"><h2 class="pr-h2">' + (t[md.titleKey] || md.title) + '</h2>';
+            md.items.forEach(function(it) {
+                var m = msiTopicMode(it.id);
+                h += '<div class="pr-item"><div class="pr-name">' + it.icon + ' ' + (t[it.titleKey] || it.title) + '</div><div class="seg" role="radiogroup">' +
+                    ['show', 'guided', 'hide'].map(function(v) {
+                        return '<button role="radio" aria-checked="' + (m === v) + '" class="seg-btn' + (m === v ? ' on ' + v : '') + '" onclick="msiSetTopic(\'' + it.id + '\',\'' + v + '\')">' +
+                            (v === 'show' ? '👁 ' : v === 'guided' ? '👨‍👩‍👧 ' : '🚫 ') + x[v] + '</button>';
+                    }).join('') + '</div></div>';
+            });
+            h += '</div>';
+        });
+        document.getElementById('parentTopicsBody').innerHTML = h;
+    }
+    window.msiSetTopic = function(id, mode) {
+        if (mode === 'show') delete topics[id]; else topics[id] = mode;
+        store(TOPIC_KEY, topics);
+        var y = window.scrollY; renderTopicsPage(); window.scrollTo(0, y);
+    };
+
+    // ---------- Voice settings ----------
+    var voiceCfg = load(VOICE_KEY, { pitch: 1, rate: 0.9, voices: {} });
+    function langPrefix() { return currentLang === 'zh' ? 'zh' : currentLang === 'my' ? 'ms' : 'en'; }
+    function langVoices() {
+        var all = ('speechSynthesis' in window) ? speechSynthesis.getVoices() : [];
+        var p = langPrefix();
+        var list = all.filter(function(v) { return v.lang.toLowerCase().indexOf(p) === 0; });
+        if (p === 'ms' && !list.length) list = all.filter(function(v) { return v.lang.toLowerCase().indexOf('id') === 0; }); // Indonesian is close to Malay
+        return list;
+    }
+    window.msiVoiceFor = function() {
+        var name = voiceCfg.voices[currentLang];
+        if (!name) return null;
+        return langVoices().find(function(v) { return v.name === name; }) || null;
+    };
+    window.msiVoiceCfg = function() { return voiceCfg; };
+
+    // ---------- Recorded voice (IndexedDB) ----------
+    var db = null, recURL = {}, recCount = {};
+    var useRec = load(REC_ON_KEY, true), recMode = false;
+    function key(text) { return currentLang + '|' + String(text).trim(); }
+    function openDB(cb) {
+        if (!('indexedDB' in window)) return;
+        try {
+            var r = indexedDB.open('msiVoice', 1);
+            r.onupgradeneeded = function() { r.result.createObjectStore('rec'); };
+            r.onsuccess = function() { db = r.result; cb(); };
+        } catch (e) {}
+    }
+    function tx(mode) { return db.transaction('rec', mode).objectStore('rec'); }
+    function loadAll() {
+        var st = tx('readonly'), req = st.openCursor();
+        req.onsuccess = function() {
+            var c = req.result;
+            if (!c) { refreshVoicePage(); return; }
+            recURL[c.key] = URL.createObjectURL(c.value.blob);
+            c.continue();
+        };
+    }
+    function saveRec(k, blob) {
+        if (recURL[k]) URL.revokeObjectURL(recURL[k]);
+        recURL[k] = URL.createObjectURL(blob);
+        if (db) tx('readwrite').put({ blob: blob, t: Date.now() }, k);
+    }
+    function delRec(k) {
+        if (recURL[k]) URL.revokeObjectURL(recURL[k]);
+        delete recURL[k];
+        if (db) tx('readwrite').delete(k);
+    }
+    openDB(loadAll);
+
+    var player = new Audio();
+    var origCancel = speechSynthesis && speechSynthesis.cancel ? speechSynthesis.cancel.bind(speechSynthesis) : null;
+    if (origCancel) speechSynthesis.cancel = function() { player.pause(); origCancel(); };
+
+    var origSpeak = window.speak;
+    window.speak = function(text, onEnd) {
+        if (!text) return;
+        var k = key(text);
+        if (recMode) showRecBar(text);
+        if (useRec && recURL[k]) {
+            if (origCancel) origCancel();
+            player.pause();
+            player.src = recURL[k];
+            player.onended = onEnd || null;
+            player.play().catch(function() {});
+            return;
+        }
+        return origSpeak.apply(this, arguments);
+    };
+
+    // Recording bar
+    var mediaRec = null, chunks = [], barText = '';
+    function showRecBar(text) {
+        barText = text;
+        document.getElementById('recBar').style.display = 'block';
+        renderRecBar();
+    }
+    function renderRecBar() {
+        var x = T(), k = key(barText), rec = mediaRec && mediaRec.state === 'recording';
+        document.getElementById('recBar').innerHTML =
+            '<div class="rb-top"><b>🎙 ' + x.readThis + '</b><button class="rb-x" aria-label="Close" onclick="document.getElementById(\'recBar\').style.display=\'none\'">✕</button></div>' +
+            '<div class="rb-text"></div>' +
+            '<div class="rb-btns"><button class="rb-rec' + (rec ? ' on' : '') + '" id="rbRec">' + (rec ? x.stop : x.rec) + '</button>' +
+            '<button id="rbPlay"' + (rec ? ' disabled' : '') + '>' + x.listen + '</button>' +
+            (recURL[k] && !rec ? '<button id="rbDel" aria-label="Delete">' + x.del + '</button>' : '') +
+            (recURL[k] && !rec ? '<span class="rb-ok">✓</span>' : '') + '</div>';
+        document.querySelector('#recBar .rb-text').textContent = barText;
+        document.getElementById('rbRec').onclick = toggleRecord;
+        document.getElementById('rbPlay').onclick = function() {
+            var was = recMode; recMode = false; speak(barText); recMode = was;
+        };
+        var d = document.getElementById('rbDel');
+        if (d) d.onclick = function() { delRec(key(barText)); renderRecBar(); };
+    }
+    function toggleRecord() {
+        if (mediaRec && mediaRec.state === 'recording') { mediaRec.stop(); return; }
+        if (!navigator.mediaDevices || !window.MediaRecorder) { alert(T().micError); return; }
+        speechSynthesis.cancel();
+        var k = key(barText);
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream) {
+            chunks = [];
+            mediaRec = new MediaRecorder(stream);
+            mediaRec.ondataavailable = function(e) { if (e.data.size) chunks.push(e.data); };
+            mediaRec.onstop = function() {
+                stream.getTracks().forEach(function(tr) { tr.stop(); });
+                if (chunks.length) saveRec(k, new Blob(chunks, { type: mediaRec.mimeType || 'audio/webm' }));
+                renderRecBar();
+            };
+            mediaRec.start();
+            renderRecBar();
+        }).catch(function() { alert(T().micError); });
+    }
+
+    // ---------- Voice page ----------
+    function renderVoicePage() {
+        var t = translations[currentLang], x = T();
+        var vs = langVoices(), sel = voiceCfg.voices[currentLang] || '';
+        var opts = '<option value="">' + x.voiceAuto + '</option>' + vs.map(function(v) {
+            return '<option value="' + v.name.replace(/"/g, '&quot;') + '"' + (v.name === sel ? ' selected' : '') + '>' + v.name + ' (' + v.lang + ')</option>';
+        }).join('');
+        var mine = Object.keys(recURL).filter(function(k) { return k.indexOf(currentLang + '|') === 0; });
+        var h = '<button class="pr-back" onclick="showPage(\'parentPortal\')">← ' + (t.back || 'Back') + '</button>' +
+            '<h1 class="pr-h1">🔊 ' + x.voice + '</h1><p class="pr-sub">' + x.voiceDesc + '</p>' +
+            '<div class="pr-card"><h2 class="pr-h2">' + x.readVoice + '</h2>' +
+            '<select id="vSel" class="v-sel">' + opts + '</select>' +
+            '<label class="v-lbl">' + x.pitch + ' <span>' + x.lower + '</span><input type="range" id="vPitch" min="0.5" max="1.6" step="0.1" value="' + voiceCfg.pitch + '"><span>' + x.higher + '</span></label>' +
+            '<label class="v-lbl">' + x.speed + ' <span>' + x.slower + '</span><input type="range" id="vRate" min="0.5" max="1.3" step="0.05" value="' + voiceCfg.rate + '"><span>' + x.faster + '</span></label>' +
+            '<div style="display:flex;gap:10px;margin-top:12px;"><button class="v-btn" id="vTest">' + x.test + '</button><button class="v-btn v-plain" id="vReset">' + x.resetVoice + '</button></div>' +
+            '<p class="pr-muted" style="font-size:12px;margin-top:10px;">' + x.voiceNote + '</p></div>' +
+            '<div class="pr-card"><h2 class="pr-h2">🎙 ' + x.own + '</h2><p class="pr-muted" style="font-size:13px;line-height:1.5;">' + x.ownDesc + '</p>' +
+            '<label class="v-row"><span>' + x.recMode + '</span><input type="checkbox" id="vRecMode"' + (recMode ? ' checked' : '') + '></label>' +
+            '<label class="v-row"><span>' + x.useRec + '</span><input type="checkbox" id="vUseRec"' + (useRec ? ' checked' : '') + '></label>' +
+            '<p style="font-weight:700;color:#1565C0;margin:12px 0 6px;">' + x.recorded + ': ' + mine.length + '</p><div id="vList"></div>' +
+            (mine.length ? '<button class="pr-reset" id="vDelAll">' + x.deleteAll + '</button>' : '') + '</div>';
+        document.getElementById('parentVoiceBody').innerHTML = h;
+        var list = document.getElementById('vList');
+        if (!mine.length) list.innerHTML = '<p class="pr-muted">' + x.none + '</p>';
+        mine.forEach(function(k) {
+            var row = document.createElement('div'); row.className = 'v-rec';
+            var s = document.createElement('span'); s.textContent = k.slice(k.indexOf('|') + 1);
+            var p = document.createElement('button'); p.textContent = '▶'; p.setAttribute('aria-label', 'Play');
+            p.onclick = function() { player.src = recURL[k]; player.play(); };
+            var d = document.createElement('button'); d.textContent = '🗑'; d.setAttribute('aria-label', 'Delete');
+            d.onclick = function() { delRec(k); renderVoicePage(); };
+            row.appendChild(s); row.appendChild(p); row.appendChild(d); list.appendChild(row);
+        });
+        document.getElementById('vSel').onchange = function() { voiceCfg.voices[currentLang] = this.value; store(VOICE_KEY, voiceCfg); };
+        document.getElementById('vPitch').oninput = function() { voiceCfg.pitch = parseFloat(this.value); store(VOICE_KEY, voiceCfg); };
+        document.getElementById('vRate').oninput = function() { voiceCfg.rate = parseFloat(this.value); store(VOICE_KEY, voiceCfg); };
+        document.getElementById('vTest').onclick = function() { var u = useRec; useRec = false; speak(x.testLine); useRec = u; };
+        document.getElementById('vReset').onclick = function() { voiceCfg = { pitch: 1, rate: 0.9, voices: {} }; store(VOICE_KEY, voiceCfg); renderVoicePage(); };
+        document.getElementById('vRecMode').onchange = function() { recMode = this.checked; if (!recMode) document.getElementById('recBar').style.display = 'none'; };
+        document.getElementById('vUseRec').onchange = function() { useRec = this.checked; store(REC_ON_KEY, useRec); };
+        var da = document.getElementById('vDelAll');
+        if (da) da.onclick = function() { if (confirm(x.deleteAllConfirm)) { mine.forEach(delRec); renderVoicePage(); } };
+    }
+    function refreshVoicePage() { var p = document.getElementById('parentVoicePage'); if (p && p.style.display === 'block') renderVoicePage(); }
+    if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = refreshVoicePage;
+
+    // ---------- Page wiring ----------
+    var EXTRA = { parentTopics: ['parentTopicsPage', renderTopicsPage], parentVoice: ['parentVoicePage', renderVoicePage] };
+    var origShow = window.showPage;
+    window.showPage = function(pageId) {
+        Object.keys(EXTRA).forEach(function(k) { document.getElementById(EXTRA[k][0]).style.display = 'none'; });
+        document.getElementById('guidedModal').classList.remove('active');
+        var r = origShow.apply(this, arguments);
+        if (EXTRA[pageId]) {
+            document.getElementById(EXTRA[pageId][0]).style.display = 'block';
+            document.getElementById('parentBtn').style.background = '#E3F2FD';
+            EXTRA[pageId][1]();
+            window.scrollTo(0, 0);
+        }
+        if (pageId === 'contents') hideEmptyModules();
+        return r;
+    };
+    document.querySelectorAll('.portal-card[data-portal="topics"], .portal-card[data-portal="voice"]').forEach(function(c) {
+        c.addEventListener('click', function() { showPage(c.getAttribute('data-portal') === 'topics' ? 'parentTopics' : 'parentVoice'); });
+    });
+    function refreshLabels() {
+        var x = T();
+        var a = document.querySelector('.portal-card[data-portal="topics"] .portal-label'), b = document.querySelector('.portal-card[data-portal="voice"] .portal-label');
+        if (a) a.textContent = x.topics;
+        if (b) b.textContent = x.voice;
+    }
+    var origLang = window.updateLanguage;
+    window.updateLanguage = function() {
+        var r = origLang.apply(this, arguments);
+        refreshLabels();
+        Object.keys(EXTRA).forEach(function(k) { if (document.getElementById(EXTRA[k][0]).style.display === 'block') EXTRA[k][1](); });
+        if (document.getElementById('recBar').style.display === 'block') renderRecBar();
+        if (currentPage === 'contents') hideEmptyModules();
+        return r;
+    };
+    refreshLabels();
 })();
 
 // Initialize
