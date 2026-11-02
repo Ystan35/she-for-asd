@@ -243,6 +243,36 @@
         .drop-zone, .tooth-drop-zone, .shower-drop-zone { max-width: 70px; }
         nav { padding-top: 6px !important; padding-bottom: 6px !important; }
     }
+    /* Toast */
+    .msi-toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 100px; z-index: 3000; background: #263238; color: white; border-radius: 14px; padding: 12px 14px 16px; display: flex; align-items: center; gap: 12px; max-width: min(92vw, 520px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); font-size: 14px; overflow: hidden; box-sizing: border-box; }
+    .mt-msg { flex: 1; line-height: 1.4; }
+    .mt-undo { background: #FFC107; color: #3E2723; border: none; border-radius: 10px; min-height: 40px; padding: 0 14px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .mt-bar { position: absolute; left: 0; bottom: 0; height: 4px; background: #FFC107; width: 100%; transform-origin: left; animation: mtShrink linear forwards; }
+    @keyframes mtShrink { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+    /* Parent checklist */
+    .ck-card { max-width: 400px; margin: 0 auto 18px; background: white; border: 3px solid #FFC107; border-radius: 18px; padding: 16px; box-sizing: border-box; }
+    .ck-card h2 { margin: 0 0 4px; font-size: 18px; color: #E65100; }
+    .ck-card p { margin: 0 0 10px; font-size: 13px; color: #607D8B; }
+    .ck-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin-bottom: 8px; padding: 8px 12px; border: 2px solid #ECEFF1; border-radius: 12px; background: #FAFAFA; font-size: 14px; font-weight: 600; color: #37474F; cursor: pointer; text-align: left; }
+    .ck-item.done { border-color: #A5D6A7; background: #F1F8E9; }
+    .ck-box { width: 24px; height: 24px; border-radius: 6px; border: 2px solid #B0BEC5; display: flex; align-items: center; justify-content: center; color: white; font-weight: 800; flex-shrink: 0; }
+    .ck-item.done .ck-box { background: #43A047; border-color: #43A047; }
+    .ck-go { margin-left: auto; font-size: 22px; color: #90A4AE; }
+    .ck-start { width: 100%; min-height: 52px; margin-top: 6px; border: none; border-radius: 14px; background: linear-gradient(145deg, #FF9F43, #FFB347); color: white; font-size: 17px; font-weight: 800; cursor: pointer; }
+    /* Congratulations */
+    .modal.cg .cg-burst { font-size: 44px; margin-bottom: 6px; }
+    .modal.cg h2 { color: #E65100 !important; }
+    .modal.cg p { color: #37474F !important; font-size: 17px !important; font-weight: 600; }
+    .modal.cg .cg-stay { background: none !important; color: #718096 !important; text-decoration: underline; margin-top: 8px; }
+    /* Focus Mode last-card button */
+    .fm-btn.fm-finish { background: #43A047 !important; color: white !important; }
+    /* Voice warning */
+    .v-warn { background: #FFF3E0; border: 1px solid #FFB74D; color: #5D4037; border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.5; margin-bottom: 12px; }
+    /* Relationship practice */
+    #optionsContainer button { text-align: left; display: flex; flex-direction: column; gap: 2px; }
+    #optionsContainer button small { font-weight: 500; color: #607D8B; font-size: 12px; }
+    #optionsContainer button.rel-glow { border-color: #43A047 !important; background: #E8F5E9 !important; box-shadow: 0 0 0 3px rgba(67,160,71,0.35); }
+    #relHint { display: block; margin: 8px auto 0; min-height: 40px; padding: 0 18px; border: 2px solid #FFC107; background: #FFF8E1; color: #5D4037; border-radius: 20px; font-weight: 700; cursor: pointer; }
     </style>
 </head>
 <body>
@@ -10365,6 +10395,8 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
 
     var PAGE_SUB = {};
     Object.keys(SUB_PAGES).forEach(function(s) { SUB_PAGES[s].forEach(function(p) { PAGE_SUB[p] = s; }); });
+    window.msiSubPages = SUB_PAGES;
+    window.msiTopicDone = function(id) { return subDone(id); };
 
     function fresh() { return { subs: {}, quiz: {}, miss: {}, days: {} }; }
     var P;
@@ -10564,14 +10596,16 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         lastCard.parentNode.insertBefore(bar, lastCard.nextSibling); // bar sits right under the card
         // Other navigation buttons on the page (not the top Back) wait until the last card
         var others = [].filter.call(page.querySelectorAll('button'), function(b) {
-            return !b.closest('.fm-bar') && !f.cards.some(function(c) { return c.contains(b); }) && b !== page.firstElementChild && !/^back/i.test(b.id || '') && b.textContent.trim().length > 1;
+            return !b.closest('.fm-bar') && !f.cards.some(function(c) { return c.contains(b); }) && b !== page.firstElementChild && !/^backFrom/i.test(b.id || '') && b.textContent.trim().length > 1;
         });
+        var fwd = others.find(function(b) { return /next|complete|seterusnya|下一|完成|lengkap/i.test((b.id || '') + ' ' + b.textContent); })
+            || others.find(function(b) { return /module|modul|模块|contents|目录/i.test((b.id || '') + ' ' + b.textContent); }) || others[0];
         var idx = 0;
         function show(i, speakIt) {
             idx = i;
             var T = tx();
             f.cards.forEach(function(c, j) { c.classList.toggle('fm-hidden', j !== i); });
-            others.forEach(function(b) { b.classList.toggle('fm-wait', i !== f.cards.length - 1); });
+            others.forEach(function(b) { b.classList.add('fm-wait'); });
             var dots = f.cards.map(function(c, j) { return '<span class="fm-dot' + (j === i ? ' on' : '') + '"></span>'; }).join('');
             bar.innerHTML = '<button class="fm-btn" ' + (i === 0 ? 'disabled' : '') + '>← ' + T.prev + '</button>' +
                 '<div class="fm-mid"><div>' + (i + 1) + ' / ' + f.cards.length + '</div><div>' + dots + '</div></div>' +
@@ -10579,6 +10613,12 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
             var b = bar.querySelectorAll('button');
             b[0].onclick = function() { show(idx - 1, true); };
             b[1].onclick = function() { show(idx + 1, true); };
+            if (i === f.cards.length - 1 && fwd) { // last card: Next becomes the page's own next / back-to-module button
+                b[1].disabled = false;
+                b[1].classList.add('fm-finish');
+                b[1].textContent = fwd.textContent.replace(/[←→↩]/g, '').trim() + ' →';
+                b[1].onclick = function() { fwd.click(); };
+            }
             if (speakIt) {
                 var top = f.cards[i].getBoundingClientRect().top + window.scrollY - 90;
                 window.scrollTo(0, Math.max(0, top));
@@ -10776,13 +10816,14 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
     window.msiVoiceFor = function() {
         var vs = langVoices(), name = voiceCfg.voices[currentLang];
         if (name) { var v = vs.find(function(v) { return v.name === name; }); if (v) return v; }
-        if (!voiceCfg.gender) return null;
-        return vs.find(function(v) { return voiceGender(v.name) === voiceCfg.gender; }) || null;
+        var match = voiceCfg.gender ? vs.find(function(v) { return voiceGender(v.name) === voiceCfg.gender; }) : null;
+        return match || vs[0] || null; // any voice in the right language beats an English voice reading Malay/Chinese
     };
     window.msiVoiceCfg = function() {
         var pitch = voiceCfg.pitch;
         // No matching male/female voice on this device: shift the pitch instead
-        if (voiceCfg.gender && !msiVoiceFor()) pitch = Math.max(0.1, Math.min(2, pitch * (voiceCfg.gender === 'female' ? 1.25 : 0.75)));
+        var cur = msiVoiceFor(), cg = cur ? voiceGender(cur.name) : null;
+        if (voiceCfg.gender && (!cur || (cg && cg !== voiceCfg.gender))) pitch = Math.max(0.1, Math.min(2, pitch * (voiceCfg.gender === 'female' ? 1.25 : 0.75)));
         return { rate: voiceCfg.rate, pitch: pitch, gender: voiceCfg.gender };
     };
     window.msiSetVoiceGender = function(g) { voiceCfg.gender = g; voiceCfg.voices = {}; store(VOICE_KEY, voiceCfg); };
@@ -10904,6 +10945,20 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         }).catch(function() { alert(T().micError); });
     }
 
+    // Warn when the device has no voice for the chosen language
+    var NOVOICE = {
+        en: { name: { en: 'English', my: 'Malay', zh: 'Chinese' }, msg: 'This device has no {l} voice, so {using} reads the lessons and it may sound wrong. To fix it: Android: Settings → Accessibility → Text-to-speech → Google → Install voice data → {l}. iPhone/iPad: Settings → Accessibility → Spoken Content → Voices → {l}. Or record your own voice below.', id: 'an Indonesian voice (close to Malay)', other: 'another language’s voice' },
+        my: { name: { en: 'Inggeris', my: 'Melayu', zh: 'Cina' }, msg: 'Peranti ini tiada suara {l}, jadi {using} membaca pelajaran dan bunyinya mungkin pelik. Cara membaiki: Android: Tetapan → Kebolehcapaian → Teks-ke-pertuturan → Google → Pasang data suara → {l}. iPhone/iPad: Tetapan → Kebolehcapaian → Kandungan Dituturkan → Suara → {l}. Atau rakam suara anda di bawah.', id: 'suara Bahasa Indonesia (hampir sama dengan Melayu)', other: 'suara bahasa lain' },
+        zh: { name: { en: '英语', my: '马来语', zh: '中文' }, msg: '此设备没有{l}语音，因此由{using}朗读课程，听起来可能不自然。解决方法：Android：设置 → 无障碍 → 文字转语音 → Google → 安装语音数据 → {l}。iPhone/iPad：设置 → 辅助功能 → 朗读内容 → 声音 → {l}。或在下方录制您自己的声音。', id: '印尼语语音（与马来语相近）', other: '其他语言的语音' }
+    };
+    function noVoiceNote() {
+        if (!('speechSynthesis' in window) || !speechSynthesis.getVoices().length) return '';
+        var p = langPrefix(), all = speechSynthesis.getVoices();
+        if (all.some(function(v) { return v.lang.toLowerCase().indexOf(p) === 0; })) return '';
+        var n = NOVOICE[currentLang] || NOVOICE.en, usingId = p === 'ms' && langVoices().length;
+        return '<div class="v-warn">⚠️ ' + n.msg.replace(/\{l\}/g, n.name[currentLang]).replace('{using}', usingId ? n.id : n.other) + '</div>';
+    }
+
     // ---------- Voice page ----------
     function renderVoicePage() {
         var t = translations[currentLang], x = T();
@@ -10917,7 +10972,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         var mine = Object.keys(recURL).filter(function(k) { return k.indexOf(currentLang + '|') === 0; });
         var h = '<button class="pr-back" onclick="showPage(\'parentPortal\')">← ' + (t.back || 'Back') + '</button>' +
             '<h1 class="pr-h1">🔊 ' + x.voice + '</h1><p class="pr-sub">' + x.voiceDesc + '</p>' +
-            '<div class="pr-card"><h2 class="pr-h2">' + x.readVoice + '</h2>' +
+            '<div class="pr-card"><h2 class="pr-h2">' + x.readVoice + '</h2>' + noVoiceNote() +
             '<select id="vSel" class="v-sel">' + opts + '</select>' +
             '<label class="v-lbl">' + x.pitch + ' <span>' + x.lower + '</span><input type="range" id="vPitch" min="0.5" max="1.6" step="0.1" value="' + voiceCfg.pitch + '"><span>' + x.higher + '</span></label>' +
             '<label class="v-lbl">' + x.speed + ' <span>' + x.slower + '</span><input type="range" id="vRate" min="0.5" max="1.3" step="0.05" value="' + voiceCfg.rate + '"><span>' + x.faster + '</span></label>' +
@@ -11108,7 +11163,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         msiSetVoiceGender(profile.voice);
         currentGender = profile.child;
         document.getElementById('setupWizard').style.display = 'none';
-        showPage('welcome');
+        showPage('parentPortal');
     }
 
     // ---------- Profile editing in Parent Portal ----------
@@ -11188,7 +11243,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
     function T() { return TXT[currentLang] || TXT.en; }
     function enabled() { try { return localStorage.getItem(KEY) !== '0'; } catch (e) { return true; } }
     var SKIP = /^(parent|progressReport|setupWizard|recBar|deepBreathingPage|groundingPage)/;
-    var last = Date.now(), active = false, layer = [];
+    var last = Date.now(), active = false, layer = [], spokenAt = 0, repeats = 0;
 
     function currentPageEl() {
         var kids = document.body.children;
@@ -11222,9 +11277,19 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         if (next) return next;
         if (page.id === 'subModulePage') {
             var cards = all.filter(function(c) { return c.classList.contains('submenu-card'); });
-            return cards.find(function(c) { return c.textContent.indexOf('⭐') === -1; }) || cards[0];
+            // first unfinished topic; if every topic here is done, point to Back (to choose another module)
+            return cards.find(function(c) { return c.textContent.indexOf('⭐') === -1; }) || document.getElementById('backBtn');
         }
-        if (page.id === 'contents') return all.find(function(c) { return c.classList.contains('menu-card'); });
+        if (page.id === 'contents') {
+            var mods = all.filter(function(c) { return c.classList.contains('menu-card'); });
+            var unfinished = mods.find(function(c) {
+                var md = subModulesData[c.getAttribute('data-module')];
+                return md && md.items.some(function(it) {
+                    return (!window.msiTopicMode || msiTopicMode(it.id) !== 'hide') && !(window.msiTopicDone && msiTopicDone(it.id));
+                });
+            });
+            return unfinished || mods[0];
+        }
         var listen = all.find(function(el) { return el.getAttribute('aria-label') === 'Listen' || /🔊/.test(el.textContent); });
         return listen || all.find(function(el) { return !isBack(el); });
     }
@@ -11263,7 +11328,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
             var below = y2 + 56 < innerHeight - 100;
             tip.style.top = (below ? y2 + 12 : Math.max(8, y1 - 56)) + 'px';
             tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, (x1 + x2) / 2 - tip.offsetWidth / 2)) + 'px';
-            speak(T().tap);
+            speak(T().tap); spokenAt = Date.now(); repeats = 0;
         }, 350);
     }
     function clear() {
@@ -11278,6 +11343,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         var talking = ('speechSynthesis' in window && speechSynthesis.speaking) || [].some.call(document.querySelectorAll('audio'), function(a) { return !a.paused; });
         if (talking || blocked()) { if (!active) last = Date.now(); return; }
         if (!active && Date.now() - last >= idleMs()) show();
+        else if (active && spokenAt && repeats < 3 && Date.now() - spokenAt >= idleMs()) { speak(T().tap); spokenAt = Date.now(); repeats++; }
     }, 1000);
     window.msiIdleShowNow = show; // for testing
 
@@ -11449,6 +11515,262 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
 })();
 
 document.getElementById('langBtn').parentNode.id = 'langBox';
+// ===== Parent flow, undo toasts, autofocus, congratulations, relationship practice help =====
+(function() {
+    var TX = {
+        en: { undo: 'Undo', undone: 'Change undone', show: 'Show', guided: 'With parent', hide: 'Hide',
+              childSet: 'Child set to {v}', boy: 'Boy', girl: 'Girl', voiceSet: 'Reading voice: {v}', female: 'Female', male: 'Male',
+              hideOn: 'Other gender’s puberty topic hidden', hideOff: 'Other gender’s puberty topic shown (With parent)',
+              focusOn: 'Focus Mode on', focusOff: 'Focus Mode off', hintsOn: 'Gentle hints on', hintsOff: 'Gentle hints off', delay: 'Hints after {n} seconds',
+              ckTitle: 'Before your child starts', ckDesc: 'Recommended steps. Tap each one, then start learning.',
+              ckTopics: 'Choose which topics to show', ckVoice: 'Check the voice (or record your own)', ckLearn: 'Check Focus Mode and gentle hints below',
+              ckStart: '▶ Start learning', ckNotDone: 'A parent needs to finish setup first.', allSet: 'All set! You can hand the device to your child.',
+              cgTitle: 'Great job!', cgText: 'You finished “{t}”!', cgBack: 'Back to topics →', cgStay: 'Stay here',
+              hint: '💡 Hint', itIs: 'It is {n}. {c}',
+              clues: ['🏠 Lives with you, or is your family', '🤝 You choose to play together', '🏫 You see them at school or work', '🩺 Helps you as their job', '❓ You do not know them'] },
+        my: { undo: 'Buat asal', undone: 'Perubahan dibatalkan', show: 'Tunjuk', guided: 'Bersama ibu bapa', hide: 'Sembunyi',
+              childSet: 'Anak ditetapkan: {v}', boy: 'Lelaki', girl: 'Perempuan', voiceSet: 'Suara bacaan: {v}', female: 'Wanita', male: 'Lelaki',
+              hideOn: 'Topik akil baligh jantina lain disembunyikan', hideOff: 'Topik akil baligh jantina lain ditunjukkan (Bersama ibu bapa)',
+              focusOn: 'Mod Fokus dihidupkan', focusOff: 'Mod Fokus dimatikan', hintsOn: 'Petunjuk lembut dihidupkan', hintsOff: 'Petunjuk lembut dimatikan', delay: 'Petunjuk selepas {n} saat',
+              ckTitle: 'Sebelum anak anda bermula', ckDesc: 'Langkah yang disyorkan. Tekan setiap satu, kemudian mula belajar.',
+              ckTopics: 'Pilih topik yang hendak ditunjukkan', ckVoice: 'Semak suara (atau rakam suara anda)', ckLearn: 'Semak Mod Fokus dan petunjuk lembut di bawah',
+              ckStart: '▶ Mula belajar', ckNotDone: 'Ibu bapa perlu menyelesaikan tetapan dahulu.', allSet: 'Semua sedia! Anda boleh serahkan peranti kepada anak.',
+              cgTitle: 'Syabas!', cgText: 'Anda telah selesai “{t}”!', cgBack: 'Kembali ke topik →', cgStay: 'Kekal di sini',
+              hint: '💡 Petunjuk', itIs: 'Jawapannya {n}. {c}',
+              clues: ['🏠 Tinggal bersama anda, atau keluarga anda', '🤝 Anda memilih untuk bermain bersama', '🏫 Anda berjumpa di sekolah atau tempat kerja', '🩺 Membantu anda sebagai kerjanya', '❓ Anda tidak mengenali mereka'] },
+        zh: { undo: '撤销', undone: '已撤销更改', show: '显示', guided: '家长陪同', hide: '隐藏',
+              childSet: '孩子设为：{v}', boy: '男孩', girl: '女孩', voiceSet: '朗读声音：{v}', female: '女声', male: '男声',
+              hideOn: '已隐藏另一性别的青春期内容', hideOff: '已显示另一性别的青春期内容（家长陪同）',
+              focusOn: '专注模式已开启', focusOff: '专注模式已关闭', hintsOn: '温和提示已开启', hintsOff: '温和提示已关闭', delay: '{n} 秒后提示',
+              ckTitle: '孩子开始之前', ckDesc: '建议步骤。逐项点击，然后开始学习。',
+              ckTopics: '选择要显示的主题', ckVoice: '检查声音（或录制您自己的声音）', ckLearn: '检查下方的专注模式和温和提示',
+              ckStart: '▶ 开始学习', ckNotDone: '需要家长先完成设置。', allSet: '设置完成！可以把设备交给孩子了。',
+              cgTitle: '太棒了！', cgText: '你完成了“{t}”！', cgBack: '返回主题 →', cgStay: '留在这里',
+              hint: '💡 提示', itIs: '答案是{n}。{c}',
+              clues: ['🏠 和你住在一起，或是你的家人', '🤝 你们会一起玩', '🏫 在学校或工作中见到', '🩺 他们的工作是帮助你', '❓ 你不认识他们'] }
+    };
+    function X() { return TX[currentLang] || TX.en; }
+    function fmt(s, o) { return s.replace(/\{(\w+)\}/g, function(m, k) { return o[k]; }); }
+    function prof() { return window.msiProfile ? msiProfile() : null; }
+    function saveProf(p) { try { localStorage.setItem('msiProfile', JSON.stringify(p)); } catch (e) {} }
+    function subTitle(id) {
+        var t = translations[currentLang];
+        for (var m in subModulesData) { var it = subModulesData[m].items.find(function(i) { return i.id === id; }); if (it) return t[it.titleKey] || it.title; }
+        return id;
+    }
+
+    // ---------- Toast with Undo and countdown ----------
+    var toastEl = null, toastTimer = null;
+    window.msiToast = function(msg, undo, secs) {
+        secs = secs || 8;
+        if (toastEl) { toastEl.remove(); clearInterval(toastTimer); }
+        var el = document.createElement('div');
+        el.className = 'msi-toast'; el.setAttribute('role', 'status');
+        var txt = document.createElement('span'); txt.className = 'mt-msg'; txt.textContent = msg; el.appendChild(txt);
+        var left = secs;
+        if (undo) {
+            var b = document.createElement('button'); b.className = 'mt-undo';
+            var paint = function() { b.textContent = '↶ ' + X().undo + ' (' + left + ')'; };
+            paint();
+            b.onclick = function() { clearInterval(toastTimer); el.remove(); toastEl = null; undo(); msiToast(X().undone, null, 3); };
+            el.appendChild(b);
+        }
+        var bar = document.createElement('div'); bar.className = 'mt-bar'; bar.style.animationDuration = secs + 's'; el.appendChild(bar);
+        document.body.appendChild(el); toastEl = el;
+        toastTimer = setInterval(function() {
+            left--;
+            if (undo && el.querySelector('.mt-undo')) el.querySelector('.mt-undo').textContent = '↶ ' + X().undo + ' (' + left + ')';
+            if (left <= 0) { clearInterval(toastTimer); el.remove(); if (toastEl === el) toastEl = null; }
+        }, 1000);
+    };
+
+    // Topic changes from the Topics page
+    var quiet = false;
+    var origSetTopic = window.msiSetTopic;
+    window.msiSetTopic = function(id, mode) {
+        var prev = msiTopicMode(id);
+        var fromUser = !quiet && window.event && window.event.type === 'click' && window.event.target && window.event.target.closest && window.event.target.closest('#parentTopicsBody');
+        var r = origSetTopic.apply(this, arguments);
+        if (fromUser && prev !== mode) msiToast(subTitle(id) + ': ' + X()[mode], function() { quiet = true; origSetTopic(id, prev); quiet = false; });
+        return r;
+    };
+    // Child profile and voice gender
+    var origEdit = window.msiEditProfile;
+    window.msiEditProfile = function(field, val) {
+        var p = prof() || {}, prev = p[field], t42 = msiTopicMode('4-2'), t43 = msiTopicMode('4-3'), vg = msiVoiceCfg().gender;
+        var r = origEdit.apply(this, arguments);
+        if (quiet || prev === val) return r;
+        var x = X(), msg = field === 'child' ? fmt(x.childSet, { v: x[val] }) : field === 'voice' ? fmt(x.voiceSet, { v: x[val] }) : (val ? x.hideOn : x.hideOff);
+        msiToast(msg, function() {
+            quiet = true;
+            origEdit(field, field === 'voice' ? (vg || prev) : prev);
+            origSetTopic('4-2', t42); origSetTopic('4-3', t43);
+            quiet = false;
+            if (currentPage === 'parentTopics' || currentPage === 'parentVoice') showPage(currentPage);
+        });
+        return r;
+    };
+    // Portal switches
+    function watchToggle(id, onMsg, offMsg) {
+        var box = document.getElementById(id);
+        box.addEventListener('change', function() {
+            if (quiet) return;
+            var on = box.checked;
+            msiToast(on ? X()[onMsg] : X()[offMsg], function() { quiet = true; box.checked = !on; box.dispatchEvent(new Event('change')); quiet = false; });
+        });
+    }
+    watchToggle('focusToggle', 'focusOn', 'focusOff');
+    watchToggle('idleToggle', 'hintsOn', 'hintsOff');
+    var delaySel = document.getElementById('idleDelay'), delayPrev = delaySel.value;
+    delaySel.addEventListener('change', function() {
+        if (quiet) { delayPrev = delaySel.value; return; }
+        var before = delayPrev; delayPrev = delaySel.value;
+        msiToast(fmt(X().delay, { n: delaySel.value }), function() { quiet = true; delaySel.value = before; delaySel.dispatchEvent(new Event('change')); quiet = false; });
+    });
+
+    // ---------- Parent checklist before the child starts ----------
+    var ck = document.createElement('div'); ck.id = 'parentChecklist';
+    var cards = document.querySelector('#parentPortal .portal-card').parentNode;
+    cards.parentNode.insertBefore(ck, cards);
+    function renderChecklist() {
+        var p = prof();
+        if (!p || p.setupDone) { ck.innerHTML = ''; return; }
+        var x = X(), c = p.check || {};
+        var item = function(k, label, icon) { return '<button class="ck-item' + (c[k] ? ' done' : '') + '" data-ck="' + k + '"><span class="ck-box">' + (c[k] ? '✓' : '') + '</span><span>' + icon + ' ' + label + '</span><span class="ck-go">›</span></button>'; };
+        ck.innerHTML = '<div class="ck-card"><h2>🧭 ' + x.ckTitle + '</h2><p>' + x.ckDesc + '</p>' +
+            item('topics', x.ckTopics, '📚') + item('voice', x.ckVoice, '🔊') + item('learn', x.ckLearn, '🎯') +
+            '<button class="ck-start" id="ckStart">' + x.ckStart + '</button></div>';
+        ck.querySelectorAll('.ck-item').forEach(function(b) {
+            b.onclick = function() {
+                var k = b.getAttribute('data-ck');
+                mark(k);
+                if (k === 'topics') showPage('parentTopics');
+                else if (k === 'voice') showPage('parentVoice');
+                else { renderChecklist(); document.getElementById('focusToggle').closest('label').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+            };
+        });
+        document.getElementById('ckStart').onclick = function() {
+            var p2 = prof(); p2.setupDone = true; saveProf(p2);
+            showPage('welcome');
+            msiToast(X().allSet, null, 5);
+        };
+    }
+    function mark(k) { var p = prof(); if (!p) return; p.check = p.check || {}; p.check[k] = 1; saveProf(p); }
+    // The child's Start waits until a parent has finished setup
+    document.getElementById('startBtn').addEventListener('click', function(e) {
+        var p = prof();
+        if (p && !p.setupDone) {
+            e.stopImmediatePropagation(); e.preventDefault();
+            msiToast(X().ckNotDone, null, 4);
+            document.getElementById('parentBtn').click();
+        }
+    }, true);
+
+    // ---------- Autofocus the field that needs filling ----------
+    function focusEmpty(root) {
+        var f = [].find.call(root.querySelectorAll('input[type="password"], input[type="text"], input:not([type])'), function(i) { return i.offsetParent !== null && !i.value; });
+        if (f && (document.activeElement === document.body || !document.activeElement || !root.contains(document.activeElement) || document.activeElement.tagName !== 'INPUT')) f.focus();
+    }
+    new MutationObserver(function(muts) {
+        muts.forEach(function(m) {
+            var el = m.target;
+            if (el.classList && el.classList.contains('modal-overlay') && el.classList.contains('active')) setTimeout(function() { focusEmpty(el); }, 60);
+            else if (el.parentNode === document.body && /Modal$/.test(el.id || '') && el.style.display && el.style.display !== 'none') setTimeout(function() { focusEmpty(el); }, 60);
+        });
+    }).observe(document.body, { attributes: true, attributeFilter: ['class', 'style'], subtree: true });
+    new MutationObserver(function() { setTimeout(function() { var w = document.getElementById('setupWizard'); if (w.style.display !== 'none') focusEmpty(w); }, 30); })
+        .observe(document.getElementById('setupWizard'), { childList: true });
+
+    // ---------- Congratulations when a topic is finished ----------
+    var bypass = false;
+    var cg = document.createElement('div'); cg.id = 'congratsModal'; cg.className = 'modal-overlay'; document.body.appendChild(cg);
+    function showCongrats(subId, btn) {
+        var x = X(), title = subTitle(subId);
+        cg.innerHTML = '<div class="modal cg"><div class="cg-burst">🎉⭐🎉</div><h2>' + x.cgTitle + '</h2><p></p>' +
+            '<button id="cgBack">' + x.cgBack + '</button><button id="cgStay" class="cg-stay">' + x.cgStay + '</button></div>';
+        cg.querySelector('p').textContent = fmt(x.cgText, { t: title });
+        cg.classList.add('active');
+        speak(x.cgTitle + ' ' + fmt(x.cgText, { t: title }));
+        document.getElementById('cgBack').onclick = function() { cg.classList.remove('active'); bypass = true; btn.click(); bypass = false; };
+        document.getElementById('cgStay').onclick = function() { cg.classList.remove('active'); };
+    }
+    document.addEventListener('click', function(e) {
+        if (bypass || !window.msiSubPages || !e.target.closest) return;
+        var btn = e.target.closest('button');
+        if (!btn || btn.closest('.fm-bar') || btn.closest('.modal-overlay')) return;
+        var page = btn.closest('body > div[id]');
+        if (!page || btn === page.firstElementChild) return;
+        var sub = null;
+        Object.keys(msiSubPages).forEach(function(s) { var a = msiSubPages[s]; if (a[a.length - 1] === page.id) sub = s; });
+        if (!sub) return;
+        if (!/module|modul|模块|complete|finish|done|selesai|完成|lengkap|backToHome/i.test((btn.id || '') + ' ' + (btn.getAttribute('onclick') || '') + ' ' + btn.textContent)) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        showCongrats(sub, btn);
+    }, true);
+
+    // ---------- Relationship practice: picture clues, fewer choices first, hint ----------
+    var hintBtn = document.createElement('button'); hintBtn.id = 'relHint'; hintBtn.type = 'button';
+    var oc = document.getElementById('optionsContainer');
+    oc.parentNode.insertBefore(hintBtn, oc.nextSibling);
+    function decorate() {
+        var t = translations[currentLang], x = X();
+        hintBtn.textContent = x.hint;
+        for (var i = 1; i <= 5; i++) {
+            var b = document.getElementById('option' + i);
+            if (!b) continue;
+            b.innerHTML = '<b></b><small></small>';
+            b.querySelector('b').textContent = t['relationshipTitle' + i] || '';
+            b.querySelector('small').textContent = x.clues[i - 1];
+            b.classList.remove('rel-glow');
+        }
+    }
+    var origLoad = window.loadQuestion;
+    window.loadQuestion = function() {
+        var r = origLoad.apply(this, arguments);
+        decorate();
+        var q = shuffledQuestions[currentQuestionIndex];
+        if (!q) return r;
+        var n = currentQuestionIndex < 3 ? 2 : currentQuestionIndex < 6 ? 3 : 5; // start easy, build up to all 5
+        var wrong = [1, 2, 3, 4, 5].filter(function(k) { return k !== q.answer; }).sort(function() { return Math.random() - 0.5; }).slice(0, n - 1);
+        for (var i = 1; i <= 5; i++) {
+            var b = document.getElementById('option' + i);
+            if (b) b.style.display = (i === q.answer || wrong.indexOf(i) !== -1) ? '' : 'none';
+        }
+        return r;
+    };
+    function showAnswer() {
+        var q = shuffledQuestions[currentQuestionIndex]; if (!q) return;
+        var b = document.getElementById('option' + q.answer), t = translations[currentLang];
+        b.classList.add('rel-glow');
+        speak(fmt(X().itIs, { n: t['relationshipTitle' + q.answer] || '', c: X().clues[q.answer - 1].replace(/^\S+\s/, '') }));
+    }
+    hintBtn.onclick = showAnswer;
+    var origCheck = window.checkAnswer;
+    window.checkAnswer = function(n) {
+        var q = shuffledQuestions[currentQuestionIndex];
+        var r = origCheck.apply(this, arguments);
+        if (q && n !== q.answer) setTimeout(showAnswer, 1100); // after a wrong tap, show and explain the right one
+        return r;
+    };
+
+    var origShow = window.showPage;
+    window.showPage = function(pageId) {
+        var r = origShow.apply(this, arguments);
+        if (pageId === 'parentPortal') { renderChecklist(); }
+        if (pageId === 'parentTopics') mark('topics');
+        if (pageId === 'parentVoice') mark('voice');
+        if (pageId === 'relationshipPractice') decorate();
+        return r;
+    };
+    var origLang = window.updateLanguage;
+    window.updateLanguage = function() {
+        var r = origLang.apply(this, arguments);
+        if (currentPage === 'parentPortal') renderChecklist();
+        decorate();
+        return r;
+    };
+})();
+
 // Initialize (in the language the parent chose, if any)
 updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en');
 </script>
