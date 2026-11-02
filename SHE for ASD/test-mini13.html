@@ -11336,8 +11336,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
                 if (q) return q; // press and listen to the question first
             }
         }
-        var next = all.find(function(el) { return !isBack(el) && /next|start|continue|complete|下一|开始|继续|完成|seterusnya|mula|lengkap/i.test((el.id || '') + ' ' + el.textContent); });
-        if (next) return next;
+        // Topic lists and Contents first: their "Done" labels must not be mistaken for a Next/Complete button
         if (page.id === 'subModulePage') {
             var cards = all.filter(function(c) { return c.classList.contains('submenu-card'); });
             // first unfinished topic; if every topic here is done, point to Back (to choose another module)
@@ -11353,6 +11352,8 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
             });
             return unfinished || mods[0];
         }
+        var next = all.find(function(el) { return !isBack(el) && !el.classList.contains('menu-card') && !el.classList.contains('submenu-card') && /next|start|continue|complete|下一|开始|继续|完成|seterusnya|mula|lengkap/i.test((el.id || '') + ' ' + el.textContent); });
+        if (next) return next;
         var listen = all.find(function(el) { return el.getAttribute('aria-label') === 'Listen' || /🔊/.test(el.textContent); });
         return listen || all.find(function(el) { return !isBack(el); });
     }
@@ -11716,7 +11717,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
     var ver = document.createElement('p');
     ver.id = 'appVersion';
     ver.style.cssText = 'text-align:center;font-size:12px;color:#90A4AE;margin:24px 0 0;';
-    ver.textContent = 'My Safety Island · v2.5 (2 Nov 2026)';
+    ver.textContent = 'My Safety Island · v2.6 (2 Nov 2026)';
     document.getElementById('parentPortal').appendChild(ver);
     function renderChecklist() {
         var p = prof();
