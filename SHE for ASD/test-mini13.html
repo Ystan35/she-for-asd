@@ -231,6 +231,14 @@
         #practiceMode > div[style*="max-width: 450px"] { max-width: min(450px, 38vh) !important; }
         body > div[id] > h1, body > div[id] > div > h1 { margin-top: 0 !important; margin-bottom: 8px !important; }
     }
+    /* Desktop: bigger picture-quiz pictures and boxes */
+    @media (min-width: 900px) and (min-height: 640px) {
+        .draggable-img, .tooth-draggable-img, .shower-draggable-img { width: 96px !important; height: 96px !important; }
+        .drop-zone, .tooth-drop-zone, .shower-drop-zone { max-width: 120px; }
+        div:has(> [data-slot]) { max-width: 960px !important; gap: 12px !important; grid-template-columns: repeat(auto-fit, minmax(100px, 120px)) !important; justify-content: center; }
+        #draggableContainer, #toothDraggableContainer, #showerDraggableContainer { gap: 12px !important; max-width: 900px !important; }
+        #toothQuizFeedback, #showerQuizFeedback, #handWashingQuizFeedback { min-height: 0 !important; margin-bottom: 0 !important; }
+    }
     /* Short phones (e.g. iPhone SE): tighter pictures and spacing */
     @media (max-width: 560px) and (max-height: 760px) {
         body > div[id]:not([id^="parent"]):not(#progressReportPage):not(#bodyPartsPage) img { max-height: 22vh; }
@@ -247,6 +255,11 @@
     .msi-toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 100px; z-index: 3000; background: #263238; color: white; border-radius: 14px; padding: 12px 14px 16px; display: flex; align-items: center; gap: 12px; max-width: min(92vw, 520px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); font-size: 14px; overflow: hidden; box-sizing: border-box; }
     .mt-msg { flex: 1; line-height: 1.4; }
     .mt-undo { background: #FFC107; color: #3E2723; border: none; border-radius: 10px; min-height: 40px; padding: 0 14px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    /* Back stays reachable while scrolling */
+    .pr-back, body > div[id] > button:first-child { position: sticky !important; top: 14px; z-index: 60; }
+    .pr-done { display: block; margin: 18px auto 0; min-height: 50px; padding: 0 36px; border: none; border-radius: 26px; background: linear-gradient(145deg, #66BB6A, #43A047); color: white; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(67,160,71,0.35); }
+    .mt-close { background: none; border: none; color: #B0BEC5; font-size: 18px; min-width: 36px; min-height: 36px; cursor: pointer; border-radius: 8px; }
+    .mt-close:hover { color: white; background: rgba(255,255,255,0.1); }
     .mt-bar { position: absolute; left: 0; bottom: 0; height: 4px; background: #FFC107; width: 100%; transform-origin: left; animation: mtShrink linear forwards; }
     @keyframes mtShrink { from { transform: scaleX(1); } to { transform: scaleX(0); } }
     /* Parent checklist */
@@ -11590,6 +11603,10 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
             b.onclick = function() { clearInterval(toastTimer); el.remove(); toastEl = null; undo(); msiToast(X().undone, null, 3); };
             el.appendChild(b);
         }
+        var x = document.createElement('button'); x.className = 'mt-close'; x.textContent = '✕';
+        x.title = x.ariaLabel = { en: 'Dismiss', my: 'Tutup', zh: '关闭' }[currentLang] || 'Dismiss';
+        x.onclick = function() { clearInterval(toastTimer); el.remove(); if (toastEl === el) toastEl = null; };
+        el.appendChild(x);
         var bar = document.createElement('div'); bar.className = 'mt-bar'; bar.style.animationDuration = secs + 's'; el.appendChild(bar);
         document.body.appendChild(el); toastEl = el;
         toastTimer = setInterval(function() {
@@ -11643,6 +11660,19 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
         msiToast(fmt(X().delay, { n: delaySel.value }), function() { quiet = true; delaySel.value = before; delaySel.dispatchEvent(new Event('change')); quiet = false; });
     });
 
+    // ---------- Done button at the bottom of long parent pages ----------
+    ['parentTopicsBody', 'parentVoiceBody', 'progressReportBody'].forEach(function(id) {
+        var body = document.getElementById(id);
+        function add() {
+            if (body.querySelector('.pr-done')) return;
+            var d = document.createElement('button'); d.className = 'pr-done';
+            d.textContent = '✓ ' + ({ en: 'Done', my: 'Selesai', zh: '完成' }[currentLang] || 'Done');
+            d.onclick = function() { showPage('parentPortal'); window.scrollTo(0, 0); };
+            body.appendChild(d);
+        }
+        new MutationObserver(add).observe(body, { childList: true });
+    });
+
     // ---------- Parent checklist before the child starts ----------
     var ck = document.createElement('div'); ck.id = 'parentChecklist';
     var cards = document.querySelector('#parentPortal .portal-card').parentNode;
@@ -11651,7 +11681,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
     var ver = document.createElement('p');
     ver.id = 'appVersion';
     ver.style.cssText = 'text-align:center;font-size:12px;color:#90A4AE;margin:24px 0 0;';
-    ver.textContent = 'My Safety Island · v1.7 (2 Nov 2026)';
+    ver.textContent = 'My Safety Island · v1.9 (2 Nov 2026)';
     document.getElementById('parentPortal').appendChild(ver);
     function renderChecklist() {
         var p = prof();
@@ -11954,8 +11984,33 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
     document.addEventListener('dragstart', function(e) { dragged = e.target.closest && e.target.closest('[data-correct]'); }, true);
     document.addEventListener('drop', function(e) {
         var z = e.target.closest && e.target.closest('[data-slot]');
-        if (z && dragged) msiChime(dragged.getAttribute('data-correct') === z.getAttribute('data-slot') ? 'right' : 'wrong');
+        if (!z || !dragged) return;
+        var ok = dragged.getAttribute('data-correct') === z.getAttribute('data-slot');
+        msiChime(ok ? 'right' : 'wrong');
+        if (ok) narrateStep(z, +dragged.getAttribute('data-correct'));
     }, true);
+    // Read the step aloud when a picture lands in the right box; read the whole routine at the end
+    var STEP_FN = { handWashingQuizPage: ['speakHandWashing', 'draggableContainer'], toothBrushingQuizPage: ['speakToothBrushing', 'toothDraggableContainer'], showeringQuizPage: ['speakShowerSteps', 'showerDraggableContainer'] };
+    var STEP_WORD = { en: 'Step {n}: ', my: 'Langkah {n}: ', zh: '第{n}步：' }, ALL_DONE = { en: 'Well done! The steps are: ', my: 'Syabas! Langkah-langkahnya ialah: ', zh: '做得好！步骤是：' };
+    function stepText(fn, i) {
+        var said = null, orig = window.speak;
+        window.speak = function(t) { said = t; };
+        try { window[fn](i); } catch (e) {} finally { window.speak = orig; }
+        return said || '';
+    }
+    function label(i) { return (STEP_WORD[currentLang] || STEP_WORD.en).replace('{n}', i + 1); }
+    function narrateStep(zone, i) {
+        var page = zone.closest('body > div[id]'), cfg = page && STEP_FN[page.id];
+        if (!cfg) return;
+        setTimeout(function() {
+            var line = label(i) + stepText(cfg[0], i);
+            var left = document.getElementById(cfg[1]).querySelectorAll('img[data-correct]').length;
+            if (left > 0) { speak(line); return; }
+            var n = page.querySelectorAll('[data-slot]').length, all = [];
+            for (var k = 0; k < n; k++) all.push(label(k) + stepText(cfg[0], k));
+            speak(line, function() { setTimeout(function() { speak((ALL_DONE[currentLang] || ALL_DONE.en) + all.join('. ')); }, 400); });
+        }, SPEAK_DELAY);
+    }
     // Fanfare when the congratulations pop-up opens
     new MutationObserver(function() { var m = document.getElementById('congratsModal'); if (m && m.classList.contains('active')) msiChime('done'); })
         .observe(document.getElementById('congratsModal'), { attributes: true, attributeFilter: ['class'] });
