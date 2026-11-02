@@ -10957,7 +10957,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
             (needPass ? '<label class="sw-lbl">🔒 ' + x.pass + '<input type="password" id="swPass" autocomplete="new-password"></label>' +
                         '<label class="sw-lbl">' + x.confirm + '<input type="password" id="swPass2" autocomplete="new-password"></label>' : '') +
             '<div class="sw-lbl">' + x.child + '</div><div class="sw-row">' + seg('child', 'boy', x.boy, '👦') + seg('child', 'girl', x.girl, '👧') + '</div>' +
-            '<div class="sw-lbl">🔊 ' + x.voice + '</div><div class="sw-row">' + seg('voice', 'female', x.female, '👩') + seg('voice', 'male', x.male, '👨') + '</div>' +
+            '<div class="sw-lbl">🔊 ' + x.voice + '</div><div class="sw-row">' + seg('voice', 'male', x.male, '👨') + seg('voice', 'female', x.female, '👩') + '</div>' +
             '<label class="sw-check"><input type="checkbox" id="swHide"' + (draft.hideOpp ? ' checked' : '') + '><span><b>' + x.hideOpp + '</b><br><small>' + x.hideOppNote + '</small></span></label>' +
             '<p class="error-msg" id="swErr"></p><button class="sw-start" id="swStart">' + x.start + ' →</button></div>';
         if (needPass) { document.getElementById('swPass').value = p1; document.getElementById('swPass2').value = p2; }
@@ -10966,6 +10966,9 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
     }
     window.msiSetupPick = function(name, val) {
         draft[name] = val;
+        // Boy -> male voice, Girl -> female voice, until the parent picks a voice themselves
+        if (name === 'child' && !draft.voicePicked) draft.voice = val === 'boy' ? 'male' : 'female';
+        if (name === 'voice') draft.voicePicked = true;
         renderWizard();
         if (name === 'voice') { msiSetVoiceGender(val); speak(translations[currentLang].welcomeTitle || 'My Safety Island'); }
     };
@@ -11014,7 +11017,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
     function renderVoiceGenderCard() {
         var x = T(), el = slot('parentVoiceBody', 'voiceGenderCard'), g = msiVoiceCfg().gender;
         var b = function(v, label, icon) { var on = g === v; return '<button class="seg-btn' + (on ? ' on show' : '') + '" onclick="msiEditProfile(\'voice\',\'' + v + '\')">' + icon + ' ' + label + '</button>'; };
-        el.innerHTML = '<div class="pr-card" style="margin-top:14px;"><h2 class="pr-h2">' + x.voice + '</h2><div class="seg">' + b('female', x.female, '👩') + b('male', x.male, '👨') + '</div></div>';
+        el.innerHTML = '<div class="pr-card" style="margin-top:14px;"><h2 class="pr-h2">' + x.voice + '</h2><div class="seg">' + b('male', x.male, '👨') + b('female', x.female, '👩') + '</div></div>';
     }
     window.msiEditProfile = function(field, val) {
         if (!profile) profile = { child: 'boy', voice: 'female', hideOpp: true };
