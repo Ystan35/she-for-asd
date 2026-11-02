@@ -2433,7 +2433,9 @@
     </label>
     <label for="idleToggle" style="max-width: 400px; margin: 12px auto 0; background: white; border-radius: 16px; padding: 18px 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); display: flex; gap: 14px; align-items: center; cursor: pointer; box-sizing: border-box;">
         <div style="font-size: 32px;">👆</div>
-        <div style="flex: 1;"><div id="idleTitle" style="font-weight: 700; color: #1565C0; font-size: 16px;">Gentle hints</div><div id="idleDesc" style="font-size: 13px; color: #555; margin-top: 4px; line-height: 1.4;"></div></div>
+        <div style="flex: 1;"><div id="idleTitle" style="font-weight: 700; color: #1565C0; font-size: 16px;">Gentle hints</div><div id="idleDesc" style="font-size: 13px; color: #555; margin-top: 4px; line-height: 1.4;"></div>
+            <div style="display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; font-weight: 600; color: #37474F;"><span id="idleWaitLbl">Wait</span>
+                <select id="idleDelay" style="padding: 6px 10px; border: 2px solid #E3F2FD; border-radius: 10px; font-size: 14px; background: white;"><option value="15">15 s</option><option value="30">30 s</option><option value="60">60 s</option></select></div></div>
         <input type="checkbox" id="idleToggle" style="width: 28px; height: 28px; accent-color: #7E57C2; cursor: pointer; flex-shrink: 0;">
     </label>
 </div>
@@ -11025,10 +11027,11 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
 
 // ===== Idle guidance: after 30 s without a tap, spotlight the next step =====
 (function() {
-    var IDLE_MS = 30000, KEY = 'msiIdleHints';
-    var TXT = { en: { tap: 'Tap here', title: 'Gentle hints', desc: 'If your child does not tap for 30 seconds, gently highlight what to do next.' },
-                my: { tap: 'Tekan di sini', title: 'Petunjuk lembut', desc: 'Jika anak anda tidak menekan selama 30 saat, serlahkan langkah seterusnya dengan lembut.' },
-                zh: { tap: '点这里', title: '温和提示', desc: '如果孩子 30 秒内没有点击，温和地高亮下一步。' } };
+    var KEY = 'msiIdleHints', DELAY_KEY = 'msiIdleDelay';
+    function idleMs() { try { return (parseInt(localStorage.getItem(DELAY_KEY), 10) || 30) * 1000; } catch (e) { return 30000; } }
+    var TXT = { en: { tap: 'Tap here', title: 'Gentle hints', desc: 'If your child does not tap for a while, gently highlight what to do next.', wait: 'Wait', sec: 's' },
+                my: { tap: 'Tekan di sini', title: 'Petunjuk lembut', desc: 'Jika anak anda tidak menekan untuk seketika, serlahkan langkah seterusnya dengan lembut.', wait: 'Tunggu', sec: 's' },
+                zh: { tap: '点这里', title: '温和提示', desc: '如果孩子一段时间没有点击，温和地高亮下一步。', wait: '等待', sec: '秒' } };
     function T() { return TXT[currentLang] || TXT.en; }
     function enabled() { try { return localStorage.getItem(KEY) !== '0'; } catch (e) { return true; } }
     var SKIP = /^(parent|progressReport|setupWizard|recBar|deepBreathingPage|groundingPage)/;
@@ -11121,7 +11124,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
     setInterval(function() {
         var talking = ('speechSynthesis' in window && speechSynthesis.speaking) || [].some.call(document.querySelectorAll('audio'), function(a) { return !a.paused; });
         if (talking || blocked()) { if (!active) last = Date.now(); return; }
-        if (!active && Date.now() - last >= IDLE_MS) show();
+        if (!active && Date.now() - last >= idleMs()) show();
     }, 1000);
     window.msiIdleShowNow = show; // for testing
 
@@ -11129,7 +11132,17 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
     var box = document.getElementById('idleToggle');
     box.checked = enabled();
     box.addEventListener('change', function() { try { localStorage.setItem(KEY, this.checked ? '1' : '0'); } catch (e) {} if (!this.checked) clear(); });
-    function labels() { document.getElementById('idleTitle').textContent = T().title; document.getElementById('idleDesc').textContent = T().desc; }
+    var sel = document.getElementById('idleDelay');
+    try { sel.value = String(idleMs() / 1000); } catch (e) {}
+    sel.addEventListener('click', function(e) { e.preventDefault(); e.stopPropagation(); }, false);
+    sel.addEventListener('change', function() { try { localStorage.setItem(DELAY_KEY, this.value); } catch (e) {} last = Date.now(); });
+    function labels() {
+        var x = T();
+        document.getElementById('idleTitle').textContent = x.title;
+        document.getElementById('idleDesc').textContent = x.desc;
+        document.getElementById('idleWaitLbl').textContent = x.wait;
+        [].forEach.call(sel.options, function(o) { o.textContent = o.value + ' ' + x.sec; });
+    }
     var origLang = window.updateLanguage;
     window.updateLanguage = function() { var r = origLang.apply(this, arguments); labels(); return r; };
     labels();
