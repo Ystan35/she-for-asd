@@ -150,6 +150,9 @@
     .idle-tip { position: fixed; z-index: 1602; pointer-events: none; background: #FFC107; color: #3E2723; font-weight: 800; font-size: 18px; padding: 10px 16px; border-radius: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.2); white-space: nowrap; }
     @keyframes idleFade { from { opacity: 0; } to { opacity: 1; } }
     @keyframes idleGlow { 0%, 100% { box-shadow: 0 0 0 4px #FFC107, 0 0 16px 4px rgba(255,193,7,0.5); } 50% { box-shadow: 0 0 0 4px #FFC107, 0 0 30px 10px rgba(255,193,7,0.85); } }
+    /* Tap-to-place quizzes */
+    .tap-picked { outline: 4px solid #FFC107 !important; outline-offset: 3px; transform: scale(1.08) !important; box-shadow: 0 6px 18px rgba(255,193,7,0.6) !important; }
+    .tap-hint { text-align: center; font-size: 15px; font-weight: 700; color: #5D4037; background: #FFF8E1; border-radius: 12px; padding: 10px 14px; margin: 12px auto; max-width: 480px; }
     </style>
 </head>
 <body>
@@ -7754,10 +7757,7 @@ function playAudio(filename) {
 }
 
 function goToNextVoiceChange() {
-    document.getElementById('voiceNextPasswordModal').style.display = 'flex';
-    document.getElementById('voiceNextPassword').value = '';
-    document.getElementById('voiceNextPassError').textContent = '';
-    updateVoiceNextPasswordModal();
+    showPage('wetDream');
 }
 
 function updateVoiceNextPasswordModal() {
@@ -9200,7 +9200,7 @@ function openSubModule(subId) {
         setTimeout(function() { speak(translations[currentLang].voiceChangesSubtitle); }, 500);
     } else if (subId === '4-3') {
         // Show Girl-Specific Changes password modal
-        showGirlPasswordModal();
+        showPage('breastDevelopment');
     } else if (subId === '5-1') {
         // Show Relationship Categorisation page
         showPage('relationshipCategorisation');
@@ -10564,7 +10564,8 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
 
     // ---------- Topic visibility ----------
     var topics = load(TOPIC_KEY, {});
-    window.msiTopicMode = function(id) { return topics[id] || 'show'; };
+    // Puberty-specific topics default to "With parent" (replaces the old fixed password)
+    window.msiTopicMode = function(id) { return topics[id] || (id === '4-2' || id === '4-3' ? 'guided' : 'show'); };
     function visibleItems(mid) { return subModulesData[mid].items.filter(function(it) { return msiTopicMode(it.id) !== 'hide'; }); }
 
     var origRender = window.renderSubModules;
@@ -10648,7 +10649,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         document.getElementById('parentTopicsBody').innerHTML = h;
     }
     window.msiSetTopic = function(id, mode) {
-        if (mode === 'show') delete topics[id]; else topics[id] = mode;
+        topics[id] = mode;
         store(TOPIC_KEY, topics);
         var y = window.scrollY; renderTopicsPage(); window.scrollTo(0, y);
     };
@@ -10895,8 +10896,8 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
     function applyProfile() {
         var opp = profile.child === 'boy' ? '4-3' : '4-2', own = profile.child === 'boy' ? '4-2' : '4-3';
         if (profile.hideOpp) msiSetTopic(opp, 'hide');
-        else if (msiTopicMode(opp) === 'hide') msiSetTopic(opp, 'show');
-        if (msiTopicMode(own) === 'hide') msiSetTopic(own, 'show');
+        else if (msiTopicMode(opp) === 'hide') msiSetTopic(opp, 'guided');
+        if (msiTopicMode(own) === 'hide') msiSetTopic(own, 'guided');
         msiSetVoiceGender(profile.voice);
     }
 
@@ -11226,6 +11227,58 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
     var origLang = window.updateLanguage;
     window.updateLanguage = function() { var r = origLang.apply(this, arguments); labels(); return r; };
     labels();
+})();
+
+// ===== Tap-to-place for the picture-ordering quizzes (drag does not work on most phones/tablets) =====
+(function() {
+    var picked = null;
+    var HINT = { en: 'Tap a picture, then tap its box.', my: 'Tekan gambar, kemudian tekan kotaknya.', zh: '先点图片，再点它的格子。' };
+    var QUIZ_PAGES = ['handWashingQuizPage', 'toothBrushingQuizPage', 'showeringQuizPage'];
+    function fire(el, type) {
+        var ev = new Event(type, { bubbles: true, cancelable: true });
+        var dt = { effectAllowed: 'move', dropEffect: 'move', setData: function() {}, getData: function() { return ''; }, setDragImage: function() {} };
+        Object.defineProperty(ev, 'dataTransfer', { value: dt });
+        el.dispatchEvent(ev);
+    }
+    function unpick() { if (picked) picked.classList.remove('tap-picked'); picked = null; }
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest) return;
+        var img = e.target.closest('img[data-correct][draggable="true"]');
+        if (img && !img.closest('[data-slot]')) {
+            var same = picked === img;
+            unpick();
+            if (!same) { picked = img; img.classList.add('tap-picked'); }
+            return;
+        }
+        var zone = e.target.closest('[data-slot]');
+        if (zone && picked) {
+            var img2 = picked;
+            unpick();
+            fire(img2, 'dragstart');
+            fire(zone, 'drop');
+            fire(img2, 'dragend');
+        }
+    });
+    function addHints() {
+        QUIZ_PAGES.forEach(function(id) {
+            var page = document.getElementById(id);
+            if (!page) return;
+            var h = page.querySelector('.tap-hint');
+            if (!h) {
+                var zone = page.querySelector('[data-slot]');
+                if (!zone) return;
+                h = document.createElement('p');
+                h.className = 'tap-hint';
+                var box = zone.parentNode;
+                box.parentNode.insertBefore(h, box);
+            }
+            h.textContent = '👆 ' + (HINT[currentLang] || HINT.en);
+        });
+    }
+    var origShow = window.showPage;
+    window.showPage = function() { unpick(); var r = origShow.apply(this, arguments); addHints(); return r; };
+    var origLang = window.updateLanguage;
+    window.updateLanguage = function() { var r = origLang.apply(this, arguments); addHints(); return r; };
 })();
 
 // Initialize
