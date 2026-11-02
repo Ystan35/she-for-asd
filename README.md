@@ -1,0 +1,115 @@
+# 🏝️ My Safety Island — SHE for ASD
+
+**Navigating Health, Growth and Relationships**
+
+My Safety Island is a web app that teaches autistic (ASD) children about body safety, emotions, puberty and relationships. It uses short, picture-led lessons with voice-over, gentle quizzes and parent controls. It works on phones, tablets and laptops in **English, Bahasa Melayu and Chinese**.
+
+The app is a single HTML page with its images and audio. It has no server, no build step and no sign-up.
+
+---
+
+## Learning modules
+
+| # | Module | Topics |
+|---|--------|--------|
+| 1 | Public vs Private Body Parts | Identifying private body parts · Public vs private situations |
+| 2 | OK vs NOT OK to Touch | Types of touch · Safe-touch traffic light · Green/Yellow/Red scenario practice · How to respond |
+| 3 | Recognising and Expressing Emotions | Naming emotions · Body and emotion awareness · Coping with strong emotions · Calming tools |
+| 4 | Puberty Changes Awareness | Common changes · Daily hygiene habits · Boy-specific changes · Girl-specific changes |
+| 5 | Relationships and Personal Boundaries | Relationship categories · Boundary rules |
+
+## Features
+
+**For the child**
+- Picture-based lessons. Every line can be read aloud with the 🔊 button.
+- Quizzes: tap-to-choose questions, emotion matching, and picture-ordering quizzes that work by **tapping** (no dragging), so they work on touchscreens.
+- ⭐ marks each finished topic.
+- **Gentle hints:** after a quiet spell (15, 30 or 60 s), the screen softly blurs and the next step is highlighted with a spoken "Tap here".
+- **Always a way back:** every page has Back, every pop-up has Cancel or closes when you tap outside it, and the phone's Back button steps back inside the app.
+
+**For parents** (Parent Portal, protected by the parent password)
+- **First-run setup:** the parent creates a password, chooses the child's gender and a female or male reading voice, and decides whether to hide the other gender's puberty topic.
+- **Topics:** set each topic to *Show*, *With parent* (needs the parent password to open) or *Hide*. The boy- and girl-specific puberty topics start as *With parent*.
+- **Learning Report:** time spent, active days, topics completed, quiz accuracy, topics that need more practice, and pictures of the questions answered wrong most often.
+- **Voice:** choose the device voice, pitch and speed for each language, or **record your own voice**. In Recording Mode, each line that would be read aloud appears with a Record button, and your recording then replaces the computer voice for that line.
+- **Focus Mode:** theory pages show one card at a time with large Back/Next buttons, read each card aloud, and turn off animations.
+- **Parent Handbook** with guidance for sensitive conversations.
+
+**Accessibility**
+- Follows the device's *reduce motion* setting.
+- Large touch targets, and speaker buttons labelled for screen readers.
+- Layout checked on phone (375 px), tablet (820 px) and laptop (1366 px) screens.
+
+## Privacy
+
+Everything stays **on the device that uses the app**. Nothing is sent to a server.
+
+| Data | Where it is stored |
+|------|--------------------|
+| Parent password, child profile, topic settings, voice settings | Browser `localStorage` |
+| Learning progress and quiz results | Browser `localStorage` (Parent Portal → Learning Report → *Reset progress* clears it) |
+| Parent voice recordings | Browser IndexedDB (Parent Portal → Voice → *Delete all recordings*) |
+
+Because of this, progress and recordings do not sync between devices, and clearing the browser's site data erases them. The parent password only keeps young children out of parent areas; it is not account security.
+
+---
+
+## Publish on Vercel
+
+1. Push this repository to GitHub (already done).
+2. On [vercel.com](https://vercel.com) choose **Add New → Project** and import `ystan35/she-for-asd`.
+3. In the project settings:
+   - **Root Directory:** `SHE for ASD` (recommended, so the app opens at `https://<your-app>.vercel.app/`)
+   - **Framework Preset:** Other
+   - **Build Command / Output Directory:** leave empty
+4. Under **Git → Production Branch**, choose the branch to publish (for example `main`, or `main-gok7x0` to try it first).
+5. Click **Deploy**.
+
+Two `vercel.json` files handle routing:
+- `SHE for ASD/vercel.json` serves the app at `/` when the Root Directory is `SHE for ASD`.
+- `vercel.json` at the repo root redirects `/` to `/SHE%20for%20ASD/test-mini13.html` if the Root Directory is left empty.
+
+> Recording a parent's voice needs the microphone, which browsers only allow on `https://` sites. Vercel serves `https://` by default.
+
+### After deploying, check on a real device
+- The first launch shows the parent setup screen.
+- Lessons read aloud. Voices differ between devices; iPhone/iPad and Android each have their own.
+- The phone's Back button steps back inside the app.
+- Parent Portal → Voice → Recording Mode can record and play back, especially on iPhone Safari.
+
+## Run locally
+
+Open `SHE for ASD/test-mini13.html` in a browser. Most features work straight from the file.
+
+To test it exactly as Vercel serves it, including the microphone, run a local web server:
+
+```bash
+cd "SHE for ASD"
+python3 -m http.server 8000
+# open http://localhost:8000/test-mini13.html
+```
+
+To see the first-run setup again, clear the site data in the browser (Settings → Privacy → Site data), or run `localStorage.clear()` in the browser console.
+
+## Project structure
+
+```
+.
+├── README.md
+├── vercel.json                 # redirect when deploying from the repo root
+└── SHE for ASD/
+    ├── test-mini13.html        # the whole app (HTML, CSS, JavaScript, all three languages)
+    ├── vercel.json             # serves the app at "/" when Root Directory = "SHE for ASD"
+    ├── *.jpg                   # lesson pictures, named by section (e.g. "2.2 highfive.jpg" = module 2.2)
+    └── Before.m4a, After.m4a   # voice-change audio examples
+```
+
+**Editing content**
+- Text in all three languages lives in the `translations` object (`en`, `my`, `zh`) inside `test-mini13.html`. Keep the same keys in every language.
+- Images are referenced by file name. If you rename an image, update its references in the HTML.
+- If you change a sentence that a parent has already recorded, that line needs recording again (recordings match the exact wording).
+- Keep images at most about 1200 px wide, as JPEG, so the app stays quick to load on mobile data.
+
+## Browser support
+
+Current Chrome, Edge, Safari (iOS/iPadOS 15+) and Firefox. Voice-over uses the browser's built-in speech (Web Speech API), so the available voices depend on the device. If a device has no male or female voice for a language, the app raises or lowers the pitch instead.
