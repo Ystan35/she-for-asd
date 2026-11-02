@@ -313,6 +313,9 @@
     .vc-btn .vc-play { margin-top: 6px; background: rgba(255,255,255,0.25); border-radius: 14px; padding: 4px 12px; font-weight: 700; font-size: 14px; }
     .vc-btn.on { border-color: #FFC107; }
     .vc-btn.on .vc-play { background: #FFC107; color: #3E2723; }
+    .menu-card.mod-done { filter: saturate(0.45) brightness(1.06); opacity: 0.78; }
+    .menu-card.mod-done:hover { opacity: 0.95; }
+    .mod-tag { display: inline-block; margin-top: 6px; background: rgba(255,255,255,0.9); color: #2E7D32; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 12px; }
     </style>
 </head>
 <body>
@@ -11704,7 +11707,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
     var ver = document.createElement('p');
     ver.id = 'appVersion';
     ver.style.cssText = 'text-align:center;font-size:12px;color:#90A4AE;margin:24px 0 0;';
-    ver.textContent = 'My Safety Island · v2.2 (2 Nov 2026)';
+    ver.textContent = 'My Safety Island · v2.3 (2 Nov 2026)';
     document.getElementById('parentPortal').appendChild(ver);
     function renderChecklist() {
         var p = prof();
@@ -12087,6 +12090,28 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
     window.showPage = function() { if (playing) { audio.pause(); playing = null; } var r = origShow.apply(this, arguments); paint(); return r; };
     var origLang = window.updateLanguage;
     window.updateLanguage = function() { var r = origLang.apply(this, arguments); paint(); return r; };
+})();
+
+// ===== Finished modules on Contents: softer colour + "Done · revise" label =====
+(function() {
+    var LBL = { en: '✓ Done · Tap to revise', my: '✓ Selesai · Tekan untuk ulang kaji', zh: '✓ 已完成 · 点击复习' };
+    function moduleDone(mid) {
+        var items = subModulesData[mid].items.filter(function(it) { return !window.msiTopicMode || msiTopicMode(it.id) !== 'hide'; });
+        return items.length > 0 && items.every(function(it) { return window.msiTopicDone && msiTopicDone(it.id); });
+    }
+    function mark() {
+        document.querySelectorAll('#contents .menu-card').forEach(function(card) {
+            var done = moduleDone(card.getAttribute('data-module'));
+            card.classList.toggle('mod-done', done);
+            var tag = card.querySelector('.mod-tag');
+            if (done && !tag) { tag = document.createElement('div'); tag.className = 'mod-tag'; card.querySelector('div:last-child').appendChild(tag); }
+            if (tag) { tag.textContent = LBL[currentLang] || LBL.en; tag.style.display = done ? '' : 'none'; }
+        });
+    }
+    var origShow = window.showPage;
+    window.showPage = function(pageId) { var r = origShow.apply(this, arguments); if (pageId === 'contents') mark(); return r; };
+    var origLang = window.updateLanguage;
+    window.updateLanguage = function() { var r = origLang.apply(this, arguments); mark(); return r; };
 })();
 
 // Initialize (in the language the parent chose, if any)
