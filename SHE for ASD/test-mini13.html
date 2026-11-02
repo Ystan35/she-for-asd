@@ -129,6 +129,21 @@
     .rb-btns button.rb-rec.on { background: #B71C1C; }
     .rb-btns button:disabled { opacity: 0.4; }
     .rb-ok { color: #69F0AE; font-size: 22px; font-weight: 800; }
+    /* First-run setup */
+    #setupWizard { position: fixed; inset: 0; z-index: 950; overflow-y: auto; padding: 70px 16px 30px; background: linear-gradient(180deg, #E3F2FD 0%, #BBDEFB 100%); box-sizing: border-box; }
+    .sw-card { max-width: 440px; margin: 0 auto; background: white; border-radius: 24px; padding: 26px 22px; box-shadow: 0 10px 40px rgba(0,0,0,0.12); }
+    .sw-h1 { color: #1565C0; font-size: 24px; text-align: center; margin: 8px 0; }
+    .sw-desc { color: #607D8B; font-size: 14px; text-align: center; line-height: 1.5; margin: 0 0 18px; }
+    .sw-lbl { display: block; font-weight: 700; color: #37474F; font-size: 15px; margin: 16px 0 8px; }
+    .sw-lbl input { display: block; width: 100%; margin-top: 8px; padding: 14px; border: 2px solid #E3F2FD; border-radius: 12px; font-size: 16px; box-sizing: border-box; }
+    .sw-row { display: flex; gap: 10px; }
+    .sw-opt { flex: 1; min-height: 72px; border: 3px solid #E3F2FD; background: #F8FBFF; border-radius: 16px; font-size: 16px; font-weight: 700; color: #455A64; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+    .sw-opt span { font-size: 28px; }
+    .sw-opt.on { border-color: #7E57C2; background: #EDE7F6; color: #4527A0; }
+    .sw-check { display: flex; gap: 12px; align-items: flex-start; margin-top: 20px; padding: 14px; background: #FFF8E1; border-radius: 14px; font-size: 14px; color: #37474F; line-height: 1.4; cursor: pointer; }
+    .sw-check input { width: 24px; height: 24px; flex-shrink: 0; accent-color: #7E57C2; margin: 0; }
+    .sw-check small { color: #78909C; }
+    .sw-start { width: 100%; min-height: 56px; margin-top: 18px; border: none; border-radius: 16px; background: linear-gradient(145deg, #FF9F43, #FFB347); color: white; font-size: 19px; font-weight: 800; cursor: pointer; }
     </style>
 </head>
 <body>
@@ -2434,6 +2449,7 @@
     </div>
 </div>
 <div id="recBar" style="display: none;"></div>
+<div id="setupWizard" style="display: none;"></div>
 
 <!-- Parent Handbook Page -->
 <div id="parentHandbookPage" style="display: none; position: absolute; top: 0; left: 0; right: 0; min-height: 100vh; padding: 20px 20px 100px 20px; background: linear-gradient(180deg, #F3E5F5 0%, #E1BEE7 100%); overflow-y: auto; z-index: 1;">
@@ -10631,12 +10647,25 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         if (p === 'ms' && !list.length) list = all.filter(function(v) { return v.lang.toLowerCase().indexOf('id') === 0; }); // Indonesian is close to Malay
         return list;
     }
+    function voiceGender(name) {
+        var n = name.toLowerCase();
+        if (/female|woman|samantha|victoria|karen|moira|tessa|fiona|zira|aria|jenny|libby|sonia|natasha|serena|allison|ava|susan|hazel|heera|xiaoxiao|xiaoyi|yaoyao|huihui|ting-ting|tingting|mei-jia|meijia|sin-ji|sinji|yasmin|damayanti|amira/.test(n)) return 'female';
+        if (/\bmale\b|daniel|alex|fred|thomas|\btom\b|david|mark|guy|ryan|george|james|oliver|rishi|aaron|arthur|yunxi|yunyang|kangkang|osman|ardi|li-?mu/.test(n)) return 'male';
+        return null;
+    }
     window.msiVoiceFor = function() {
-        var name = voiceCfg.voices[currentLang];
-        if (!name) return null;
-        return langVoices().find(function(v) { return v.name === name; }) || null;
+        var vs = langVoices(), name = voiceCfg.voices[currentLang];
+        if (name) { var v = vs.find(function(v) { return v.name === name; }); if (v) return v; }
+        if (!voiceCfg.gender) return null;
+        return vs.find(function(v) { return voiceGender(v.name) === voiceCfg.gender; }) || null;
     };
-    window.msiVoiceCfg = function() { return voiceCfg; };
+    window.msiVoiceCfg = function() {
+        var pitch = voiceCfg.pitch;
+        // No matching male/female voice on this device: shift the pitch instead
+        if (voiceCfg.gender && !msiVoiceFor()) pitch = Math.max(0.1, Math.min(2, pitch * (voiceCfg.gender === 'female' ? 1.25 : 0.75)));
+        return { rate: voiceCfg.rate, pitch: pitch, gender: voiceCfg.gender };
+    };
+    window.msiSetVoiceGender = function(g) { voiceCfg.gender = g; store(VOICE_KEY, voiceCfg); };
 
     // ---------- Recorded voice (IndexedDB) ----------
     var db = null, recURL = {}, recCount = {};
@@ -10772,7 +10801,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         document.getElementById('vPitch').oninput = function() { voiceCfg.pitch = parseFloat(this.value); store(VOICE_KEY, voiceCfg); };
         document.getElementById('vRate').oninput = function() { voiceCfg.rate = parseFloat(this.value); store(VOICE_KEY, voiceCfg); };
         document.getElementById('vTest').onclick = function() { var u = useRec; useRec = false; speak(x.testLine); useRec = u; };
-        document.getElementById('vReset').onclick = function() { voiceCfg = { pitch: 1, rate: 0.9, voices: {} }; store(VOICE_KEY, voiceCfg); renderVoicePage(); };
+        document.getElementById('vReset').onclick = function() { voiceCfg = { pitch: 1, rate: 0.9, voices: {}, gender: voiceCfg.gender }; store(VOICE_KEY, voiceCfg); renderVoicePage(); };
         document.getElementById('vRecMode').onchange = function() { recMode = this.checked; if (!recMode) document.getElementById('recBar').style.display = 'none'; };
         document.getElementById('vUseRec').onchange = function() { useRec = this.checked; store(REC_ON_KEY, useRec); };
         var da = document.getElementById('vDelAll');
@@ -10816,6 +10845,171 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         return r;
     };
     refreshLabels();
+})();
+
+// ===== First-run parent setup & child profile =====
+(function() {
+    var PROFILE_KEY = 'msiProfile';
+    var TXT = {
+        en: { title: 'Welcome! Parent setup', desc: 'Set up My Safety Island for your child. You can change all of this later in the Parent Portal.',
+              pass: 'Create a parent password', confirm: 'Confirm password', child: 'Your child is a', boy: 'Boy', girl: 'Girl',
+              voice: 'Reading voice', female: 'Female', male: 'Male', hideOpp: 'Hide puberty topics meant for the other gender',
+              hideOppNote: 'Also shows only your child\'s body in "Identifying Private Body Parts". You can change this any time.',
+              start: 'Start', errPass: 'Please enter a password.', errMatch: 'Passwords do not match!', errPick: 'Please choose your child\'s gender and a voice.',
+              profile: 'Child profile' },
+        my: { title: 'Selamat datang! Tetapan ibu bapa', desc: 'Sediakan My Safety Island untuk anak anda. Anda boleh menukar semua ini kemudian dalam Portal Ibu Bapa.',
+              pass: 'Cipta kata laluan ibu bapa', confirm: 'Sahkan kata laluan', child: 'Anak anda ialah', boy: 'Lelaki', girl: 'Perempuan',
+              voice: 'Suara bacaan', female: 'Wanita', male: 'Lelaki', hideOpp: 'Sembunyikan topik akil baligh untuk jantina lain',
+              hideOppNote: 'Juga hanya menunjukkan badan anak anda dalam "Mengenal Pasti Bahagian Badan Peribadi". Boleh ditukar bila-bila masa.',
+              start: 'Mula', errPass: 'Sila masukkan kata laluan.', errMatch: 'Kata laluan tidak sepadan!', errPick: 'Sila pilih jantina anak dan suara.',
+              profile: 'Profil anak' },
+        zh: { title: '欢迎！家长设置', desc: '为您的孩子设置 My Safety Island。之后可在家长入口中随时更改。',
+              pass: '设置家长密码', confirm: '确认密码', child: '您的孩子是', boy: '男孩', girl: '女孩',
+              voice: '朗读声音', female: '女声', male: '男声', hideOpp: '隐藏面向另一性别的青春期内容',
+              hideOppNote: '“识别隐私身体部位”中也只显示孩子自己性别的身体。可随时更改。',
+              start: '开始', errPass: '请输入密码。', errMatch: '两次密码不一致！', errPick: '请选择孩子的性别和声音。',
+              profile: '孩子资料' }
+    };
+    function T() { return TXT[currentLang] || TXT.en; }
+    var profile = null;
+    try { profile = JSON.parse(localStorage.getItem(PROFILE_KEY)); } catch (e) {}
+    window.msiProfile = function() { return profile; };
+    function saveProfile() { try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (e) {} }
+
+    function applyProfile() {
+        var opp = profile.child === 'boy' ? '4-3' : '4-2', own = profile.child === 'boy' ? '4-2' : '4-3';
+        if (profile.hideOpp) msiSetTopic(opp, 'hide');
+        else if (msiTopicMode(opp) === 'hide') msiSetTopic(opp, 'show');
+        if (msiTopicMode(own) === 'hide') msiSetTopic(own, 'show');
+        msiSetVoiceGender(profile.voice);
+    }
+
+    // Body parts: use the child's gender, optionally hide the other body
+    var origAsk = window.showGenderSelectModal;
+    window.showGenderSelectModal = function() {
+        if (profile) return selectGenderAndProceed(profile.child);
+        return origAsk.apply(this, arguments);
+    };
+    var origProceed = window.selectGenderAndProceed;
+    window.selectGenderAndProceed = function(gender) {
+        var r = origProceed.apply(this, arguments);
+        document.querySelectorAll('.gender-tab').forEach(function(tab) {
+            var g = tab.getAttribute('data-gender'), on = g === gender;
+            tab.classList.toggle('active', on);
+            tab.style.background = on ? (g === 'boy' ? '#90CAF9' : '#F48FB1') : '#ccc';
+            tab.style.display = (profile && profile.hideOpp && g !== profile.child) ? 'none' : '';
+        });
+        return r;
+    };
+
+    // ---------- Setup wizard ----------
+    var draft = { child: null, voice: null, hideOpp: true };
+    function seg(name, val, label, icon) {
+        var on = draft[name] === val;
+        return '<button type="button" class="sw-opt' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="msiSetupPick(\'' + name + '\',\'' + val + '\')"><span>' + icon + '</span>' + label + '</button>';
+    }
+    function renderWizard() {
+        var x = T(), needPass = !localStorage.getItem('parentPortalPassword');
+        var p1 = document.getElementById('swPass') ? document.getElementById('swPass').value : '';
+        var p2 = document.getElementById('swPass2') ? document.getElementById('swPass2').value : '';
+        document.getElementById('setupWizard').innerHTML =
+            '<div class="sw-card"><div style="font-size:56px;text-align:center;">🏝️</div>' +
+            '<h1 class="sw-h1">' + x.title + '</h1><p class="sw-desc">' + x.desc + '</p>' +
+            (needPass ? '<label class="sw-lbl">🔒 ' + x.pass + '<input type="password" id="swPass" autocomplete="new-password"></label>' +
+                        '<label class="sw-lbl">' + x.confirm + '<input type="password" id="swPass2" autocomplete="new-password"></label>' : '') +
+            '<div class="sw-lbl">' + x.child + '</div><div class="sw-row">' + seg('child', 'boy', x.boy, '👦') + seg('child', 'girl', x.girl, '👧') + '</div>' +
+            '<div class="sw-lbl">🔊 ' + x.voice + '</div><div class="sw-row">' + seg('voice', 'female', x.female, '👩') + seg('voice', 'male', x.male, '👨') + '</div>' +
+            '<label class="sw-check"><input type="checkbox" id="swHide"' + (draft.hideOpp ? ' checked' : '') + '><span><b>' + x.hideOpp + '</b><br><small>' + x.hideOppNote + '</small></span></label>' +
+            '<p class="error-msg" id="swErr"></p><button class="sw-start" id="swStart">' + x.start + ' →</button></div>';
+        if (needPass) { document.getElementById('swPass').value = p1; document.getElementById('swPass2').value = p2; }
+        document.getElementById('swHide').onchange = function() { draft.hideOpp = this.checked; };
+        document.getElementById('swStart').onclick = finishWizard;
+    }
+    window.msiSetupPick = function(name, val) {
+        draft[name] = val;
+        renderWizard();
+        if (name === 'voice') { msiSetVoiceGender(val); speak(translations[currentLang].welcomeTitle || 'My Safety Island'); }
+    };
+    function finishWizard() {
+        var x = T(), err = document.getElementById('swErr');
+        var fail = function(m) { err.textContent = m; err.style.display = 'block'; };
+        var p = document.getElementById('swPass');
+        if (p) {
+            if (!p.value) return fail(x.errPass);
+            if (p.value !== document.getElementById('swPass2').value) return fail(x.errMatch);
+        }
+        if (!draft.child || !draft.voice) return fail(x.errPick);
+        if (p) localStorage.setItem('parentPortalPassword', p.value);
+        profile = { child: draft.child, voice: draft.voice, hideOpp: draft.hideOpp };
+        saveProfile();
+        applyProfile();
+        currentGender = profile.child;
+        document.getElementById('setupWizard').style.display = 'none';
+        showPage('welcome');
+    }
+
+    // ---------- Profile editing in Parent Portal ----------
+    // Cards sit right under the page title and are re-added whenever the page redraws
+    function slot(bodyId, id) {
+        var body = document.getElementById(bodyId), el = document.getElementById(id);
+        if (!el) {
+            el = document.createElement('div'); el.id = id;
+            var sub = body.querySelector('.pr-sub');
+            if (sub) sub.parentNode.insertBefore(el, sub.nextSibling); else body.insertBefore(el, body.firstChild);
+        }
+        return el;
+    }
+    new MutationObserver(function() { if (!document.getElementById('profileCard') && currentPage === 'parentTopics') renderProfileCard(); })
+        .observe(document.getElementById('parentTopicsBody'), { childList: true });
+    new MutationObserver(function() { if (!document.getElementById('voiceGenderCard') && currentPage === 'parentVoice') renderVoiceGenderCard(); })
+        .observe(document.getElementById('parentVoiceBody'), { childList: true });
+    function renderProfileCard() {
+        var x = T(), el = slot('parentTopicsBody', 'profileCard');
+        if (!profile) { el.innerHTML = ''; return; }
+        var b = function(v, label, icon) { var on = profile.child === v; return '<button class="seg-btn' + (on ? ' on show' : '') + '" onclick="msiEditProfile(\'child\',\'' + v + '\')">' + icon + ' ' + label + '</button>'; };
+        el.innerHTML = '<div class="pr-card"><h2 class="pr-h2">🧒 ' + x.profile + '</h2><div class="pr-name">' + x.child + '</div>' +
+            '<div class="seg">' + b('boy', x.boy, '👦') + b('girl', x.girl, '👧') + '</div>' +
+            '<label class="v-row" style="margin-top:12px;"><span>' + x.hideOpp + '<br><small style="font-weight:400;color:#78909C;">' + x.hideOppNote + '</small></span>' +
+            '<input type="checkbox"' + (profile.hideOpp ? ' checked' : '') + ' onchange="msiEditProfile(\'hideOpp\', this.checked)"></label></div>';
+    }
+    function renderVoiceGenderCard() {
+        var x = T(), el = slot('parentVoiceBody', 'voiceGenderCard'), g = msiVoiceCfg().gender;
+        var b = function(v, label, icon) { var on = g === v; return '<button class="seg-btn' + (on ? ' on show' : '') + '" onclick="msiEditProfile(\'voice\',\'' + v + '\')">' + icon + ' ' + label + '</button>'; };
+        el.innerHTML = '<div class="pr-card" style="margin-top:14px;"><h2 class="pr-h2">' + x.voice + '</h2><div class="seg">' + b('female', x.female, '👩') + b('male', x.male, '👨') + '</div></div>';
+    }
+    window.msiEditProfile = function(field, val) {
+        if (!profile) profile = { child: 'boy', voice: 'female', hideOpp: true };
+        profile[field] = val;
+        saveProfile();
+        applyProfile();
+        if (field === 'child') currentGender = val;
+        if (field === 'voice') speak(translations[currentLang].welcomeTitle || 'My Safety Island');
+        renderProfileCard();
+        renderVoiceGenderCard();
+        if (currentPage === 'parentVoice') showPage('parentVoice');
+    };
+    var origShow = window.showPage;
+    window.showPage = function(pageId) {
+        var r = origShow.apply(this, arguments);
+        if (pageId === 'parentTopics') renderProfileCard();
+        if (pageId === 'parentVoice') renderVoiceGenderCard();
+        return r;
+    };
+    var origLang = window.updateLanguage;
+    window.updateLanguage = function() {
+        var r = origLang.apply(this, arguments);
+        if (document.getElementById('setupWizard').style.display !== 'none') renderWizard();
+        if (currentPage === 'parentTopics') renderProfileCard();
+        if (currentPage === 'parentVoice') renderVoiceGenderCard();
+        return r;
+    };
+
+    if (!profile) {
+        document.getElementById('setupWizard').style.display = 'block';
+        renderWizard();
+    } else {
+        currentGender = profile.child;
+    }
 })();
 
 // Initialize
