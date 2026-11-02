@@ -305,6 +305,14 @@
     #msiBadge .mb-check { width: 64px; height: 64px; margin: 0 auto 6px; border-radius: 50%; background: #43A047; color: white; font-size: 40px; font-weight: 800; line-height: 64px; }
     #msiBadge .mb-text { font-size: 24px; font-weight: 800; color: #2E7D32; }
     @keyframes badgeIn { from { opacity: 0; transform: translate(-50%, -50%) scale(0.7); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+    .vc-btn { width: 150px; min-height: 150px; padding: 14px 10px; border: 3px solid transparent; border-radius: 22px; background: linear-gradient(145deg, #64B5F6, #1976D2); color: white; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; box-shadow: 0 6px 18px rgba(25,118,210,0.35); font-family: inherit; }
+    #voiceAfterBtn { background: linear-gradient(145deg, #5C6BC0, #283593); }
+    .vc-btn .vc-ico { font-size: 40px; }
+    .vc-btn .vc-title { font-size: 16px; }
+    .vc-btn .vc-hint { font-size: 12px; opacity: 0.9; line-height: 1.3; }
+    .vc-btn .vc-play { margin-top: 6px; background: rgba(255,255,255,0.25); border-radius: 14px; padding: 4px 12px; font-weight: 700; font-size: 14px; }
+    .vc-btn.on { border-color: #FFC107; }
+    .vc-btn.on .vc-play { background: #FFC107; color: #3E2723; }
     </style>
 </head>
 <body>
@@ -3241,12 +3249,8 @@
     <div style="max-width: 500px; margin: 0 auto;">
         <!-- Trumpet buttons -->
         <div style="display: flex; justify-content: center; gap: 40px; margin-bottom: 30px;">
-            <button onclick="playVoiceBefore()" style="width: 120px; height: 120px; border-radius: 50%; background: linear-gradient(145deg, #64B5F6, #1976D2); border: none; cursor: pointer; font-size: 50px; box-shadow: 0 6px 20px rgba(25,118,210,0.4); transition: transform 0.2s;">
-                🎺
-            </button>
-            <button onclick="playVoiceAfter()" style="width: 120px; height: 120px; border-radius: 50%; background: linear-gradient(145deg, #42A5F5, #1565C0); border: none; cursor: pointer; font-size: 50px; box-shadow: 0 6px 20px rgba(21,101,192,0.4); transition: transform 0.2s;">
-                🎺
-            </button>
+            <button id="voiceBeforeBtn" class="vc-btn" onclick="playVoiceBefore()"><span class="vc-ico">👦</span><b class="vc-title"></b><small class="vc-hint"></small><span class="vc-play"></span></button>
+            <button id="voiceAfterBtn" class="vc-btn" onclick="playVoiceAfter()"><span class="vc-ico">🧑</span><b class="vc-title"></b><small class="vc-hint"></small><span class="vc-play"></span></button>
         </div>
         
         <!-- Voice descriptions -->
@@ -3909,7 +3913,7 @@ var translations = {
         dailyHygieneTitle: 'Daily Hygiene Habits',
         dailyHygieneSubtitle: 'Learn about keeping clean during puberty',
         voiceChangesTitle: 'Boy-Specific Changes - Voice Changes',
-        voiceChangesSubtitle: "Click the trumpets below and feel the voice change",
+        voiceChangesSubtitle: "Listen to a voice before and after puberty, and hear the change",
         voiceBeforeText: "Before puberty, your voice sounds higher and lighter like a child's",
         voiceAfterText: "During and after puberty, your voice becomes deeper and fuller, like an adult's",
         wetDreamTitle: 'Boy-Specific Changes - Wet Dream',
@@ -4316,7 +4320,7 @@ var translations = {
         dailyHygieneTitle: 'Tabiat Kebersihan Harian',
         dailyHygieneSubtitle: 'Ketahui cara menjaga kebersihan semasa akil balig',
         voiceChangesTitle: 'Perubahan Khusus Lelaki - Perubahan Suara',
-        voiceChangesSubtitle: 'Klik trumpet di bawah dan rasakan perubahan suara',
+        voiceChangesSubtitle: 'Dengar suara sebelum dan selepas akil baligh, dan rasakan perubahannya',
         voiceBeforeText: 'Sebelum akil balig, suara anda kedengaran lebih tinggi dan ringan seperti kanak-kanak',
         voiceAfterText: 'Semasa dan selepas akil balig, suara anda menjadi lebih mendalam dan penuh, seperti orang dewasa',
         wetDreamTitle: 'Perubahan Khusus Lelaki - Mimpi Basah',
@@ -4722,7 +4726,7 @@ var translations = {
         commonChangesOtherChangesTitle: '常见变化 - 其他变化',
         commonChangesOtherChangesSubtitle: '点击下面的图片。让我们看看有哪些变化',
         voiceChangesTitle: '男孩特有变化 - 声音变化',
-        voiceChangesSubtitle: '点击下面的小号，感受声音的变化',
+        voiceChangesSubtitle: '听一听青春期前后的声音，感受它的变化',
         voiceBeforeText: '青春期前，你的声音听起来更高更轻，像孩子一样',
         voiceAfterText: '青春期期间及之后，你的声音会变得更深更浑厚，像成年人一样',
         wetDreamTitle: '男孩特有变化 - 梦遗',
@@ -11700,7 +11704,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
     var ver = document.createElement('p');
     ver.id = 'appVersion';
     ver.style.cssText = 'text-align:center;font-size:12px;color:#90A4AE;margin:24px 0 0;';
-    ver.textContent = 'My Safety Island · v2.0 (2 Nov 2026)';
+    ver.textContent = 'My Safety Island · v2.1 (2 Nov 2026)';
     document.getElementById('parentPortal').appendChild(ver);
     function renderChecklist() {
         var p = prof();
@@ -12051,6 +12055,38 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
     var origLang = window.updateLanguage;
     window.updateLanguage = function() { var r = origLang.apply(this, arguments); nextLabel(); return r; };
     nextLabel();
+})();
+
+// ===== Voice change samples: labelled, one at a time, play/stop =====
+(function() {
+    var L = { en: { b: 'Before puberty', a: 'After puberty', hb: 'Higher, lighter voice', ha: 'Deeper, fuller voice', play: '▶ Listen', stop: '■ Stop' },
+              my: { b: 'Sebelum akil baligh', a: 'Selepas akil baligh', hb: 'Suara lebih tinggi dan ringan', ha: 'Suara lebih dalam dan penuh', play: '▶ Dengar', stop: '■ Henti' },
+              zh: { b: '青春期前', a: '青春期后', hb: '声音较高、较轻', ha: '声音较低、较浑厚', play: '▶ 听', stop: '■ 停止' } };
+    var audio = new Audio(), playing = null;
+    function paint() {
+        var x = L[currentLang] || L.en;
+        [['voiceBeforeBtn', x.b, x.hb], ['voiceAfterBtn', x.a, x.ha]].forEach(function(r) {
+            var b = document.getElementById(r[0]); if (!b) return;
+            b.querySelector('.vc-title').textContent = r[1];
+            b.querySelector('.vc-hint').textContent = r[2];
+            b.querySelector('.vc-play').textContent = playing === r[0] ? x.stop : x.play;
+            b.classList.toggle('on', playing === r[0]);
+        });
+    }
+    function toggle(btnId, file) {
+        speechSynthesis.cancel();
+        if (playing === btnId) { audio.pause(); playing = null; paint(); return; }
+        audio.pause(); audio.src = file; audio.currentTime = 0;
+        audio.play().catch(function() {});
+        playing = btnId; paint();
+    }
+    audio.onended = function() { playing = null; paint(); };
+    window.playVoiceBefore = function() { toggle('voiceBeforeBtn', 'Before.m4a'); };
+    window.playVoiceAfter = function() { toggle('voiceAfterBtn', 'After.m4a'); };
+    var origShow = window.showPage;
+    window.showPage = function() { if (playing) { audio.pause(); playing = null; } var r = origShow.apply(this, arguments); paint(); return r; };
+    var origLang = window.updateLanguage;
+    window.updateLanguage = function() { var r = origLang.apply(this, arguments); paint(); return r; };
 })();
 
 // Initialize (in the language the parent chose, if any)
