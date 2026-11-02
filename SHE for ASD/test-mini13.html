@@ -67,6 +67,41 @@
         *, *::before, *::after { animation: none !important; transition: none !important; }
         .floating-word { opacity: 1 !important; }
     }
+    /* Focus Mode */
+    .fm-hidden { display: none !important; }
+    .fm-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; max-width: 500px; margin: 16px auto 0; background: white; border-radius: 18px; padding: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); box-sizing: border-box; }
+    .fm-btn { min-height: 52px; min-width: 110px; padding: 0 18px; border: none; border-radius: 14px; background: #E3F2FD; color: #1565C0; font-size: 17px; font-weight: 700; cursor: pointer; }
+    .fm-btn.fm-next { background: #7E57C2; color: white; }
+    .fm-btn:disabled { opacity: 0.35; cursor: default; }
+    .fm-mid { text-align: center; font-weight: 700; color: #455A64; font-size: 15px; }
+    .fm-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #CFD8DC; margin: 6px 3px 0; }
+    .fm-dot.on { background: #7E57C2; }
+    body.focus-mode *, body.focus-mode *::before, body.focus-mode *::after { animation: none !important; transition: none !important; }
+    body.focus-mode .floating-word { opacity: 1 !important; }
+    /* Learning Report */
+    .pr-back { padding: 10px 20px; background: white; border: none; border-radius: 30px; cursor: pointer; font-weight: 600; font-size: 14px; color: #718096; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    .pr-h1 { color: #1565C0; font-size: 24px; text-align: center; margin: 18px 0 4px; }
+    .pr-sub { color: #607D8B; font-size: 13px; text-align: center; margin: 0 0 18px; }
+    .pr-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .pr-tile { background: white; border-radius: 16px; padding: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+    .pr-val { font-size: 22px; font-weight: 800; color: #1565C0; }
+    .pr-lbl { font-size: 12px; color: #607D8B; margin-top: 4px; }
+    .pr-card { background: white; border-radius: 16px; padding: 16px 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 14px; }
+    .pr-h2 { font-size: 16px; color: #37474F; margin: 0 0 12px; }
+    .pr-h3 { font-size: 13px; color: #607D8B; margin: 12px 0 8px; }
+    .pr-muted { color: #607D8B; font-size: 14px; margin: 0; }
+    .pr-row { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; padding: 6px 0; border-top: 1px solid #ECEFF1; }
+    .pr-thumbs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pr-thumb { position: relative; width: 72px; height: 72px; border-radius: 10px; overflow: hidden; background: #ECEFF1; }
+    .pr-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .pr-thumb span { position: absolute; right: 4px; bottom: 4px; background: #C62828; color: white; font-size: 11px; font-weight: 700; border-radius: 8px; padding: 1px 6px; }
+    .pr-item { padding: 10px 0; border-top: 1px solid #ECEFF1; }
+    .pr-item:first-of-type { border-top: none; }
+    .pr-name { font-size: 14px; font-weight: 600; color: #37474F; }
+    .pr-bar { height: 8px; background: #ECEFF1; border-radius: 4px; overflow: hidden; margin: 8px 0 6px; }
+    .pr-bar div { height: 100%; border-radius: 4px; }
+    .pr-meta { font-size: 12px; color: #607D8B; }
+    .pr-reset { display: block; margin: 10px auto 0; background: none; border: none; color: #C62828; text-decoration: underline; font-size: 14px; cursor: pointer; }
     </style>
 </head>
 <body>
@@ -2337,6 +2372,16 @@
             <div style="font-size: 40px;">📖</div><div><span class="portal-label" data-key="handbook" style="font-size: 16px; font-weight: 700; color: white;">Parent Handbook</span></div>
         </div>
     </div>
+    <label for="focusToggle" style="max-width: 400px; margin: 20px auto 0; background: white; border-radius: 16px; padding: 18px 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); display: flex; gap: 14px; align-items: center; cursor: pointer; box-sizing: border-box;">
+        <div style="font-size: 32px;">🎯</div>
+        <div style="flex: 1;"><div id="focusTitle" style="font-weight: 700; color: #1565C0; font-size: 16px;">Focus Mode</div><div id="focusDesc" style="font-size: 13px; color: #555; margin-top: 4px; line-height: 1.4;"></div></div>
+        <input type="checkbox" id="focusToggle" style="width: 28px; height: 28px; accent-color: #7E57C2; cursor: pointer; flex-shrink: 0;">
+    </label>
+</div>
+
+<!-- Learning Report Page -->
+<div id="progressReportPage" style="display: none; min-height: 100vh; padding: 20px 20px 110px 20px; background: linear-gradient(180deg, #E3F2FD 0%, #BBDEFB 100%);">
+    <div id="progressReportBody" style="max-width: 520px; margin: 0 auto;"></div>
 </div>
 
 <!-- Parent Handbook Page -->
@@ -5798,6 +5843,7 @@ function showPage(pageId) {
     document.getElementById('subModulePage').style.display = 'none';
     document.getElementById('bodyPartsPage').style.display = 'none';
     document.getElementById('parentPortal').style.display = 'none';
+    document.getElementById('progressReportPage').style.display = 'none';
     document.getElementById('situationsPage').style.display = 'none';
     document.getElementById('toiletPage').style.display = 'none';
     document.getElementById('showerPage').style.display = 'none';
@@ -6163,6 +6209,12 @@ function showPage(pageId) {
     else if (pageId === 'parentPortal') { 
         document.getElementById('parentPortal').style.display = 'block'; 
         document.getElementById('parentBtn').style.background = '#E3F2FD'; 
+    }
+    else if (pageId === 'progressReport') {
+        document.getElementById('progressReportPage').style.display = 'block';
+        document.getElementById('parentBtn').style.background = '#E3F2FD';
+        renderProgressReport();
+        window.scrollTo(0, 0);
     }
     else if (pageId === 'parentHandbook') { 
         document.getElementById('parentHandbookPage').style.display = 'block';
@@ -9603,7 +9655,7 @@ document.querySelectorAll('.portal-card').forEach(function(card) {
         if (portalType === 'handbook') {
             showPage('parentHandbook');
         } else if (portalType === 'report') {
-            alert('Opening: ' + this.querySelector('.portal-label').textContent);
+            showPage('progressReport');
         }
     });
     card.addEventListener('mouseover', function() { this.style.transform = 'scale(1.03)'; });
@@ -10094,6 +10146,306 @@ document.getElementById('completeVideoBtn').addEventListener('click', function()
 // Enter key submits password modals
 document.getElementById('voiceNextPassword').addEventListener('keydown', function(e) { if (e.key === 'Enter') verifyVoiceNextPassword(); });
 document.getElementById('girlPassword').addEventListener('keydown', function(e) { if (e.key === 'Enter') verifyGirlPassword(); });
+
+// ===== Progress tracking, Learning Report & Focus Mode =====
+(function() {
+    var KEY = 'msiProgress', FOCUS_KEY = 'msiFocus';
+    var SUB_PAGES = {
+        '1-1': ['bodyPartsPage'],
+        '1-2': ['situationsPage', 'toiletPage', 'showerPage', 'underwearPage', 'discussPage', 'picturePage', 'videoPage'],
+        '2-1': ['typesOfTouchPage'],
+        '2-2': ['greenLightPage', 'greenLightPage2', 'yellowLightPage', 'yellowLightPage2', 'redLightPage', 'redLightPage2'],
+        '2-3': ['scenarioPage'],
+        '2-4': ['skillTrainerPage'],
+        '3-1': ['emotionHappyPage', 'emotionMatchPage', 'emotionSadPage', 'emotionSadMatchPage', 'emotionAngryPage', 'emotionAngryMatchPage', 'emotionScaredPage', 'emotionScaredMatchPage'],
+        '3-2': ['bodyEmotionHappyPage', 'bodyEmotionSadPage', 'bodyEmotionAngryPage', 'bodyEmotionScaredPage'],
+        '3-3': ['socialScenarioPage', 'socialScenario2Page', 'socialScenario3Page', 'socialScenario4Page'],
+        '3-4': ['deepBreathingPage', 'groundingPage'],
+        '4-1': ['commonChangesBodyGrowthPage', 'commonChangesHairChangesPage', 'commonChangesSkinChangesPage', 'commonChangesEmotionalChangesPage', 'commonChangesOtherChangesPage', 'completeLearningPage'],
+        '4-1a': ['morningHygienePage', 'morningHygienePage2', 'toiletRoutinePage', 'handWashingPage', 'handWashingQuizPage', 'toothBrushingPage', 'toothBrushingQuizPage', 'showerStepsPage', 'showeringQuizPage'],
+        '4-2': ['voiceChangesPage', 'wetDreamPage', 'masturbationRulesPage', 'masturbationHygienePage', 'masturbationPrivacyPage'],
+        '4-3': ['breastDevelopmentPage', 'menstruationPage'],
+        '5-1': ['relationshipCategorisationPage', 'relationshipPracticePage'],
+        '5-2': ['boundariesRulesPage']
+    };
+    var FOCUS_PAGES = ['typesOfTouchPage', 'greenLightPage', 'greenLightPage2', 'yellowLightPage', 'yellowLightPage2', 'redLightPage', 'redLightPage2',
+        'commonChangesBodyGrowthPage', 'commonChangesHairChangesPage', 'commonChangesSkinChangesPage', 'commonChangesEmotionalChangesPage', 'commonChangesOtherChangesPage',
+        'morningHygienePage', 'morningHygienePage2', 'toiletRoutinePage', 'handWashingPage', 'toothBrushingPage', 'showerStepsPage',
+        'wetDreamPage', 'masturbationRulesPage', 'masturbationHygienePage', 'masturbationPrivacyPage', 'menstruationPage', 'relationshipCategorisationPage'];
+    var SITUATION_RIGHT = ['bedroomCard', 'doorClosedCard', 'showerPrivateCard', 'underwearBedroomCard', 'secretCard', 'tellingCard', 'tidyCard'];
+    var SITUATION_WRONG = ['livingRoomCard', 'doorOpenCard', 'showerPublicCard', 'classroomCard', 'eatingCard', 'sendingCard', 'messyCard'];
+    var TXT = {
+        en: { title: 'Learning Progress', sub: 'Saved on this device only', time: 'Time learning', days: 'Active days', done: 'Topics completed', acc: 'Quiz accuracy',
+              needs: 'Needs more practice', missed: 'Often answered wrong', noIssues: 'Doing well — nothing flagged yet.', notStarted: 'Not started', completed: 'Completed',
+              last: 'Last', tries: 'tries', reset: 'Reset progress', resetConfirm: 'Clear all progress on this device?', min: 'min', h: 'h',
+              focusTitle: 'Focus Mode', focusDesc: 'Show one card at a time, turn off animations, and read each card aloud.', prev: 'Back', next: 'Next' },
+        my: { title: 'Kemajuan Pembelajaran', sub: 'Disimpan pada peranti ini sahaja', time: 'Masa belajar', days: 'Hari aktif', done: 'Topik selesai', acc: 'Ketepatan kuiz',
+              needs: 'Perlu lebih latihan', missed: 'Sering dijawab salah', noIssues: 'Bagus — tiada isu setakat ini.', notStarted: 'Belum mula', completed: 'Selesai',
+              last: 'Terakhir', tries: 'cubaan', reset: 'Set semula kemajuan', resetConfirm: 'Padam semua kemajuan pada peranti ini?', min: 'min', h: 'j',
+              focusTitle: 'Mod Fokus', focusDesc: 'Tunjuk satu kad pada satu masa, matikan animasi, dan baca setiap kad dengan kuat.', prev: 'Kembali', next: 'Seterusnya' },
+        zh: { title: '学习进度', sub: '仅保存在此设备上', time: '学习时间', days: '活跃天数', done: '已完成主题', acc: '测验正确率',
+              needs: '需要更多练习', missed: '常答错的题目', noIssues: '表现良好——暂无需要关注的内容。', notStarted: '未开始', completed: '已完成',
+              last: '最近', tries: '次', reset: '重置进度', resetConfirm: '清除此设备上的所有进度？', min: '分钟', h: '小时',
+              focusTitle: '专注模式', focusDesc: '每次只显示一张卡片，关闭动画，并朗读每张卡片。', prev: '上一张', next: '下一张' }
+    };
+    function tx() { return TXT[currentLang] || TXT.en; }
+
+    var PAGE_SUB = {};
+    Object.keys(SUB_PAGES).forEach(function(s) { SUB_PAGES[s].forEach(function(p) { PAGE_SUB[p] = s; }); });
+
+    function fresh() { return { subs: {}, quiz: {}, miss: {}, days: {} }; }
+    var P;
+    try { P = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch (e) { P = fresh(); }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
+    function sub(id) { return P.subs[id] || (P.subs[id] = { pages: {}, ms: 0, last: 0 }); }
+    function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+
+    // --- time & page views ---
+    var cur = null, since = 0;
+    function flush() {
+        if (cur && since) {
+            var d = Math.min(Date.now() - since, 300000); // cap idle time at 5 min per stretch
+            sub(PAGE_SUB[cur]).ms += d;
+            P.days[today()] = (P.days[today()] || 0) + d;
+            save();
+        }
+        since = cur ? Date.now() : 0;
+    }
+    function setCurrent(pageId) {
+        if (pageId === cur) return;
+        flush();
+        cur = pageId;
+        since = cur ? Date.now() : 0;
+        if (cur) { var s = sub(PAGE_SUB[cur]); s.pages[cur] = 1; s.last = Date.now(); save(); }
+    }
+    function visiblePage() {
+        for (var id in PAGE_SUB) {
+            var el = document.getElementById(id);
+            if (el && el.style.display && el.style.display !== 'none') return id;
+        }
+        return null;
+    }
+    document.addEventListener('visibilitychange', function() {
+        if (document.hidden) { flush(); since = 0; } else if (cur) { since = Date.now(); }
+    });
+    window.addEventListener('pagehide', flush);
+
+    // --- quiz results ---
+    var lastOk = {};
+    function record(quiz, item, ok) {
+        if (ok && lastOk[quiz] === item) return; // ignore repeat taps on an already-correct answer
+        lastOk[quiz] = ok ? item : null;
+        var q = P.quiz[quiz] || (P.quiz[quiz] = { a: 0, c: 0 });
+        q.a++;
+        if (ok) q.c++;
+        else { var m = P.miss[quiz] || (P.miss[quiz] = {}); m[item] = (m[item] || 0) + 1; }
+        save();
+    }
+    function wrap(name, before) {
+        var orig = window[name];
+        if (typeof orig !== 'function') return;
+        window[name] = function() { try { before.apply(this, arguments); } catch (e) {} return orig.apply(this, arguments); };
+    }
+    wrap('selectAnswer', function(a) { var sc = shuffledScenarios[currentScenarioIndex]; record('2-3', sc.image, a === sc.answer); });
+    wrap('checkAnswer', function(n) { var q = shuffledQuestions[currentQuestionIndex]; record('5-1', q.image || ('Q' + (currentQuestionIndex + 1)), n === q.answer); });
+    wrap('checkBoundariesAnswer', function(u) {
+        if (boundariesAnswered) return;
+        var q = boundariesQuestions[currentBoundariesIndex];
+        record('5-2', q.image || ('Q' + (currentBoundariesIndex + 1)), u === q.correctAnswer);
+    });
+    var scoring = null;
+    ['checkEmotionMatch', 'checkEmotionSadMatch', 'checkEmotionAngryMatch', 'checkEmotionScaredMatch'].forEach(function(name) {
+        var orig = window[name];
+        if (typeof orig !== 'function') return;
+        window[name] = function() { scoring = name; try { return orig.apply(this, arguments); } finally { scoring = null; } };
+    });
+    wrap('playCorrectSound', function() { if (scoring) record('3-1', scoring, true); });
+    wrap('playWrongSound', function() { if (scoring) record('3-1', scoring, false); });
+    document.addEventListener('click', function(e) {
+        var card = e.target.closest && e.target.closest('.situation-card, [id$="Card"]');
+        if (!card) return;
+        if (SITUATION_RIGHT.indexOf(card.id) !== -1) record('1-2', card.id, true);
+        else if (SITUATION_WRONG.indexOf(card.id) !== -1) record('1-2', card.id, false);
+    }, true);
+    var dragged = null;
+    document.addEventListener('dragstart', function(e) { dragged = e.target.closest && e.target.closest('[data-correct]'); }, true);
+    document.addEventListener('drop', function(e) {
+        var zone = e.target.closest && e.target.closest('[data-slot]');
+        if (zone && dragged) record('4-1a', dragged.getAttribute('src'), dragged.getAttribute('data-correct') === zone.getAttribute('data-slot'));
+    }, true);
+
+    function subDone(id) {
+        var s = P.subs[id];
+        return !!s && SUB_PAGES[id].every(function(p) { return s.pages[p]; });
+    }
+
+    // --- Learning Report ---
+    function fmtTime(ms) {
+        var m = Math.round(ms / 60000), T = tx();
+        return m < 60 ? m + ' ' + T.min : Math.floor(m / 60) + ' ' + T.h + ' ' + (m % 60) + ' ' + T.min;
+    }
+    function accColor(p) { return p >= 80 ? '#2E7D32' : p >= 60 ? '#EF6C00' : '#C62828'; }
+    window.renderProgressReport = function() {
+        flush();
+        var t = translations[currentLang], T = tx();
+        var totalMs = 0, done = 0, total = 0, qa = 0, qc = 0;
+        Object.keys(SUB_PAGES).forEach(function(id) { total++; if (subDone(id)) done++; if (P.subs[id]) totalMs += P.subs[id].ms; });
+        Object.keys(P.quiz).forEach(function(k) { qa += P.quiz[k].a; qc += P.quiz[k].c; });
+        var acc = qa ? Math.round(qc / qa * 100) : null;
+        var tile = function(v, l) { return '<div class="pr-tile"><div class="pr-val">' + v + '</div><div class="pr-lbl">' + l + '</div></div>'; };
+        var h = '<button class="pr-back" onclick="showPage(\'parentPortal\')">← ' + (t.back || 'Back') + '</button>' +
+            '<h1 class="pr-h1">📊 ' + T.title + '</h1><p class="pr-sub">' + T.sub + '</p>' +
+            '<div class="pr-tiles">' + tile(fmtTime(totalMs), T.time) + tile(Object.keys(P.days).length, T.days) +
+            tile(done + ' / ' + total, T.done) + tile(acc === null ? '—' : acc + '%', T.acc) + '</div>';
+        // Needs practice
+        var flagged = [];
+        Object.keys(P.quiz).forEach(function(k) {
+            var q = P.quiz[k], p = Math.round(q.c / q.a * 100);
+            if (q.a >= 3 && p < 70) flagged.push({ id: k, p: p, a: q.a });
+        });
+        var missed = [];
+        Object.keys(P.miss).forEach(function(k) { Object.keys(P.miss[k]).forEach(function(item) { missed.push({ q: k, item: item, n: P.miss[k][item] }); }); });
+        missed.sort(function(a, b) { return b.n - a.n; });
+        missed = missed.filter(function(m) { return /\.(jpe?g|png)$/i.test(m.item) || document.getElementById(m.item); }).slice(0, 6);
+        h += '<div class="pr-card"><h2 class="pr-h2">🎯 ' + T.needs + '</h2>';
+        if (!flagged.length && !missed.length) h += '<p class="pr-muted">' + T.noIssues + '</p>';
+        flagged.forEach(function(f) {
+            h += '<div class="pr-row"><span>' + subTitle(f.id) + '</span><b style="color:' + accColor(f.p) + '">' + f.p + '% · ' + f.a + ' ' + T.tries + '</b></div>';
+        });
+        if (missed.length) {
+            h += '<h3 class="pr-h3">' + T.missed + '</h3><div class="pr-thumbs">';
+            missed.forEach(function(m) {
+                var src = /\.(jpe?g|png)$/i.test(m.item) ? m.item : (document.querySelector('#' + m.item + ' img') || {}).getAttribute && document.querySelector('#' + m.item + ' img').getAttribute('src');
+                if (src) h += '<div class="pr-thumb"><img src="' + src + '" alt=""><span>×' + m.n + '</span></div>';
+            });
+            h += '</div>';
+        }
+        h += '</div>';
+        // Per module
+        Object.keys(subModulesData).forEach(function(mid) {
+            var md = subModulesData[mid];
+            h += '<div class="pr-card"><h2 class="pr-h2">' + (t[md.titleKey] || md.title) + '</h2>';
+            md.items.forEach(function(it) {
+                var s = P.subs[it.id], pages = SUB_PAGES[it.id], seen = s ? pages.filter(function(p) { return s.pages[p]; }).length : 0;
+                var pct = Math.round(seen / pages.length * 100), q = P.quiz[it.id];
+                var meta = !s ? T.notStarted : (pct === 100 ? '✓ ' + T.completed : pct + '%') + ' · ' + fmtTime(s.ms) + ' · ' + T.last + ' ' + new Date(s.last).toLocaleDateString();
+                if (q && q.a) { var p = Math.round(q.c / q.a * 100); meta += ' · <b style="color:' + accColor(p) + '">' + T.acc + ' ' + p + '%</b>'; }
+                h += '<div class="pr-item"><div class="pr-name">' + it.icon + ' ' + (t[it.titleKey] || it.title) + '</div>' +
+                    '<div class="pr-bar"><div style="width:' + pct + '%;background:' + (pct === 100 ? '#43A047' : '#64B5F6') + '"></div></div>' +
+                    '<div class="pr-meta">' + meta + '</div></div>';
+            });
+            h += '</div>';
+        });
+        h += '<button class="pr-reset" onclick="resetProgress()">' + T.reset + '</button>';
+        document.getElementById('progressReportBody').innerHTML = h;
+    };
+    function subTitle(id) {
+        var t = translations[currentLang];
+        for (var m in subModulesData) {
+            var it = subModulesData[m].items.find(function(i) { return i.id === id; });
+            if (it) return it.icon + ' ' + (t[it.titleKey] || it.title);
+        }
+        return id;
+    }
+    window.resetProgress = function() {
+        if (!confirm(tx().resetConfirm)) return;
+        P = fresh(); cur = null; since = 0; lastOk = {}; save();
+        renderProgressReport();
+    };
+
+    // Stars on completed topics in the child's module list
+    var origRender = window.renderSubModules;
+    window.renderSubModules = function(moduleId) {
+        origRender.apply(this, arguments);
+        var cards = document.querySelectorAll('#subModuleList .submenu-card');
+        subModulesData[moduleId].items.forEach(function(it, i) {
+            if (cards[i] && subDone(it.id)) cards[i].insertAdjacentHTML('beforeend', '<div style="margin-left:auto;font-size:24px;" aria-label="Completed">⭐</div>');
+        });
+    };
+
+    // --- Focus Mode ---
+    function focusOn() { try { return localStorage.getItem(FOCUS_KEY) === '1'; } catch (e) { return false; } }
+    function findCards(page) {
+        var best = null, cards = [];
+        page.querySelectorAll('div').forEach(function(d) {
+            if (d.closest('.fm-bar')) return;
+            var kids = [].filter.call(d.children, function(k) { return k.tagName === 'DIV' && k.offsetHeight > 60 && k.querySelector('img,h3,h4'); });
+            if (kids.length > cards.length) { cards = kids; best = d; }
+        });
+        return cards.length >= 2 ? { box: best, cards: cards } : null;
+    }
+    function clearFocus(page) {
+        (page || document).querySelectorAll('.fm-hidden').forEach(function(el) { el.classList.remove('fm-hidden'); });
+        (page || document).querySelectorAll('.fm-bar').forEach(function(el) { el.remove(); });
+    }
+    function applyFocus(page) {
+        clearFocus(page);
+        var f = findCards(page);
+        if (!f) return;
+        var bar = document.createElement('div');
+        bar.className = 'fm-bar';
+        f.box.parentNode.insertBefore(bar, f.box.nextSibling);
+        var idx = 0;
+        function show(i, speakIt) {
+            idx = i;
+            var T = tx();
+            f.cards.forEach(function(c, j) { c.classList.toggle('fm-hidden', j !== i); });
+            var dots = f.cards.map(function(c, j) { return '<span class="fm-dot' + (j === i ? ' on' : '') + '"></span>'; }).join('');
+            bar.innerHTML = '<button class="fm-btn" ' + (i === 0 ? 'disabled' : '') + '>← ' + T.prev + '</button>' +
+                '<div class="fm-mid"><div>' + (i + 1) + ' / ' + f.cards.length + '</div><div>' + dots + '</div></div>' +
+                '<button class="fm-btn fm-next" ' + (i === f.cards.length - 1 ? 'disabled' : '') + '>' + T.next + ' →</button>';
+            var b = bar.querySelectorAll('button');
+            b[0].onclick = function() { show(idx - 1, true); };
+            b[1].onclick = function() { show(idx + 1, true); };
+            if (speakIt) {
+                var top = f.cards[i].getBoundingClientRect().top + window.scrollY - 90;
+                window.scrollTo(0, Math.max(0, top));
+                var listen = f.cards[i].querySelector('[aria-label="Listen"]');
+                if (listen) listen.click(); else speak(f.cards[i].innerText.replace(/🔊/g, ''));
+            }
+        }
+        show(0, false);
+        bar._refresh = function() { show(idx, false); };
+    }
+    function syncFocusClass() { document.body.classList.toggle('focus-mode', focusOn()); }
+    function refreshPortalLabels() {
+        var T = tx();
+        var a = document.getElementById('focusTitle'), b = document.getElementById('focusDesc'), c = document.getElementById('focusToggle');
+        if (a) a.textContent = T.focusTitle;
+        if (b) b.textContent = T.focusDesc;
+        if (c) c.checked = focusOn();
+    }
+    document.getElementById('focusToggle').addEventListener('change', function() {
+        try { localStorage.setItem(FOCUS_KEY, this.checked ? '1' : '0'); } catch (e) {}
+        syncFocusClass();
+        if (!this.checked) clearFocus();
+    });
+
+    // Watch page switches (pages are shown/hidden by inline style on body children)
+    var lastVisible = {};
+    new MutationObserver(function(muts) {
+        if (!muts.some(function(m) { return m.target.parentNode === document.body; })) return;
+        setCurrent(visiblePage());
+        FOCUS_PAGES.forEach(function(id) {
+            var el = document.getElementById(id);
+            var vis = !!(el && el.style.display && el.style.display !== 'none');
+            if (vis && !lastVisible[id] && focusOn()) applyFocus(el);
+            lastVisible[id] = vis;
+        });
+    }).observe(document.body, { attributes: true, attributeFilter: ['style'], subtree: true });
+
+    var origLang = window.updateLanguage;
+    window.updateLanguage = function() {
+        var r = origLang.apply(this, arguments);
+        refreshPortalLabels();
+        document.querySelectorAll('.fm-bar').forEach(function(b) { if (b._refresh) b._refresh(); });
+        var rp = document.getElementById('progressReportPage');
+        if (rp && rp.style.display === 'block') renderProgressReport();
+        return r;
+    };
+    syncFocusClass();
+    refreshPortalLabels();
+})();
 
 // Initialize
 updateLanguage('en');
