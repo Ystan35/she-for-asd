@@ -2410,6 +2410,9 @@
 
 <!-- Parent Portal Page -->
 <div id="parentPortal" style="display: none; min-height: 100vh; padding: 40px 20px 100px 20px; background: linear-gradient(180deg, #E3F2FD 0%, #BBDEFB 100%);">
+    <button id="backFromPortalBtn" onclick="showPage('contents')" style="display: flex; align-items: center; gap: 8px; padding: 10px 20px; background: white; border: none; border-radius: 30px; cursor: pointer; font-weight: 600; font-size: 14px; color: #718096; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px;">
+        <span>←</span><span id="backFromPortalText">Back</span>
+    </button>
     <h1 id="portalTitle" style="font-size: 28px; font-weight: 800; color: #1565C0; text-align: center; margin-bottom: 10px;">Parent Portal</h1>
     <p id="portalSubtitle" style="font-size: 14px; color: #1976D2; text-align: center; margin-bottom: 30px;">Manage your child's learning experience</p>
     <div style="max-width: 400px; margin: 0 auto; display: flex; flex-direction: column; gap: 15px;">
@@ -9598,8 +9601,8 @@ document.getElementById('backFromEmotionSadMatchBtn').addEventListener('click', 
     showPage('emotionSad');
 });
 
-document.getElementById('backFromEmotionAngryBtn').addEventListener('click', function() { 
-    showPage('emotionAngryMatch');
+document.getElementById('backFromEmotionAngryBtn').addEventListener('click', function() {
+    showPage('emotionSadMatch');
 });
 
 document.getElementById('backFromEmotionAngryMatchBtn').addEventListener('click', function() { 
@@ -11143,6 +11146,83 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         document.getElementById('idleWaitLbl').textContent = x.wait;
         [].forEach.call(sel.options, function(o) { o.textContent = o.value + ' ' + x.sec; });
     }
+    var origLang = window.updateLanguage;
+    window.updateLanguage = function() { var r = origLang.apply(this, arguments); labels(); return r; };
+    labels();
+})();
+
+// ===== Escape routes: Cancel on every pop-up, backdrop/Esc close, phone Back = in-app Back =====
+(function() {
+    var cancelBtn = '<button class="modal-cancel" type="button" style="margin-top: 12px; background: none; color: #718096; font-weight: 600; text-decoration: underline;">Cancel</button>';
+    ['setPassError', 'enterPassError'].forEach(function(id) { document.getElementById(id).insertAdjacentHTML('afterend', cancelBtn); });
+    document.querySelectorAll('.modal-cancel').forEach(function(b) {
+        b.addEventListener('click', function() { b.closest('.modal-overlay').classList.remove('active'); });
+    });
+    function labels() {
+        var t = translations[currentLang];
+        document.querySelectorAll('.modal-cancel').forEach(function(b) { b.textContent = t.genderCancel || 'Cancel'; });
+        document.getElementById('backFromPortalText').textContent = t.back || 'Back';
+    }
+
+    // Close the top-most open pop-up; returns true if one was closed
+    function closeOverlay() {
+        var open = document.querySelector('.modal-overlay.active');
+        if (open) { open.classList.remove('active'); return true; }
+        var inline = [].filter.call(document.querySelectorAll('body > div[id*="Modal"]'), function(m) { return m.style.display && m.style.display !== 'none'; });
+        if (inline.length) { inline[inline.length - 1].style.display = 'none'; return true; }
+        var rec = document.getElementById('recBar');
+        if (rec.style.display === 'block') { rec.style.display = 'none'; return true; }
+        var pop = document.getElementById('feedbackPopup');
+        if (pop && pop.style.display && pop.style.display !== 'none') { pop.style.display = 'none'; return true; }
+        return false;
+    }
+    function visiblePage() {
+        var kids = document.body.children;
+        for (var i = 0; i < kids.length; i++) {
+            var el = kids[i];
+            if (el.tagName === 'DIV' && el.id && el.style.display && el.style.display !== 'none' && el.offsetHeight > 0 && !/Modal|Popup|popup|recBar|setupWizard/.test(el.id)) return el;
+        }
+        return null;
+    }
+    // One step back, exactly like the page's own Back button. Returns false only on the Welcome page.
+    window.msiBack = function() {
+        if (closeOverlay()) return true;
+        if (document.getElementById('setupWizard').style.display !== 'none') return true; // parent setup must finish
+        var page = visiblePage();
+        if (!page || page.id === 'welcome') return false;
+        if (page.id === 'contents') { showPage('welcome'); return true; }
+        var btn = [].find.call(page.querySelectorAll('button, [onclick]'), function(b) {
+            if (b.offsetParent === null || b.disabled || b.closest('.fm-bar')) return false;
+            return /back|←/i.test((b.id || '') + ' ' + (b.getAttribute('onclick') || '') + ' ' + b.textContent.trim().slice(0, 3));
+        });
+        if (btn) btn.click(); else showPage('contents');
+        return true;
+    };
+
+    // Tap the dark area around a pop-up to close it
+    document.addEventListener('click', function(e) {
+        var t = e.target;
+        if (t.classList && t.classList.contains('modal-overlay')) t.classList.remove('active');
+        else if (t.parentNode === document.body && /Modal$/.test(t.id || '')) t.style.display = 'none';
+    });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') msiBack(); });
+
+    // Phone / browser Back button: keep one guard entry so Back stays inside the app
+    try {
+        history.replaceState({ msi: 'base' }, '');
+        history.pushState({ msi: 'guard' }, '');
+        window.addEventListener('popstate', function() {
+            if (msiBack()) history.pushState({ msi: 'guard' }, '');
+        });
+    } catch (e) {}
+
+    // Never strand the child on an empty module list
+    var origRender = window.renderSubModules;
+    window.renderSubModules = function(moduleId) {
+        if (!subModulesData[moduleId]) { showPage('contents'); return; }
+        return origRender.apply(this, arguments);
+    };
+
     var origLang = window.updateLanguage;
     window.updateLanguage = function() { var r = origLang.apply(this, arguments); labels(); return r; };
     labels();
