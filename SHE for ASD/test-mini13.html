@@ -265,6 +265,8 @@
     .modal.cg p { color: #37474F !important; font-size: 17px !important; font-weight: 600; }
     .modal.cg .cg-stay { background: none !important; color: #718096 !important; text-decoration: underline; margin-top: 8px; }
     /* Focus Mode last-card button */
+    .fm-box { display: block !important; max-width: 560px !important; margin-left: auto !important; margin-right: auto !important; }
+    .msi-done { min-height: 48px; padding: 0 32px; border: none; border-radius: 30px; background: linear-gradient(145deg, #66BB6A, #43A047); color: white; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(67,160,71,0.35); }
     .fm-btn.fm-finish { background: #43A047 !important; color: white !important; }
     /* Voice warning */
     .v-warn { background: #FFF3E0; border: 1px solid #FFB74D; color: #5D4037; border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.5; margin-bottom: 12px; }
@@ -10582,6 +10584,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         return cards.length >= 2 ? { box: best, cards: cards } : null;
     }
     function clearFocus(page) {
+        (page || document).querySelectorAll('.fm-box').forEach(function(el) { el.classList.remove('fm-box'); });
         (page || document).querySelectorAll('.fm-wait').forEach(function(el) { el.classList.remove('fm-wait'); });
         (page || document).querySelectorAll('.fm-hidden').forEach(function(el) { el.classList.remove('fm-hidden'); });
         (page || document).querySelectorAll('.fm-bar').forEach(function(el) { el.remove(); });
@@ -10592,8 +10595,8 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         if (!f) return;
         var bar = document.createElement('div');
         bar.className = 'fm-bar';
-        var lastCard = f.cards[f.cards.length - 1];
-        lastCard.parentNode.insertBefore(bar, lastCard.nextSibling); // bar sits right under the card
+        if (f.cards.indexOf(f.box) === -1) f.box.classList.add('fm-box'); // one centred column while focusing
+        f.box.parentNode.insertBefore(bar, f.box.nextSibling); // bar sits right under the card
         // Other navigation buttons on the page (not the top Back) wait until the last card
         var others = [].filter.call(page.querySelectorAll('button'), function(b) {
             return !b.closest('.fm-bar') && !f.cards.some(function(c) { return c.contains(b); }) && b !== page.firstElementChild && !/^backFrom/i.test(b.id || '') && b.textContent.trim().length > 1;
@@ -10618,6 +10621,11 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
                 b[1].classList.add('fm-finish');
                 b[1].textContent = fwd.textContent.replace(/[←→↩]/g, '').trim() + ' →';
                 b[1].onclick = function() { fwd.click(); };
+            } else if (i === f.cards.length - 1 && window.msiFinishTopic) { // no next step on this page: finish the topic
+                b[1].disabled = false;
+                b[1].classList.add('fm-finish');
+                b[1].textContent = '✓ ' + ({ en: 'Done', my: 'Selesai', zh: '完成' }[currentLang] || 'Done');
+                b[1].onclick = function() { msiFinishTopic(page); };
             }
             if (speakIt) {
                 var top = f.cards[i].getBoundingClientRect().top + window.scrollY - 90;
@@ -11636,7 +11644,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
     var ver = document.createElement('p');
     ver.id = 'appVersion';
     ver.style.cssText = 'text-align:center;font-size:12px;color:#90A4AE;margin:24px 0 0;';
-    ver.textContent = 'My Safety Island · v1.5 (2 Nov 2026)';
+    ver.textContent = 'My Safety Island · v1.6 (2 Nov 2026)';
     document.getElementById('parentPortal').appendChild(ver);
     function renderChecklist() {
         var p = prof();
@@ -11690,20 +11698,23 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
     // ---------- Congratulations when a topic is finished ----------
     var bypass = false;
     var cg = document.createElement('div'); cg.id = 'congratsModal'; cg.className = 'modal-overlay'; document.body.appendChild(cg);
-    function showCongrats(subId, btn) {
+    function showCongrats(subId, btn, after) {
         var x = X(), title = subTitle(subId);
         cg.innerHTML = '<div class="modal cg"><div class="cg-burst">🎉⭐🎉</div><h2>' + x.cgTitle + '</h2><p></p>' +
             '<button id="cgBack">' + x.cgBack + '</button><button id="cgStay" class="cg-stay">' + x.cgStay + '</button></div>';
         cg.querySelector('p').textContent = fmt(x.cgText, { t: title });
         cg.classList.add('active');
         speak(x.cgTitle + ' ' + fmt(x.cgText, { t: title }));
-        document.getElementById('cgBack').onclick = function() { cg.classList.remove('active'); bypass = true; btn.click(); bypass = false; };
+        document.getElementById('cgBack').onclick = function() {
+            cg.classList.remove('active');
+            if (btn) { bypass = true; btn.click(); bypass = false; } else if (after) after();
+        };
         document.getElementById('cgStay').onclick = function() { cg.classList.remove('active'); };
     }
     document.addEventListener('click', function(e) {
         if (bypass || !window.msiSubPages || !e.target.closest) return;
         var btn = e.target.closest('button');
-        if (!btn || btn.closest('.fm-bar') || btn.closest('.modal-overlay')) return;
+        if (!btn || btn.closest('.fm-bar') || btn.closest('.modal-overlay') || btn.classList.contains('msi-done')) return;
         var page = btn.closest('body > div[id]');
         if (!page || btn === page.firstElementChild) return;
         var sub = null;
@@ -11713,6 +11724,31 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
         e.preventDefault(); e.stopImmediatePropagation();
         showCongrats(sub, btn);
     }, true);
+
+    function subOfLastPage(pageId) {
+        var sub = null;
+        Object.keys(msiSubPages).forEach(function(s) { var a = msiSubPages[s]; if (a[a.length - 1] === pageId) sub = s; });
+        return sub;
+    }
+    function toTopics() { renderSubModules(currentModuleId || 1); }
+    window.msiFinishTopic = function(page) {
+        var sub = subOfLastPage(page.id);
+        if (sub) showCongrats(sub, null, toTopics); else toTopics();
+    };
+    // Topic end pages with no way forward get a Done button
+    var FWD = /next|module|modul|模块|complete|finish|done|selesai|完成|lengkap|backToHome|seterusnya|下一/i;
+    Object.keys(msiSubPages).forEach(function(s) {
+        var a = msiSubPages[s], page = document.getElementById(a[a.length - 1]);
+        if (!page) return;
+        var has = [].some.call(page.querySelectorAll('button'), function(b) { return b !== page.firstElementChild && FWD.test((b.id || '') + ' ' + (b.getAttribute('onclick') || '') + ' ' + b.textContent); });
+        if (has) return;
+        var wrap = document.createElement('div'); wrap.style.cssText = 'text-align:center;margin-top:20px;';
+        var done = document.createElement('button'); done.className = 'msi-done'; done.id = 'doneBtn_' + page.id;
+        done.onclick = function() { msiFinishTopic(page); };
+        wrap.appendChild(done); page.appendChild(wrap);
+    });
+    function doneLabels() { document.querySelectorAll('.msi-done').forEach(function(b) { b.textContent = '✓ ' + ({ en: 'Done', my: 'Selesai', zh: '完成' }[currentLang] || 'Done'); }); }
+    doneLabels();
 
     // ---------- Relationship practice: picture clues, fewer choices first, hint ----------
     var hintBtn = document.createElement('button'); hintBtn.id = 'relHint'; hintBtn.type = 'button';
@@ -11773,6 +11809,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
         var r = origLang.apply(this, arguments);
         if (currentPage === 'parentPortal') renderChecklist();
         decorate();
+        doneLabels();
         return r;
     };
 })();
