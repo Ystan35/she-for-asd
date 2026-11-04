@@ -88,6 +88,17 @@ One-time setup in Vercel:
 2. **Settings → Environment Variables** → add `FEEDBACK_ADMIN_KEY` with a long secret. Only your team uses it, to open the **Team inbox** at the bottom of the Feedback page.
 3. Redeploy.
 
+### Telegram alerts (optional)
+
+General feedback, complaints, bugs and every 👎 page rating are also sent to a Telegram chat as they arrive. Ideas, lesson-content notes, "Other" and 👍 ratings stay in the Team inbox only. Everything is saved in the inbox either way.
+
+1. In Telegram, message **@BotFather** → `/newbot` → follow the steps. Copy the **bot token** it gives you.
+2. Create a group for the team, add the bot to it, and send any message in the group (for example `hello`).
+3. Open `https://api.telegram.org/bot<TOKEN>/getUpdates` in a browser and copy the `"chat":{"id": ...}` number (group IDs start with `-`).
+4. In Vercel → **Settings → Environment Variables**, add `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`, then redeploy.
+
+To change which messages are forwarded, edit `NOTIFY_CATEGORIES` in `app/api/feedback.js`.
+
 Until the database is connected, feedback is kept on the device and sent automatically later. The function keeps the newest 5,000 messages and allows 10 messages per minute from each address.
 
 ## Run locally

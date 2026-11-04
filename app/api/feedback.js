@@ -2,11 +2,59 @@
 // Storage: Upstash Redis from the Vercel Marketplace. Connecting it to the project adds
 //   KV_REST_API_URL / KV_REST_API_TOKEN (or UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN).
 // Team inbox: set FEEDBACK_ADMIN_KEY in the project's environment variables.
+// Telegram alerts (optional): set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID. Only the messages
+//   chosen by shouldNotify() are forwarded; everything is still saved for the team inbox.
 //   POST /api/feedback            -> save one feedback message (anyone)
 //   GET  /api/feedback?limit=200  -> list newest messages (header x-admin-key required)
 
 const LIST = 'msi:feedback';
 const MAX_KEEP = 5000;
+
+// Forwarded to Telegram: general feedback, complaints, bugs, and any thumbs-down page rating.
+const NOTIFY_CATEGORIES = ['general', 'complaint', 'bug'];
+const CATEGORY_LABELS = {
+  general: '💬 General feedback', complaint: '⚠️ Complaint', bug: '🐞 Bug',
+  idea: '💡 Idea', content: '📖 Lesson content', other: '📝 Other', problem: '🐞 Something is wrong'
+};
+
+function shouldNotify(item) {
+  if (item.rating === 'down') return true;
+  return item.kind === 'general' && NOTIFY_CATEGORIES.includes(item.category);
+}
+
+function telegramText(item) {
+  const title = item.rating === 'down'
+    ? '👎 Page not clear: ' + (item.page || 'unknown page')
+    : (CATEGORY_LABELS[item.category] || '💬 Feedback');
+  const lines = ['My Safety Island – ' + title, ''];
+  lines.push(item.comment || '(no comment)');
+  lines.push('');
+  if (item.contact) lines.push('Reply to: ' + item.contact);
+  if (item.kind === 'general' && item.page) lines.push('Page: ' + item.page);
+  const meta = [item.lang, item.version, item.device].filter(Boolean).join(' · ');
+  if (meta) lines.push(meta);
+  lines.push(item.ts);
+  return lines.join('\n').slice(0, 4000);
+}
+
+async function notifyTelegram(item) {
+  const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHAT_ID;
+  if (!token || !chat || !shouldNotify(item)) return;
+  try {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 5000);
+    const r = await fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chat, text: telegramText(item), disable_web_page_preview: true }),
+      signal: ctl.signal
+    });
+    clearTimeout(timer);
+    if (!r.ok) console.error('Telegram error', r.status, await r.text());
+  } catch (e) {
+    console.error('Telegram error', e.message); // the message is already saved, so never fail the request
+  }
+}
 
 function redisConfig() {
   const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
@@ -66,6 +114,7 @@ module.exports = async function handler(req, res) {
     const out = await redis(cfg, [['INCR', rl], ['EXPIRE', rl, '120']]);
     if (out[0] && out[0].result > 10) return res.status(429).json({ error: 'Too many messages, please try again in a minute.' });
     await redis(cfg, [['LPUSH', LIST, JSON.stringify(item)], ['LTRIM', LIST, '0', String(MAX_KEEP - 1)]]);
+    await notifyTelegram(item);
     return res.status(200).json({ ok: true, id: item.id });
   }
 

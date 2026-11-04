@@ -12454,7 +12454,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
     var API = '/api/feedback', QKEY = 'msiFeedbackQueue';
     var TX = {
         en: { card: 'Feedback', title: 'Send feedback', desc: 'Tell us what works and what to improve. We use it to update the lessons.',
-              cats: ['Idea', 'Something is wrong', 'Lesson content', 'Other'], catLbl: 'About', comment: 'Your message', contact: 'Email (optional, only if you want a reply)',
+              cats: ['General feedback', 'Complaint', 'Bug (something is not working)', 'Idea', 'Lesson content', 'Other'], catLbl: 'About', comment: 'Your message', contact: 'Email (optional, only if you want a reply)',
               send: 'Send', sent: 'Thank you! Feedback sent.', queued: 'Saved. It will be sent when you are online.', empty: 'Please write a message first.',
               privacy: 'We receive your message, the page and language. No child information or photos are sent.',
               review: 'Review lessons page by page', reviewDesc: 'Turn on Review Mode, then go through the lessons. A bar at the bottom asks if each page is clear.',
@@ -12462,7 +12462,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
               inbox: 'Team inbox', inboxDesc: 'For the app team only.', key: 'Team key', open: 'Open', wrongKey: 'Team key not accepted.', notConnected: 'Feedback storage is not connected yet.',
               total: 'messages', noItems: 'No feedback yet.', all: 'All', pageOnly: 'Page reviews', generalOnly: 'General' },
         my: { card: 'Maklum balas', title: 'Hantar maklum balas', desc: 'Beritahu kami apa yang berkesan dan apa yang perlu diperbaiki. Kami gunakannya untuk mengemas kini pelajaran.',
-              cats: ['Idea', 'Ada masalah', 'Kandungan pelajaran', 'Lain-lain'], catLbl: 'Tentang', comment: 'Mesej anda', contact: 'E-mel (pilihan, jika mahu balasan)',
+              cats: ['Maklum balas umum', 'Aduan', 'Pepijat (sesuatu tidak berfungsi)', 'Idea', 'Kandungan pelajaran', 'Lain-lain'], catLbl: 'Tentang', comment: 'Mesej anda', contact: 'E-mel (pilihan, jika mahu balasan)',
               send: 'Hantar', sent: 'Terima kasih! Maklum balas dihantar.', queued: 'Disimpan. Akan dihantar apabila dalam talian.', empty: 'Sila tulis mesej dahulu.',
               privacy: 'Kami menerima mesej anda, halaman dan bahasa. Tiada maklumat anak atau foto dihantar.',
               review: 'Semak pelajaran halaman demi halaman', reviewDesc: 'Hidupkan Mod Semakan, kemudian lalui pelajaran. Bar di bawah akan bertanya sama ada setiap halaman jelas.',
@@ -12470,7 +12470,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
               inbox: 'Peti masuk pasukan', inboxDesc: 'Untuk pasukan aplikasi sahaja.', key: 'Kunci pasukan', open: 'Buka', wrongKey: 'Kunci pasukan tidak diterima.', notConnected: 'Storan maklum balas belum disambungkan.',
               total: 'mesej', noItems: 'Belum ada maklum balas.', all: 'Semua', pageOnly: 'Semakan halaman', generalOnly: 'Umum' },
         zh: { card: '意见反馈', title: '发送反馈', desc: '告诉我们哪些有用、哪些需要改进。我们会据此更新课程。',
-              cats: ['建议', '出现问题', '课程内容', '其他'], catLbl: '关于', comment: '您的留言', contact: '电子邮件（可选，需要回复时填写）',
+              cats: ['一般反馈', '投诉', '错误（某些功能无法使用）', '建议', '课程内容', '其他'], catLbl: '关于', comment: '您的留言', contact: '电子邮件（可选，需要回复时填写）',
               send: '发送', sent: '谢谢！反馈已发送。', queued: '已保存，联网后会自动发送。', empty: '请先写下留言。',
               privacy: '我们会收到您的留言、页面和语言。不会发送任何孩子信息或照片。',
               review: '逐页检查课程', reviewDesc: '开启检查模式，然后浏览课程。底部会询问每一页是否清楚。',
@@ -12558,7 +12558,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
         var x = X(), t = translations[currentLang], body = document.getElementById('parentFeedbackBody');
         body.innerHTML = '<button class="pr-back" onclick="showPage(\'parentPortal\')">← ' + (t.back || 'Back') + '</button>' +
             '<h1 class="pr-h1">💬 ' + x.title + '</h1><p class="pr-sub">' + x.desc + '</p>' +
-            '<div class="pr-card"><label class="fb-lbl">' + x.catLbl + '<select id="fbCat" class="v-sel">' + x.cats.map(function(c, i) { return '<option value="' + ['idea', 'problem', 'content', 'other'][i] + '">' + c + '</option>'; }).join('') + '</select></label>' +
+            '<div class="pr-card"><label class="fb-lbl">' + x.catLbl + '<select id="fbCat" class="v-sel">' + x.cats.map(function(c, i) { return '<option value="' + ['general', 'complaint', 'bug', 'idea', 'content', 'other'][i] + '">' + c + '</option>'; }).join('') + '</select></label>' +
             '<label class="fb-lbl">' + x.comment + '<textarea id="fbText" class="fb-text" maxlength="2000" rows="4"></textarea></label>' +
             '<label class="fb-lbl">' + x.contact + '<input id="fbContact" class="fb-input" type="email" maxlength="120" autocomplete="email"></label>' +
             '<input id="fbWebsite" type="text" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;" aria-hidden="true">' +
