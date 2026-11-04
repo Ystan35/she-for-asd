@@ -1,0 +1,8 @@
+{
+  "name": "my-safety-island",
+  "private": true,
+  "description": "My Safety Island web app; dependencies for the feedback serverless function.",
+  "dependencies": {
+    "nodemailer": "10.1.7"
+  }
+}

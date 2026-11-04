@@ -103,19 +103,20 @@ To check the setup, open `/team.html`, enter the team key and tap **🩺 Check s
 
 On `/team.html`, messages where the parent left an email have **✉️ Reply**. The team writes the reply on that page (a greeting in the parent's language is filled in) and the server sends it from one shared team address, so no team member's personal email is used. Parents' email addresses are never shown in full: the team page and Telegram only see a masked form like `i***@gmail.com`. Sent replies are saved under the message and it is marked **✓ Replied**.
 
-One-time setup with [Brevo](https://www.brevo.com) (free, 300 emails a day):
-1. Create a free Brevo account.
-2. **Senders, Domains & Dedicated IPs → Senders → Add a sender**: use a shared team address (for example a new `mysafetyisland.team@gmail.com`, or an address on your own domain, which lands in spam less often) and confirm the code Brevo emails to it.
-3. **SMTP & API → API Keys → Generate a new API key**. Copy it.
-4. **Security → Authorised IPs**: turn the IP blocking off, because Vercel's servers do not have fixed IP addresses.
-5. In Vercel → **Settings → Environment Variables**, add:
-   - `BREVO_API_KEY`: the key from step 3
-   - `REPLY_FROM_EMAIL`: the sender address from step 2
+One-time setup with a shared team Gmail (free, about 500 emails a day):
+1. Create a new Gmail account just for the app, for example `mysafetyisland.team@gmail.com`. Don't use anyone's personal Gmail.
+2. In that account, turn on **2-Step Verification** (Google Account → Security).
+3. Open https://myaccount.google.com/apppasswords, create an app password named `My Safety Island`, and copy the 16 letters.
+4. In Vercel → **Settings → Environment Variables**, add:
+   - `GMAIL_USER`: the team Gmail address
+   - `GMAIL_APP_PASSWORD`: the 16-letter app password (spaces are fine)
    - `REPLY_FROM_NAME` (optional): defaults to `My Safety Island`
-   - `REPLY_TO_EMAIL` (optional): where parents' answers go, if not the sender address
-6. Redeploy, then use **🩺 Check setup** on `/team.html`. It shows `✅ Reply email: set up`.
+   - `REPLY_TO_EMAIL` (optional): where parents' answers go, if not the team Gmail
+5. Redeploy, then use **🩺 Check setup** on `/team.html`. It shows `✅ Reply email: set up (sends from … via gmail)`.
 
-[Resend](https://resend.com) also works: set `RESEND_API_KEY` instead of `BREVO_API_KEY` (Resend needs your own verified domain).
+Parents' answers to a reply arrive in the team Gmail inbox.
+
+Other senders also work: [Brevo](https://www.brevo.com) (`BREVO_API_KEY` + `REPLY_FROM_EMAIL`, turn off **Security → Authorised IPs**) or [Resend](https://resend.com) (`RESEND_API_KEY` + `REPLY_FROM_EMAIL`, needs your own domain). If Gmail is set up, it is used first.
 
 To change which messages are forwarded, edit `NOTIFY_CATEGORIES` in `app/api/feedback.js`.
 
@@ -145,6 +146,7 @@ To see the first-run setup again, clear the site data in the browser (Settings �
 └── app/
     ├── test-mini13.html        # the whole app (HTML, CSS, JavaScript, all three languages)
     ├── team.html               # Team inbox (team key required; not linked from the app)
+    ├── package.json            # nodemailer, used to send reply emails through Gmail
     ├── vercel.json             # serves the app at "/" when Root Directory = "app"
     ├── api/feedback.js         # feedback serverless function
     ├── *.jpg                   # lesson pictures, named by section (e.g. "2.2 highfive.jpg" = module 2.2)
