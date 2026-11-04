@@ -85,7 +85,7 @@ Parents can send feedback from **Parent Portal → 💬 Feedback**, and review l
 
 One-time setup in Vercel:
 1. Open the project → **Storage** → **Create Database** → **Upstash for Redis** (from the Marketplace) → connect it to this project. This adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
-2. **Settings → Environment Variables** → add `FEEDBACK_ADMIN_KEY` with a long secret. Only your team uses it, to open the **Team inbox** at the bottom of the Feedback page.
+2. **Settings → Environment Variables** → add `FEEDBACK_ADMIN_KEY` with a long secret. Only your team uses it, to open the **Team inbox** at `https://<your-app>.vercel.app/team.html`.
 3. Redeploy.
 
 ### Telegram alerts (optional)
@@ -97,7 +97,7 @@ General feedback, complaints, bugs and every 👎 page rating are also sent to a
 3. Open `https://api.telegram.org/bot<TOKEN>/getUpdates` in a browser and copy the `"chat":{"id": ...}` number (group IDs start with `-`).
 4. In Vercel → **Settings → Environment Variables**, add `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`, then redeploy.
 
-To check the setup, open **Parent Portal → 💬 Feedback → Team inbox**, enter the team key and tap **🩺 Check setup & test Telegram**. It shows whether storage and Telegram work, sends a test message, and shows Telegram's exact error if it fails. Alerts are sent even before the database is connected.
+To check the setup, open `/team.html`, enter the team key and tap **🩺 Check setup & test Telegram**. It shows whether storage and Telegram work, sends a test message, and shows Telegram's exact error if it fails. Alerts are sent even before the database is connected.
 
 To change which messages are forwarded, edit `NOTIFY_CATEGORIES` in `app/api/feedback.js`.
 
@@ -126,6 +126,7 @@ To see the first-run setup again, clear the site data in the browser (Settings �
 ├── api/feedback.js             # forwards to app/api/feedback.js when Root Directory is empty
 └── app/
     ├── test-mini13.html        # the whole app (HTML, CSS, JavaScript, all three languages)
+    ├── team.html               # Team inbox (team key required; not linked from the app)
     ├── vercel.json             # serves the app at "/" when Root Directory = "app"
     ├── api/feedback.js         # feedback serverless function
     ├── *.jpg                   # lesson pictures, named by section (e.g. "2.2 highfive.jpg" = module 2.2)

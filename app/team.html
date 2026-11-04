@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Team Inbox - My Safety Island</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #E3F2FD; color: #37474F; }
+  main { max-width: 760px; margin: 0 auto; padding: 20px 16px 60px; }
+  h1 { color: #1565C0; font-size: 22px; margin: 6px 0 4px; }
+  .sub { color: #607D8B; font-size: 14px; margin: 0 0 16px; }
+  .card { background: white; border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  input { flex: 1; min-width: 180px; padding: 12px; border: 2px solid #BBDEFB; border-radius: 12px; font-size: 15px; font-family: inherit; }
+  button { min-height: 44px; padding: 0 16px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .primary { background: #1976D2; color: white; }
+  .plain { background: #ECEFF1; color: #37474F; }
+  .muted { color: #78909C; font-size: 13px; }
+  #checkOut { white-space: pre-wrap; margin-top: 8px; font-size: 14px; }
+  .tabs { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+  .tab { min-height: 34px; padding: 0 12px; border: 2px solid #CFD8DC; border-radius: 16px; background: white; font-weight: 600; font-size: 14px; }
+  .tab.on { border-color: #43A047; background: #E8F5E9; color: #2E7D32; }
+  .item { border-top: 1px solid #ECEFF1; padding: 10px 0; }
+  .head { font-weight: 700; font-size: 14px; color: #263238; }
+  .body { font-size: 15px; margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; color: #37474F; }
+  .meta { font-size: 11px; color: #90A4AE; overflow-wrap: anywhere; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>📥 Team inbox</h1>
+  <p class="sub">My Safety Island parent feedback. For the app team only.</p>
+
+  <div class="card">
+    <form id="login" class="row">
+      <input id="key" type="password" placeholder="Team key (FEEDBACK_ADMIN_KEY)" autocomplete="current-password" required>
+      <button class="primary" type="submit">Open</button>
+    </form>
+    <div id="tools" class="hidden" style="margin-top:10px;">
+      <div class="row">
+        <button class="plain" id="refresh" type="button">↻ Refresh</button>
+        <button class="plain" id="check" type="button">🩺 Check setup &amp; test Telegram</button>
+        <button class="plain" id="logout" type="button">Lock</button>
+      </div>
+      <div id="checkOut" class="muted"></div>
+    </div>
+  </div>
+
+  <div class="card"><div id="inbox" class="muted">Enter the team key to see feedback.</div></div>
+</main>
+
+<script>
+(function () {
+  var API = '/api/feedback', key = '', filter = 'all';
+  var LABELS = { general: 'General feedback', complaint: 'Complaint', bug: 'Bug', idea: 'Idea', content: 'Lesson content', other: 'Other', problem: 'Something is wrong' };
+  var $ = function (id) { return document.getElementById(id); };
+  try { key = sessionStorage.getItem('msiTeamKey') || ''; } catch (e) {}
+
+  function call(q) {
+    return fetch(API + q, { headers: { 'x-admin-key': key } }).then(function (r) {
+      if (r.status === 401) throw new Error('Team key not accepted.');
+      if (r.status === 503) throw new Error('Feedback storage is not connected yet.');
+      if (!r.ok) throw new Error('Error ' + r.status);
+      return r.json();
+    });
+  }
+
+  function unlocked(on) {
+    $('tools').classList.toggle('hidden', !on);
+    $('login').classList.toggle('hidden', on);
+    if (!on) { $('inbox').textContent = 'Enter the team key to see feedback.'; $('checkOut').textContent = ''; }
+  }
+
+  function load() {
+    var box = $('inbox'); box.textContent = 'Loading…';
+    call('?limit=1000').then(function (data) {
+      unlocked(true);
+      var items = data.items.filter(function (i) {
+        if (filter === 'all') return true;
+        if (filter === 'alerts') return i.rating === 'down' || ['general', 'complaint', 'bug'].indexOf(i.category) >= 0;
+        return i.kind === filter;
+      });
+      box.innerHTML = '';
+      var tabs = document.createElement('div'); tabs.className = 'tabs';
+      [['all', 'All'], ['alerts', 'Needs attention'], ['general', 'General'], ['page', 'Page reviews']].forEach(function (f) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'tab' + (f[0] === filter ? ' on' : ''); b.textContent = f[1];
+        b.onclick = function () { filter = f[0]; load(); }; tabs.appendChild(b);
+      });
+      var total = document.createElement('span'); total.className = 'muted'; total.style.marginLeft = 'auto';
+      total.textContent = data.total + ' messages'; tabs.appendChild(total);
+      box.appendChild(tabs);
+      if (!items.length) { var p = document.createElement('p'); p.textContent = 'No feedback here yet.'; box.appendChild(p); return; }
+      items.forEach(function (i) {
+        var row = document.createElement('div'); row.className = 'item';
+        var head = (i.rating === 'up' ? '👍 ' : i.rating === 'down' ? '👎 ' : '💬 ') + (i.kind === 'page' ? i.page : (LABELS[i.category] || i.category || 'General'));
+        [['head', head], ['body', i.comment || ''], ['meta', [new Date(i.ts).toLocaleString(), i.lang, i.version, i.device, i.contact ? 'Reply to: ' + i.contact : ''].filter(Boolean).join(' · ')]]
+          .forEach(function (c) { var d = document.createElement('div'); d.className = c[0]; d.textContent = c[1]; row.appendChild(d); });
+        box.appendChild(row);
+      });
+    }).catch(function (e) {
+      box.textContent = e.message;
+      if (/not accepted/.test(e.message)) { key = ''; try { sessionStorage.removeItem('msiTeamKey'); } catch (x) {} unlocked(false); box.textContent = e.message; }
+    });
+  }
+
+  $('login').onsubmit = function (e) {
+    e.preventDefault(); key = $('key').value.trim(); $('key').value = '';
+    try { sessionStorage.setItem('msiTeamKey', key); } catch (x) {}
+    load();
+  };
+  $('refresh').onclick = load;
+  $('logout').onclick = function () { key = ''; try { sessionStorage.removeItem('msiTeamKey'); } catch (x) {} unlocked(false); };
+  $('check').onclick = function () {
+    var out = $('checkOut'); out.textContent = 'Checking…';
+    call('?check=1').then(function (d) {
+      out.textContent = (d.storage ? '✅ Storage: working' : '❌ Storage: not working' + (d.storageError ? ' (' + d.storageError + ')' : '')) + '\n' +
+        (d.telegram ? '✅ Telegram: working (test message sent)' : '❌ Telegram: not working – ' + (d.telegramError || ''));
+    }).catch(function (e) { out.textContent = '❌ ' + e.message; });
+  };
+
+  if (key) load();
+})();
+</script>
+</body>
+</html>

@@ -12452,7 +12452,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
     card.querySelector('.portal-label').textContent = X().card;
 })();
 
-// ===== Parent feedback: general form, page-by-page Review Mode, offline queue, team inbox =====
+// ===== Parent feedback: general form, page-by-page Review Mode, offline queue (team inbox is team.html) =====
 (function() {
     var API = '/api/feedback', QKEY = 'msiFeedbackQueue';
     var TX = {
@@ -12555,8 +12555,6 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
     page.style.cssText = 'display:none;min-height:100vh;padding:20px 20px 110px;background:linear-gradient(180deg,#E8F5E9 0%,#C8E6C9 100%);';
     page.innerHTML = '<div id="parentFeedbackBody" style="max-width:520px;margin:0 auto;"></div>';
     document.getElementById('parentVoicePage').insertAdjacentElement('afterend', page);
-    var teamKey = '';
-    try { teamKey = sessionStorage.getItem('msiTeamKey') || ''; } catch (e) {}
     function renderPage() {
         var x = X(), t = translations[currentLang], body = document.getElementById('parentFeedbackBody');
         body.innerHTML = '<button class="pr-back" onclick="showPage(\'parentPortal\')">← ' + (t.back || 'Back') + '</button>' +
@@ -12569,11 +12567,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
             '<p class="pr-muted" style="font-size:12px;margin-top:8px;">🔒 ' + x.privacy + '</p></div>' +
             '<div class="pr-card"><h2 class="pr-h2">🔎 ' + x.review + '</h2><p class="pr-muted" style="font-size:13px;line-height:1.5;">' + x.reviewDesc + '</p>' +
             '<button class="v-btn" id="fbReview" style="width:100%;margin-top:8px;">' + x.reviewStart + '</button></div>' +
-            '<div class="pr-card"><h2 class="pr-h2">📥 ' + x.inbox + '</h2><p class="pr-muted" style="font-size:12px;">' + x.inboxDesc + '</p>' +
-            '<div style="display:flex;gap:8px;margin-top:8px;"><input id="fbKey" class="fb-input" type="password" placeholder="' + x.key + '" style="flex:1;"><button class="v-btn v-plain" id="fbOpen">' + x.open + '</button></div>' +
-            '<button class="v-btn v-plain" id="fbCheck" style="width:100%;margin-top:8px;">🩺 ' + x.check + '</button><div id="fbCheckOut" class="pr-muted" style="font-size:13px;margin-top:6px;white-space:pre-wrap;"></div>' +
-            '<div id="fbInbox"></div></div>';
-        document.getElementById('fbKey').value = teamKey;
+            '';
         document.getElementById('fbSend').onclick = function() {
             var txt = document.getElementById('fbText').value.trim();
             if (!txt) { msiToast(x.empty, null, 3); document.getElementById('fbText').focus(); return; }
@@ -12582,45 +12576,6 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
             document.getElementById('fbText').value = '';
         };
         document.getElementById('fbReview').onclick = startReview;
-        document.getElementById('fbOpen').onclick = function() { teamKey = document.getElementById('fbKey').value.trim(); try { sessionStorage.setItem('msiTeamKey', teamKey); } catch (e) {} loadInbox('all'); };
-        document.getElementById('fbCheck').onclick = function() {
-            teamKey = document.getElementById('fbKey').value.trim(); try { sessionStorage.setItem('msiTeamKey', teamKey); } catch (e) {}
-            var out = document.getElementById('fbCheckOut'); out.textContent = '…';
-            fetch(API + '?check=1', { headers: { 'x-admin-key': teamKey } }).then(function(r) {
-                if (r.status === 401) throw new Error(x.wrongKey);
-                if (!r.ok) throw new Error('Error ' + r.status);
-                return r.json();
-            }).then(function(d) {
-                out.textContent = (d.storage ? '✅ ' : '❌ ') + x.chkStorage + ': ' + (d.storage ? x.chkOk : x.chkNo + (d.storageError ? ' (' + d.storageError + ')' : '')) + '\n' +
-                    (d.telegram ? '✅ ' : '❌ ') + x.chkTelegram + ': ' + (d.telegram ? x.chkOk : x.chkNo + ' – ' + (d.telegramError || ''));
-            }).catch(function(e) { out.textContent = '❌ ' + e.message; });
-        };
-        if (teamKey) loadInbox('all');
-    }
-    function loadInbox(filter) {
-        var x = X(), box = document.getElementById('fbInbox'); if (!box) return;
-        box.innerHTML = '<p class="pr-muted">…</p>';
-        fetch(API + '?limit=300', { headers: { 'x-admin-key': teamKey } }).then(function(r) {
-            if (r.status === 401) throw new Error(x.wrongKey);
-            if (r.status === 503) throw new Error(x.notConnected);
-            if (!r.ok) throw new Error('Error ' + r.status);
-            return r.json();
-        }).then(function(data) {
-            var items = data.items.filter(function(i) { return filter === 'all' || i.kind === filter; });
-            var tabs = [['all', x.all], ['page', x.pageOnly], ['general', x.generalOnly]].map(function(f) { return '<button class="fb-tab' + (f[0] === filter ? ' on' : '') + '" data-f="' + f[0] + '">' + f[1] + '</button>'; }).join('');
-            box.innerHTML = '<div class="fb-tabs">' + tabs + '<span class="pr-muted" style="margin-left:auto;font-size:12px;">' + data.total + ' ' + x.total + '</span></div>';
-            box.querySelectorAll('.fb-tab').forEach(function(b) { b.onclick = function() { loadInbox(b.getAttribute('data-f')); }; });
-            if (!items.length) { box.insertAdjacentHTML('beforeend', '<p class="pr-muted">' + x.noItems + '</p>'); return; }
-            items.forEach(function(i) {
-                var row = document.createElement('div'); row.className = 'fb-item';
-                var head = (i.rating === 'up' ? '👍 ' : i.rating === 'down' ? '👎 ' : '💬 ') + (i.kind === 'page' ? i.page : (i.category || 'general'));
-                row.innerHTML = '<div class="fb-head"></div><div class="fb-body"></div><div class="fb-meta"></div>';
-                row.querySelector('.fb-head').textContent = head;
-                row.querySelector('.fb-body').textContent = i.comment || '';
-                row.querySelector('.fb-meta').textContent = new Date(i.ts).toLocaleString() + ' · ' + (i.lang || '') + ' · ' + (i.version || '') + ' · ' + (i.device || '') + (i.contact ? ' · ' + i.contact : '');
-                box.appendChild(row);
-            });
-        }).catch(function(e) { box.innerHTML = '<p class="pr-muted">' + e.message + '</p>'; });
     }
 
     // Portal card
