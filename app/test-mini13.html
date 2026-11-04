@@ -12562,7 +12562,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
             '<div class="pr-card"><label class="fb-lbl">' + x.catLbl + '<select id="fbCat" class="v-sel">' + x.cats.map(function(c, i) { return '<option value="' + ['general', 'complaint', 'bug', 'idea', 'content', 'other'][i] + '">' + c + '</option>'; }).join('') + '</select></label>' +
             '<label class="fb-lbl">' + x.comment + '<textarea id="fbText" class="fb-text" maxlength="2000" rows="4"></textarea></label>' +
             '<label class="fb-lbl">' + x.contact + '<input id="fbContact" class="fb-input" type="email" maxlength="120" autocomplete="email"></label>' +
-            '<input id="fbWebsite" type="text" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;" aria-hidden="true">' +
+            '<input id="fbWebsite" name="msi_hp_field" type="text" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">' +
             '<button class="v-btn" id="fbSend" style="width:100%;margin-top:6px;">' + x.send + '</button>' +
             '<p class="pr-muted" style="font-size:12px;margin-top:8px;">🔒 ' + x.privacy + '</p></div>' +
             '<div class="pr-card"><h2 class="pr-h2">🔎 ' + x.review + '</h2><p class="pr-muted" style="font-size:13px;line-height:1.5;">' + x.reviewDesc + '</p>' +

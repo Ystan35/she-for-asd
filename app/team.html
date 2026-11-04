@@ -141,6 +141,7 @@
       items.forEach(function (i) {
         var row = document.createElement('div'); row.className = 'item';
         var head = (i.rating === 'up' ? '👍 ' : i.rating === 'down' ? '👎 ' : '💬 ') + (i.kind === 'page' ? i.page : (LABELS[i.category] || i.category || 'General'));
+        if (i.spam) head += '  ⚠️ possible spam (hidden box was filled; no Telegram alert)';
         [['head', head], ['body', i.comment || ''], ['meta', [new Date(i.ts).toLocaleString(), i.lang, i.version, i.device, i.canReply ? '📧 ' + i.contact : ''].filter(Boolean).join(' · ')]]
           .forEach(function (c) { var d = document.createElement('div'); d.className = c[0]; d.textContent = c[1]; row.appendChild(d); });
         if (i.reply && i.reply.text) {
