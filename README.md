@@ -59,15 +59,17 @@ Because of this, progress and recordings do not sync between devices, and cleari
 1. Push this repository to GitHub (already done).
 2. On [vercel.com](https://vercel.com) choose **Add New → Project** and import `ystan35/she-for-asd`.
 3. In the project settings:
-   - **Root Directory:** `SHE for ASD` (recommended, so the app opens at `https://<your-app>.vercel.app/`)
+   - **Root Directory:** `app` (recommended, so the app opens at `https://<your-app>.vercel.app/`)
    - **Framework Preset:** Other
    - **Build Command / Output Directory:** leave empty
 4. Under **Git → Production Branch**, choose the branch to publish (for example `main`, or `main-gok7x0` to try it first).
 5. Click **Deploy**.
 
 Two `vercel.json` files handle routing:
-- `SHE for ASD/vercel.json` serves the app at `/` when the Root Directory is `SHE for ASD`.
-- `vercel.json` at the repo root redirects `/` to `/SHE%20for%20ASD/test-mini13.html` if the Root Directory is left empty.
+- `app/vercel.json` serves the app at `/` when the Root Directory is `app`.
+- `vercel.json` at the repo root redirects `/` to `/app/test-mini13.html` if the Root Directory is left empty.
+
+> Keep folder and file names inside `api/` free of spaces. Vercel names each serverless function after its path and rejects names with spaces, which is why the app folder is `app` and not `SHE for ASD`.
 
 > Recording a parent's voice needs the microphone, which browsers only allow on `https://` sites. Vercel serves `https://` by default.
 
@@ -77,14 +79,36 @@ Two `vercel.json` files handle routing:
 - The phone's Back button steps back inside the app.
 - Parent Portal → Voice → Recording Mode can record and play back, especially on iPhone Safari.
 
+### Parent feedback (Vercel + Upstash Redis)
+
+Parents can send feedback from **Parent Portal → 💬 Feedback**, and review lessons page by page with 👍 / 👎 in **Review Mode**. Messages carry the page, language, app version and screen size, but no child information or photos. The serverless function is `app/api/feedback.js`; `api/feedback.js` at the repo root forwards to it, so it works with either Root Directory setting.
+
+One-time setup in Vercel:
+1. Open the project → **Storage** → **Create Database** → **Upstash for Redis** (from the Marketplace) → connect it to this project. This adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
+2. **Settings → Environment Variables** → add `FEEDBACK_ADMIN_KEY` with a long secret. Only your team uses it, to open the **Team inbox** at the bottom of the Feedback page.
+3. Redeploy.
+
+### Telegram alerts (optional)
+
+General feedback, complaints, bugs and every 👎 page rating are also sent to a Telegram chat as they arrive. Ideas, lesson-content notes, "Other" and 👍 ratings stay in the Team inbox only. Everything is saved in the inbox either way.
+
+1. In Telegram, message **@BotFather** → `/newbot` → follow the steps. Copy the **bot token** it gives you.
+2. Create a group for the team, add the bot to it, and send any message in the group (for example `hello`).
+3. Open `https://api.telegram.org/bot<TOKEN>/getUpdates` in a browser and copy the `"chat":{"id": ...}` number (group IDs start with `-`).
+4. In Vercel → **Settings → Environment Variables**, add `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`, then redeploy.
+
+To change which messages are forwarded, edit `NOTIFY_CATEGORIES` in `app/api/feedback.js`.
+
+Until the database is connected, feedback is kept on the device and sent automatically later. The function keeps the newest 5,000 messages and allows 10 messages per minute from each address.
+
 ## Run locally
 
-Open `SHE for ASD/test-mini13.html` in a browser. Most features work straight from the file.
+Open `app/test-mini13.html` in a browser. Most features work straight from the file.
 
 To test it exactly as Vercel serves it, including the microphone, run a local web server:
 
 ```bash
-cd "SHE for ASD"
+cd app
 python3 -m http.server 8000
 # open http://localhost:8000/test-mini13.html
 ```
@@ -97,9 +121,11 @@ To see the first-run setup again, clear the site data in the browser (Settings �
 .
 ├── README.md
 ├── vercel.json                 # redirect when deploying from the repo root
-└── SHE for ASD/
+├── api/feedback.js             # forwards to app/api/feedback.js when Root Directory is empty
+└── app/
     ├── test-mini13.html        # the whole app (HTML, CSS, JavaScript, all three languages)
-    ├── vercel.json             # serves the app at "/" when Root Directory = "SHE for ASD"
+    ├── vercel.json             # serves the app at "/" when Root Directory = "app"
+    ├── api/feedback.js         # feedback serverless function
     ├── *.jpg                   # lesson pictures, named by section (e.g. "2.2 highfive.jpg" = module 2.2)
     └── Before.m4a, After.m4a   # voice-change audio examples
 ```
