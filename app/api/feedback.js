@@ -111,15 +111,34 @@ function maskEmail(v) {
   const [u, d] = v.split('@');
   return u.slice(0, 1) + '***@' + d;
 }
+// Senders, first one set up wins: a shared team Gmail (GMAIL_USER + GMAIL_APP_PASSWORD), Brevo, or Resend.
+const SETUP_HINT = 'add GMAIL_USER and GMAIL_APP_PASSWORD (or REPLY_FROM_EMAIL with BREVO_API_KEY / RESEND_API_KEY), then redeploy';
 function emailConfig() {
+  const name = (process.env.REPLY_FROM_NAME || 'My Safety Island').trim(), replyTo = (process.env.REPLY_TO_EMAIL || '').trim();
+  const gUser = (process.env.GMAIL_USER || '').trim(), gPass = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '');
+  if (gUser && gPass) return { via: 'gmail', from: gUser, gPass, name, replyTo };
   const from = (process.env.REPLY_FROM_EMAIL || '').trim();
   const brevo = (process.env.BREVO_API_KEY || '').trim(), resend = (process.env.RESEND_API_KEY || '').trim();
   if (!from || !(brevo || resend)) return null;
-  return { from, name: (process.env.REPLY_FROM_NAME || 'My Safety Island').trim(), replyTo: (process.env.REPLY_TO_EMAIL || '').trim(), brevo, resend };
+  return { via: brevo ? 'brevo' : 'resend', from, name, replyTo, brevo, resend };
 }
 async function sendEmail(to, subject, text) {
   const ec = emailConfig();
-  if (!ec) return { ok: false, error: 'Email is not set up: add REPLY_FROM_EMAIL and BREVO_API_KEY (or RESEND_API_KEY), then redeploy.' };
+  if (!ec) return { ok: false, error: 'Email is not set up: ' + SETUP_HINT + '.' };
+  if (ec.via === 'gmail') {
+    try {
+      const nodemailer = require('nodemailer');
+      const t = nodemailer.createTransport({ service: 'gmail', auth: { user: ec.from, pass: ec.gPass } });
+      await t.sendMail({ from: { name: ec.name, address: ec.from }, to, subject, text, ...(ec.replyTo ? { replyTo: ec.replyTo } : {}) });
+      return { ok: true };
+    } catch (e) {
+      const error = 'Gmail: ' + (e.responseCode === 535 || /Username and Password not accepted|Invalid login/i.test(e.message)
+        ? 'login not accepted. Check GMAIL_USER and that GMAIL_APP_PASSWORD is an App password (needs 2-Step Verification).'
+        : e.message);
+      console.error(error);
+      return { ok: false, error };
+    }
+  }
   try {
     let r;
     if (ec.brevo) {
@@ -225,7 +244,7 @@ module.exports = async function handler(req, res) {
       const tg = await sendTelegram('✅ My Safety Island: test message. Telegram alerts are working.');
       out.telegram = tg.ok; if (!tg.ok) out.telegramError = tg.error;
       const ec = emailConfig();
-      out.email = !!ec; if (ec) out.emailFrom = ec.from; else out.emailError = 'add REPLY_FROM_EMAIL and BREVO_API_KEY (or RESEND_API_KEY), then redeploy';
+      out.email = !!ec; if (ec) out.emailFrom = ec.from + ' via ' + ec.via; else out.emailError = SETUP_HINT;
       return res.status(200).json(out);
     }
     if (!cfg) return res.status(503).json({ error: 'Feedback storage is not connected yet.' });
