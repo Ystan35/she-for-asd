@@ -29,6 +29,7 @@ const CATEGORY_LABELS = {
 };
 
 function shouldNotify(item) {
+  if (item.spam) return false;
   if (item.rating === 'down') return true;
   return item.kind === 'general' && NOTIFY_CATEGORIES.includes(item.category);
 }
@@ -210,7 +211,6 @@ module.exports = async function handler(req, res) {
       await redis(cfg, [b.undo ? ['HDEL', REPLIED, id] : ['HSET', REPLIED, id, at]]);
       return res.status(200).json({ ok: true, id, repliedAt: b.undo ? null : at });
     }
-    if (b.website) return res.status(200).json({ ok: true }); // honeypot: bots fill hidden fields
     const kind = ['general', 'page'].includes(b.kind) ? b.kind : 'general';
     const item = {
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
@@ -225,6 +225,8 @@ module.exports = async function handler(req, res) {
       version: clean(b.version, 40),
       device: clean(b.device, 40)
     };
+    // Hidden 'website' box: robots fill it, but so can phone autofill. Keep the message, flag it, skip Telegram.
+    if (b.website) item.spam = true;
     if (!item.comment && !item.rating) return res.status(400).json({ error: 'Empty feedback.' });
     if (!cfg) {
       // No storage yet: still deliver alert-worthy messages to Telegram; anything else stays queued on the device.
@@ -240,8 +242,11 @@ module.exports = async function handler(req, res) {
     const out = await redis(cfg, [['INCR', rl], ['EXPIRE', rl, '120']]);
     if (out[0] && out[0].result > 10) return res.status(429).json({ error: 'Too many messages, please try again in a minute.' });
     await redis(cfg, [['LPUSH', LIST, JSON.stringify(item)], ['LTRIM', LIST, '0', String(MAX_KEEP - 1)]]);
-    await notifyTelegram(item);
-    return res.status(200).json({ ok: true, id: item.id });
+    const tg = await notifyTelegram(item);
+    // One log line per message, so it can be traced in Vercel → Logs (no message text or email logged).
+    console.log('feedback saved', item.id, item.kind, item.category || item.rating, item.spam ? 'FLAGGED-SPAM' : '',
+      'telegram:', tg.skipped ? 'not needed' : (tg.ok ? 'sent' : 'FAILED ' + tg.error));
+    return res.status(200).json({ ok: true, id: item.id, stored: true, alerted: !!tg.ok });
   }
 
   if (req.method === 'GET') {
