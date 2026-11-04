@@ -99,6 +99,24 @@ General feedback, complaints, bugs and every 👎 page rating are also sent to a
 
 To check the setup, open `/team.html`, enter the team key and tap **🩺 Check setup & test Telegram**. It shows whether storage and Telegram work, sends a test message, and shows Telegram's exact error if it fails. Alerts are sent even before the database is connected.
 
+### Reply emails (optional)
+
+On `/team.html`, messages where the parent left an email have **✉️ Reply**. The team writes the reply on that page (a greeting in the parent's language is filled in) and the server sends it from one shared team address, so no team member's personal email is used. Parents' email addresses are never shown in full: the team page and Telegram only see a masked form like `i***@gmail.com`. Sent replies are saved under the message and it is marked **✓ Replied**.
+
+One-time setup with [Brevo](https://www.brevo.com) (free, 300 emails a day):
+1. Create a free Brevo account.
+2. **Senders, Domains & Dedicated IPs → Senders → Add a sender**: use a shared team address (for example a new `mysafetyisland.team@gmail.com`, or an address on your own domain, which lands in spam less often) and confirm the code Brevo emails to it.
+3. **SMTP & API → API Keys → Generate a new API key**. Copy it.
+4. **Security → Authorised IPs**: turn the IP blocking off, because Vercel's servers do not have fixed IP addresses.
+5. In Vercel → **Settings → Environment Variables**, add:
+   - `BREVO_API_KEY`: the key from step 3
+   - `REPLY_FROM_EMAIL`: the sender address from step 2
+   - `REPLY_FROM_NAME` (optional): defaults to `My Safety Island`
+   - `REPLY_TO_EMAIL` (optional): where parents' answers go, if not the sender address
+6. Redeploy, then use **🩺 Check setup** on `/team.html`. It shows `✅ Reply email: set up`.
+
+[Resend](https://resend.com) also works: set `RESEND_API_KEY` instead of `BREVO_API_KEY` (Resend needs your own verified domain).
+
 To change which messages are forwarded, edit `NOTIFY_CATEGORIES` in `app/api/feedback.js`.
 
 Until the database is connected, feedback is kept on the device and sent automatically later. The function keeps the newest 5,000 messages and allows 10 messages per minute from each address.
