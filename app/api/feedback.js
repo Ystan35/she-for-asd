@@ -37,23 +37,40 @@ function telegramText(item) {
   return lines.join('\n').slice(0, 4000);
 }
 
-async function notifyTelegram(item) {
-  const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHAT_ID;
-  if (!token || !chat || !shouldNotify(item)) return;
+function telegramConfig() {
+  const token = (process.env.TELEGRAM_BOT_TOKEN || '').trim(), chat = (process.env.TELEGRAM_CHAT_ID || '').trim();
+  return token && chat ? { token, chat } : null;
+}
+
+// Sends one Telegram message. Never throws; returns { ok, error }.
+async function sendTelegram(text) {
+  const tg = telegramConfig();
+  if (!tg) return { ok: false, error: 'TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is not set (redeploy after adding them).' };
   try {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 5000);
-    const r = await fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
+    const r = await fetch('https://api.telegram.org/bot' + tg.token + '/sendMessage', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: chat, text: telegramText(item), disable_web_page_preview: true }),
+      body: JSON.stringify({ chat_id: tg.chat, text, disable_web_page_preview: true }),
       signal: ctl.signal
     });
     clearTimeout(timer);
-    if (!r.ok) console.error('Telegram error', r.status, await r.text());
+    if (r.ok) return { ok: true };
+    let d = {}; try { d = await r.json(); } catch (e) {}
+    const error = 'Telegram ' + r.status + ': ' + (d.description || 'error') +
+      (d.parameters && d.parameters.migrate_to_chat_id ? ' – use TELEGRAM_CHAT_ID ' + d.parameters.migrate_to_chat_id : '');
+    console.error(error);
+    return { ok: false, error };
   } catch (e) {
-    console.error('Telegram error', e.message); // the message is already saved, so never fail the request
+    console.error('Telegram error', e.message);
+    return { ok: false, error: 'Could not reach Telegram: ' + e.message };
   }
+}
+
+async function notifyTelegram(item) {
+  if (!telegramConfig() || !shouldNotify(item)) return { ok: false, skipped: true };
+  return sendTelegram(telegramText(item));
 }
 
 function redisConfig() {
@@ -88,7 +105,6 @@ async function readBody(req) {
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   const cfg = redisConfig();
-  if (!cfg) return res.status(503).json({ error: 'Feedback storage is not connected yet.' });
 
   if (req.method === 'POST') {
     const b = await readBody(req);
@@ -108,6 +124,14 @@ module.exports = async function handler(req, res) {
       device: clean(b.device, 40)
     };
     if (!item.comment && !item.rating) return res.status(400).json({ error: 'Empty feedback.' });
+    if (!cfg) {
+      // No storage yet: still deliver alert-worthy messages to Telegram; anything else stays queued on the device.
+      if (shouldNotify(item) && telegramConfig()) {
+        const tg = await notifyTelegram(item);
+        if (tg.ok) return res.status(200).json({ ok: true, id: item.id, stored: false });
+      }
+      return res.status(503).json({ error: 'Feedback storage is not connected yet.' });
+    }
     // simple rate limit: 10 messages per minute per address
     const ip = clean(String(req.headers['x-forwarded-for'] || '').split(',')[0] || 'unknown', 60);
     const rl = 'msi:rl:' + ip + ':' + Math.floor(Date.now() / 60000);
@@ -119,8 +143,17 @@ module.exports = async function handler(req, res) {
   }
 
   if (req.method === 'GET') {
-    const key = process.env.FEEDBACK_ADMIN_KEY;
+    const key = (process.env.FEEDBACK_ADMIN_KEY || '').trim();
     if (!key || req.headers['x-admin-key'] !== key) return res.status(401).json({ error: 'Team key required.' });
+    if (req.query && req.query.check) {
+      // Setup check for the team: what is connected, plus a test message to Telegram.
+      const out = { storage: !!cfg, telegramConfigured: !!telegramConfig() };
+      if (cfg) { try { await redis(cfg, [['PING']]); } catch (e) { out.storage = false; out.storageError = e.message; } }
+      const tg = await sendTelegram('✅ My Safety Island: test message. Telegram alerts are working.');
+      out.telegram = tg.ok; if (!tg.ok) out.telegramError = tg.error;
+      return res.status(200).json(out);
+    }
+    if (!cfg) return res.status(503).json({ error: 'Feedback storage is not connected yet.' });
     const limit = Math.min(1000, Math.max(1, parseInt((req.query && req.query.limit) || '200', 10) || 200));
     const out = await redis(cfg, [['LRANGE', LIST, '0', String(limit - 1)], ['LLEN', LIST]]);
     const items = (out[0].result || []).map((s) => { try { return JSON.parse(s); } catch (e) { return null; } }).filter(Boolean);

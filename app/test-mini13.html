@@ -12462,7 +12462,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
               privacy: 'We receive your message, the page and language. No child information or photos are sent.',
               review: 'Review lessons page by page', reviewDesc: 'Turn on Review Mode, then go through the lessons. A bar at the bottom asks if each page is clear.',
               reviewStart: '🔎 Start Review Mode', clear: 'Was this page clear?', commentPh: 'What could be better? (optional)', finish: 'Finish',
-              inbox: 'Team inbox', inboxDesc: 'For the app team only.', key: 'Team key', open: 'Open', wrongKey: 'Team key not accepted.', notConnected: 'Feedback storage is not connected yet.',
+              inbox: 'Team inbox', inboxDesc: 'For the app team only.', key: 'Team key', open: 'Open', wrongKey: 'Team key not accepted.', notConnected: 'Feedback storage is not connected yet.', check: 'Check setup & test Telegram', chkStorage: 'Storage', chkTelegram: 'Telegram', chkOk: 'working', chkNo: 'not working',
               total: 'messages', noItems: 'No feedback yet.', all: 'All', pageOnly: 'Page reviews', generalOnly: 'General' },
         my: { card: 'Maklum balas', title: 'Hantar maklum balas', desc: 'Beritahu kami apa yang berkesan dan apa yang perlu diperbaiki. Kami gunakannya untuk mengemas kini pelajaran.',
               cats: ['Maklum balas umum', 'Aduan', 'Pepijat (sesuatu tidak berfungsi)', 'Idea', 'Kandungan pelajaran', 'Lain-lain'], catLbl: 'Tentang', comment: 'Mesej anda', contact: 'E-mel (pilihan, jika mahu balasan)',
@@ -12470,7 +12470,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
               privacy: 'Kami menerima mesej anda, halaman dan bahasa. Tiada maklumat anak atau foto dihantar.',
               review: 'Semak pelajaran halaman demi halaman', reviewDesc: 'Hidupkan Mod Semakan, kemudian lalui pelajaran. Bar di bawah akan bertanya sama ada setiap halaman jelas.',
               reviewStart: '🔎 Mula Mod Semakan', clear: 'Adakah halaman ini jelas?', commentPh: 'Apa yang boleh diperbaiki? (pilihan)', finish: 'Selesai',
-              inbox: 'Peti masuk pasukan', inboxDesc: 'Untuk pasukan aplikasi sahaja.', key: 'Kunci pasukan', open: 'Buka', wrongKey: 'Kunci pasukan tidak diterima.', notConnected: 'Storan maklum balas belum disambungkan.',
+              inbox: 'Peti masuk pasukan', inboxDesc: 'Untuk pasukan aplikasi sahaja.', key: 'Kunci pasukan', open: 'Buka', wrongKey: 'Kunci pasukan tidak diterima.', notConnected: 'Storan maklum balas belum disambungkan.', check: 'Semak tetapan & uji Telegram', chkStorage: 'Storan', chkTelegram: 'Telegram', chkOk: 'berfungsi', chkNo: 'tidak berfungsi',
               total: 'mesej', noItems: 'Belum ada maklum balas.', all: 'Semua', pageOnly: 'Semakan halaman', generalOnly: 'Umum' },
         zh: { card: '意见反馈', title: '发送反馈', desc: '告诉我们哪些有用、哪些需要改进。我们会据此更新课程。',
               cats: ['一般反馈', '投诉', '错误（某些功能无法使用）', '建议', '课程内容', '其他'], catLbl: '关于', comment: '您的留言', contact: '电子邮件（可选，需要回复时填写）',
@@ -12478,7 +12478,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
               privacy: '我们会收到您的留言、页面和语言。不会发送任何孩子信息或照片。',
               review: '逐页检查课程', reviewDesc: '开启检查模式，然后浏览课程。底部会询问每一页是否清楚。',
               reviewStart: '🔎 开始检查模式', clear: '这一页清楚吗？', commentPh: '哪里可以更好？（可选）', finish: '完成',
-              inbox: '团队收件箱', inboxDesc: '仅供应用团队使用。', key: '团队密钥', open: '打开', wrongKey: '团队密钥无效。', notConnected: '反馈存储尚未连接。',
+              inbox: '团队收件箱', inboxDesc: '仅供应用团队使用。', key: '团队密钥', open: '打开', wrongKey: '团队密钥无效。', notConnected: '反馈存储尚未连接。', check: '检查设置并测试 Telegram', chkStorage: '存储', chkTelegram: 'Telegram', chkOk: '正常', chkNo: '无法使用',
               total: '条留言', noItems: '还没有反馈。', all: '全部', pageOnly: '页面检查', generalOnly: '一般' }
     };
     function X() { return TX[currentLang] || TX.en; }
@@ -12571,6 +12571,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
             '<button class="v-btn" id="fbReview" style="width:100%;margin-top:8px;">' + x.reviewStart + '</button></div>' +
             '<div class="pr-card"><h2 class="pr-h2">📥 ' + x.inbox + '</h2><p class="pr-muted" style="font-size:12px;">' + x.inboxDesc + '</p>' +
             '<div style="display:flex;gap:8px;margin-top:8px;"><input id="fbKey" class="fb-input" type="password" placeholder="' + x.key + '" style="flex:1;"><button class="v-btn v-plain" id="fbOpen">' + x.open + '</button></div>' +
+            '<button class="v-btn v-plain" id="fbCheck" style="width:100%;margin-top:8px;">🩺 ' + x.check + '</button><div id="fbCheckOut" class="pr-muted" style="font-size:13px;margin-top:6px;white-space:pre-wrap;"></div>' +
             '<div id="fbInbox"></div></div>';
         document.getElementById('fbKey').value = teamKey;
         document.getElementById('fbSend').onclick = function() {
@@ -12582,6 +12583,18 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
         };
         document.getElementById('fbReview').onclick = startReview;
         document.getElementById('fbOpen').onclick = function() { teamKey = document.getElementById('fbKey').value.trim(); try { sessionStorage.setItem('msiTeamKey', teamKey); } catch (e) {} loadInbox('all'); };
+        document.getElementById('fbCheck').onclick = function() {
+            teamKey = document.getElementById('fbKey').value.trim(); try { sessionStorage.setItem('msiTeamKey', teamKey); } catch (e) {}
+            var out = document.getElementById('fbCheckOut'); out.textContent = '…';
+            fetch(API + '?check=1', { headers: { 'x-admin-key': teamKey } }).then(function(r) {
+                if (r.status === 401) throw new Error(x.wrongKey);
+                if (!r.ok) throw new Error('Error ' + r.status);
+                return r.json();
+            }).then(function(d) {
+                out.textContent = (d.storage ? '✅ ' : '❌ ') + x.chkStorage + ': ' + (d.storage ? x.chkOk : x.chkNo + (d.storageError ? ' (' + d.storageError + ')' : '')) + '\n' +
+                    (d.telegram ? '✅ ' : '❌ ') + x.chkTelegram + ': ' + (d.telegram ? x.chkOk : x.chkNo + ' – ' + (d.telegramError || ''));
+            }).catch(function(e) { out.textContent = '❌ ' + e.message; });
+        };
         if (teamKey) loadInbox('all');
     }
     function loadInbox(filter) {

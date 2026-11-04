@@ -97,6 +97,8 @@ General feedback, complaints, bugs and every 👎 page rating are also sent to a
 3. Open `https://api.telegram.org/bot<TOKEN>/getUpdates` in a browser and copy the `"chat":{"id": ...}` number (group IDs start with `-`).
 4. In Vercel → **Settings → Environment Variables**, add `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`, then redeploy.
 
+To check the setup, open **Parent Portal → 💬 Feedback → Team inbox**, enter the team key and tap **🩺 Check setup & test Telegram**. It shows whether storage and Telegram work, sends a test message, and shows Telegram's exact error if it fails. Alerts are sent even before the database is connected.
+
 To change which messages are forwarded, edit `NOTIFY_CATEGORIES` in `app/api/feedback.js`.
 
 Until the database is connected, feedback is kept on the device and sent automatically later. The function keeps the newest 5,000 messages and allows 10 messages per minute from each address.
