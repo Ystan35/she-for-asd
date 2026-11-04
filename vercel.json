@@ -1,5 +1,5 @@
 {
   "redirects": [
-    { "source": "/", "destination": "/SHE%20for%20ASD/test-mini13.html", "permanent": false }
+    { "source": "/", "destination": "/app/test-mini13.html", "permanent": false }
   ]
 }
