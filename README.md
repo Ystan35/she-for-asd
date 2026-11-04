@@ -77,6 +77,17 @@ Two `vercel.json` files handle routing:
 - The phone's Back button steps back inside the app.
 - Parent Portal → Voice → Recording Mode can record and play back, especially on iPhone Safari.
 
+### Parent feedback (Vercel + Upstash Redis)
+
+Parents can send feedback from **Parent Portal → 💬 Feedback**, and review lessons page by page with 👍 / 👎 in **Review Mode**. Messages carry the page, language, app version and screen size, but no child information or photos. The serverless function is `SHE for ASD/api/feedback.js`; `api/feedback.js` at the repo root forwards to it, so it works with either Root Directory setting.
+
+One-time setup in Vercel:
+1. Open the project → **Storage** → **Create Database** → **Upstash for Redis** (from the Marketplace) → connect it to this project. This adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
+2. **Settings → Environment Variables** → add `FEEDBACK_ADMIN_KEY` with a long secret. Only your team uses it, to open the **Team inbox** at the bottom of the Feedback page.
+3. Redeploy.
+
+Until the database is connected, feedback is kept on the device and sent automatically later. The function keeps the newest 5,000 messages and allows 10 messages per minute from each address.
+
 ## Run locally
 
 Open `SHE for ASD/test-mini13.html` in a browser. Most features work straight from the file.
