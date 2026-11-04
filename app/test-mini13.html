@@ -348,6 +348,9 @@
     .fb-head { font-weight: 700; color: #37474F; font-size: 14px; }
     .fb-body { font-size: 14px; color: #37474F; margin: 4px 0; white-space: pre-wrap; }
     .fb-meta { font-size: 11px; color: #90A4AE; }
+    /* While the Photo Mode or Review Mode bar is showing, give every page extra room at the bottom
+       so its last buttons (Next, Back, Done) can scroll up above the bar instead of hiding under it */
+    body.bottom-bar-on > div[id]:not(#photoBar):not(#reviewBar):not(#recBar):not(#langBox):not(#setupWizard):not([id*="Modal"]):not([id*="opup"]) { padding-bottom: calc(var(--bottom-bar-h, 0px) + 130px) !important; }
     #reviewBar { position: fixed; left: 12px; right: 12px; bottom: 96px; z-index: 1800; max-width: 560px; margin: 0 auto; background: #1B5E20; color: white; border-radius: 16px; padding: 12px 14px; box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
     .rv-top { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
     .rv-fin { background: white; color: #1B5E20; border: none; border-radius: 10px; min-height: 38px; padding: 0 14px; font-weight: 800; cursor: pointer; }
@@ -12637,6 +12640,27 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
         return r;
     };
     card.querySelector('.portal-label').textContent = X().card;
+})();
+
+// Keep page content clear of the Photo Mode / Review Mode bar
+(function() {
+    var ids = ['photoBar', 'reviewBar'];
+    function sync() {
+        var h = 0;
+        ids.forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el && el.style.display !== 'none' && el.offsetHeight) h = Math.max(h, el.offsetHeight);
+        });
+        document.documentElement.style.setProperty('--bottom-bar-h', h + 'px');
+        document.body.classList.toggle('bottom-bar-on', h > 0);
+    }
+    var mo = new MutationObserver(sync);
+    ids.forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) mo.observe(el, { attributes: true, attributeFilter: ['style'], childList: true, subtree: true, characterData: true });
+    });
+    window.addEventListener('resize', sync);
+    sync();
 })();
 
 // Initialize (in the language the parent chose, if any)
