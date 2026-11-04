@@ -27,6 +27,15 @@
   .head { font-weight: 700; font-size: 14px; color: #263238; }
   .body { font-size: 15px; margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; color: #37474F; }
   .meta { font-size: 11px; color: #90A4AE; overflow-wrap: anywhere; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+  .actions a, .actions button { min-height: 36px; padding: 0 12px; border-radius: 10px; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; text-decoration: none; }
+  .reply { background: #1976D2; color: white; border: none; }
+  .compose { margin-top: 8px; }
+  .compose textarea { width: 100%; padding: 10px; border: 2px solid #BBDEFB; border-radius: 12px; font: inherit; font-size: 15px; }
+  .sent { margin-top: 6px; padding: 8px 10px; background: #F1F8E9; border-radius: 10px; font-size: 13px; white-space: pre-wrap; color: #33691E; }
+  .mark { background: #ECEFF1; color: #37474F; border: none; }
+  .badge { font-size: 12px; font-weight: 700; color: #2E7D32; background: #E8F5E9; border-radius: 8px; padding: 2px 8px; margin-left: 6px; }
+  .wait { color: #E65100; background: #FFF3E0; }
   .hidden { display: none; }
 </style>
 </head>
@@ -69,6 +78,39 @@
     });
   }
 
+  // Reply template, in the parent's language. The server sends it from the app's own address.
+  var REPLY = {
+    en: { hello: 'Hello,\n\nThank you for your feedback on My Safety Island.\n\n', bye: '\n\nBest regards,\nMy Safety Island team' },
+    my: { hello: 'Salam sejahtera,\n\nTerima kasih atas maklum balas anda tentang My Safety Island.\n\n', bye: '\n\nSekian, terima kasih.\nPasukan My Safety Island' },
+    zh: { hello: '您好，\n\n感谢您对 My Safety Island 的反馈。\n\n', bye: '\n\n此致\nMy Safety Island 团队' }
+  };
+  function post(body) {
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': key }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || ('Error ' + r.status)); return d; }); });
+  }
+  function markReplied(i, undo) { return post({ action: 'replied', id: i.id, undo: !!undo }); }
+  function composer(i, row) {
+    if (row.querySelector('.compose')) return;
+    var t = REPLY[i.lang] || REPLY.en;
+    var wrap = document.createElement('div'); wrap.className = 'compose';
+    var ta = document.createElement('textarea'); ta.rows = 8; ta.maxLength = 5000; ta.value = t.hello + t.bye;
+    var note = document.createElement('div'); note.className = 'muted';
+    note.textContent = 'Sent from the app’s team address to ' + i.contact + '. Your personal email is not used.';
+    var act = document.createElement('div'); act.className = 'actions';
+    var send = document.createElement('button'); send.type = 'button'; send.className = 'reply'; send.textContent = '📤 Send reply';
+    var cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'mark'; cancel.textContent = 'Cancel';
+    var out = document.createElement('span'); out.className = 'muted';
+    send.onclick = function () {
+      send.disabled = true; out.textContent = 'Sending…';
+      post({ action: 'reply', id: i.id, message: ta.value }).then(function () { out.textContent = '✅ Sent'; setTimeout(load, 600); })
+        .catch(function (e) { send.disabled = false; out.textContent = '❌ ' + e.message; });
+    };
+    cancel.onclick = function () { wrap.remove(); };
+    act.appendChild(send); act.appendChild(cancel); act.appendChild(out);
+    wrap.appendChild(ta); wrap.appendChild(note); wrap.appendChild(act); row.appendChild(wrap);
+    ta.focus(); ta.setSelectionRange(t.hello.length, t.hello.length);
+  }
+
   function unlocked(on) {
     $('tools').classList.toggle('hidden', !on);
     $('login').classList.toggle('hidden', on);
@@ -82,11 +124,13 @@
       var items = data.items.filter(function (i) {
         if (filter === 'all') return true;
         if (filter === 'alerts') return i.rating === 'down' || ['general', 'complaint', 'bug'].indexOf(i.category) >= 0;
+        if (filter === 'reply') return i.canReply && !i.repliedAt;
         return i.kind === filter;
       });
       box.innerHTML = '';
       var tabs = document.createElement('div'); tabs.className = 'tabs';
-      [['all', 'All'], ['alerts', 'Needs attention'], ['general', 'General'], ['page', 'Page reviews']].forEach(function (f) {
+      var waiting = data.items.filter(function (i) { return i.canReply && !i.repliedAt; }).length;
+      [['all', 'All'], ['alerts', 'Needs attention'], ['reply', 'Awaiting reply (' + waiting + ')'], ['general', 'General'], ['page', 'Page reviews']].forEach(function (f) {
         var b = document.createElement('button'); b.type = 'button'; b.className = 'tab' + (f[0] === filter ? ' on' : ''); b.textContent = f[1];
         b.onclick = function () { filter = f[0]; load(); }; tabs.appendChild(b);
       });
@@ -97,8 +141,26 @@
       items.forEach(function (i) {
         var row = document.createElement('div'); row.className = 'item';
         var head = (i.rating === 'up' ? '👍 ' : i.rating === 'down' ? '👎 ' : '💬 ') + (i.kind === 'page' ? i.page : (LABELS[i.category] || i.category || 'General'));
-        [['head', head], ['body', i.comment || ''], ['meta', [new Date(i.ts).toLocaleString(), i.lang, i.version, i.device, i.contact ? 'Reply to: ' + i.contact : ''].filter(Boolean).join(' · ')]]
+        [['head', head], ['body', i.comment || ''], ['meta', [new Date(i.ts).toLocaleString(), i.lang, i.version, i.device, i.canReply ? '📧 ' + i.contact : ''].filter(Boolean).join(' · ')]]
           .forEach(function (c) { var d = document.createElement('div'); d.className = c[0]; d.textContent = c[1]; row.appendChild(d); });
+        if (i.reply && i.reply.text) {
+          var sent = document.createElement('div'); sent.className = 'sent';
+          sent.textContent = '📤 Our reply (' + new Date(i.reply.at).toLocaleString() + '):\n' + i.reply.text;
+          row.appendChild(sent);
+        }
+        if (i.canReply) {
+          var badge = document.createElement('span');
+          badge.className = 'badge' + (i.repliedAt ? '' : ' wait');
+          badge.textContent = i.repliedAt ? '✓ Replied ' + new Date(i.repliedAt).toLocaleDateString() : 'Awaiting reply';
+          row.firstChild.appendChild(badge);
+          var act = document.createElement('div'); act.className = 'actions';
+          var a = document.createElement('button'); a.type = 'button'; a.className = 'reply'; a.textContent = i.reply ? '✉️ Reply again' : '✉️ Reply';
+          a.onclick = function () { composer(i, row); };
+          var m = document.createElement('button'); m.type = 'button'; m.className = 'mark';
+          m.textContent = i.repliedAt ? 'Undo replied' : '✓ Mark as replied';
+          m.onclick = function () { m.disabled = true; markReplied(i, !!i.repliedAt).then(load).catch(function (e) { m.disabled = false; m.textContent = e.message; }); };
+          act.appendChild(a); act.appendChild(m); row.appendChild(act);
+        }
         box.appendChild(row);
       });
     }).catch(function (e) {
@@ -118,7 +180,8 @@
     var out = $('checkOut'); out.textContent = 'Checking…';
     call('?check=1').then(function (d) {
       out.textContent = (d.storage ? '✅ Storage: working' : '❌ Storage: not working' + (d.storageError ? ' (' + d.storageError + ')' : '')) + '\n' +
-        (d.telegram ? '✅ Telegram: working (test message sent)' : '❌ Telegram: not working – ' + (d.telegramError || ''));
+        (d.telegram ? '✅ Telegram: working (test message sent)' : '❌ Telegram: not working – ' + (d.telegramError || '')) + '\n' +
+        (d.email ? '✅ Reply email: set up (sends from ' + d.emailFrom + ')' : '❌ Reply email: not set up – ' + (d.emailError || ''));
     }).catch(function (e) { out.textContent = '❌ ' + e.message; });
   };
 

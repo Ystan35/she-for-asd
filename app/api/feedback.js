@@ -8,6 +8,8 @@
 //   GET  /api/feedback?limit=200  -> list newest messages (header x-admin-key required)
 
 const LIST = 'msi:feedback';
+const REPLIED = 'msi:replied'; // hash: feedback id -> time the team marked it replied
+const REPLIES = 'msi:replies'; // hash: feedback id -> JSON { at, text } of the email the team sent
 const MAX_KEEP = 5000;
 
 // Forwarded to Telegram: general feedback, complaints, bugs, and any thumbs-down page rating.
@@ -29,7 +31,7 @@ function telegramText(item) {
   const lines = ['My Safety Island – ' + title, ''];
   lines.push(item.comment || '(no comment)');
   lines.push('');
-  if (item.contact) lines.push('Reply to: ' + item.contact);
+  if (item.contact) lines.push('📧 The parent left an email. Reply from the team page.');
   if (item.kind === 'general' && item.page) lines.push('Page: ' + item.page);
   const meta = [item.lang, item.version, item.device].filter(Boolean).join(' · ');
   if (meta) lines.push(meta);
@@ -102,12 +104,84 @@ async function readBody(req) {
   });
 }
 
+// ---- Reply emails, sent from the app's own sender address (never a team member's personal email) ----
+function isEmail(v) { return /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(v || ''); }
+function maskEmail(v) {
+  if (!isEmail(v)) return v ? '(not an email)' : '';
+  const [u, d] = v.split('@');
+  return u.slice(0, 1) + '***@' + d;
+}
+function emailConfig() {
+  const from = (process.env.REPLY_FROM_EMAIL || '').trim();
+  const brevo = (process.env.BREVO_API_KEY || '').trim(), resend = (process.env.RESEND_API_KEY || '').trim();
+  if (!from || !(brevo || resend)) return null;
+  return { from, name: (process.env.REPLY_FROM_NAME || 'My Safety Island').trim(), replyTo: (process.env.REPLY_TO_EMAIL || '').trim(), brevo, resend };
+}
+async function sendEmail(to, subject, text) {
+  const ec = emailConfig();
+  if (!ec) return { ok: false, error: 'Email is not set up: add REPLY_FROM_EMAIL and BREVO_API_KEY (or RESEND_API_KEY), then redeploy.' };
+  try {
+    let r;
+    if (ec.brevo) {
+      r = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST', headers: { 'api-key': ec.brevo, 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ sender: { name: ec.name, email: ec.from }, to: [{ email: to }], subject, textContent: text, ...(ec.replyTo ? { replyTo: { email: ec.replyTo } } : {}) })
+      });
+    } else {
+      r = await fetch('https://api.resend.com/emails', {
+        method: 'POST', headers: { Authorization: 'Bearer ' + ec.resend, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from: ec.name + ' <' + ec.from + '>', to: [to], subject, text, ...(ec.replyTo ? { reply_to: ec.replyTo } : {}) })
+      });
+    }
+    if (r.ok) return { ok: true };
+    let d = {}; try { d = await r.json(); } catch (e) {}
+    const error = (ec.brevo ? 'Brevo ' : 'Resend ') + r.status + ': ' + (d.message || d.error || 'error');
+    console.error(error);
+    return { ok: false, error };
+  } catch (e) {
+    return { ok: false, error: 'Could not reach the email service: ' + e.message };
+  }
+}
+const SUBJECTS = { en: 'Re: your feedback on My Safety Island', my: 'Re: maklum balas anda tentang My Safety Island', zh: '回复：您对 My Safety Island 的反馈' };
+
+function isTeam(req) {
+  const key = (process.env.FEEDBACK_ADMIN_KEY || '').trim();
+  return !!key && req.headers['x-admin-key'] === key;
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   const cfg = redisConfig();
 
   if (req.method === 'POST') {
     const b = await readBody(req);
+    if (b.action === 'reply') {
+      // Team only: email a reply to the parent. The address is looked up here and never sent to the browser.
+      if (!isTeam(req)) return res.status(401).json({ error: 'Team key required.' });
+      if (!cfg) return res.status(503).json({ error: 'Feedback storage is not connected yet.' });
+      const id = clean(b.id, 40), text = typeof b.message === 'string' ? b.message.replace(/\r/g, '').trim().slice(0, 5000) : '';
+      if (!id || !text) return res.status(400).json({ error: 'Write a reply first.' });
+      const all = await redis(cfg, [['LRANGE', LIST, '0', String(MAX_KEEP - 1)]]);
+      let item = null;
+      for (const raw of (all[0].result || [])) { try { const it = JSON.parse(raw); if (it.id === id) { item = it; break; } } catch (e) {} }
+      if (!item) return res.status(404).json({ error: 'Message not found.' });
+      if (!isEmail(item.contact)) return res.status(400).json({ error: 'This parent did not leave an email address.' });
+      const sent = await sendEmail(item.contact, SUBJECTS[item.lang] || SUBJECTS.en, text);
+      if (!sent.ok) return res.status(502).json({ error: sent.error });
+      const at = new Date().toISOString();
+      await redis(cfg, [['HSET', REPLIED, id, at], ['HSET', REPLIES, id, JSON.stringify({ at, text })]]);
+      return res.status(200).json({ ok: true, id, repliedAt: at });
+    }
+    if (b.action === 'replied') {
+      // Team only: mark a message as replied (or undo).
+      if (!isTeam(req)) return res.status(401).json({ error: 'Team key required.' });
+      if (!cfg) return res.status(503).json({ error: 'Feedback storage is not connected yet.' });
+      const id = clean(b.id, 40);
+      if (!id) return res.status(400).json({ error: 'Missing id.' });
+      const at = new Date().toISOString();
+      await redis(cfg, [b.undo ? ['HDEL', REPLIED, id] : ['HSET', REPLIED, id, at]]);
+      return res.status(200).json({ ok: true, id, repliedAt: b.undo ? null : at });
+    }
     if (b.website) return res.status(200).json({ ok: true }); // honeypot: bots fill hidden fields
     const kind = ['general', 'page'].includes(b.kind) ? b.kind : 'general';
     const item = {
@@ -143,20 +217,34 @@ module.exports = async function handler(req, res) {
   }
 
   if (req.method === 'GET') {
-    const key = (process.env.FEEDBACK_ADMIN_KEY || '').trim();
-    if (!key || req.headers['x-admin-key'] !== key) return res.status(401).json({ error: 'Team key required.' });
+    if (!isTeam(req)) return res.status(401).json({ error: 'Team key required.' });
     if (req.query && req.query.check) {
       // Setup check for the team: what is connected, plus a test message to Telegram.
       const out = { storage: !!cfg, telegramConfigured: !!telegramConfig() };
       if (cfg) { try { await redis(cfg, [['PING']]); } catch (e) { out.storage = false; out.storageError = e.message; } }
       const tg = await sendTelegram('✅ My Safety Island: test message. Telegram alerts are working.');
       out.telegram = tg.ok; if (!tg.ok) out.telegramError = tg.error;
+      const ec = emailConfig();
+      out.email = !!ec; if (ec) out.emailFrom = ec.from; else out.emailError = 'add REPLY_FROM_EMAIL and BREVO_API_KEY (or RESEND_API_KEY), then redeploy';
       return res.status(200).json(out);
     }
     if (!cfg) return res.status(503).json({ error: 'Feedback storage is not connected yet.' });
     const limit = Math.min(1000, Math.max(1, parseInt((req.query && req.query.limit) || '200', 10) || 200));
-    const out = await redis(cfg, [['LRANGE', LIST, '0', String(limit - 1)], ['LLEN', LIST]]);
+    const out = await redis(cfg, [['LRANGE', LIST, '0', String(limit - 1)], ['LLEN', LIST], ['HGETALL', REPLIED], ['HGETALL', REPLIES]]);
+    const replied = {}, flat = (out[2] && out[2].result) || [];
+    if (Array.isArray(flat)) for (let i = 0; i + 1 < flat.length; i += 2) replied[flat[i]] = flat[i + 1];
+    else Object.assign(replied, flat);
     const items = (out[0].result || []).map((s) => { try { return JSON.parse(s); } catch (e) { return null; } }).filter(Boolean);
+    const replies = {}, flat2 = (out[3] && out[3].result) || [];
+    if (Array.isArray(flat2)) for (let i = 0; i + 1 < flat2.length; i += 2) replies[flat2[i]] = flat2[i + 1];
+    else Object.assign(replies, flat2);
+    items.forEach((it) => {
+      if (replied[it.id]) it.repliedAt = replied[it.id];
+      if (replies[it.id]) { try { it.reply = JSON.parse(replies[it.id]); } catch (e) {} }
+      // Parents' email addresses never leave the server.
+      it.canReply = isEmail(it.contact);
+      it.contact = maskEmail(it.contact);
+    });
     return res.status(200).json({ total: out[1].result || 0, items });
   }
 
