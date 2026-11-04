@@ -7,6 +7,15 @@
 //   POST /api/feedback            -> save one feedback message (anyone)
 //   GET  /api/feedback?limit=200  -> list newest messages (header x-admin-key required)
 
+// Vercel's Node runtime (not this code) calls url.parse() for each request, which makes Node log a red
+// DEP0169 deprecation warning. It is harmless, so hide only that one to keep real errors easy to spot.
+const _emitWarning = process.emitWarning;
+process.emitWarning = function (warning, ...rest) {
+  const code = (rest[0] && typeof rest[0] === 'object') ? rest[0].code : rest[1];
+  if (code === 'DEP0169' || (warning && warning.code === 'DEP0169')) return;
+  return _emitWarning.call(process, warning, ...rest);
+};
+
 const LIST = 'msi:feedback';
 const REPLIED = 'msi:replied'; // hash: feedback id -> time the team marked it replied
 const REPLIES = 'msi:replies'; // hash: feedback id -> JSON { at, text } of the email the team sent
