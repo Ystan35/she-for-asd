@@ -3356,7 +3356,7 @@
         <!-- Step 2 -->
         <div style="background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 15px; cursor: pointer;" onclick="speakWetDreamStep(2)">
             <div style="display: flex; align-items: center; gap: 15px;">
-                <img src="4.2 t1.jpg" alt="Step 2" style="width: 140px; height: 140px; object-fit: cover; border-radius: 12px;">
+                <img src="4.3 wet step2.jpg" alt="Step 2" style="width: 140px; height: 140px; object-fit: cover; border-radius: 12px;">
                 <p id="wetDreamStep2Text" style="color: #1565C0; font-size: 14px; margin: 0; flex: 1; line-height: 1.5;"></p>
                 <button aria-label="Listen" style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(145deg, #64B5F6, #1976D2); border: none; cursor: pointer; font-size: 20px; box-shadow: 0 4px 12px rgba(25,118,210,0.3); flex-shrink: 0;">🔊</button>
             </div>
@@ -3546,6 +3546,7 @@
     
     <div style="max-width: 400px; margin: 0 auto;">
         <img src="4.4 breast.jpg" style="width: 100%; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" alt="Breast Development"/>
+        <img src="4.4 bud.jpg" style="width: 100%; margin-top: 16px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" alt="A flower bud growing and opening, step by step"/>
     </div>
     
     <button onclick="goToNextBreast()" style="display: block; margin: 30px auto; padding: 12px 40px; background: linear-gradient(145deg, #EC407A, #C2185B); color: white; border: none; border-radius: 30px; font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(194,24,91,0.3);">
@@ -3627,7 +3628,7 @@
         <!-- Card 1: Family -->
         <div style="background: white; border-radius: 16px; padding: 15px; margin-bottom: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); cursor: pointer;" onclick="selectRelationship(1)">
             <p id="relationshipTitle1" style="color: #5D4037; font-size: 18px; margin: 0 0 10px 0; font-weight: 800;"></p>
-            <img src="2.1 hug.jpg" style="width: 100%; max-height: 180px; object-fit: cover; border-radius: 12px; margin-bottom: 12px;" alt="Family"/>
+            <img src="5.1 family.jpg" style="width: 100%; max-height: 180px; object-fit: cover; border-radius: 12px; margin-bottom: 12px;" alt="Family"/>
             <p id="relationshipDesc1" style="color: #5D4037; font-size: 13px; line-height: 1.5; margin: 0 0 10px 0; font-weight: 600;"></p>
             <button aria-label="Listen" onclick="event.stopPropagation(); speakCurrentRelationship(1)" style="background: none; border: none; cursor: pointer; font-size: 22px; display: block; margin: 0 auto;">🔊</button>
         </div>
@@ -11177,7 +11178,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
     function saveProfile() { try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (e) {} }
 
     // Pictures with a girl version in girl/ (same filename); shown when the child is a girl
-    var GIRL_IMAGES = ['4.1 height.jpg', '4.1 sweat.jpg', '2.1 handshake.jpg', '1.2 door closed.jpg'];
+    var GIRL_IMAGES = ['4.1 height.jpg', '4.1 sweat.jpg', '2.1 handshake.jpg'];
     window.msiGenderSrc = function(name) {
         return (profile && profile.child === 'girl' && GIRL_IMAGES.indexOf(name) !== -1) ? 'girl/' + name : name;
     };
