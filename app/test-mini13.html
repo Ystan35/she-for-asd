@@ -11176,7 +11176,14 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
     window.msiProfile = function() { return profile; };
     function saveProfile() { try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (e) {} }
 
+    // Pictures with a girl version in girl/ (same filename); shown when the child is a girl
+    var GIRL_IMAGES = ['4.1 height.jpg', '4.1 sweat.jpg', '2.1 handshake.jpg', '1.2 door closed.jpg'];
+    window.msiGenderSrc = function(name) {
+        return (profile && profile.child === 'girl' && GIRL_IMAGES.indexOf(name) !== -1) ? 'girl/' + name : name;
+    };
+
     function applyProfile() {
+        if (window.msiRefreshImages) msiRefreshImages();
         var opp = profile.child === 'boy' ? '4-3' : '4-2', own = profile.child === 'boy' ? '4-2' : '4-3';
         if (profile.hideOpp) msiSetTopic(opp, 'hide');
         else if (msiTopicMode(opp) === 'hide') msiSetTopic(opp, 'guided');
@@ -12318,15 +12325,18 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
     window.msiPhotoFor = function(name) { return urls[name] || null; };
 
     // ---- swap pictures wherever they appear (also ones the lessons add later) ----
-    function origOf(img) { var s = img.getAttribute('src') || ''; return s.indexOf('blob:') === 0 ? (img.dataset.orig || '') : s; }
+    // Names are the boy/default filename; a girl/ prefix is the child-gender version of the same picture
+    function origOf(img) { var s = img.getAttribute('src') || ''; return (s.indexOf('blob:') === 0 ? (img.dataset.orig || '') : s).replace(/^girl\//, ''); }
     function apply(img) {
         var name = origOf(img);
         if (!name) return;
         if (allowed(name)) img.setAttribute('data-photo-ok', ''); else img.removeAttribute('data-photo-ok');
         if (urls[name]) { if (img.getAttribute('src') !== urls[name]) { img.dataset.orig = name; img.setAttribute('src', urls[name]); img.style.objectFit = 'cover'; } }
-        else if (img.dataset.orig && img.getAttribute('src').indexOf('blob:') === 0) { img.setAttribute('src', img.dataset.orig); }
+        else { var want = window.msiGenderSrc ? msiGenderSrc(name) : name; if (img.getAttribute('src') !== want) img.setAttribute('src', want); }
     }
     function applyAll() { document.querySelectorAll('img').forEach(apply); renderList(); }
+    window.msiRefreshImages = function() { document.querySelectorAll('img').forEach(apply); };
+    msiRefreshImages();
     new MutationObserver(function(muts) {
         muts.forEach(function(m) {
             if (m.type === 'attributes' && m.target.tagName === 'IMG') { var s = m.target.getAttribute('src') || ''; if (s.indexOf('blob:') !== 0) { delete m.target.dataset.orig; apply(m.target); } }
