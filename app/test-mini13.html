@@ -6599,43 +6599,8 @@ function renderSubModules(moduleId) {
         listContainer.appendChild(card);
     });
     
-    document.getElementById('subModulePage').style.display = 'block';
-    document.getElementById('contents').style.display = 'none';
-    // Hide all situation sub-pages
-    document.getElementById('situationsPage').style.display = 'none';
-    document.getElementById('toiletPage').style.display = 'none';
-    document.getElementById('showerPage').style.display = 'none';
-    document.getElementById('underwearPage').style.display = 'none';
-    document.getElementById('discussPage').style.display = 'none';
-    document.getElementById('picturePage').style.display = 'none';
-    document.getElementById('videoPage').style.display = 'none';
-    document.getElementById('typesOfTouchPage').style.display = 'none';
-    document.getElementById('greenLightPage').style.display = 'none';
-    document.getElementById('greenLightPage2').style.display = 'none';
-    document.getElementById('yellowLightPage').style.display = 'none';
-    document.getElementById('yellowLightPage2').style.display = 'none';
-    document.getElementById('redLightPage').style.display = 'none';
-    document.getElementById('redLightPage2').style.display = 'none';
-    document.getElementById('skillTrainerPage').style.display = 'none';
-    document.getElementById('scenarioPage').style.display = 'none';
-    document.getElementById('emotionHappyPage').style.display = 'none';
-    document.getElementById('emotionMatchPage').style.display = 'none';
-    document.getElementById('emotionSadPage').style.display = 'none';
-    document.getElementById('emotionSadMatchPage').style.display = 'none';
-    document.getElementById('emotionAngryPage').style.display = 'none';
-    document.getElementById('emotionAngryMatchPage').style.display = 'none';
-    document.getElementById('emotionScaredPage').style.display = 'none';
-    document.getElementById('emotionScaredMatchPage').style.display = 'none';
-    document.getElementById('bodyEmotionHappyPage').style.display = 'none';
-    document.getElementById('bodyEmotionSadPage').style.display = 'none';
-    document.getElementById('bodyEmotionAngryPage').style.display = 'none';
-    document.getElementById('bodyEmotionScaredPage').style.display = 'none';
-    document.getElementById('socialScenarioPage').style.display = 'none';
-    document.getElementById('socialScenario2Page').style.display = 'none';
-    document.getElementById('socialScenario3Page').style.display = 'none';
-    document.getElementById('socialScenario4Page').style.display = 'none';
-    document.getElementById('deepBreathingPage').style.display = 'none';
-    currentPage = 'subModule';
+    // showPage hides every other page (the old list here missed some, e.g. the body parts page)
+    showPage('subModule');
 }
 
 function updateTypesOfTouchPage() {
