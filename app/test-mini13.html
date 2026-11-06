@@ -11807,7 +11807,10 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
         speak(x.cgTitle + ' ' + fmt(x.cgText, { t: title }));
         document.getElementById('cgBack').onclick = function() {
             cg.classList.remove('active');
+            var page = btn && btn.closest('body > div[id]');
             if (btn) { bypass = true; btn.click(); bypass = false; } else if (after) after();
+            // "Back to topics" must always leave: if the button kept us on the same page, open this topic's list
+            if (page && page.style.display !== 'none' && page.offsetHeight > 0) renderSubModules(subId.split('-')[0]);
         };
         document.getElementById('cgStay').onclick = function() { cg.classList.remove('active'); };
     }
@@ -11815,6 +11818,8 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
         if (bypass || !window.msiSubPages || !e.target.closest) return;
         var btn = e.target.closest('button');
         if (!btn || btn.closest('.fm-bar') || btn.closest('.modal-overlay') || btn.classList.contains('msi-done')) return;
+        // Listen / replay buttons never finish a topic (e.g. "replayCompleteLearningBtn" contains "Complete")
+        if (btn.getAttribute('aria-label') === 'Listen' || /🔊|replay|speak|listen/i.test((btn.id || '') + ' ' + (btn.getAttribute('onclick') || '') + ' ' + btn.textContent)) return;
         var page = btn.closest('body > div[id]');
         if (!page || btn === page.firstElementChild) return;
         var sub = null;
@@ -11831,10 +11836,10 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
         Object.keys(msiSubPages).forEach(function(s) { var a = msiSubPages[s]; if (a[a.length - 1] === pageId) sub = s; });
         return sub;
     }
-    function toTopics() { renderSubModules(currentModuleId || 1); }
     window.msiFinishTopic = function(page) {
         var sub = subOfLastPage(page.id);
-        if (sub && (!window.msiTopicDone || msiTopicDone(sub))) showCongrats(sub, null, toTopics); else toTopics();
+        var toList = function() { renderSubModules(sub ? sub.split('-')[0] : (currentModuleId || 1)); };
+        if (sub && (!window.msiTopicDone || msiTopicDone(sub))) showCongrats(sub, null, toList); else toList();
     };
     // Topic end pages with no way forward get a Done button
     var FWD = /next|module|modul|模块|complete|finish|done|selesai|完成|lengkap|backToHome|seterusnya|下一/i;
