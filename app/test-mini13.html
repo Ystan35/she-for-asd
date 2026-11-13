@@ -365,7 +365,12 @@
     .msi-gotit { margin-top: 14px; min-height: 48px; min-width: 120px; padding: 10px 28px; border: none; border-radius: 14px; background: #1565C0; color: #fff; font-size: 18px; font-weight: 700; cursor: pointer; pointer-events: auto; }
     main:focus { outline: none; }
     button:focus-visible, [data-msi-btn]:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #0D47A1; outline-offset: 2px; }
-    </style>
+    
+    /* Choice cards (public/private places etc.): same picture shape and a caption that fills the card, so pairs line up */
+    .situation-card { display: flex !important; flex-direction: column; height: 100%; }
+    .situation-card > img { width: 100% !important; aspect-ratio: 4 / 3; height: auto; object-fit: cover !important; flex: none; }
+    .situation-card > div { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+</style>
 </head>
 <body>
 <a href="#main-content" id="msiSkip" class="msi-skip">Skip to content</a>
@@ -492,7 +497,7 @@
         </div>
         
         <div style="text-align: center; margin-top: 30px; display: flex; gap: 15px; justify-content: center;">
-            <button id="backToLearningBtn" style="padding: 15px 25px; background: linear-gradient(145deg, #90CAF9, #64B5F6); border: none; border-radius: 30px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(100,181,246,0.4);">
+            <button id="backToLearningBtn" style="padding: 15px 25px; background: linear-gradient(145deg, #1976D2, #1565C0); border: none; border-radius: 30px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(100,181,246,0.4);">
                 ↺ <span id="backToLearningText">Learn again</span>
             </button>
             <button id="backToHomeBtn" style="padding: 15px 25px; background: linear-gradient(145deg, #FFB74D, #FFA726); border: none; border-radius: 30px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(255,167,38,0.4);">
@@ -515,7 +520,7 @@
         <h2 id="genderSelectTitle" style="color: #1565C0; margin: 0 0 10px 0; font-size: 22px;">Choose Your Gender</h2>
         <p id="genderSelectDesc" style="color: #718096; margin: 0 0 25px 0; font-size: 14px;">Select your gender to see the correct body parts.</p>
         <div style="display: flex; gap: 15px; justify-content: center;">
-            <button id="selectBoyBtn" style="flex: 1; padding: 20px; background: linear-gradient(145deg, #90CAF9, #64B5F6); border: none; border-radius: 16px; color: white; font-size: 18px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(100,181,246,0.4); transition: transform 0.2s;">
+            <button id="selectBoyBtn" style="flex: 1; padding: 20px; background: linear-gradient(145deg, #1976D2, #1565C0); border: none; border-radius: 16px; color: white; font-size: 18px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(100,181,246,0.4); transition: transform 0.2s;">
                 👦 <span id="selectBoyText">Boy</span>
             </button>
             <button id="selectGirlBtn" style="flex: 1; padding: 20px; background: linear-gradient(145deg, #F48FB1, #F06292); border: none; border-radius: 16px; color: white; font-size: 18px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(240,98,146,0.4); transition: transform 0.2s;">
@@ -572,11 +577,11 @@
         <p id="feedbackWrongExplanation" style="margin: 10px 0 0 0; color: #333; font-size: 14px;">The Living Room is a public space where family members gather. We should only change clothes in private spaces like the Bedroom to protect our privacy.</p>
     </div>
     
-    <div style="text-align: center; margin-top: 25px;">
-        <button id="backToSubModuleBtn" style="padding: 12px 30px; background: linear-gradient(145deg, #90CAF9, #64B5F6); border: none; border-radius: 25px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(100,181,246,0.4);">
+    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 25px;">
+        <button id="backToSubModuleBtn" style="padding: 12px 30px; background: linear-gradient(145deg, #1976D2, #1565C0); border: none; border-radius: 25px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(100,181,246,0.4);">
             ← <span id="backToSubModuleText">Back to Module</span>
         </button>
-        <button id="nextSituationBtn" style="padding: 12px 30px; background: linear-gradient(145deg, #7E57C2, #9575CD); border: none; border-radius: 25px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(126,87,194,0.4); margin-left: 15px;">
+        <button id="nextSituationBtn" style="padding: 12px 30px; background: linear-gradient(145deg, #7E57C2, #9575CD); border: none; border-radius: 25px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(126,87,194,0.4);">
             <span id="nextSituationText">Next Page</span> →
         </button>
     </div>
@@ -2323,7 +2328,7 @@
     </div>
     
     <div style="text-align: center; margin-top: 25px;">
-        <button id="backFromToiletBtn" style="padding: 12px 30px; background: linear-gradient(145deg, #90CAF9, #64B5F6); border: none; border-radius: 25px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(100,181,246,0.4);">
+        <button id="backFromToiletBtn" style="padding: 12px 30px; background: linear-gradient(145deg, #1976D2, #1565C0); border: none; border-radius: 25px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(100,181,246,0.4);">
             ← <span id="backFromToiletText">Back</span>
         </button>
         <button id="nextShowerBtn" style="padding: 12px 30px; background: linear-gradient(145deg, #7E57C2, #9575CD); border: none; border-radius: 25px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(126,87,194,0.4); margin-left: 15px;">
@@ -2377,7 +2382,7 @@
     </div>
     
     <div style="text-align: center; margin-top: 25px;">
-        <button id="backFromShowerBtn" style="padding: 12px 30px; background: linear-gradient(145deg, #90CAF9, #64B5F6); border: none; border-radius: 25px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(100,181,246,0.4);">
+        <button id="backFromShowerBtn" style="padding: 12px 30px; background: linear-gradient(145deg, #1976D2, #1565C0); border: none; border-radius: 25px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(100,181,246,0.4);">
             ← <span id="backFromShowerText">Back</span>
         </button>
         <button id="nextUnderwearBtn" style="padding: 12px 30px; background: linear-gradient(145deg, #7E57C2, #9575CD); border: none; border-radius: 25px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(126,87,194,0.4); margin-left: 15px;">
@@ -2435,7 +2440,7 @@
     </div>
     
     <div style="text-align: center; margin-top: 25px;">
-        <button id="backFromUnderwearBtn" style="padding: 12px 30px; background: linear-gradient(145deg, #90CAF9, #64B5F6); border: none; border-radius: 25px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(100,181,246,0.4);">
+        <button id="backFromUnderwearBtn" style="padding: 12px 30px; background: linear-gradient(145deg, #1976D2, #1565C0); border: none; border-radius: 25px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(100,181,246,0.4);">
             ← <span id="backFromUnderwearText">Back</span>
         </button>
         <button id="nextDiscussBtn" style="padding: 12px 30px; background: linear-gradient(145deg, #7E57C2, #9575CD); border: none; border-radius: 25px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(126,87,194,0.4); margin-left: 15px;">
@@ -2493,7 +2498,7 @@
     </div>
     
     <div style="text-align: center; margin-top: 25px;">
-        <button id="backFromDiscussBtn" style="padding: 12px 30px; background: linear-gradient(145deg, #90CAF9, #64B5F6); border: none; border-radius: 25px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(100,181,246,0.4);">
+        <button id="backFromDiscussBtn" style="padding: 12px 30px; background: linear-gradient(145deg, #1976D2, #1565C0); border: none; border-radius: 25px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(100,181,246,0.4);">
             ← <span id="backFromDiscussText">Back</span>
         </button>
         <button id="nextPictureBtn" style="padding: 12px 30px; background: linear-gradient(145deg, #7E57C2, #9575CD); border: none; border-radius: 25px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(126,87,194,0.4); margin-left: 15px;">
@@ -2551,7 +2556,7 @@
     </div>
     
     <div style="text-align: center; margin-top: 25px;">
-        <button id="backFromPictureBtn" style="padding: 12px 30px; background: linear-gradient(145deg, #90CAF9, #64B5F6); border: none; border-radius: 25px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(100,181,246,0.4);">
+        <button id="backFromPictureBtn" style="padding: 12px 30px; background: linear-gradient(145deg, #1976D2, #1565C0); border: none; border-radius: 25px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(100,181,246,0.4);">
             ← <span id="backFromPictureText">Back</span>
         </button>
         <button id="nextVideoBtn" style="padding: 12px 30px; background: linear-gradient(145deg, #7E57C2, #9575CD); border: none; border-radius: 25px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(126,87,194,0.4); margin-left: 15px;">
@@ -2609,7 +2614,7 @@
     </div>
     
     <div style="text-align: center; margin-top: 25px;">
-        <button id="backFromVideoBtn" style="padding: 12px 30px; background: linear-gradient(145deg, #90CAF9, #64B5F6); border: none; border-radius: 25px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(100,181,246,0.4);">
+        <button id="backFromVideoBtn" style="padding: 12px 30px; background: linear-gradient(145deg, #1976D2, #1565C0); border: none; border-radius: 25px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(100,181,246,0.4);">
             ← <span id="backFromVideoText">Back</span>
         </button>
         <button id="completeVideoBtn" style="padding: 12px 30px; background: linear-gradient(145deg, #4CAF50, #45a049); border: none; border-radius: 25px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(76,175,80,0.4); margin-left: 15px;">
