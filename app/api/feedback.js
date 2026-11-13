@@ -107,10 +107,16 @@ async function readBody(req) {
   if (req.body && typeof req.body === 'object') return req.body;
   if (typeof req.body === 'string') { try { return JSON.parse(req.body); } catch (e) { return {}; } }
   return new Promise((resolve) => {
-    let data = '';
-    req.on('data', (c) => { data += c; if (data.length > 20000) req.destroy(); });
-    req.on('end', () => { try { resolve(JSON.parse(data || '{}')); } catch (e) { resolve({}); } });
-    req.on('error', () => resolve({}));
+    let data = '', done = false;
+    const finish = (v) => { if (!done) { done = true; resolve(v); } };
+    req.on('data', (c) => {
+      if (done) return;
+      data += c;
+      if (data.length > 20000) { finish({}); req.destroy(); } // too large: answer now instead of hanging
+    });
+    req.on('end', () => { try { finish(JSON.parse(data || '{}')); } catch (e) { finish({}); } });
+    req.on('error', () => finish({}));
+    req.on('close', () => finish({}));
   });
 }
 
@@ -175,7 +181,10 @@ const SUBJECTS = { en: 'Re: your feedback on My Safety Island', my: 'Re: maklum 
 
 function isTeam(req) {
   const key = (process.env.FEEDBACK_ADMIN_KEY || '').trim();
-  return !!key && req.headers['x-admin-key'] === key;
+  const given = req.headers['x-admin-key'];
+  if (!key || typeof given !== 'string') return false;
+  const a = Buffer.from(given), b = Buffer.from(key);
+  return a.length === b.length && require('crypto').timingSafeEqual(a, b); // constant-time compare
 }
 
 module.exports = async function handler(req, res) {
