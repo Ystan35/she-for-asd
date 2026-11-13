@@ -360,7 +360,7 @@
     .rv-row button.on { border-color: #FFC107; background: rgba(255,193,7,0.3); }
     .rv-row .rv-send { font-size: 14px; font-weight: 800; background: #FFC107; color: #3E2723; padding: 0 14px; }
     .rv-comment { flex: 1; min-width: 0; min-height: 44px; border: none; border-radius: 12px; padding: 0 12px; font-size: 14px; }
-    .msi-skip { position: fixed; left: 8px; top: -80px; z-index: 5000; background: #fff; color: #0D47A1; border: 3px solid #0D47A1; border-radius: 12px; padding: 12px 18px; min-height: 48px; font-size: 16px; font-weight: 700; cursor: pointer; }
+    .msi-skip { text-decoration: none; display: inline-block; box-sizing: border-box; position: fixed; left: 8px; top: -80px; z-index: 5000; background: #fff; color: #0D47A1; border: 3px solid #0D47A1; border-radius: 12px; padding: 12px 18px; min-height: 48px; font-size: 16px; font-weight: 700; cursor: pointer; }
     .msi-skip:focus { top: 8px; }
     .msi-gotit { margin-top: 14px; min-height: 48px; min-width: 120px; padding: 10px 28px; border: none; border-radius: 14px; background: #1565C0; color: #fff; font-size: 18px; font-weight: 700; cursor: pointer; pointer-events: auto; }
     main:focus { outline: none; }
@@ -368,7 +368,7 @@
     </style>
 </head>
 <body>
-<button type="button" id="msiSkip" class="msi-skip">Skip to content</button>
+<a href="#main-content" id="msiSkip" class="msi-skip">Skip to content</a>
 
 <!-- Language Selector -->
 <div style="position: fixed; top: 20px; right: 20px; z-index: 1000;">
@@ -3863,7 +3863,7 @@ function msiOpenSetPassword(next) {
     document.getElementById('setPassError').style.display = 'none';
     setTimeout(function() { document.getElementById('newPassword').focus(); }, 50);
 }
-// In-app replacement for alert()/confirm(): title, message, OK and (for confirms) Cancel. Esc and backdrop count as Cancel.
+// In-app replacement for the browser's native dialogs: title, message, OK and (for confirms) Cancel. Esc and backdrop count as Cancel.
 function msiDialog(message, onOk, isConfirm) {
     var t = (window.translations && translations[window.currentLang]) || (window.translations && translations.en) || {};
     var d = document.createElement('div');
@@ -5179,9 +5179,9 @@ var translations = {
         completeVideo: '完成此模块'
     }
 };
-Object.assign(translations.en, { msiSkip: 'Skip to content', msiOk: 'OK', msiGotIt: 'Got it', msiClose: 'Close', msiChoosePhoto: 'Choose a photo', msiNoticeTitle: 'Please note', msiConfirmTitle: 'Are you sure?' });
-Object.assign(translations.my, { msiSkip: 'Langkau ke kandungan', msiOk: 'OK', msiGotIt: 'Faham', msiClose: 'Tutup', msiChoosePhoto: 'Pilih foto', msiNoticeTitle: 'Sila ambil perhatian', msiConfirmTitle: 'Adakah anda pasti?' });
-Object.assign(translations.zh, { msiSkip: '\u8df3\u5230\u4e3b\u8981\u5185\u5bb9', msiOk: '\u597d', msiGotIt: '\u77e5\u9053\u4e86', msiClose: '\u5173\u95ed', msiChoosePhoto: '\u9009\u62e9\u7167\u7247', msiNoticeTitle: '\u8bf7\u6ce8\u610f', msiConfirmTitle: '\u4f60\u786e\u5b9a\u5417\uff1f' });
+Object.assign(translations.en, { msiSkip: 'Skip to content', msiOk: 'OK', msiGotIt: 'Got it', msiClose: 'Close', msiChoosePhoto: 'Choose a photo', msiListen: 'Listen', msiNoticeTitle: 'Please note', msiConfirmTitle: 'Are you sure?' });
+Object.assign(translations.my, { msiSkip: 'Langkau ke kandungan', msiOk: 'OK', msiGotIt: 'Faham', msiClose: 'Tutup', msiChoosePhoto: 'Pilih foto', msiListen: 'Dengar', msiNoticeTitle: 'Sila ambil perhatian', msiConfirmTitle: 'Adakah anda pasti?' });
+Object.assign(translations.zh, { msiSkip: '\u8df3\u5230\u4e3b\u8981\u5185\u5bb9', msiOk: '\u597d', msiGotIt: '\u77e5\u9053\u4e86', msiClose: '\u5173\u95ed', msiChoosePhoto: '\u9009\u62e9\u7167\u7247', msiListen: '\u542c\u4e00\u542c', msiNoticeTitle: '\u8bf7\u6ce8\u610f', msiConfirmTitle: '\u4f60\u786e\u5b9a\u5417\uff1f' });
 
 // Mouth and private area translations (for practice mode - with "Correct")
 var mouthTrans = {
@@ -8078,8 +8078,8 @@ function updateGirlPasswordModal() {
 function verifyVoiceNextPassword() {
     var password = document.getElementById('voiceNextPassword').value;
     if (!msiPwHas()) {
-        document.getElementById('voiceNextPasswordModal').style.display = 'none';
-        msiOpenSetPassword(function() { showPage('wetDream'); });
+        // no parent password yet: ask the parent to set one first (the gate stays under it), then continue
+        msiOpenSetPassword(function() { document.getElementById('voiceNextPasswordModal').style.display = 'none'; showPage('wetDream'); });
         return;
     }
     msiPwCheck(password).then(function(ok) {
@@ -8102,7 +8102,6 @@ function closePasswordModal(id) {
 }
 
 function showGirlPasswordModal() {
-    if (!msiPwHas()) { msiOpenSetPassword(function() { showPage('breastDevelopment'); }); return; }
     document.getElementById('girlPasswordModal').style.display = 'flex';
     document.getElementById('girlPassword').value = '';
     document.getElementById('girlPassError').textContent = '';
@@ -8112,8 +8111,7 @@ function showGirlPasswordModal() {
 function verifyGirlPassword() {
     var password = document.getElementById('girlPassword').value;
     if (!msiPwHas()) {
-        document.getElementById('girlPasswordModal').style.display = 'none';
-        msiOpenSetPassword(function() { showPage('breastDevelopment'); });
+        msiOpenSetPassword(function() { document.getElementById('girlPasswordModal').style.display = 'none'; showPage('breastDevelopment'); });
         return;
     }
     msiPwCheck(password).then(function(ok) {
@@ -13066,9 +13064,11 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
 
     // (e) names for buttons, inputs and images
     function labelButton(b) {
+        if (b.tagName === 'IMG' && (b.getAttribute('alt') || '').trim()) { b.setAttribute('aria-label', b.getAttribute('alt').trim()); b.setAttribute('data-msi-lbl', '1'); return; }
         if (b.hasAttribute('data-msi-lbl')) { b.removeAttribute('aria-label'); }
         else if (nameOf(b)) return;
         var n = b.nextElementSibling || b.previousElementSibling, txt = n && (n.textContent || '').trim();
+        if (!txt && /speak/.test(b.getAttribute('onclick') || '')) txt = tr().msiListen || 'Listen';
         if (txt) { b.setAttribute('aria-label', txt.slice(0, 100)); b.setAttribute('data-msi-lbl', '1'); }
     }
     function labelInput(i) {
@@ -13153,7 +13153,8 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
         each(document.body, 'img[data-msi-alt]', labelImg);
         each(document.body, 'input[type="file"]', function(i) { if (t.msiChoosePhoto) i.setAttribute('aria-label', t.msiChoosePhoto); });
     }
-    document.getElementById('msiSkip').addEventListener('click', function() {
+    document.getElementById('msiSkip').addEventListener('click', function(e) {
+        e.preventDefault();
         var m = document.getElementById('main-content'); m.focus(); m.scrollIntoView();
     });
 
