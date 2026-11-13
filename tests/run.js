@@ -188,7 +188,7 @@ async function appTests() {
   await test('Setup: valid setup stores a hashed password and opens the Parent Portal', async () => {
     await page.fill('#swPass', 'abcd'); await page.fill('#swPass2', 'abcd');
     await page.click('.sw-opt >> nth=0');
-    await page.click('#swStart');
+    await page.press('#swPass2', 'Enter'); // Enter key submits the setup form
     await page.waitForTimeout(500);
     ok(!(await page.isVisible('#setupWizard')), 'wizard closed');
     eq(await page.evaluate(() => currentPage), 'parentPortal');
@@ -201,6 +201,18 @@ async function appTests() {
   await test('Password check accepts the right password and rejects wrong or empty ones', async () => {
     const r = await page.evaluate(async () => [await msiPwCheck('abcd'), await msiPwCheck('abce'), await msiPwCheck('')]);
     eq(r, [true, false, false]);
+  });
+
+  await test('Enter key submits the parent password prompt (and wrong password is refused)', async () => {
+    await page.evaluate(() => showPage('contents'));
+    await page.mouse.click(308, 740); // bottom nav: Parent Portal
+    await page.waitForSelector('#enterPasswordModal', { state: 'visible' });
+    await page.fill('#enterPassword', 'wrong'); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
+    ok((await page.textContent('#enterPassError')).length > 0, 'error shown for wrong password');
+    eq(await page.evaluate(() => currentPage) !== 'parentPortal', true, 'not let in');
+    await page.fill('#enterPassword', 'abcd'); await page.keyboard.press('Enter'); await page.waitForTimeout(500);
+    eq(await page.evaluate(() => currentPage), 'parentPortal');
+    noErrors();
   });
 
   await test('Translations: en, my and zh have identical keys', async () => {

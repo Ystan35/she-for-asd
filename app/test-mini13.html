@@ -10547,6 +10547,13 @@ document.getElementById('completeVideoBtn').addEventListener('click', function()
 });
 
 // Enter key submits password modals
+[['enterPassword', 'verifyPasswordBtn'], ['newPassword', 'savePasswordBtn'], ['confirmPassword', 'savePasswordBtn']].forEach(function(pair) {
+    document.getElementById(pair[0]).addEventListener('keydown', function(e) { if (e.key === 'Enter') document.getElementById(pair[1]).click(); });
+});
+// First-run setup form is redrawn by script, so listen on the wizard itself
+document.getElementById('setupWizard').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && e.target && /^(swPass|swPass2)$/.test(e.target.id)) { e.preventDefault(); document.getElementById('swStart').click(); }
+});
 document.getElementById('voiceNextPassword').addEventListener('keydown', function(e) { if (e.key === 'Enter') verifyVoiceNextPassword(); });
 document.getElementById('girlPassword').addEventListener('keydown', function(e) { if (e.key === 'Enter') verifyGirlPassword(); });
 
