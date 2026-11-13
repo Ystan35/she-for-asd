@@ -1,0 +1,343 @@
+// Test script for My Safety Island. Run:  cd tests && npm install && npx playwright install chromium && npm test
+// Part 1: feedback API (app/api/feedback.js) against an in-memory fake of Upstash Redis.
+// Part 2: the web app (app/test-mini13.html) in a real browser: data checks, every page in every language, quizzes.
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const APP_FILE = path.join(ROOT, 'app', 'test-mini13.html');
+let passed = 0, failed = 0;
+const failures = [];
+
+async function test(name, fn) {
+  try { await fn(); passed++; console.log('  ✓ ' + name); }
+  catch (e) { failed++; failures.push(name + ': ' + e.message); console.log('  ✗ ' + name + '\n      ' + e.message); }
+}
+function eq(a, b, msg) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((msg || 'not equal') + ': got ' + JSON.stringify(a) + ', expected ' + JSON.stringify(b)); }
+function ok(v, msg) { if (!v) throw new Error(msg || 'expected truthy'); }
+
+// ---------------------------------------------------------------- Part 1: API
+function fakeRedis() {
+  const lists = {}, hashes = {}, counters = {};
+  const run = (c) => {
+    const [cmd, key, ...a] = c;
+    switch (cmd) {
+      case 'PING': return 'PONG';
+      case 'INCR': counters[key] = (counters[key] || 0) + 1; return counters[key];
+      case 'EXPIRE': return 1;
+      case 'LPUSH': (lists[key] = lists[key] || []).unshift(a[0]); return lists[key].length;
+      case 'LTRIM': lists[key] = (lists[key] || []).slice(+a[0], +a[1] + 1); return 'OK';
+      case 'LRANGE': return (lists[key] || []).slice(+a[0], +a[1] + 1);
+      case 'LLEN': return (lists[key] || []).length;
+      case 'HSET': (hashes[key] = hashes[key] || {})[a[0]] = a[1]; return 1;
+      case 'HDEL': if (hashes[key]) delete hashes[key][a[0]]; return 1;
+      case 'HGETALL': return Object.entries(hashes[key] || {}).flat();
+      default: throw new Error('fake redis: unsupported ' + cmd);
+    }
+  };
+  return http.createServer((req, res) => {
+    let d = ''; req.on('data', (c) => d += c);
+    req.on('end', () => {
+      const out = JSON.parse(d).map((c) => ({ result: run(c) }));
+      res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(out));
+    });
+  });
+}
+
+function request(port, method, body, headers) {
+  return new Promise((resolve, reject) => {
+    const data = body === undefined ? null : (typeof body === 'string' ? body : JSON.stringify(body));
+    const r = http.request({ port, method, path: '/api/feedback?limit=200', headers: { 'content-type': 'application/json', ...headers } }, (res) => {
+      let t = ''; res.on('data', (c) => t += c);
+      res.on('end', () => { let j = {}; try { j = JSON.parse(t); } catch (e) {} resolve({ status: res.statusCode, body: j }); });
+    });
+    r.on('error', reject);
+    if (data) r.write(data);
+    r.end();
+  });
+}
+
+async function apiTests() {
+  console.log('\nFeedback API');
+  const redis = fakeRedis();
+  await new Promise((r) => redis.listen(0, r));
+  process.env.KV_REST_API_URL = 'http://127.0.0.1:' + redis.address().port;
+  process.env.KV_REST_API_TOKEN = 'x';
+  process.env.FEEDBACK_ADMIN_KEY = 'team-secret';
+  delete process.env.TELEGRAM_BOT_TOKEN; delete process.env.GMAIL_USER; delete process.env.GMAIL_APP_PASSWORD;
+  const handler = require(path.join(ROOT, 'app', 'api', 'feedback.js'));
+  const srv = http.createServer((req, res) => {
+    res.status = (c) => { res.statusCode = c; return res; };
+    res.json = (o) => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(o)); };
+    req.query = Object.fromEntries(new URL(req.url, 'http://x').searchParams);
+    handler(req, res).catch((e) => { res.statusCode = 500; res.end(e.message); });
+  });
+  await new Promise((r) => srv.listen(0, r));
+  const port = srv.address().port, team = { 'x-admin-key': 'team-secret' };
+
+  await test('GET without key is 401; wrong key is 401; right key is 200', async () => {
+    eq((await request(port, 'GET')).status, 401);
+    eq((await request(port, 'GET', undefined, { 'x-admin-key': 'nope' })).status, 401);
+    eq((await request(port, 'GET', undefined, team)).status, 200);
+  });
+  await test('POST with no comment and no rating is 400', async () => {
+    eq((await request(port, 'POST', { kind: 'general' })).status, 400);
+  });
+  await test('POST saves a message and the team can list it', async () => {
+    const r = await request(port, 'POST', { kind: 'general', category: 'idea', comment: 'More colours please', lang: 'en', version: 'v1' });
+    eq(r.status, 200); ok(r.body.stored, 'stored');
+    const list = await request(port, 'GET', undefined, team);
+    ok(list.body.items.some((i) => i.comment === 'More colours please'), 'message listed');
+  });
+  await test('Control characters are stripped and long text is cut to 2000', async () => {
+    await request(port, 'POST', { comment: 'a\u0000b\nc' + 'x'.repeat(3000) });
+    const it = (await request(port, 'GET', undefined, team)).body.items.find((i) => i.comment.startsWith('a b c'));
+    ok(it, 'found'); eq(it.comment.length, 2000);
+  });
+  await test('Unknown kind falls back to general; bad rating is ignored', async () => {
+    await request(port, 'POST', { kind: 'hack', rating: 'sideways', comment: 'kindcheck' });
+    const it = (await request(port, 'GET', undefined, team)).body.items.find((i) => i.comment === 'kindcheck');
+    eq(it.kind, 'general'); eq(it.rating, '');
+  });
+  await test('Filled hidden "website" box is saved but flagged as spam', async () => {
+    await request(port, 'POST', { comment: 'spamcheck', website: 'http://spam' });
+    const it = (await request(port, 'GET', undefined, team)).body.items.find((i) => i.comment === 'spamcheck');
+    eq(it.spam, true);
+  });
+  await test('Parent email is masked in the team list and canReply is set', async () => {
+    await request(port, 'POST', { comment: 'mailcheck', contact: 'ines@example.com' });
+    const it = (await request(port, 'GET', undefined, team)).body.items.find((i) => i.comment === 'mailcheck');
+    eq(it.contact, 'i***@example.com'); eq(it.canReply, true);
+  });
+  await test('Multi-address or malformed contact cannot be replied to', async () => {
+    await request(port, 'POST', { comment: 'multimail', contact: 'a@x.com,evil@y.com' });
+    const it = (await request(port, 'GET', undefined, team)).body.items.find((i) => i.comment === 'multimail');
+    eq(it.canReply, false);
+  });
+  await test('Reply: needs team key; fails cleanly when email is not set up', async () => {
+    const list = (await request(port, 'GET', undefined, team)).body.items;
+    const id = list.find((i) => i.comment === 'mailcheck').id;
+    eq((await request(port, 'POST', { action: 'reply', id, message: 'Hi' })).status, 401);
+    const r = await request(port, 'POST', { action: 'reply', id, message: 'Hi' }, team);
+    eq(r.status, 502); ok(/not set up/i.test(r.body.error), r.body.error);
+    eq((await request(port, 'POST', { action: 'reply', id, message: '' }, team)).status, 400);
+    eq((await request(port, 'POST', { action: 'reply', id: 'missing', message: 'Hi' }, team)).status, 404);
+  });
+  await test('Mark as replied and undo', async () => {
+    const id = (await request(port, 'GET', undefined, team)).body.items.find((i) => i.comment === 'mailcheck').id;
+    eq((await request(port, 'POST', { action: 'replied', id }, team)).status, 200);
+    ok((await request(port, 'GET', undefined, team)).body.items.find((i) => i.id === id).repliedAt, 'repliedAt set');
+    await request(port, 'POST', { action: 'replied', id, undo: true }, team);
+    ok(!(await request(port, 'GET', undefined, team)).body.items.find((i) => i.id === id).repliedAt, 'repliedAt cleared');
+  });
+  await test('Setup check reports storage working and email not set up', async () => {
+    const r = await request(port, 'GET', undefined, team).then(() => new Promise((res) => {
+      http.get({ port, path: '/api/feedback?check=1', headers: team }, (x) => { let t = ''; x.on('data', (c) => t += c); x.on('end', () => res(JSON.parse(t))); });
+    }));
+    eq(r.storage, true); eq(r.email, false);
+  });
+  await test('Oversized body gets an answer instead of hanging', async () => {
+    const t = Date.now();
+    await new Promise((resolve) => {
+      const q = http.request({ port, method: 'POST', headers: { 'content-type': 'application/json' } }, (res) => { res.resume(); resolve(); });
+      q.on('error', () => resolve());
+      q.write('{"comment":"' + 'a'.repeat(30000) + '"}'); q.end();
+    });
+    ok(Date.now() - t < 3000, 'took too long');
+  });
+  await test('Rate limit: the 11th message from one address in a minute is 429', async () => {
+    const h = { 'x-forwarded-for': '9.9.9.9' };
+    let last;
+    for (let i = 0; i < 11; i++) last = await request(port, 'POST', { comment: 'rl' + i }, h);
+    eq(last.status, 429);
+  });
+  await test('Other methods are 405', async () => { eq((await request(port, 'DELETE')).status, 405); });
+
+  srv.close(); redis.close();
+}
+
+// ---------------------------------------------------------------- Part 2: App
+async function appTests() {
+  console.log('\nWeb app');
+  const { chromium } = require('playwright');
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 800 } });
+  const page = await ctx.newPage();
+  const pageErrors = [];
+  page.on('pageerror', (e) => pageErrors.push(e.message));
+  page.on('dialog', (d) => d.dismiss().catch(() => {}));
+  await page.goto('file://' + APP_FILE);
+  await page.waitForTimeout(800);
+  const noErrors = () => { const e = pageErrors.splice(0); if (e.length) throw new Error('page errors: ' + e.join(' | ')); };
+
+  await test('Loads with no JavaScript errors and shows the setup wizard', async () => {
+    noErrors();
+    ok(await page.isVisible('#setupWizard'), 'wizard visible');
+  });
+
+  await test('Setup: empty password, mismatched password and missing choices are rejected', async () => {
+    await page.click('#swStart');
+    ok((await page.textContent('#swErr')).length > 0, 'error for empty password');
+    await page.fill('#swPass', 'abcd'); await page.fill('#swPass2', 'zzzz'); await page.click('#swStart');
+    ok(await page.isVisible('#setupWizard'), 'still on wizard (mismatch)');
+    await page.fill('#swPass', 'abcd'); await page.fill('#swPass2', 'abcd'); await page.click('#swStart');
+    ok(await page.isVisible('#setupWizard'), 'still on wizard (no child/voice picked)');
+  });
+
+  await test('Setup: valid setup stores a hashed password and opens the Parent Portal', async () => {
+    await page.fill('#swPass', 'abcd'); await page.fill('#swPass2', 'abcd');
+    await page.click('.sw-opt >> nth=0');
+    await page.click('#swStart');
+    await page.waitForTimeout(500);
+    ok(!(await page.isVisible('#setupWizard')), 'wizard closed');
+    eq(await page.evaluate(() => currentPage), 'parentPortal');
+    const stored = await page.evaluate(() => localStorage.getItem(MSI_PW_KEY));
+    ok(/^sha256\$[0-9a-f]{32}\$[0-9a-f]{64}$/.test(stored), 'password is salted sha256, got ' + stored);
+    ok(!stored.includes('abcd'), 'no plain password');
+    noErrors();
+  });
+
+  await test('Password check accepts the right password and rejects wrong or empty ones', async () => {
+    const r = await page.evaluate(async () => [await msiPwCheck('abcd'), await msiPwCheck('abce'), await msiPwCheck('')]);
+    eq(r, [true, false, false]);
+  });
+
+  await test('Translations: en, my and zh have identical keys', async () => {
+    const r = await page.evaluate(() => {
+      const k = (l) => Object.keys(translations[l]); const en = new Set(k('en')), out = {};
+      for (const l of ['my', 'zh']) { const s = new Set(k(l)); out[l] = { missing: [...en].filter((x) => !s.has(x)), extra: [...s].filter((x) => !en.has(x)) }; }
+      return out;
+    });
+    eq(r, { my: { missing: [], extra: [] }, zh: { missing: [], extra: [] } });
+  });
+
+  await test('Traffic-light scenarios: valid answers, and text and feedback in all languages', async () => {
+    const bad = await page.evaluate(() => {
+      const bad = [];
+      scenarioData.forEach((s) => {
+        if (!['green', 'yellow', 'red'].includes(s.answer)) bad.push('bad answer ' + s.image);
+        ['en', 'my', 'zh'].forEach((l) => {
+          if (!scenarioTexts[l][s.image]) bad.push('no text ' + l + ' ' + s.image);
+          if (!scenarioFeedbacks[l][s.image]) bad.push('no feedback ' + l + ' ' + s.image);
+        });
+      });
+      return bad;
+    });
+    eq(bad, []);
+  });
+
+  await test('Boundaries questions: text and feedback exist in every language', async () => {
+    const bad = await page.evaluate(() => {
+      const bad = [];
+      boundariesQuestions.forEach((q, i) => {
+        if (typeof q.correctAnswer !== 'boolean') bad.push('q' + i + ' correctAnswer not boolean');
+        ['en', 'my', 'zh'].forEach((l) => {
+          if (!translations[l][q.questionKey]) bad.push(l + ' ' + q.questionKey);
+          if (!translations[l][q.feedbackKey]) bad.push(l + ' ' + q.feedbackKey);
+        });
+      });
+      return bad;
+    });
+    eq(bad, []);
+  });
+
+  await test('Every image file referenced by the app exists', async () => {
+    const html = fs.readFileSync(APP_FILE, 'utf8');
+    const dir = path.dirname(APP_FILE);
+    const refs = new Set([...html.matchAll(/['"(]([^'"()<>\n\\]+\.(?:jpg|jpeg|png|m4a|mp3))['")]/gi)].map((m) => m[1]).filter((f) => !/^(https?:|data:)/.test(f)));
+    const missing = [...refs].filter((f) => {
+      const rel = f.replace(/^\.\//, '');
+      return !fs.existsSync(path.join(dir, rel)) && !fs.existsSync(path.join(dir, 'girl', rel)) && !fs.existsSync(path.join(dir, 'boy', rel));
+    });
+    eq(missing, [], 'missing files');
+  });
+
+  // Every page, in every language: showPage must not throw and the page must not be blank.
+  const pageIds = fs.readFileSync(APP_FILE, 'utf8').split('\n').slice(6253, 7000).join('\n')
+    .match(/pageId === '([A-Za-z0-9]+)'/g).map((s) => s.match(/'(.+)'/)[1]).filter((v, i, a) => a.indexOf(v) === i && !['welcome', 'parentPortal', 'progressReport', 'parentHandbook', 'parentHandbookPage2', 'parentHandbookPage3', 'parentHandbookPage4'].includes(v));
+  for (const lang of ['en', 'my', 'zh']) {
+    await test('All ' + pageIds.length + ' pages open without errors in ' + lang, async () => {
+      await page.evaluate((l) => { updateLanguage(l); }, lang);
+      const problems = [];
+      for (const id of pageIds) {
+        try {
+          await page.evaluate((i) => { showPage(i); }, id);
+          await page.waitForTimeout(25);
+          const visibleText = await page.evaluate(() => {
+            const els = [...document.querySelectorAll('body > div[id], main > div[id]')].filter((e) => e.offsetHeight > 0 && !/Modal|Popup|popup|recBar|setupWizard|photoBar|reviewBar|langBox/.test(e.id));
+            return els.map((e) => e.innerText.trim()).join('').length;
+          });
+          if (!visibleText) problems.push(id + ': blank');
+        } catch (e) { problems.push(id + ': ' + e.message); }
+        const errs = pageErrors.splice(0); if (errs.length) problems.push(id + ': ' + errs.join(' | '));
+      }
+      eq(problems, []);
+    });
+  }
+  await page.evaluate(() => updateLanguage('en'));
+
+  await test('Visible images on key pages load (no broken pictures)', async () => {
+    const broken = [];
+    for (const id of ['greenLight', 'yellowLight', 'redLight', 'typesOfTouch', 'shower', 'toilet', 'situations', 'scenario', 'boundariesRules']) {
+      await page.evaluate((i) => showPage(i), id);
+      await page.waitForTimeout(250);
+      const bad = await page.evaluate(() => [...document.images].filter((im) => im.offsetParent !== null && im.getAttribute('src') && !im.src.startsWith('data:') && im.complete && im.naturalWidth === 0).map((im) => im.getAttribute('src')));
+      bad.forEach((b) => broken.push(id + ': ' + b));
+    }
+    eq(broken, []);
+  });
+
+  await test('Scenario quiz: right answer is celebrated green, wrong answer red, feedback shown', async () => {
+    await page.evaluate(() => { showPage('scenario'); });
+    await page.waitForTimeout(300);
+    const first = await page.evaluate(() => shuffledScenarios[currentScenarioIndex].answer);
+    const wrong = ['green', 'yellow', 'red'].find((c) => c !== first);
+    await page.evaluate((a) => selectAnswer(a), wrong);
+    eq(await page.evaluate(() => getComputedStyle(document.getElementById('feedbackText')).color), 'rgb(244, 67, 54)', 'wrong = red text');
+    await page.evaluate(() => loadCurrentScenario());
+    await page.evaluate((a) => selectAnswer(a), first);
+    eq(await page.evaluate(() => getComputedStyle(document.getElementById('feedbackText')).color), 'rgb(76, 175, 80)', 'right = green text');
+    ok(await page.isVisible('#feedbackContainer'), 'feedback visible');
+    noErrors();
+  });
+
+  await test('Scenario quiz: progress counts within a round of 5 and Next advances it', async () => {
+    await page.evaluate(() => { showPage('scenario'); });
+    await page.waitForTimeout(300);
+    eq((await page.textContent('#scenarioProgress')).trim(), '1 / 5');
+    await page.evaluate(() => loadNextScenario());
+    eq((await page.textContent('#scenarioProgress')).trim(), '2 / 5');
+    noErrors();
+  });
+
+  await test('Boundaries quiz: answers are scored once and the last question hides the arrow', async () => {
+    await page.evaluate(() => { showPage('boundariesRules'); currentBoundariesIndex = 0; loadBoundariesQuestion(); });
+    const correct = await page.evaluate(() => boundariesQuestions[0].correctAnswer);
+    await page.evaluate((c) => checkBoundariesAnswer(c), correct);
+    const col = await page.evaluate((c) => getComputedStyle(document.getElementById(c ? 'boundariesYesBtn' : 'boundariesNoBtn')).borderColor, correct);
+    eq(col, 'rgb(76, 175, 80)');
+    await page.evaluate((c) => checkBoundariesAnswer(!c), correct); // second tap is ignored
+    eq(await page.evaluate((c) => getComputedStyle(document.getElementById(c ? 'boundariesNoBtn' : 'boundariesYesBtn')).borderColor, correct) !== 'rgb(244, 67, 54)', true, 'second tap ignored');
+    await page.evaluate(() => { currentBoundariesIndex = boundariesQuestions.length - 1; loadBoundariesQuestion(); checkBoundariesAnswer(true); });
+    eq(await page.evaluate(() => document.getElementById('boundariesNextQuestionBtn').style.display), 'none');
+    noErrors();
+  });
+
+  await test('Language switch updates the welcome page text', async () => {
+    await page.evaluate(() => { showPage('welcome'); updateLanguage('zh'); });
+    ok(/[一-鿿]/.test(await page.innerText('#welcome')), 'Chinese text shown');
+    await page.evaluate(() => updateLanguage('en'));
+    noErrors();
+  });
+
+  await browser.close();
+}
+
+(async () => {
+  try { await apiTests(); } catch (e) { failed++; failures.push('API suite crashed: ' + e.message); console.log(e); }
+  try { await appTests(); } catch (e) { failed++; failures.push('App suite crashed: ' + e.message); console.log(e); }
+  console.log('\n' + passed + ' passed, ' + failed + ' failed');
+  if (failed) { console.log(failures.map((f) => ' - ' + f).join('\n')); process.exit(1); }
+  process.exit(0);
+})();

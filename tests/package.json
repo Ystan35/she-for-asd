@@ -1,0 +1,7 @@
+{
+  "name": "my-safety-island-tests",
+  "private": true,
+  "description": "Test script for My Safety Island. Kept apart from app/ so Vercel does not install it.",
+  "scripts": { "test": "node run.js" },
+  "devDependencies": { "playwright": "^1.48.0" }
+}
