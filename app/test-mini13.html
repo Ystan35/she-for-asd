@@ -161,8 +161,8 @@
     [data-slot] img { width: 82% !important; height: auto !important; aspect-ratio: 1 / 1; object-fit: cover; }
     #welcome, #situationsPage, #toiletPage, #showerPage, #underwearPage, #discussPage, #picturePage, #videoPage { padding-bottom: 120px !important; box-sizing: border-box; }
     /* Laptop: keep two-photo choices and wide cards at a comfortable size */
-    body > div[id] > div[style*="grid-template-columns: 1fr 1fr"]:not([style*="max-width"]) { max-width: 760px; margin-left: auto; margin-right: auto; }
-    body > div[id] > div[style*="grid-template-columns: 1fr 1fr"] img { max-height: 44vh; object-fit: cover; }
+    :is(body, main) > div[id] > div[style*="grid-template-columns: 1fr 1fr"]:not([style*="max-width"]) { max-width: 760px; margin-left: auto; margin-right: auto; }
+    :is(body, main) > div[id] > div[style*="grid-template-columns: 1fr 1fr"] img { max-height: 44vh; object-fit: cover; }
     #skillTrainerPage > div:not(:first-child) { max-width: 760px; margin-left: auto !important; margin-right: auto !important; }
     @media (max-width: 560px) {
         /* Facial Expression pages: picture above the list instead of squeezed side by side */
@@ -187,8 +187,8 @@
     /* Top bar: Back (left) and language (right) on the same row */
     #langBox { top: 14px !important; right: 14px !important; }
     #langBtn { min-height: 40px; padding: 0 16px !important; box-sizing: border-box; }
-    body > div[id]:not(#welcome):not(#setupWizard):not(#recBar):not(#langBox):not([id*="Modal"]):not([id*="opup"]):not(#situationsPage):not(#toiletPage):not(#showerPage):not(#underwearPage):not(#discussPage):not(#picturePage):not(#videoPage) { padding-top: 14px !important; }
-    body > div[id] > button:first-child { min-height: 40px; padding: 0 16px !important; margin-bottom: 10px !important; box-sizing: border-box; }
+    :is(body, main) > div[id]:not(#welcome):not(#setupWizard):not(#recBar):not(#langBox):not([id*="Modal"]):not([id*="opup"]):not(#situationsPage):not(#toiletPage):not(#showerPage):not(#underwearPage):not(#discussPage):not(#picturePage):not(#videoPage) { padding-top: 14px !important; }
+    :is(body, main) > div[id] > button:first-child { min-height: 40px; padding: 0 16px !important; margin-bottom: 10px !important; box-sizing: border-box; }
     #backToHomeBtn { background: linear-gradient(145deg, #66BB6A, #43A047) !important; box-shadow: 0 4px 15px rgba(67,160,71,0.35) !important; }
     #backToLearningBtn { background: white !important; color: #1565C0 !important; box-shadow: 0 2px 10px rgba(0,0,0,0.1) !important; }
     #boundariesRulesPage div[style*="position: fixed"] { position: static !important; margin-top: 12px; }
@@ -197,10 +197,10 @@
     #practiceMode > div[style*="max-width: 450px"] { max-width: min(450px, 40vh) !important; }
     @media (max-width: 560px) {
         #situationsPage, #toiletPage, #showerPage, #underwearPage, #discussPage, #picturePage, #videoPage { padding-top: 64px !important; }
-        body > div[id] > h1, body > div[id] > div > h1 { font-size: 21px !important; margin-top: 4px !important; margin-bottom: 8px !important; line-height: 1.25; }
-        body > div[id] > p:not(.pr-sub) { margin-bottom: 14px !important; }
+        :is(body, main) > div[id] > h1, :is(body, main) > div[id] > div > h1 { font-size: 21px !important; margin-top: 4px !important; margin-bottom: 8px !important; line-height: 1.25; }
+        :is(body, main) > div[id] > p:not(.pr-sub) { margin-bottom: 14px !important; }
         .instruction-box { padding: 10px 14px !important; margin-bottom: 10px !important; }
-        body > div[id]:not([id^="parent"]):not(#progressReportPage):not(#bodyPartsPage) img { max-height: 34vh; object-fit: contain; }
+        :is(body, main) > div[id]:not([id^="parent"]):not(#progressReportPage):not(#bodyPartsPage) img { max-height: 34vh; object-fit: contain; }
         body.focus-mode .fm-hidden + .fm-bar, body.focus-mode .fm-bar { margin-top: 10px; }
         .draggable-img, .tooth-draggable-img, .shower-draggable-img { width: 66px !important; height: 66px !important; }
         #draggableContainer, #toothDraggableContainer, #showerDraggableContainer { gap: 8px !important; }
@@ -215,7 +215,7 @@
         #boundariesYesBtn, #boundariesNoBtn { padding: 8px 22px !important; }
     }
     @media (min-width: 561px) {
-        body > div[id]:not([id^="parent"]):not(#progressReportPage):not(#bodyPartsPage) img { max-height: 30vh; object-fit: contain; }
+        :is(body, main) > div[id]:not([id^="parent"]):not(#progressReportPage):not(#bodyPartsPage) img { max-height: 30vh; object-fit: contain; }
         [id^="bodyEmotion"] img { max-height: 17vh !important; width: auto !important; }
         [id^="socialScenario"] img { max-height: 26vh !important; width: auto !important; margin: 0 auto; }
         [id^="socialScenario"] [id$="OptionA"] img, [id^="socialScenario"] [id$="OptionB"] img { max-height: 15vh !important; width: 100% !important; }
@@ -229,7 +229,7 @@
         #relationshipPracticePage div[style*="font-size: 6"], #relationshipPracticePage div[style*="font-size: 8"] { font-size: 44px !important; }
         #bodyContainer { max-width: min(900px, 62vh) !important; }
         #practiceMode > div[style*="max-width: 450px"] { max-width: min(450px, 38vh) !important; }
-        body > div[id] > h1, body > div[id] > div > h1 { margin-top: 0 !important; margin-bottom: 8px !important; }
+        :is(body, main) > div[id] > h1, :is(body, main) > div[id] > div > h1 { margin-top: 0 !important; margin-bottom: 8px !important; }
     }
     /* Desktop: bigger picture-quiz pictures and boxes */
     @media (min-width: 900px) and (min-height: 640px) {
@@ -241,12 +241,12 @@
     }
     /* Short phones (e.g. iPhone SE): tighter pictures and spacing */
     @media (max-width: 560px) and (max-height: 760px) {
-        body > div[id]:not([id^="parent"]):not(#progressReportPage):not(#bodyPartsPage) img { max-height: 22vh; }
+        :is(body, main) > div[id]:not([id^="parent"]):not(#progressReportPage):not(#bodyPartsPage) img { max-height: 22vh; }
         [id^="emotion"] div[style*="max-width: 700px"] img { max-height: 15vh !important; }
         [id^="socialScenario"] img { max-height: 15vh !important; }
         [id^="socialScenario"] [id$="OptionA"] img, [id^="socialScenario"] [id$="OptionB"] img { max-height: 9vh !important; }
-        body > div[id] > h1, body > div[id] > div > h1 { font-size: 19px !important; }
-        body > div[id] > p:not(.pr-sub) { font-size: 13px !important; margin-bottom: 8px !important; }
+        :is(body, main) > div[id] > h1, :is(body, main) > div[id] > div > h1 { font-size: 19px !important; }
+        :is(body, main) > div[id] > p:not(.pr-sub) { font-size: 13px !important; margin-bottom: 8px !important; }
         .draggable-img, .tooth-draggable-img, .shower-draggable-img { width: 56px !important; height: 56px !important; }
         .drop-zone, .tooth-drop-zone, .shower-drop-zone { max-width: 70px; }
         nav { padding-top: 6px !important; padding-bottom: 6px !important; }
@@ -263,9 +263,9 @@
     /* Show whole answer pictures (no cropped heads) */
     [id^="socialScenario"] [id$="OptionA"] img, [id^="socialScenario"] [id$="OptionB"] img { object-fit: contain !important; background: #FFF8E1; width: 100% !important; }
     /* Pages that clipped/scrolled their own content broke the pinned Back button's position: clip without creating a scroll box */
-    body > div[id][style*="overflow: hidden"], body > div[id][style*="overflow-y: auto"] { overflow: clip !important; }
+    :is(body, main) > div[id][style*="overflow: hidden"], :is(body, main) > div[id][style*="overflow-y: auto"] { overflow: clip !important; }
     /* Back stays reachable while scrolling */
-    .pr-back, body > div[id] > button:first-child { position: sticky !important; top: 14px; z-index: 60; }
+    .pr-back, :is(body, main) > div[id] > button:first-child { position: sticky !important; top: 14px; z-index: 60; }
     .pr-done { display: block; margin: 18px auto 0; min-height: 50px; padding: 0 36px; border: none; border-radius: 26px; background: linear-gradient(145deg, #66BB6A, #43A047); color: white; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(67,160,71,0.35); }
     .mt-close { background: none; border: none; color: #B0BEC5; font-size: 18px; min-width: 36px; min-height: 36px; cursor: pointer; border-radius: 8px; }
     .mt-close:hover { color: white; background: rgba(255,255,255,0.1); }
@@ -360,9 +360,14 @@
     .rv-row button.on { border-color: #FFC107; background: rgba(255,193,7,0.3); }
     .rv-row .rv-send { font-size: 14px; font-weight: 800; background: #FFC107; color: #3E2723; padding: 0 14px; }
     .rv-comment { flex: 1; min-width: 0; min-height: 44px; border: none; border-radius: 12px; padding: 0 12px; font-size: 14px; }
+    .msi-skip { position: fixed; left: 8px; top: -80px; z-index: 5000; background: #fff; color: #0D47A1; border: 3px solid #0D47A1; border-radius: 12px; padding: 12px 18px; min-height: 48px; font-size: 16px; font-weight: 700; cursor: pointer; }
+    .msi-skip:focus { top: 8px; }
+    main:focus { outline: none; }
+    button:focus-visible, [data-msi-btn]:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #0D47A1; outline-offset: 2px; }
     </style>
 </head>
 <body>
+<button type="button" id="msiSkip" class="msi-skip">Skip to content</button>
 
 <!-- Language Selector -->
 <div style="position: fixed; top: 20px; right: 20px; z-index: 1000;">
@@ -374,6 +379,7 @@
     </div>
 </div>
 
+<main id="main-content" tabindex="-1">
 <!-- Welcome Page -->
 <div id="welcome" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; text-align: center; padding: 40px 20px;">
     <div style="font-size: 100px; margin-bottom: 20px; animation: float 3s ease-in-out infinite;">🏝️</div>
@@ -2675,7 +2681,7 @@
     </div>
 </div>
 <div id="recBar" style="display: none;"></div>
-<div id="setupWizard" style="display: none;"></div>
+<div id="setupWizard" role="dialog" aria-modal="true" aria-labelledby="swTitle" style="display: none;"></div>
 
 <!-- Parent Handbook Page -->
 <div id="parentHandbookPage" style="display: none; position: absolute; top: 0; left: 0; right: 0; min-height: 100vh; padding: 20px 20px 100px 20px; background: linear-gradient(180deg, #F3E5F5 0%, #E1BEE7 100%); overflow-y: auto; z-index: 1;">
@@ -3051,12 +3057,12 @@
     
     <!-- Draggable images -->
     <div id="draggableContainer" style="max-width: 500px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 15px;">
-        <img src="4.2 h1.1.jpg" class="draggable-img" data-correct="0" draggable="true" style="width: 100px; height: 100px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
-        <img src="4.2 h2.1.jpg" class="draggable-img" data-correct="1" draggable="true" style="width: 100px; height: 100px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
-        <img src="4.2 h3.jpg" class="draggable-img" data-correct="2" draggable="true" style="width: 100px; height: 100px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
-        <img src="4.2 h4.jpg" class="draggable-img" data-correct="3" draggable="true" style="width: 100px; height: 100px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
-        <img src="4.2 h5.jpg" class="draggable-img" data-correct="4" draggable="true" style="width: 100px; height: 100px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
-        <img src="4.2 h6.jpg" class="draggable-img" data-correct="5" draggable="true" style="width: 100px; height: 100px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+        <img alt="Turn on the tap" data-msi-alt="1" src="4.2 h1.1.jpg" class="draggable-img" data-correct="0" draggable="true" style="width: 100px; height: 100px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+        <img alt="Get soap" data-msi-alt="1" src="4.2 h2.1.jpg" class="draggable-img" data-correct="1" draggable="true" style="width: 100px; height: 100px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+        <img alt="Rub hands together" data-msi-alt="1" src="4.2 h3.jpg" class="draggable-img" data-correct="2" draggable="true" style="width: 100px; height: 100px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+        <img alt="Rinse off the bubbles" data-msi-alt="1" src="4.2 h4.jpg" class="draggable-img" data-correct="3" draggable="true" style="width: 100px; height: 100px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+        <img alt="Turn off the tap" data-msi-alt="1" src="4.2 h5.jpg" class="draggable-img" data-correct="4" draggable="true" style="width: 100px; height: 100px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+        <img alt="Dry with a towel" data-msi-alt="1" src="4.2 h6.jpg" class="draggable-img" data-correct="5" draggable="true" style="width: 100px; height: 100px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
     </div>
     
     <button onclick="showPage('toothBrushingPage')" style="display: block; margin: 30px auto 0; padding: 12px 40px; background: linear-gradient(145deg, #42A5F5, #1976D2); color: white; border: none; border-radius: 30px; font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(25,118,210,0.3);">
@@ -3160,13 +3166,13 @@
     
     <!-- Draggable images -->
     <div id="toothDraggableContainer" style="max-width: 500px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 15px;">
-        <img src="4.2 b1.jpg" class="tooth-draggable-img" data-correct="0" draggable="true" style="width: 90px; height: 90px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
-        <img src="4.2 b2.jpg" class="tooth-draggable-img" data-correct="1" draggable="true" style="width: 90px; height: 90px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
-        <img src="4.2 b3.jpg" class="tooth-draggable-img" data-correct="2" draggable="true" style="width: 90px; height: 90px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
-        <img src="4.2 b4.jpg" class="tooth-draggable-img" data-correct="3" draggable="true" style="width: 90px; height: 90px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
-        <img src="4.2 b5.jpg" class="tooth-draggable-img" data-correct="4" draggable="true" style="width: 90px; height: 90px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
-        <img src="4.2 b6.jpg" class="tooth-draggable-img" data-correct="5" draggable="true" style="width: 90px; height: 90px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
-        <img src="4.2 b7.jpg" class="tooth-draggable-img" data-correct="6" draggable="true" style="width: 90px; height: 90px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+        <img alt="Squeeze the toothpaste onto the toothbrush" data-msi-alt="1" src="4.2 b1.jpg" class="tooth-draggable-img" data-correct="0" draggable="true" style="width: 90px; height: 90px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+        <img alt="Brush teeth" data-msi-alt="1" src="4.2 b2.jpg" class="tooth-draggable-img" data-correct="1" draggable="true" style="width: 90px; height: 90px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+        <img alt="Hold a small sip of water in your mouth" data-msi-alt="1" src="4.2 b3.jpg" class="tooth-draggable-img" data-correct="2" draggable="true" style="width: 90px; height: 90px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+        <img alt="Rinse the mouth" data-msi-alt="1" src="4.2 b4.jpg" class="tooth-draggable-img" data-correct="3" draggable="true" style="width: 90px; height: 90px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+        <img alt="Spit out the water" data-msi-alt="1" src="4.2 b5.jpg" class="tooth-draggable-img" data-correct="4" draggable="true" style="width: 90px; height: 90px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+        <img alt="Rinse the bubbles off the toothbrush" data-msi-alt="1" src="4.2 b6.jpg" class="tooth-draggable-img" data-correct="5" draggable="true" style="width: 90px; height: 90px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+        <img alt="Wipe your mouth with a towel" data-msi-alt="1" src="4.2 b7.jpg" class="tooth-draggable-img" data-correct="6" draggable="true" style="width: 90px; height: 90px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
     </div>
     
     <button onclick="showPage('showerSteps')" style="display: block; margin: 30px auto; padding: 12px 40px; background: linear-gradient(145deg, #42A5F5, #1976D2); color: white; border: none; border-radius: 30px; font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(25,118,210,0.3);">
@@ -3212,13 +3218,13 @@
     
     <!-- Draggable images -->
     <div id="showerDraggableContainer" style="max-width: 500px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 15px;">
-        <img src="4.2 s1.jpg" class="shower-draggable-img" data-correct="0" draggable="true" style="width: 90px; height: 90px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
-        <img src="4.2 s2.jpg" class="shower-draggable-img" data-correct="1" draggable="true" style="width: 90px; height: 90px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
-        <img src="4.2 s3.jpg" class="shower-draggable-img" data-correct="2" draggable="true" style="width: 90px; height: 90px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
-        <img src="4.2 s4.jpg" class="shower-draggable-img" data-correct="3" draggable="true" style="width: 90px; height: 90px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
-        <img src="4.2 s5.jpg" class="shower-draggable-img" data-correct="4" draggable="true" style="width: 90px; height: 90px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
-        <img src="4.2 s6.jpg" class="shower-draggable-img" data-correct="5" draggable="true" style="width: 90px; height: 90px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
-        <img src="4.2 s7.jpg" class="shower-draggable-img" data-correct="6" draggable="true" style="width: 90px; height: 90px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+        <img alt="Wet your body and hair with water" data-msi-alt="1" src="4.2 s1.jpg" class="shower-draggable-img" data-correct="0" draggable="true" style="width: 90px; height: 90px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+        <img alt="Put some shampoo on your hair and massage your scalp" data-msi-alt="1" src="4.2 s2.jpg" class="shower-draggable-img" data-correct="1" draggable="true" style="width: 90px; height: 90px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+        <img alt="Apply body wash or soap, and wash all over your body" data-msi-alt="1" src="4.2 s3.jpg" class="shower-draggable-img" data-correct="2" draggable="true" style="width: 90px; height: 90px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+        <img alt="Rinse away all the soap and bubbles with water" data-msi-alt="1" src="4.2 s4.jpg" class="shower-draggable-img" data-correct="3" draggable="true" style="width: 90px; height: 90px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+        <img alt="Turn off the shower" data-msi-alt="1" src="4.2 s5.jpg" class="shower-draggable-img" data-correct="4" draggable="true" style="width: 90px; height: 90px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+        <img alt="Dry your body with a towel" data-msi-alt="1" src="4.2 s6.jpg" class="shower-draggable-img" data-correct="5" draggable="true" style="width: 90px; height: 90px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+        <img alt="Put on clean clothes" data-msi-alt="1" src="4.2 s7.jpg" class="shower-draggable-img" data-correct="6" draggable="true" style="width: 90px; height: 90px; object-fit: cover; border-radius: 12px; cursor: grab; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
     </div>
     
     <button onclick="backToPubertyChanges()" style="display: block; margin: 30px auto; padding: 12px 40px; background: linear-gradient(145deg, #42A5F5, #1976D2); color: white; border: none; border-radius: 30px; font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(25,118,210,0.3);">
@@ -3769,6 +3775,8 @@
         <p id="enterPassError" class="error-msg"></p>
     </div>
 </div>
+
+</main>
 
 <!-- Bottom Navigation -->
 <nav style="position: fixed; bottom: 0; left: 0; right: 0; background: white; padding: 12px 20px; display: flex; justify-content: center; gap: 30px; box-shadow: 0 -4px 20px rgba(0,0,0,0.08); z-index: 100;">
@@ -5129,6 +5137,9 @@ var translations = {
         completeVideo: '完成此模块'
     }
 };
+Object.assign(translations.en, { msiSkip: 'Skip to content', msiOk: 'OK', msiGotIt: 'Got it', msiClose: 'Close', msiChoosePhoto: 'Choose a photo', msiNoticeTitle: 'Please note', msiConfirmTitle: 'Are you sure?' });
+Object.assign(translations.my, { msiSkip: 'Langkau ke kandungan', msiOk: 'OK', msiGotIt: 'Faham', msiClose: 'Tutup', msiChoosePhoto: 'Pilih foto', msiNoticeTitle: 'Sila ambil perhatian', msiConfirmTitle: 'Adakah anda pasti?' });
+Object.assign(translations.zh, { msiSkip: '\u8df3\u5230\u4e3b\u8981\u5185\u5bb9', msiOk: '\u597d', msiGotIt: '\u77e5\u9053\u4e86', msiClose: '\u5173\u95ed', msiChoosePhoto: '\u9009\u62e9\u7167\u7247', msiNoticeTitle: '\u8bf7\u6ce8\u610f', msiConfirmTitle: '\u4f60\u786e\u5b9a\u5417\uff1f' });
 
 // Mouth and private area translations (for practice mode - with "Correct")
 var mouthTrans = {
@@ -11293,7 +11304,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
             '<div class="sw-langs">' + [['en', 'English'], ['my', 'Bahasa Melayu'], ['zh', '中文']].map(function(l) {
                 return '<button type="button" class="sw-lang' + (currentLang === l[0] ? ' on' : '') + '" onclick="updateLanguage(\'' + l[0] + '\')">' + l[1] + '</button>';
             }).join('') + '</div>' +
-            '<h1 class="sw-h1">' + x.title + '</h1><p class="sw-desc">' + x.desc + '</p>' +
+            '<h1 class="sw-h1" id="swTitle">' + x.title + '</h1><p class="sw-desc">' + x.desc + '</p>' +
             (needPass ? '<label class="sw-lbl">🔒 ' + x.pass + '<input type="password" id="swPass" autocomplete="new-password"></label>' +
                         '<label class="sw-lbl">' + x.confirm + '<input type="password" id="swPass2" autocomplete="new-password"></label>' : '') +
             '<div class="sw-lbl">' + x.child + '</div><div class="sw-row">' + seg('child', 'boy', x.boy, '👦') + seg('child', 'girl', x.girl, '👧') + '</div>' +
@@ -11415,7 +11426,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
     var last = Date.now(), active = false, layer = [], spokenAt = 0, repeats = 0;
 
     function currentPageEl() {
-        var kids = document.body.children;
+        var kids = (document.querySelector('main') || document.body).children;
         for (var i = 0; i < kids.length; i++) {
             var el = kids[i];
             if (el.tagName === 'DIV' && el.id && el.style.display && el.style.display !== 'none' && el.offsetHeight > 0 && !/Modal|modal|Dropdown|Popup|popup/.test(el.id)) return el;
@@ -11425,7 +11436,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
     function blocked() {
         if (!enabled() || document.hidden) return true;
         if (document.querySelector('.modal-overlay.active')) return true;
-        var anyModal = [].some.call(document.querySelectorAll('body > div[id*="Modal"]'), function(m) { return m.style.display && m.style.display !== 'none'; });
+        var anyModal = [].some.call(document.querySelectorAll(':is(body, main) > div[id*="Modal"]'), function(m) { return m.style.display && m.style.display !== 'none'; });
         if (anyModal) return true;
         if (document.getElementById('setupWizard').style.display !== 'none') return true;
         if (document.getElementById('recBar').style.display === 'block') return true;
@@ -11581,7 +11592,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
     function closeOverlay() {
         var open = document.querySelector('.modal-overlay.active');
         if (open) { open.classList.remove('active'); return true; }
-        var inline = [].filter.call(document.querySelectorAll('body > div[id*="Modal"]'), function(m) { return m.style.display && m.style.display !== 'none'; });
+        var inline = [].filter.call(document.querySelectorAll(':is(body, main) > div[id*="Modal"]'), function(m) { return m.style.display && m.style.display !== 'none'; });
         if (inline.length) { inline[inline.length - 1].style.display = 'none'; return true; }
         var rec = document.getElementById('recBar');
         if (rec.style.display === 'block') { rec.style.display = 'none'; return true; }
@@ -11590,7 +11601,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         return false;
     }
     function visiblePage() {
-        var kids = document.body.children;
+        var kids = (document.querySelector('main') || document.body).children;
         for (var i = 0; i < kids.length; i++) {
             var el = kids[i];
             if (el.tagName === 'DIV' && el.id && el.style.display && el.style.display !== 'none' && el.offsetHeight > 0 && !/Modal|Popup|popup|recBar|setupWizard/.test(el.id)) return el;
@@ -11895,7 +11906,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
         speak(x.cgTitle + ' ' + fmt(x.cgText, { t: title }));
         document.getElementById('cgBack').onclick = function() {
             cg.classList.remove('active');
-            var page = btn && btn.closest('body > div[id]');
+            var page = btn && btn.closest(':is(body, main) > div[id]');
             if (btn) { bypass = true; btn.click(); bypass = false; } else if (after) after();
             // "Back to topics" must always leave: if the button kept us on the same page, open this topic's list
             if (page && page.style.display !== 'none' && page.offsetHeight > 0) renderSubModules(subId.split('-')[0]);
@@ -11908,7 +11919,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
         if (!btn || btn.closest('.fm-bar') || btn.closest('.modal-overlay') || btn.classList.contains('msi-done')) return;
         // Listen / replay buttons never finish a topic (e.g. "replayCompleteLearningBtn" contains "Complete")
         if (btn.getAttribute('aria-label') === 'Listen' || /🔊|replay|speak|listen/i.test((btn.id || '') + ' ' + (btn.getAttribute('onclick') || '') + ' ' + btn.textContent)) return;
-        var page = btn.closest('body > div[id]');
+        var page = btn.closest(':is(body, main) > div[id]');
         if (!page || btn === page.firstElementChild) return;
         var sub = null;
         Object.keys(msiSubPages).forEach(function(s) { var a = msiSubPages[s]; if (a[a.length - 1] === page.id) sub = s; });
@@ -12179,7 +12190,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
     }
     function label(i) { return (STEP_WORD[currentLang] || STEP_WORD.en).replace('{n}', i + 1); }
     function narrateStep(zone, i) {
-        var page = zone.closest('body > div[id]'), cfg = page && STEP_FN[page.id];
+        var page = zone.closest(':is(body, main) > div[id]'), cfg = page && STEP_FN[page.id];
         if (!cfg) return;
         setTimeout(function() {
             var line = label(i) + stepText(cfg[0], i);
@@ -12603,7 +12614,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
 
     // ---- current page name for reviews ----
     function currentPageInfo() {
-        var kids = document.body.children;
+        var kids = (document.querySelector('main') || document.body).children;
         for (var i = 0; i < kids.length; i++) {
             var el = kids[i];
             if (el.tagName === 'DIV' && el.id && el.style.display && el.style.display !== 'none' && el.offsetHeight > 0 && !/Modal|Popup|popup|recBar|setupWizard|photoBar|reviewBar/.test(el.id)) {
@@ -12971,6 +12982,156 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
 })();
 
 updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en');
+</script>
+
+<script id="msiA11y">
+// Accessibility layer: roles/keys for clickable non-buttons, live regions, dialog roles + focus, labels, alt text.
+(function() {
+    var NATIVE = { BUTTON: 1, A: 1, INPUT: 1, SELECT: 1, TEXTAREA: 1, SUMMARY: 1 };
+    var CLICK_SEL = '[onclick], .menu-card, .portal-card, .gender-tab, .lang-option';
+    var LIVE_SEL = '[id$="Feedback"], #feedbackContainer, #feedbackPopup, #quizFeedback, #toothQuizFeedback, #showerQuizFeedback';
+    var DLG_SEL = '.modal-overlay, #setupWizard, :is(body, main) > div[id*="Modal"]';
+    var FOCUSABLE = 'input:not([type="hidden"]):not([disabled]), button:not([disabled]), select, textarea, [tabindex="0"]';
+    var QUIZ_ALT = {
+        draggableContainer: function(t, n) { return t['handWashingItem' + n]; },
+        toothDraggableContainer: function(t, n) { return t['toothBrushingItem' + n]; },
+        showerDraggableContainer: function(t, n) { return t['showerStep' + (+n + 1)]; }
+    };
+    function tr() { return (window.translations && translations[window.currentLang]) || (window.translations && translations.en) || {}; }
+    function each(root, sel, fn) {
+        if (!root || root.nodeType !== 1) return;
+        if (root.matches(sel)) fn(root);
+        [].forEach.call(root.querySelectorAll(sel), fn);
+    }
+    function nameOf(b) {
+        var t = (b.getAttribute('aria-label') || b.getAttribute('title') || b.textContent || '').trim();
+        if (!t) { var im = b.querySelector('img[alt]'); if (im) t = (im.getAttribute('alt') || '').trim(); }
+        return t;
+    }
+
+    // (b) clickable non-buttons: role, tab stop, Enter/Space
+    function enhanceClickable(el) {
+        if (NATIVE[el.tagName] || el.matches('.modal-overlay, svg, svg *')) return;
+        if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+        if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
+        el.setAttribute('data-msi-btn', '1');
+    }
+    document.addEventListener('keydown', function(e) {
+        var el = e.target;
+        if (!el || !el.hasAttribute || !el.hasAttribute('data-msi-btn')) return;
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); el.click(); }
+    });
+
+    // (e) names for buttons, inputs and images
+    function labelButton(b) {
+        if (b.hasAttribute('data-msi-lbl')) { b.removeAttribute('aria-label'); }
+        else if (nameOf(b)) return;
+        var n = b.nextElementSibling || b.previousElementSibling, txt = n && (n.textContent || '').trim();
+        if (txt) { b.setAttribute('aria-label', txt.slice(0, 100)); b.setAttribute('data-msi-lbl', '1'); }
+    }
+    function labelInput(i) {
+        if (i.type === 'hidden' || i.getAttribute('aria-label') || i.getAttribute('aria-labelledby') || (i.id && document.querySelector('label[for="' + i.id + '"]')) || i.closest('label')) return;
+        var v = i.type === 'file' ? tr().msiChoosePhoto : (i.getAttribute('placeholder') || i.getAttribute('title'));
+        if (v) i.setAttribute('aria-label', v);
+    }
+    function labelImg(img) {
+        var alt = img.getAttribute('alt');
+        if (alt !== null && !img.hasAttribute('data-msi-alt')) return;
+        var host = img.parentElement, text = '';
+        var fn = host && QUIZ_ALT[host.id];
+        if (fn && img.dataset.correct !== undefined) text = fn(tr(), img.dataset.correct) || '';
+        if (img.hasAttribute('data-msi-alt') && !fn) return;
+        img.setAttribute('alt', text);
+        img.setAttribute('data-msi-alt', '1');
+    }
+
+    // (d) dialogs
+    var dlgState = new WeakMap();
+    function enhanceDialog(d) {
+        if (!d.hasAttribute('role')) d.setAttribute('role', 'dialog');
+        d.setAttribute('aria-modal', 'true');
+        nameDialog(d);
+        checkDialog(d);
+    }
+    function nameDialog(d) {
+        if (!d.hasAttribute('aria-labelledby') && !d.hasAttribute('aria-label')) {
+            var h = d.querySelector('h1, h2, h3, [id$="Title"]');
+            if (h) { if (!h.id) h.id = (d.id || 'dlg' + Math.random().toString(36).slice(2, 7)) + 'Heading'; d.setAttribute('aria-labelledby', h.id); }
+            else if ((d.textContent || '').trim()) d.setAttribute('aria-label', d.textContent.trim().replace(/\s+/g, ' ').slice(0, 80));
+        }
+    }
+    function isOpen(d) { return d.isConnected && getComputedStyle(d).display !== 'none'; }
+    function visible(el) { return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length); }
+    function checkDialog(d) {
+        var was = dlgState.get(d) || { open: false }, now = isOpen(d);
+        if (now && !was.open) {
+            var op = document.activeElement;
+            dlgState.set(d, { open: true, opener: op && op !== document.body && !d.contains(op) ? op : null });
+            d.setAttribute('data-msi-open', '1');
+            nameDialog(d);
+            setTimeout(function() {
+                if (!isOpen(d) || d.contains(document.activeElement)) return;
+                var f = [].filter.call(d.querySelectorAll(FOCUSABLE), visible)[0];
+                if (!f) { d.tabIndex = -1; f = d; }
+                f.focus();
+            }, 80);
+        } else if (!now && was.open) {
+            dlgState.set(d, { open: false });
+            d.removeAttribute('data-msi-open');
+            var o = was.opener;
+            if (o && o.isConnected) setTimeout(function() { if (!document.querySelector('[data-msi-open]')) o.focus(); }, 0);
+        }
+    }
+    document.addEventListener('keydown', function(e) {
+        if (e.key !== 'Tab') return;
+        var open = document.querySelectorAll('[data-msi-open]'), d = open[open.length - 1];
+        if (!d) return;
+        var f = [].filter.call(d.querySelectorAll(FOCUSABLE), visible);
+        if (!f.length) { e.preventDefault(); return; }
+        var first = f[0], last = f[f.length - 1];
+        if (!d.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+        else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+
+    function enhance(root) {
+        each(root, CLICK_SEL, enhanceClickable);
+        each(root, LIVE_SEL, function(el) { el.setAttribute('aria-live', 'polite'); el.setAttribute('role', 'status'); });
+        each(root, DLG_SEL, enhanceDialog);
+        each(root, 'button, [role="button"]', labelButton);
+        each(root, 'input, select, textarea', labelInput);
+        each(root, 'img', labelImg);
+    }
+    function refreshTexts() {
+        var t = tr(), s = document.getElementById('msiSkip');
+        if (s && t.msiSkip) s.textContent = t.msiSkip;
+        each(document.body, '[data-msi-lbl]', labelButton);
+        each(document.body, 'img[data-msi-alt]', labelImg);
+        each(document.body, 'input[type="file"]', function(i) { if (t.msiChoosePhoto) i.setAttribute('aria-label', t.msiChoosePhoto); });
+    }
+    document.getElementById('msiSkip').addEventListener('click', function() {
+        var m = document.getElementById('main-content'); m.focus(); m.scrollIntoView();
+    });
+
+    var queue = [], scheduled = false;
+    function flush() {
+        scheduled = false;
+        var q = queue; queue = [];
+        q.forEach(function(n) { if (n.isConnected) enhance(n); });
+    }
+    new MutationObserver(function(recs) {
+        recs.forEach(function(r) {
+            if (r.type === 'childList') [].forEach.call(r.addedNodes, function(n) { if (n.nodeType === 1) queue.push(n); });
+            else if (r.target.matches && r.target.matches(DLG_SEL)) checkDialog(r.target);
+        });
+        if (queue.length && !scheduled) { scheduled = true; requestAnimationFrame(flush); }
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+
+    var origLang = window.updateLanguage;
+    window.updateLanguage = function() { var r = origLang.apply(this, arguments); refreshTexts(); return r; };
+    enhance(document.body);
+    refreshTexts();
+})();
 </script>
 
 </body>
