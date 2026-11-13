@@ -9629,7 +9629,7 @@ function renderBody(gender) {
         // Girl sparkle points
         svg.innerHTML = `
             <!-- Top sparkle - Mouth (head area, center) -->
-            <circle id="mouthSparkle" cx="155" cy="130" r="12" fill="#FF4444" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
+            <circle id="girlMouthSparkle" cx="155" cy="130" r="12" fill="#FF4444" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
             <circle cx="155" cy="130" r="6" fill="#FF8888"/>
             
             <!-- Middle sparkle - Breasts area -->
@@ -9637,40 +9637,42 @@ function renderBody(gender) {
             <circle cx="155" cy="180" r="6" fill="#FF8888"/>
             
             <!-- Bottom sparkle - Shorts area -->
-            <circle id="shortsSparkle" cx="155" cy="280" r="12" fill="#FF4444" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
+            <circle id="girlShortsSparkle" cx="155" cy="280" r="12" fill="#FF4444" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
             <circle cx="155" cy="280" r="6" fill="#FF8888"/>
         `;
         
         // Add green sparkle points for public body parts on right image (girl)
         svgPublic.innerHTML = `
             <!-- Head sparkle -->
-            <circle id="headSparkle" cx="155" cy="50" r="12" fill="#4CAF50" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
+            <circle id="girlHeadSparkle" cx="155" cy="50" r="12" fill="#4CAF50" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
             <circle cx="155" cy="50" r="6" fill="#81C784"/>
             
             <!-- Right Shoulder sparkle -->
-            <circle id="shoulderSparkle" cx="195" cy="155" r="12" fill="#4CAF50" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
+            <circle id="girlShoulderSparkle" cx="195" cy="155" r="12" fill="#4CAF50" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
             <circle cx="195" cy="155" r="6" fill="#81C784"/>
             
             <!-- Right Arm sparkle -->
-            <circle id="armSparkle" cx="205" cy="200" r="12" fill="#4CAF50" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
+            <circle id="girlArmSparkle" cx="205" cy="200" r="12" fill="#4CAF50" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
             <circle cx="205" cy="200" r="6" fill="#81C784"/>
             
             <!-- Right Hand sparkle -->
-            <circle id="handSparkle" cx="205" cy="260" r="12" fill="#4CAF50" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
+            <circle id="girlHandSparkle" cx="205" cy="260" r="12" fill="#4CAF50" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
             <circle cx="205" cy="260" r="6" fill="#81C784"/>
             
             <!-- Right Calf sparkle -->
-            <circle id="calfSparkle" cx="190" cy="320" r="12" fill="#4CAF50" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
+            <circle id="girlCalfSparkle" cx="190" cy="320" r="12" fill="#4CAF50" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
             <circle cx="190" cy="320" r="6" fill="#81C784"/>
             
             <!-- Right Foot sparkle -->
-            <circle id="footSparkle" cx="195" cy="380" r="12" fill="#4CAF50" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
+            <circle id="girlFootSparkle" cx="195" cy="380" r="12" fill="#4CAF50" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
             <circle cx="195" cy="380" r="6" fill="#81C784"/>
         `;
     }
     
+    // Boy and girl diagrams use different ids (girlMouthSparkle, ...) so each handler binds to its own diagram
+    var sparkleEl = function(n) { return document.getElementById((gender === 'boy' ? n : 'girl' + n.charAt(0).toUpperCase() + n.slice(1)) + 'Sparkle'); };
     // Click handler for mouth sparkle
-    document.getElementById('mouthSparkle').addEventListener('click', function(e) {
+    sparkleEl('mouth').addEventListener('click', function(e) {
         e.stopPropagation();
         var text = mouthTransLearn[currentLang].text;
         showSparkleFeedback('mouth', text);
@@ -9686,44 +9688,44 @@ function renderBody(gender) {
     }
 
     // Click handler for shorts sparkle
-    document.getElementById('shortsSparkle').addEventListener('click', function(e) {
+    sparkleEl('shorts').addEventListener('click', function(e) {
         e.stopPropagation();
         var text = shortsAreaTransLearn[currentLang].text;
         showSparkleFeedback('shorts', text);
     });
 
     // Click handlers for public area sparkles
-    document.getElementById('headSparkle').addEventListener('click', function(e) {
+    sparkleEl('head').addEventListener('click', function(e) {
         e.stopPropagation();
         var text = publicAreaTrans.head[currentLang].text;
         showSparkleFeedbackPublic('head', text);
     });
     
-    document.getElementById('shoulderSparkle').addEventListener('click', function(e) {
+    sparkleEl('shoulder').addEventListener('click', function(e) {
         e.stopPropagation();
         var text = publicAreaTrans.shoulder[currentLang].text;
         showSparkleFeedbackPublic('shoulder', text);
     });
     
-    document.getElementById('armSparkle').addEventListener('click', function(e) {
+    sparkleEl('arm').addEventListener('click', function(e) {
         e.stopPropagation();
         var text = publicAreaTrans.arm[currentLang].text;
         showSparkleFeedbackPublic('arm', text);
     });
     
-    document.getElementById('handSparkle').addEventListener('click', function(e) {
+    sparkleEl('hand').addEventListener('click', function(e) {
         e.stopPropagation();
         var text = publicAreaTrans.hand[currentLang].text;
         showSparkleFeedbackPublic('hand', text);
     });
     
-    document.getElementById('calfSparkle').addEventListener('click', function(e) {
+    sparkleEl('calf').addEventListener('click', function(e) {
         e.stopPropagation();
         var text = publicAreaTrans.calf[currentLang].text;
         showSparkleFeedbackPublic('calf', text);
     });
     
-    document.getElementById('footSparkle').addEventListener('click', function(e) {
+    sparkleEl('foot').addEventListener('click', function(e) {
         e.stopPropagation();
         var text = publicAreaTrans.foot[currentLang].text;
         showSparkleFeedbackPublic('foot', text);
