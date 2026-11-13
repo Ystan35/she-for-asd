@@ -262,8 +262,8 @@
     [id^="socialScenario"] p, #feedbackText, [id$="Question"] { overflow-wrap: anywhere; }
     /* Show whole answer pictures (no cropped heads) */
     [id^="socialScenario"] [id$="OptionA"] img, [id^="socialScenario"] [id$="OptionB"] img { object-fit: contain !important; background: #FFF8E1; width: 100% !important; }
-    /* Pages that clipped/scrolled their own content broke the pinned Back button's position: clip without creating a scroll box */
-    :is(body, main) > div[id][style*="overflow: hidden"], :is(body, main) > div[id][style*="overflow-y: auto"] { overflow: clip !important; }
+    /* Page containers: no sideways wobble (overflow-x clip) but they must still scroll vertically, or content below the fold is unreachable */
+    :is(body, main) > :is([id$="Page"], [id$="Page2"], [id$="Page3"], [id$="Page4"])[style*="overflow: hidden"], :is(body, main) > :is([id$="Page"], [id$="Page2"], [id$="Page3"], [id$="Page4"])[style*="overflow-y: auto"] { overflow-x: clip !important; overflow-y: auto !important; }
     /* Back stays reachable while scrolling */
     .pr-back, :is(body, main) > div[id] > button:first-child { position: sticky !important; top: 14px; z-index: 60; }
     .pr-done { display: block; margin: 18px auto 0; min-height: 50px; padding: 0 36px; border: none; border-radius: 26px; background: linear-gradient(145deg, #66BB6A, #43A047); color: white; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(67,160,71,0.35); }
@@ -10191,6 +10191,16 @@ document.getElementById('speakToiletFeedbackBtn').addEventListener('click', func
     speak(t.toiletFeedbackExp);
 });
 
+// Bring the answer feedback into view inside its page (smooth unless reduced motion is requested)
+function scrollFeedbackIntoView(prefix) {
+    var ok = document.getElementById(prefix + 'Feedback');
+    var bad = document.getElementById(prefix + 'WrongFeedback');
+    var el = (ok && ok.style.display !== 'none') ? ok : bad;
+    if (!el) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+}
+
 // Toilet page card click handlers
 document.getElementById('doorOpenCard').addEventListener('click', function() {
     this.style.transform = 'scale(0.95)';
@@ -10198,7 +10208,7 @@ document.getElementById('doorOpenCard').addEventListener('click', function() {
     
     document.getElementById('toiletFeedback').style.display = 'none';
     document.getElementById('toiletWrongFeedback').style.display = 'block';
-    document.getElementById('toiletPage').scrollTop = 0;
+    scrollFeedbackIntoView('toilet');
     
     var t = translations[currentLang];
     speak(t.toiletWrongExp);
@@ -10210,7 +10220,7 @@ document.getElementById('doorClosedCard').addEventListener('click', function() {
     
     document.getElementById('toiletWrongFeedback').style.display = 'none';
     document.getElementById('toiletFeedback').style.display = 'block';
-    document.getElementById('toiletPage').scrollTop = 0;
+    scrollFeedbackIntoView('toilet');
     
     var t = translations[currentLang];
     speak(t.toiletFeedbackExp);
@@ -10250,7 +10260,7 @@ document.getElementById('showerPublicCard').addEventListener('click', function()
     
     document.getElementById('showerFeedback').style.display = 'none';
     document.getElementById('showerWrongFeedback').style.display = 'block';
-    document.getElementById('showerPage').scrollTop = 0;
+    scrollFeedbackIntoView('shower');
     
     var t = translations[currentLang];
     speak(t.showerWrongExp);
@@ -10262,7 +10272,7 @@ document.getElementById('showerPrivateCard').addEventListener('click', function(
     
     document.getElementById('showerWrongFeedback').style.display = 'none';
     document.getElementById('showerFeedback').style.display = 'block';
-    document.getElementById('showerPage').scrollTop = 0;
+    scrollFeedbackIntoView('shower');
     
     var t = translations[currentLang];
     speak(t.showerFeedbackExp);
@@ -10314,7 +10324,7 @@ document.getElementById('classroomCard').addEventListener('click', function() {
     
     document.getElementById('underwearFeedback').style.display = 'none';
     document.getElementById('underwearWrongFeedback').style.display = 'block';
-    document.getElementById('underwearPage').scrollTop = 0;
+    scrollFeedbackIntoView('underwear');
     
     var t = translations[currentLang];
     speak(t.underwearWrongExp);
@@ -10326,7 +10336,7 @@ document.getElementById('underwearBedroomCard').addEventListener('click', functi
     
     document.getElementById('underwearWrongFeedback').style.display = 'none';
     document.getElementById('underwearFeedback').style.display = 'block';
-    document.getElementById('underwearPage').scrollTop = 0;
+    scrollFeedbackIntoView('underwear');
     
     var t = translations[currentLang];
     speak(t.underwearFeedbackExp);
@@ -10378,7 +10388,7 @@ document.getElementById('eatingCard').addEventListener('click', function() {
     
     document.getElementById('discussFeedback').style.display = 'none';
     document.getElementById('discussWrongFeedback').style.display = 'block';
-    document.getElementById('discussPage').scrollTop = 0;
+    scrollFeedbackIntoView('discuss');
     
     var t = translations[currentLang];
     speak(t.discussWrongExp);
@@ -10390,7 +10400,7 @@ document.getElementById('secretCard').addEventListener('click', function() {
     
     document.getElementById('discussWrongFeedback').style.display = 'none';
     document.getElementById('discussFeedback').style.display = 'block';
-    document.getElementById('discussPage').scrollTop = 0;
+    scrollFeedbackIntoView('discuss');
     
     var t = translations[currentLang];
     speak(t.discussFeedbackExp);
@@ -10442,7 +10452,7 @@ document.getElementById('sendingCard').addEventListener('click', function() {
     
     document.getElementById('pictureFeedback').style.display = 'none';
     document.getElementById('pictureWrongFeedback').style.display = 'block';
-    document.getElementById('picturePage').scrollTop = 0;
+    scrollFeedbackIntoView('picture');
     
     var t = translations[currentLang];
     speak(t.pictureWrongExp);
@@ -10454,7 +10464,7 @@ document.getElementById('tellingCard').addEventListener('click', function() {
     
     document.getElementById('pictureWrongFeedback').style.display = 'none';
     document.getElementById('pictureFeedback').style.display = 'block';
-    document.getElementById('picturePage').scrollTop = 0;
+    scrollFeedbackIntoView('picture');
     
     var t = translations[currentLang];
     speak(t.pictureFeedbackExp);
@@ -10506,7 +10516,7 @@ document.getElementById('messyCard').addEventListener('click', function() {
     
     document.getElementById('videoFeedback').style.display = 'none';
     document.getElementById('videoWrongFeedback').style.display = 'block';
-    document.getElementById('videoPage').scrollTop = 0;
+    scrollFeedbackIntoView('video');
     
     var t = translations[currentLang];
     speak(t.videoWrongExp);
@@ -10518,7 +10528,7 @@ document.getElementById('tidyCard').addEventListener('click', function() {
     
     document.getElementById('videoWrongFeedback').style.display = 'none';
     document.getElementById('videoFeedback').style.display = 'block';
-    document.getElementById('videoPage').scrollTop = 0;
+    scrollFeedbackIntoView('video');
     
     var t = translations[currentLang];
     speak(t.videoFeedbackExp);
@@ -13017,6 +13027,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
     window.showPage = function() {
         var b = document.getElementById('msiBadge');
         if (b && Date.now() - (+b.dataset.t || 0) > 400) b.remove();
+        var fp = document.getElementById('feedbackPopup'); if (fp) fp.style.display = 'none';   // answer pop-ups must not follow the child to another page
         return sp.apply(this, arguments);
     };
 })();
