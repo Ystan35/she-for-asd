@@ -3861,6 +3861,46 @@ function msiOpenSetPassword(next) {
     document.getElementById('setPassError').style.display = 'none';
     setTimeout(function() { document.getElementById('newPassword').focus(); }, 50);
 }
+// In-app replacement for alert()/confirm(): title, message, OK and (for confirms) Cancel. Esc and backdrop count as Cancel.
+function msiDialog(message, onOk, isConfirm) {
+    var t = (window.translations && translations[window.currentLang]) || (window.translations && translations.en) || {};
+    var d = document.createElement('div');
+    d.className = 'modal-overlay';
+    d.setAttribute('role', isConfirm ? 'alertdialog' : 'dialog');
+    d.setAttribute('aria-modal', 'true');
+    var box = document.createElement('div'); box.className = 'modal';
+    var h = document.createElement('h2'); h.id = 'msiDlgTitle' + Date.now();
+    h.textContent = (isConfirm ? t.msiConfirmTitle : t.msiNoticeTitle) || (isConfirm ? 'Are you sure?' : 'Please note');
+    var p = document.createElement('p'); p.textContent = message || '';
+    var ok = document.createElement('button'); ok.type = 'button'; ok.textContent = t.msiOk || 'OK';
+    box.appendChild(h); box.appendChild(p); box.appendChild(ok);
+    var cancel = null;
+    if (isConfirm) {
+        cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'modal-cancel';
+        cancel.textContent = t.genderCancel || 'Cancel';
+        cancel.style.cssText = 'margin-top: 12px; background: none; color: #718096; font-weight: 600; text-decoration: underline;';
+        box.appendChild(cancel);
+    }
+    d.setAttribute('aria-labelledby', h.id);
+    d.appendChild(box);
+    var done = false;
+    function close(accepted) {
+        if (done) return; done = true;
+        obs.disconnect();
+        d.classList.remove('active');
+        setTimeout(function() { if (d.parentNode) d.parentNode.removeChild(d); }, 50);
+        if (accepted && onOk) onOk();
+    }
+    var obs = new MutationObserver(function() { if (!d.classList.contains('active')) close(false); });
+    ok.onclick = function() { close(true); };
+    if (cancel) cancel.onclick = function() { close(false); };
+    d.addEventListener('click', function(e) { if (e.target === d) close(false); });
+    document.body.appendChild(d);
+    d.classList.add('active');
+    obs.observe(d, { attributes: true, attributeFilter: ['class'] });
+}
+function msiAlert(message) { msiDialog(message, null, false); }
+function msiConfirm(message, onOk) { msiDialog(message, onOk, true); }
 </script>
 <script>
 // Sub-modules data
@@ -9489,7 +9529,7 @@ function openSubModule(subId) {
         // Show Boundaries Rules page
         showPage('boundariesRules');
     } else {
-        alert(translations[currentLang][subModulesData[1].items.find(i => i.id === subId).titleKey] || 'Coming soon!');
+        msiAlert(translations[currentLang][subModulesData[1].items.find(i => i.id === subId).titleKey] || 'Coming soon!');
     }
 }
 
@@ -10719,9 +10759,10 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         return id;
     }
     window.resetProgress = function() {
-        if (!confirm(tx().resetConfirm)) return;
-        P = fresh(); cur = null; since = 0; lastOk = {}; save();
-        renderProgressReport();
+        msiConfirm(tx().resetConfirm, function() {
+            P = fresh(); cur = null; since = 0; lastOk = {}; save();
+            renderProgressReport();
+        });
     };
 
     // Stars on completed topics in the child's module list
@@ -11098,7 +11139,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
     }
     function toggleRecord() {
         if (mediaRec && mediaRec.state === 'recording') { mediaRec.stop(); return; }
-        if (!navigator.mediaDevices || !window.MediaRecorder) { alert(T().micError); return; }
+        if (!navigator.mediaDevices || !window.MediaRecorder) { msiAlert(T().micError); return; }
         speechSynthesis.cancel();
         var k = key(barText);
         navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream) {
@@ -11112,7 +11153,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
             };
             mediaRec.start();
             renderRecBar();
-        }).catch(function() { alert(T().micError); });
+        }).catch(function() { msiAlert(T().micError); });
     }
 
     // Warn when the device has no voice for the chosen language
@@ -11186,7 +11227,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         };
         document.getElementById('vUseRec').onchange = function() { useRec = this.checked; store(REC_ON_KEY, useRec); };
         var da = document.getElementById('vDelAll');
-        if (da) da.onclick = function() { if (confirm(x.deleteAllConfirm)) { mine.forEach(delRec); renderVoicePage(); } };
+        if (da) da.onclick = function() { msiConfirm(x.deleteAllConfirm, function() { mine.forEach(delRec); renderVoicePage(); }); };
     }
     function refreshVoicePage() { var p = document.getElementById('parentVoicePage'); if (p && p.style.display === 'block') renderVoicePage(); }
     if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = refreshVoicePage;
@@ -12521,7 +12562,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
         });
         if (names.length) {
             var all = document.createElement('button'); all.className = 'pr-reset'; all.textContent = x.removeAll;
-            all.onclick = function() { if (confirm(x.removeAllConfirm)) Object.keys(urls).forEach(del); };
+            all.onclick = function() { msiConfirm(x.removeAllConfirm, function() { Object.keys(urls).forEach(del); }); };
             list.appendChild(all);
         }
     }
