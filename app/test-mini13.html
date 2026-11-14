@@ -366,10 +366,11 @@
     main:focus { outline: none; }
     button:focus-visible, [data-msi-btn]:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #0D47A1; outline-offset: 2px; }
     
-    /* Choice cards (public/private places etc.): same picture shape and a caption that fills the card, so pairs line up */
-    .situation-card { display: flex !important; flex-direction: column; height: 100%; }
-    .situation-card > img { width: 100% !important; aspect-ratio: 4 / 3; height: auto; object-fit: cover !important; flex: none; }
-    .situation-card > div { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+    /* Choice cards (public/private places etc.): NEW aligned version, kept but OFF by default (pictures show uncropped, as before).
+       To turn it on, add class="cards-aligned" to <body>. It gives every picture the same shape and lets the caption fill the card, so pairs line up. */
+    body.cards-aligned .situation-card { display: flex !important; flex-direction: column; height: 100%; }
+    body.cards-aligned .situation-card > img { width: 100% !important; aspect-ratio: 4 / 3; height: auto; object-fit: cover !important; flex: none; }
+    body.cards-aligned .situation-card > div { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
 </style>
 </head>
 <body>
