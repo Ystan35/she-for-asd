@@ -32,7 +32,7 @@ The app is a single HTML page with its images and audio. It has no server, no bu
 - **Topics:** set each topic to *Show*, *With parent* (needs the parent password to open) or *Hide*. The boy- and girl-specific puberty topics start as *With parent*.
 - **Learning Report:** time spent, active days, topics completed, quiz accuracy, topics that need more practice, and pictures of the questions answered wrong most often.
 - **Voice:** choose the device voice, pitch and speed for each language, or **record your own voice**. In Recording Mode, each line that would be read aloud appears with a Record button, and your recording then replaces the computer voice for that line.
-- **Focus Mode:** theory pages show one card at a time with large Back/Next buttons, read each card aloud, and turn off animations.
+- **Focus Mode:** for children who get overwhelmed by a busy screen. Lesson pages show one card at a time with large Back/Next buttons, each card is read aloud, and all movement and animations are turned off. Switch it on in the Parent Portal.
 - **Parent Handbook** with guidance for sensitive conversations.
 
 **Accessibility**

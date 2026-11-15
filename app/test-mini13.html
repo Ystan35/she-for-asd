@@ -10594,15 +10594,15 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         en: { title: 'Learning Progress', sub: 'Saved on this device only', time: 'Time learning', days: 'Active days', done: 'Topics completed', acc: 'Quiz accuracy',
               needs: 'Needs more practice', missed: 'Often answered wrong', noIssues: 'Doing well — nothing flagged yet.', notStarted: 'Not started', completed: 'Completed',
               last: 'Last', tries: 'tries', reset: 'Reset progress', resetConfirm: 'Clear all progress on this device?', min: 'min', h: 'h',
-              focusTitle: 'Focus Mode', focusDesc: 'Show one card at a time, turn off animations, and read each card aloud.', prev: 'Back', next: 'Next' },
+              focusTitle: 'Focus Mode', focusDesc: 'For children who get overwhelmed by a busy screen. Lesson pages show one card at a time with big Back and Next buttons, each card is read aloud, and all movement and animations are turned off.', prev: 'Back', next: 'Next' },
         my: { title: 'Kemajuan Pembelajaran', sub: 'Disimpan pada peranti ini sahaja', time: 'Masa belajar', days: 'Hari aktif', done: 'Topik selesai', acc: 'Ketepatan kuiz',
               needs: 'Perlu lebih latihan', missed: 'Sering dijawab salah', noIssues: 'Bagus — tiada isu setakat ini.', notStarted: 'Belum mula', completed: 'Selesai',
               last: 'Terakhir', tries: 'cubaan', reset: 'Set semula kemajuan', resetConfirm: 'Padam semua kemajuan pada peranti ini?', min: 'min', h: 'j',
-              focusTitle: 'Mod Fokus', focusDesc: 'Tunjuk satu kad pada satu masa, matikan animasi, dan baca setiap kad dengan kuat.', prev: 'Kembali', next: 'Seterusnya' },
+              focusTitle: 'Mod Fokus', focusDesc: 'Untuk kanak-kanak yang mudah rasa terbeban dengan skrin yang sesak. Halaman pelajaran menunjukkan satu kad pada satu masa dengan butang Kembali dan Seterusnya yang besar, setiap kad dibaca dengan kuat, dan semua pergerakan serta animasi dimatikan.', prev: 'Kembali', next: 'Seterusnya' },
         zh: { title: '学习进度', sub: '仅保存在此设备上', time: '学习时间', days: '活跃天数', done: '已完成主题', acc: '测验正确率',
               needs: '需要更多练习', missed: '常答错的题目', noIssues: '表现良好——暂无需要关注的内容。', notStarted: '未开始', completed: '已完成',
               last: '最近', tries: '次', reset: '重置进度', resetConfirm: '清除此设备上的所有进度？', min: '分钟', h: '小时',
-              focusTitle: '专注模式', focusDesc: '每次只显示一张卡片，关闭动画，并朗读每张卡片。', prev: '上一张', next: '下一张' }
+              focusTitle: '专注模式', focusDesc: '适合容易被复杂画面弄得不知所措的孩子。课程页面每次只显示一张卡片，配有大号的“上一张”和“下一张”按钮，每张卡片都会朗读，并关闭所有动态效果和动画。', prev: '上一张', next: '下一张' }
     };
     function tx() { return TXT[currentLang] || TXT.en; }
 
@@ -13200,6 +13200,47 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
     window.updateLanguage = function() { var r = origLang.apply(this, arguments); refreshTexts(); return r; };
     enhance(document.body);
     refreshTexts();
+})();
+</script>
+
+<script id="msiStopVoiceOnLeave">
+/* Stop the voice-over when the child leaves a page (Back, Home, Contents, ...).
+   1) Every page change cancels the speech that is playing (this also stops a recorded parent voice).
+   2) A "read it aloud in a moment" timer started on the page the child already left is ignored, so the old page cannot start talking on the new one. */
+(function () {
+    var navToken = 0, runningToken = null;
+    var realSetTimeout = window.setTimeout;
+    window.setTimeout = function (fn, ms) {
+        if (typeof fn !== 'function') return realSetTimeout.apply(window, arguments);
+        var token = navToken, rest = Array.prototype.slice.call(arguments, 2);
+        return realSetTimeout.call(window, function () {
+            var before = runningToken; runningToken = token;
+            try { return fn.apply(this, rest); } finally { runningToken = before; }
+        }, ms);
+    };
+    var prevSpeak = window.speak;
+    window.speak = function () {
+        if (runningToken !== null && runningToken !== navToken) return; // timer from a page that has been left
+        return prevSpeak.apply(this, arguments);
+    };
+    function stopVoice() {
+        navToken++;
+        try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
+    }
+    var prevShow = window.showPage;
+    window.showPage = function () {
+        stopVoice();
+        return prevShow.apply(this, arguments);
+    };
+    // Back / Next / Continue / Got it buttons also stop the voice before they act, including moves inside a page
+    // (next card, next question) where no page change happens. The speaker buttons are not affected.
+    var LEAVE = /^(back|next|continue|got it|kembali|seterusnya|teruskan|faham|\u8fd4\u56de|\u4e0a\u4e00|\u4e0b\u4e00|\u7ee7\u7eed|\u77e5\u9053\u4e86|\u660e\u767d)/i;
+    document.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest && e.target.closest('button, [onclick], a');
+        if (!b) return;
+        var label = (b.innerText || '').replace(/^[\s\u2190\u2192\u25b6\u27a1\ufe0f]+/, '').trim();
+        if (LEAVE.test(label)) stopVoice();
+    }, true);
 })();
 </script>
 

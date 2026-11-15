@@ -343,6 +343,57 @@ async function appTests() {
     noErrors();
   });
 
+  // ---- Voice-over must stop when the child leaves a page or presses Back / Next ----
+  const vp = await (await browser.newContext({ viewport: { width: 375, height: 800 } })).newPage(); vp.setDefaultTimeout(3000); // fresh profile: setup runs again
+  await vp.addInitScript(() => {
+    window.__ev = [];
+    const ss = { speaking: false, pending: false, getVoices: () => [], pause() {}, resume() {},
+      cancel() { if (this.speaking) window.__ev.push('cancel'); this.speaking = false; },
+      speak(u) { this.speaking = true; window.__ev.push('speak:' + String(u.text).slice(0, 30)); } };
+    Object.defineProperty(window, 'speechSynthesis', { value: ss, configurable: true });
+    window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+  });
+  await vp.goto('file://' + APP_FILE); await vp.waitForTimeout(500);
+  await vp.fill('#swPass', 'abcd'); await vp.fill('#swPass2', 'abcd'); await vp.click('.sw-opt >> nth=0'); await vp.press('#swPass2', 'Enter'); await vp.waitForTimeout(400);
+  await vp.click('#ckStart'); await vp.waitForTimeout(300); await vp.click('#startBtn'); await vp.waitForTimeout(500);
+  const openTopic = async (mod, title) => {
+    await vp.evaluate(() => showPage('contents')); await vp.waitForTimeout(250);
+    await (await vp.$$('#contents .menu-card:visible'))[mod].click(); await vp.waitForTimeout(400);
+    await vp.click('.submenu-label:visible >> text=' + title); await vp.waitForTimeout(700);
+  };
+  const backBtn = () => vp.locator('button:visible, [onclick]:visible').filter({ hasText: /Back/ }).first();
+
+  await test('Voice: pressing Back stops the voice of the page being left', async () => {
+    await openTopic(1, 'The Touch Traffic Light');
+    ok(await vp.evaluate(() => speechSynthesis.speaking), 'lesson page is speaking before Back');
+    await backBtn().click({ force: true }); await vp.waitForTimeout(300);
+    eq(await vp.evaluate(() => speechSynthesis.speaking), false, 'still speaking after Back');
+  });
+
+  await test('Voice: a delayed read-aloud from the page just left never plays on the next page', async () => {
+    await vp.evaluate(() => showPage('contents')); await vp.waitForTimeout(250);
+    await vp.evaluate(() => { window.__ev = []; showPage('relationshipPractice'); }); // reads the question again after 4 s
+    await vp.waitForTimeout(600);
+    await vp.evaluate(() => { window.__ev = []; showPage('contents'); });
+    await vp.waitForTimeout(4800);
+    const late = await vp.evaluate(() => window.__ev.filter((e) => e.startsWith('speak:')));
+    eq(late, [], 'old page spoke after leaving');
+  });
+
+  await test('Voice: Next stops the previous voice before the next question starts', async () => {
+    await openTopic(1, 'Green, Yellow or Red?');
+    await vp.evaluate(() => { selectAnswer('green'); window.__ev = []; }); // feedback is being spoken
+    ok(await vp.evaluate(() => speechSynthesis.speaking), 'feedback speaking');
+    await vp.locator('button:visible, [onclick]:visible').filter({ hasText: /Next/ }).first().click({ force: true });
+    ok((await vp.evaluate(() => window.__ev)).includes('cancel'), 'voice was cut when Next was pressed');
+  });
+
+  await test('Voice: the new page still reads aloud by itself after leaving another page', async () => {
+    await vp.evaluate(() => { showPage('contents'); window.__ev = []; showPage('situations'); });
+    await vp.waitForTimeout(1500);
+    ok((await vp.evaluate(() => window.__ev)).some((e) => e.startsWith('speak:')), 'new page did not speak');
+  });
+
   await browser.close();
 }
 
