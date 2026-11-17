@@ -339,3 +339,12 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 /* Two-card questions: the label colour must not give the answer away (red = wrong, green = right) */
 .situation-card > div:last-child { background: #F1F4F2 !important; }
 .situation-card > div:last-child > span { color: var(--nu-ink) !important; }
+
+/* Keyboard focus on game controls that are not native buttons (cards, tiles, drop boxes, body circles) */
+[data-msi-btn]:focus-visible { outline: 3px solid var(--nu-green, #1B5E46) !important; outline-offset: 3px; }
+svg [data-msi-btn]:focus-visible { outline: 3px solid #1565C0 !important; outline-offset: 2px; stroke: #1565C0; stroke-width: 3; }
+
+/* One protocol for a wrong answer: a calm clue (amber, lightbulb), never an alarm (red, cross) */
+[id$="WrongFeedback"] { background: #FFF8E1 !important; border-color: #F9A825 !important; }
+[id$="WrongFeedback"] span[id] { color: #6D4C00 !important; }
+.tap-hint-wrong { background: #FFF8E1 !important; border-color: #F9A825 !important; color: #6D4C00 !important; }

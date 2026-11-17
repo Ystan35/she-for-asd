@@ -584,7 +584,7 @@
     <!-- Wrong Answer Feedback -->
     <div id="situationsWrongFeedback" style="display: none; margin-top: 25px; background: #FFEBEE; border-radius: 16px; padding: 20px; border: 2px solid #F44336;">
         <div style="display: flex; align-items: center; gap: 10px;">
-            <span style="font-size: 28px;">❌</span>
+            <span style="font-size: 28px;">💡</span>
             <span id="feedbackWrongText" style="font-size: 18px; font-weight: 700; color: #C62828;">Try again!</span>
         </div>
         <p id="feedbackWrongExplanation" style="margin: 10px 0 0 0; color: #333; font-size: 14px;">The Living Room is a public space where family members gather. We should only change clothes in private spaces like the Bedroom to protect our privacy.</p>
@@ -2334,7 +2334,7 @@
     <!-- Wrong Answer Feedback -->
     <div id="toiletWrongFeedback" style="display: none; margin-top: 25px; background: #FFEBEE; border-radius: 16px; padding: 20px; border: 2px solid #F44336;">
         <div style="display: flex; align-items: center; gap: 10px;">
-            <span style="font-size: 28px;">❌</span>
+            <span style="font-size: 28px;">💡</span>
             <span id="toiletFeedbackWrong" style="font-size: 18px; font-weight: 700; color: #C62828;">Try again!</span>
         </div>
         <p id="toiletWrongExplanation" style="margin: 10px 0 0 0; color: #333; font-size: 14px;">Leaving the door open is not safe. Others can see your private parts. Always close and lock the door when using the toilet to protect your privacy.</p>
@@ -2388,7 +2388,7 @@
     <!-- Wrong Answer Feedback -->
     <div id="showerWrongFeedback" style="display: none; margin-top: 25px; background: #FFEBEE; border-radius: 16px; padding: 20px; border: 2px solid #F44336;">
         <div style="display: flex; align-items: center; gap: 10px;">
-            <span style="font-size: 28px;">❌</span>
+            <span style="font-size: 28px;">💡</span>
             <span id="showerFeedbackWrong" style="font-size: 18px; font-weight: 700; color: #C62828;">Try again!</span>
         </div>
         <p id="showerWrongExplanation" style="margin: 10px 0 0 0; color: #333; font-size: 14px;">A public shower at the pool is not private. Many people can see you. Only shower in private places like your bathroom at home where you can close the door and curtain.</p>
@@ -2445,7 +2445,7 @@
     <!-- Wrong Answer Feedback -->
     <div id="underwearWrongFeedback" style="display: none; margin-top: 25px; background: #FFEBEE; border-radius: 16px; padding: 20px; border: 2px solid #F44336;">
         <div style="display: flex; align-items: center; gap: 10px;">
-            <span style="font-size: 28px;">❌</span>
+            <span style="font-size: 28px;">💡</span>
             <span id="underwearFeedbackWrong" style="font-size: 18px; font-weight: 700; color: #C62828;">Try again!</span>
             <button aria-label="Listen" id="speakUnderwearWrongBtn" style="background: none; border: none; cursor: pointer; font-size: 24px; padding: 0;">🔊</button>
         </div>
@@ -2503,7 +2503,7 @@
     <!-- Wrong Answer Feedback -->
     <div id="discussWrongFeedback" style="display: none; margin-top: 25px; background: #FFEBEE; border-radius: 16px; padding: 20px; border: 2px solid #F44336;">
         <div style="display: flex; align-items: center; gap: 10px;">
-            <span style="font-size: 28px;">❌</span>
+            <span style="font-size: 28px;">💡</span>
             <span id="discussFeedbackWrong" style="font-size: 18px; font-weight: 700; color: #C62828;">Try again!</span>
             <button aria-label="Listen" id="speakDiscussWrongBtn" style="background: none; border: none; cursor: pointer; font-size: 24px; padding: 0;">🔊</button>
         </div>
@@ -2561,7 +2561,7 @@
     <!-- Wrong Answer Feedback -->
     <div id="pictureWrongFeedback" style="display: none; margin-top: 25px; background: #FFEBEE; border-radius: 16px; padding: 20px; border: 2px solid #F44336;">
         <div style="display: flex; align-items: center; gap: 10px;">
-            <span style="font-size: 28px;">❌</span>
+            <span style="font-size: 28px;">💡</span>
             <span id="pictureFeedbackWrong" style="font-size: 18px; font-weight: 700; color: #C62828;">Try again!</span>
             <button aria-label="Listen" id="speakPictureWrongBtn" style="background: none; border: none; cursor: pointer; font-size: 24px; padding: 0;">🔊</button>
         </div>
@@ -2619,7 +2619,7 @@
     <!-- Wrong Answer Feedback -->
     <div id="videoWrongFeedback" style="display: none; margin-top: 25px; background: #FFEBEE; border-radius: 16px; padding: 20px; border: 2px solid #F44336;">
         <div style="display: flex; align-items: center; gap: 10px;">
-            <span style="font-size: 28px;">❌</span>
+            <span style="font-size: 28px;">💡</span>
             <span id="videoFeedbackWrong" style="font-size: 18px; font-weight: 700; color: #C62828;">Try again!</span>
             <button aria-label="Listen" id="speakVideoWrongBtn" style="background: none; border: none; cursor: pointer; font-size: 24px; padding: 0;">🔊</button>
         </div>
@@ -9414,7 +9414,9 @@ function updateEmotionMatchPage() {
     emotionImages.forEach(function(img, index) {
         var card = document.createElement('div');
         card.style.cssText = 'background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); cursor: pointer; transition: all 0.3s; position: relative;';
-        card.innerHTML = '<img src="' + img + '" style="width: 100%; display: block;" alt="Emotion"/>';
+        card.innerHTML = '<img src="' + img + '" style="width: 100%; display: block;" alt=""/>';
+        card.setAttribute('aria-label', ({ en: 'Picture ', my: 'Gambar ', zh: '\u56fe\u7247 ' }[currentLang] || 'Picture ') + (index + 1));
+        card.setAttribute('aria-pressed', 'false');
         card.dataset.image = img;
         card.dataset.selected = 'false';
         
@@ -9427,6 +9429,7 @@ function updateEmotionMatchPage() {
     
     // Reset selected images
     window.selectedEmotionImages = [];
+    if (window.MutationObserver && !gridContainer._ap) { gridContainer._ap = 1; new MutationObserver(function(ms) { ms.forEach(function(m) { m.target.setAttribute('aria-pressed', m.target.dataset.selected === 'true' ? 'true' : 'false'); }); }).observe(gridContainer, { subtree: true, attributes: true, attributeFilter: ['data-selected'] }); }
 }
 
 function toggleEmotionSelection(card, img) {
@@ -10045,6 +10048,8 @@ document.getElementById('cancelGenderSelect').addEventListener('click', function
 
 document.getElementById('parentBtn').addEventListener('click', function() {
     msiAfterSetPass = null;
+    var fp = document.getElementById('forgotPanel');
+    if (fp) { fp.style.display = 'none'; document.getElementById('forgotType').value = ''; document.getElementById('forgotErr').textContent = ''; }
     if (msiSelfUser()) { msiUpdateSelfLock(); showPage('parentPortal'); return; }
     if (!msiPwHas()) {
         msiOpenSetPassword(null);
@@ -11943,6 +11948,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
     window.msiEditProfile = function(field, val) {
         var p = prof() || {}, prev = p[field], t42 = msiTopicMode('4-2'), t43 = msiTopicMode('4-3'), vg = msiVoiceCfg().gender;
         var r = origEdit.apply(this, arguments);
+        if (!/^(child|voice|hideOpp)$/.test(field)) return r;
         if (quiet || prev === val) return r;
         var x = X(), msg = field === 'child' ? fmt(x.childSet, { v: x[val] }) : field === 'voice' ? fmt(x.voiceSet, { v: x[val] }) : (val ? x.hideOn : x.hideOff);
         msiToast(msg, function() {
@@ -13166,7 +13172,7 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
 // Accessibility layer: roles/keys for clickable non-buttons, live regions, dialog roles + focus, labels, alt text.
 (function() {
     var NATIVE = { BUTTON: 1, A: 1, INPUT: 1, SELECT: 1, TEXTAREA: 1, SUMMARY: 1 };
-    var CLICK_SEL = '[onclick], .menu-card, .portal-card, .gender-tab, .lang-option';
+    var CLICK_SEL = '[onclick], .menu-card, .portal-card, .gender-tab, .lang-option, .situation-card, #emotionMatchGrid > div, [data-slot], img[data-correct][draggable="true"], svg circle[data-part], svg circle[id$="Sparkle"]';
     var LIVE_SEL = '[id$="Feedback"], #feedbackContainer, #feedbackPopup, #quizFeedback, #toothQuizFeedback, #showerQuizFeedback';
     var DLG_SEL = '.modal-overlay, #setupWizard, body > div[id*="Modal"], main > div[id*="Modal"]';
     var FOCUSABLE = 'input:not([type="hidden"]):not([disabled]), button:not([disabled]), select, textarea, [tabindex="0"]';
@@ -13189,15 +13195,25 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
 
     // (b) clickable non-buttons: role, tab stop, Enter/Space
     function enhanceClickable(el) {
-        if (NATIVE[el.tagName] || el.matches('.modal-overlay, svg, svg *')) return;
+        if (NATIVE[el.tagName] || el.matches('.modal-overlay') || String(el.tagName).toLowerCase() === 'svg') return;
         if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+        if (el.namespaceURI === 'http://www.w3.org/2000/svg' && !el.hasAttribute('aria-label') && !el.getAttribute('data-part')) el.setAttribute('aria-label', el.id.replace(/Sparkle$/, '').replace(/^(girl|boy)/i, '').replace(/([A-Z])/g, ' $1').trim().toLowerCase() || 'part');
         if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
         el.setAttribute('data-msi-btn', '1');
+        if (el.namespaceURI === 'http://www.w3.org/2000/svg') labelSpot(el);
+    }
+    // a picture already placed in a box is not a control any more
+    function unbtn(el) { el.removeAttribute('role'); el.removeAttribute('data-msi-btn'); if (el.getAttribute('tabindex') === '0') el.removeAttribute('tabindex'); }
+    var SPOT = { en: 'Spot', my: 'Tempat', zh: '\u4f4d\u7f6e' };
+    function labelSpot(el) {
+        var part = el.getAttribute('data-part');
+        if (part) { var sibs = [].filter.call(el.ownerSVGElement.querySelectorAll('[data-part]'), function(c) { return c.getClientRects().length || true; }); el.setAttribute('aria-label', (SPOT[window.currentLang] || SPOT.en) + ' ' + (sibs.indexOf(el) + 1)); el.setAttribute('data-msi-spot', '1'); }
     }
     document.addEventListener('keydown', function(e) {
         var el = e.target;
         if (!el || !el.hasAttribute || !el.hasAttribute('data-msi-btn')) return;
-        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); el.click(); }
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); if (el.click) el.click(); else el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+            setTimeout(function() { if (!el.isConnected) { var nx = document.querySelector('img[data-correct][data-msi-btn]') || document.querySelector('main [data-msi-btn]'); if (nx) nx.focus(); } }, 0); }
     });
 
     // (e) names for buttons, inputs and images
@@ -13281,6 +13297,7 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
         each(root, 'button, [role="button"]', labelButton);
         each(root, 'input, select, textarea', labelInput);
         each(root, 'img', labelImg);
+        each(root, '[data-slot] img[data-msi-btn], img[data-msi-btn][draggable="false"]', unbtn);
     }
     function refreshTexts() {
         var t = tr(), s = document.getElementById('msiSkip');
@@ -13289,6 +13306,7 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
         if (g && t.msiGotIt) g.textContent = t.msiGotIt;
         each(document.body, '[data-msi-lbl]', labelButton);
         each(document.body, 'img[data-msi-alt]', labelImg);
+        each(document.body, '[data-msi-spot]', labelSpot);
         each(document.body, 'input[type="file"]', function(i) { if (t.msiChoosePhoto) i.setAttribute('aria-label', t.msiChoosePhoto); });
     }
     document.getElementById('msiSkip').addEventListener('click', function(e) {
@@ -13662,7 +13680,7 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
     document.querySelectorAll('.tap-wrong').forEach(function(z) { z.classList.remove('tap-wrong'); });
     zone.classList.add('tap-wrong');
     var hint = page.querySelector('.tap-hint');
-    if (hint) { hint.textContent = '❌ ' + T().wrong; hint.classList.add('tap-hint-wrong'); }
+    if (hint) { hint.textContent = '💡 ' + T().wrong; hint.classList.add('tap-hint-wrong'); }
     clearTimeout(timer);
     timer = setTimeout(function() {
       zone.classList.remove('tap-wrong');
@@ -13760,6 +13778,111 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
     window.showPage = function(pg) { var r = os.apply(this, arguments); if (pg === 'grounding' || pg === 'groundingPage') reset(); return r; };
     var ol = window.updateLanguage;
     window.updateLanguage = function() { var r = ol.apply(this, arguments); refresh(); return r; };
+})();
+// ===== Breathing tool: words + count under the flower; the flower moves even in Focus Mode =====
+(function() {
+    var W = {
+        en: { inh: 'Breathe in', exh: 'Breathe out', idle: 'Press Start, then follow the flower' },
+        my: { inh: 'Tarik nafas', exh: 'Hembus nafas', idle: 'Tekan Mula, kemudian ikut bunga' },
+        zh: { inh: '吸气', exh: '呼气', idle: '按“开始”，然后跟着花朵呼吸' }
+    };
+    function w() { return W[window.currentLang] || W.en; }
+    function calm() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+    var flower = document.getElementById('breathingFlower'); if (!flower) return;
+    var cue = document.createElement('div');
+    cue.id = 'breathCue'; cue.setAttribute('role', 'status');
+    cue.style.cssText = 'text-align:center;margin:-6px 0 18px;font-weight:800;font-size:26px;color:#2E7D32;min-height:76px;';
+    flower.parentNode.parentNode.insertBefore(cue, flower.parentNode.nextSibling);
+    var anim = null, tick = null, run = 0, timer = null;
+    function idle() { cue.innerHTML = '<span style="font-size:16px;font-weight:600;color:#33691E;">' + w().idle + '</span>'; }
+    function stopAll() {
+        run++; clearInterval(tick); clearTimeout(timer);
+        if (anim) { try { anim.cancel(); } catch (e) {} anim = null; }
+        flower.style.transform = 'scale(1)'; idle();
+    }
+    window.startBreathingCycle = function() {
+        var id = ++run, phases = [{ k: 'inh', ms: 4000, to: 1.8 }, { k: 'exh', ms: 6000, to: 1 }], i = 0, from = 1;
+        (function next() {
+            if (id !== run || !window.breathingActive) return;
+            var p = phases[i], left = p.ms / 1000, t = w();
+            cue.innerHTML = '<div>' + t[p.k] + '</div><div style="font-size:40px;line-height:1.1" id="breathNum" aria-hidden="true">' + left + '</div>';
+            if (window.speak) { try { speak(t[p.k]); } catch (e) {} }
+            if (anim) anim.cancel();
+            anim = flower.animate([{ transform: 'scale(' + from + ')' }, { transform: 'scale(' + p.to + ')' }], { duration: calm() ? 1 : p.ms, easing: 'ease-in-out', fill: 'forwards' });
+            from = p.to;
+            clearInterval(tick);
+            tick = setInterval(function() { left--; var n = document.getElementById('breathNum'); if (n && left > 0) n.textContent = left; }, 1000);
+            timer = setTimeout(function() { i = (i + 1) % phases.length; next(); }, p.ms);
+        })();
+    };
+    window.stopBreathingCycle = stopAll;
+    idle();
+    var ou = window.updateDeepBreathingPage;
+    window.updateDeepBreathingPage = function() { var r = ou && ou.apply(this, arguments); stopAll(); var b = document.getElementById('startStopBtn'); if (b) b.style.background = 'linear-gradient(145deg, #7E57C2, #5E35B1)'; return r; };
+    var os = window.showPage;
+    window.showPage = function(pg) { var r = os.apply(this, arguments); if (pg !== 'deepBreathing' && window.breathingActive) { window.breathingActive = false; stopAll(); } return r; };
+    var ol = window.updateLanguage;
+    window.updateLanguage = function() { var r = ol.apply(this, arguments); if (!window.breathingActive) idle(); return r; };
+})();
+// ===== Parent Portal: change who uses the app, and a "forgot password" way out =====
+(function() {
+    var X = {
+        en: { roleT: 'Who is using this app?', roleD: 'Change this if the person using the app changes. A password is needed for Parent, Guardian and Teacher.', roles: { parent: 'Parent', guardian: 'Guardian', teacher: 'Teacher', user: 'Myself' },
+              forgot: 'Forgot password?', warn: 'This erases the password AND all progress, settings, photos and recordings on this device, then starts setup again. Type RESET to continue.', go: 'Erase and start over', bad: 'Please type RESET exactly.' },
+        my: { roleT: 'Siapa yang menggunakan aplikasi ini?', roleD: 'Tukar jika orang yang menggunakan aplikasi berubah. Kata laluan diperlukan untuk Ibu bapa, Penjaga dan Guru.', roles: { parent: 'Ibu bapa', guardian: 'Penjaga', teacher: 'Guru', user: 'Saya sendiri' },
+              forgot: 'Lupa kata laluan?', warn: 'Ini memadam kata laluan DAN semua kemajuan, tetapan, foto dan rakaman pada peranti ini, kemudian memulakan persediaan semula. Taip RESET untuk meneruskan.', go: 'Padam dan mula semula', bad: 'Sila taip RESET dengan tepat.' },
+        zh: { roleT: '谁在使用这个应用？', roleD: '使用者改变时可以在这里更改。家长、监护人和老师需要设置密码。', roles: { parent: '家长', guardian: '监护人', teacher: '老师', user: '我自己' },
+              forgot: '忘记密码？', warn: '这会清除密码以及这台设备上的所有进度、设置、照片和录音，然后重新开始设置。请输入 RESET 继续。', go: '清除并重新开始', bad: '请准确输入 RESET。' }
+    };
+    function t() { return X[window.currentLang] || X.en; }
+
+    // ---- who is using the app ----
+    function renderRole() {
+        var portal = document.getElementById('parentPortal'); if (!portal || !window.msiProfile) return;
+        var pr = msiProfile() || {}, cur = pr.role || 'parent', el = document.getElementById('roleSwitch'), x = t();
+        if (!el) {
+            el = document.createElement('div'); el.id = 'roleSwitch'; el.className = 'pr-card';
+            var anchor = portal.querySelector('label[for="focusToggle"]');
+            if (anchor) anchor.parentNode.insertBefore(el, anchor); else portal.appendChild(el);
+        }
+        var opts = ['parent', 'guardian', 'teacher', 'user'].map(function(r) { return '<option value="' + r + '"' + (r === cur ? ' selected' : '') + '>' + x.roles[r] + '</option>'; }).join('');
+        el.innerHTML = '<h2 class="pr-h2">🙋 ' + x.roleT + '</h2><p style="margin:6px 0 12px;">' + x.roleD + '</p><select id="roleSelect" aria-label="' + x.roleT + '" style="padding:10px 14px;border:2px solid #CFD8DC;border-radius:12px;font-size:16px;background:white;">' + opts + '</select>';
+        document.getElementById('roleSelect').onchange = function() {
+            var sel = this, next = sel.value, prev = cur;
+            var apply = function() { msiEditProfile('role', next); if (next === 'user' && !msiPwHas()) msiEditProfile('setupDone', true); if (window.msiUpdateSelfLock) msiUpdateSelfLock(); showPage('parentPortal'); };
+            if (next !== 'user' && !msiPwHas()) { sel.value = prev; msiOpenSetPassword(apply); }
+            else apply();
+        };
+    }
+
+    // ---- forgot password ----
+    function addForgot() {
+        var m = document.getElementById('enterPasswordModal'); if (!m || document.getElementById('forgotPw')) return;
+        var x = t(), box = document.createElement('div'); box.id = 'forgotPw'; box.style.cssText = 'margin-top:14px;text-align:center;';
+        box.innerHTML = '<button type="button" id="forgotBtn" style="background:none;border:none;color:#1565C0;text-decoration:underline;font-size:14px;cursor:pointer;padding:8px;"></button>' +
+            '<div id="forgotPanel" style="display:none;margin-top:8px;text-align:left;"><p id="forgotWarn" style="font-size:14px;line-height:1.5;margin:0 0 8px;"></p>' +
+            '<input type="text" id="forgotType" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px;border:2px solid #CFD8DC;border-radius:10px;font-size:16px;" aria-label="RESET">' +
+            '<p id="forgotErr" class="error-msg" style="margin:6px 0;"></p><button type="button" id="forgotGo" style="margin-top:4px;background:#C62828;"></button></div>';
+        m.querySelector('.modal').appendChild(box);
+        document.getElementById('forgotBtn').onclick = function() { var p = document.getElementById('forgotPanel'); p.style.display = p.style.display === 'none' ? 'block' : 'none'; };
+        document.getElementById('forgotGo').onclick = function() {
+            if (document.getElementById('forgotType').value.trim() !== 'RESET') { var e = document.getElementById('forgotErr'); e.textContent = t().bad; e.style.display = 'block'; return; }
+            try { localStorage.clear(); } catch (e) {}
+            try { indexedDB.deleteDatabase('msiPhotos'); indexedDB.deleteDatabase('msiVoice'); } catch (e) {}
+            setTimeout(function() { location.reload(); }, 400);
+        };
+        paintForgot();
+    }
+    function paintForgot() {
+        var x = t(), a = document.getElementById('forgotBtn'); if (!a) return;
+        a.textContent = x.forgot; document.getElementById('forgotWarn').textContent = x.warn; document.getElementById('forgotGo').textContent = x.go;
+    }
+    addForgot();
+
+    var os = window.showPage;
+    window.showPage = function(pg) { var r = os.apply(this, arguments); if (pg === 'parentPortal') renderRole(); return r; };
+    var ol = window.updateLanguage;
+    window.updateLanguage = function() { var r = ol.apply(this, arguments); paintForgot(); if (document.getElementById('roleSwitch')) renderRole(); return r; };
 })();
 </script>
 </body>
