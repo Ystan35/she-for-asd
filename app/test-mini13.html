@@ -11589,7 +11589,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
     }
     function findTarget(page) {
-        var all = [].slice.call(page.querySelectorAll('button, [onclick], .menu-card, .submenu-card, .situation-card')).filter(usable);
+        var all = [].slice.call(page.querySelectorAll('button, [onclick], .menu-card, .submenu-card, .situation-card')).filter(usable).filter(function(el) { return !el.closest('.howto'); });
         var isBack = function(el) { return /back|←/i.test((el.id || '') + ' ' + (el.getAttribute('onclick') || '') + ' ' + el.textContent.slice(0, 20)); };
         var fm = page.querySelector('.fm-next:not([disabled])');
         if (usable(fm)) return fm;
@@ -11815,11 +11815,12 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         }
         var zone = e.target.closest('[data-slot]');
         if (zone && picked) {
-            var img2 = picked;
+            var img2 = picked, wrong = img2.getAttribute('data-correct') !== zone.getAttribute('data-slot');
             unpick();
             fire(img2, 'dragstart');
             fire(zone, 'drop');
             fire(img2, 'dragend');
+            if (wrong && img2.isConnected) { picked = img2; img2.classList.add('tap-picked'); }
         }
     });
     function addHints() {
@@ -11832,6 +11833,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
                 if (!zone) return;
                 h = document.createElement('p');
                 h.className = 'tap-hint';
+                h.setAttribute('role', 'status');
                 var box = zone.parentNode;
                 box.parentNode.insertBefore(h, box);
             }
@@ -12320,6 +12322,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
         if (!z || !dragged) return;
         var ok = dragged.getAttribute('data-correct') === z.getAttribute('data-slot');
         msiChime(ok ? 'right' : 'wrong');
+        if (!ok && window.msiWrongBox) window.msiWrongBox(z, dragged);
         if (ok) narrateStep(z, +dragged.getAttribute('data-correct'));
     }, true);
     // Read the step aloud when a picture lands in the right box; read the whole routine at the end
@@ -13430,6 +13433,121 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
   if (origShow) window.showPage = function() { var r = origShow.apply(this, arguments); later(); return r; };
   new MutationObserver(later).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   later();
+})();
+</script>
+<script>
+/* How-to-play guides for each game, and a visible response when a picture goes in the wrong box. */
+(function() {
+  var TYPE = {};
+  [['order', ['handWashingQuizPage', 'toothBrushingQuizPage', 'showeringQuizPage']],
+   ['pick2', ['situationsPage', 'toiletPage', 'showerPage', 'underwearPage', 'discussPage', 'picturePage', 'videoPage']],
+   ['social', ['socialScenarioPage', 'socialScenario2Page', 'socialScenario3Page', 'socialScenario4Page']],
+   ['faces', ['emotionMatchPage', 'emotionSadMatchPage', 'emotionAngryMatchPage', 'emotionScaredMatchPage']],
+   ['light', ['scenarioPage']], ['circle', ['relationshipPracticePage']], ['body', ['practiceMode']]
+  ].forEach(function(r) { r[1].forEach(function(id) { TYPE[id] = r[0]; }); });
+  var TX = {
+    en: { title: 'How to play', got: 'Got it', open: 'How to play', listen: 'Listen',
+      order: ['Tap a picture, then tap its box. Or drag the picture to its box.', 'Right box: the picture stays. Wrong box: try another box.', 'Put all the pictures in order.'],
+      pick2: ['Look at the two pictures.', 'Tap the picture that answers the question.', 'Read why. Then press Next.'],
+      social: ['Read the story.', 'Tap A or B. Pick the reaction you think is better.', 'Read why. Then press Next.'],
+      faces: ['Look at all the faces.', 'Tap each face that shows this feeling.', 'The counter shows how many you found.'],
+      light: ['Read the situation. Press Listen if you want to hear it.', 'Tap a colour. Green means OK. Yellow means be careful. Red means not OK: tell a safe adult.'],
+      circle: ['Read about the person.', 'Tap the circle where they belong.', 'Press Hint if you need help.'],
+      body: ['Tap each private body part on the picture.', 'The counter shows how many you found.'],
+      wrong: 'Not this box. Try another box.' },
+    my: { title: 'Cara bermain', got: 'Faham', open: 'Cara bermain', listen: 'Dengar',
+      order: ['Tekan gambar, kemudian tekan kotaknya. Atau seret gambar ke kotaknya.', 'Kotak betul: gambar kekal. Kotak salah: cuba kotak lain.', 'Susun semua gambar mengikut urutan.'],
+      pick2: ['Lihat dua gambar itu.', 'Tekan gambar yang menjawab soalan.', 'Baca sebabnya. Kemudian tekan Seterusnya.'],
+      social: ['Baca cerita itu.', 'Tekan A atau B. Pilih reaksi yang anda rasa lebih baik.', 'Baca sebabnya. Kemudian tekan Seterusnya.'],
+      faces: ['Lihat semua muka.', 'Tekan setiap muka yang menunjukkan perasaan ini.', 'Pembilang menunjukkan berapa banyak yang anda jumpa.'],
+      light: ['Baca situasi itu. Tekan Dengar jika mahu mendengarnya.', 'Tekan satu warna. Hijau bermaksud OK. Kuning bermaksud berhati-hati. Merah bermaksud tidak OK: beritahu orang dewasa yang selamat.'],
+      circle: ['Baca tentang orang itu.', 'Tekan bulatan tempat mereka berada.', 'Tekan Petunjuk jika anda perlukan bantuan.'],
+      body: ['Tekan setiap bahagian badan peribadi pada gambar.', 'Pembilang menunjukkan berapa banyak yang anda jumpa.'],
+      wrong: 'Bukan kotak ini. Cuba kotak lain.' },
+    zh: { title: '怎么玩', got: '知道了', open: '怎么玩', listen: '听一听',
+      order: ['先点图片，再点它的格子。也可以把图片拖到格子里。', '格子对了：图片会留下。格子不对：试试别的格子。', '把所有图片按顺序放好。'],
+      pick2: ['看一看这两张图片。', '点一下能回答问题的那张图片。', '读一读原因，然后按“下一步”。'],
+      social: ['读一读这个故事。', '点 A 或 B，选你觉得更好的做法。', '读一读原因，然后按“下一步”。'],
+      faces: ['看一看所有的脸。', '点每一张表现这种心情的脸。', '计数器会显示你找到了几个。'],
+      light: ['读一读这个情况。想听的话，按“听一听”。', '点一个颜色。绿色是可以。黄色是要小心。红色是不可以：告诉安全的大人。'],
+      circle: ['读一读这个人的介绍。', '点一下他们所在的圆圈。', '需要帮助就按“提示”。'],
+      body: ['在图片上点出每一个隐私部位。', '计数器会显示你找到了几个。'],
+      wrong: '不是这个格子，试试别的格子。' }
+  };
+  var tries = {};
+  function T() { return TX[window.currentLang] || TX.en; }
+  function seen() { try { return JSON.parse(localStorage.getItem('msiHowSeen') || '{}') || {}; } catch (e) { return {}; } }
+  function markSeen(t) { try { var s = seen(); s[t] = 1; localStorage.setItem('msiHowSeen', JSON.stringify(s)); } catch (e) {} }
+
+  function render(box, open) {
+    var x = T(), t = box.dataset.type;
+    if (!open) {
+      box.className = 'howto howto-closed';
+      box.innerHTML = '<button type="button" class="howto-open" aria-expanded="false">❓ ' + x.open + '</button>';
+    } else {
+      box.className = 'howto';
+      box.innerHTML = '<div class="howto-head"><strong>🎮 ' + x.title + '</strong><span><button type="button" class="howto-listen">🔊 ' + x.listen + '</button>' +
+        '<button type="button" class="howto-got">' + x.got + '</button></span></div>' +
+        '<ol class="howto-steps">' + x[t].map(function(s) { return '<li>' + s + '</li>'; }).join('') + '</ol>' +
+        (t === 'order' ? '<div class="howto-demo" aria-hidden="true"><span>🖼️</span><span class="howto-arrow">➔</span><span class="howto-slot">1</span></div>' : '');
+    }
+  }
+  document.addEventListener('click', function(e) {
+    var b = e.target.closest && e.target.closest('.howto button'); if (!b) return;
+    var box = b.closest('.howto');
+    if (b.classList.contains('howto-open')) { render(box, true); var g = box.querySelector('.howto-got'); if (g) g.focus(); }
+    else if (b.classList.contains('howto-got')) { markSeen(box.dataset.type); render(box, false); var o = box.querySelector('.howto-open'); if (o) o.focus(); }
+    else if (b.classList.contains('howto-listen') && window.speak) window.speak(T()[box.dataset.type].join(' '));
+  });
+  function ensure(id) {
+    var page = document.getElementById(id), t = TYPE[id];
+    if (!page || !t || page.querySelector(':scope > .howto')) return;
+    var box = document.createElement('div'); box.dataset.type = t;
+    var first = page.firstElementChild;
+    var h1 = page.querySelector('h1'), top = h1;
+    while (top && top.parentNode !== page) top = top.parentNode;
+    if (first && first.tagName === 'BUTTON') page.insertBefore(box, first.nextSibling);
+    else if (top) page.insertBefore(box, top.nextSibling);
+    else page.insertBefore(box, page.firstChild);
+    render(box, !seen()[t]);
+  }
+  function refresh() { document.querySelectorAll('.howto').forEach(function(b) { render(b, b.className.indexOf('howto-closed') < 0); }); }
+  var origShow = window.showPage;
+  function scan() { Object.keys(TYPE).forEach(function(id) { var el = document.getElementById(id); if (el && el.getClientRects().length) ensure(id); }); }
+  window.showPage = function() {
+    var r = origShow.apply(this, arguments);
+    tries = {};
+    document.querySelectorAll('.tap-hintbox, .tap-wrong').forEach(function(z) { z.classList.remove('tap-hintbox', 'tap-wrong'); });
+    scan();
+    return r;
+  };
+  document.addEventListener('click', function() { setTimeout(scan, 80); }, true);   // some games open without showPage
+  var origLang = window.updateLanguage;
+  window.updateLanguage = function() { var r = origLang.apply(this, arguments); refresh(); return r; };
+
+  // ---- wrong box: a visible cue, not only a sound ----
+  var timer = null;
+  window.msiWrongBox = function(zone, pic) {
+    var page = zone.closest(':is(body, main) > div[id]'); if (!page) return;
+    document.querySelectorAll('.tap-wrong').forEach(function(z) { z.classList.remove('tap-wrong'); });
+    zone.classList.add('tap-wrong');
+    var hint = page.querySelector('.tap-hint');
+    if (hint) { hint.textContent = '❌ ' + T().wrong; hint.classList.add('tap-hint-wrong'); }
+    clearTimeout(timer);
+    timer = setTimeout(function() {
+      zone.classList.remove('tap-wrong');
+      if (hint) { hint.classList.remove('tap-hint-wrong'); var h = { en: 'Tap a picture, then tap its box.', my: 'Tekan gambar, kemudian tekan kotaknya.', zh: '先点图片，再点它的格子。' }; hint.textContent = '👆 ' + (h[window.currentLang] || h.en); }
+    }, 2600);
+    var key = page.id + '|' + (pic ? pic.getAttribute('data-correct') : '');
+    tries[key] = (tries[key] || 0) + 1;
+    if (tries[key] >= 2 && pic) {           // two misses: show where it goes
+      var right = page.querySelector('[data-slot="' + pic.getAttribute('data-correct') + '"]');
+      if (right) right.classList.add('tap-hintbox');
+    }
+  };
+  document.addEventListener('drop', function() {
+    setTimeout(function() { document.querySelectorAll('.tap-hintbox.filled').forEach(function(z) { z.classList.remove('tap-hintbox'); }); }, 0);
+  }, false);
 })();
 </script>
 </body>

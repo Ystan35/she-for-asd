@@ -265,3 +265,48 @@ button.pulse-next.pulse-next.pulse-next { box-shadow: 0 0 0 4px #FFC107, 0 0 22p
 
 /* checkboxes / sliders in settings: green, not purple */
 input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color: var(--nu-green) !important; }
+
+/* ===== How to play card + wrong-box cue ===== */
+.howto { max-width: 640px; margin: 8px auto 16px; padding: 14px 18px; text-align: left; background: var(--nu-soft); border: 1px solid #cfdccb; border-radius: 16px; color: var(--nu-ink); box-sizing: border-box; }
+.howto-closed { background: none; border: 0; padding: 0; margin: 4px auto 12px; text-align: center; }
+.howto-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 17px; }
+.howto-head span { display: flex; gap: 8px; }
+.howto button { font: inherit; font-size: 14px; font-weight: 700; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--nu-green); background: #fff; color: var(--nu-green) !important; cursor: pointer; }
+.howto button.howto-got { background: var(--nu-green) !important; color: #fff !important; }
+.howto-steps { margin: 10px 0 0; padding-left: 22px; font-size: 16px; line-height: 1.55; }
+.howto-steps li { margin: 4px 0; }
+.howto-demo { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 10px; font-size: 30px; }
+.howto-slot { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border: 3px dashed #81c784; border-radius: 12px; font-size: 18px; font-weight: 800; color: var(--nu-green); }
+.howto-arrow { color: var(--nu-green); animation: howtoNudge 1.6s ease-in-out infinite; }
+@keyframes howtoNudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(8px); } }
+.focus-mode .howto-arrow { animation: none; }
+@media (prefers-reduced-motion: reduce) { .howto-arrow { animation: none; } }
+.tap-wrong { background: #fdecea !important; border: 3px solid #c62828 !important; }
+.tap-hintbox { outline: 4px solid #2e7d32; outline-offset: 3px; }
+.tap-hint-wrong { background: #fdecea !important; color: #8e1b1b !important; }
+
+/* ===== My Circles (relationship lesson): big diagram on laptops ===== */
+#relCircles > div:first-child { max-width: 340px !important; }
+@media (min-width: 900px) {
+  #relCircles { max-width: 1060px !important; display: grid !important; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: 44px; align-items: center; }
+  #relCircles > div:first-child { grid-column: 1; grid-row: 1 / span 2; width: min(100%, calc(100vh - 200px)) !important; max-width: 580px !important; justify-self: center; }
+  #rcCard { grid-column: 2; grid-row: 1; align-self: end; margin-top: 0 !important; padding: 24px !important; flex-direction: column !important; align-items: stretch !important; gap: 14px !important; }
+  #rcImg { width: 150px !important; height: 150px !important; align-self: center; }
+  #rcName { font-size: 30px !important; }
+  #rcListen { font-size: 30px !important; }
+  #rcWho { font-size: 19px !important; line-height: 1.55 !important; color: var(--nu-ink) !important; }
+  #rcTouch { font-size: 21px !important; }
+  #relCircles .rc-nav { grid-column: 2; grid-row: 2; align-self: start; margin-top: 18px !important; }
+  #rcPrev, #rcNext { font-size: 18px !important; padding: 14px 28px !important; }
+  #rcCount { font-size: 18px; color: var(--nu-ink) !important; }
+}
+#rcMe { width: 17% !important; }
+
+/* Boundary Rules (OK / Not OK): larger picture on laptops */
+@media (min-width: 900px) {
+  #boundariesRulesPage > div[style*="max-width: 400px"] { max-width: 720px !important; }
+  #boundariesQuestionImage { max-height: min(46vh, 400px) !important; }
+  #boundariesQuestionText { font-size: 22px !important; }
+  #boundariesTitle { font-size: 26px !important; }
+  #boundariesSubtitle { font-size: 17px !important; }
+}
