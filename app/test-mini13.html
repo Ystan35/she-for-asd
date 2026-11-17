@@ -264,6 +264,7 @@
     [id^="socialScenario"] [id$="OptionA"] img, [id^="socialScenario"] [id$="OptionB"] img { object-fit: contain !important; background: #FFF8E1; width: 100% !important; }
     /* Page containers: no sideways wobble (overflow-x clip) but they must still scroll vertically, or content below the fold is unreachable */
     :is(body, main) > :is([id$="Page"], [id$="Page2"], [id$="Page3"], [id$="Page4"])[style*="overflow: hidden"], :is(body, main) > :is([id$="Page"], [id$="Page2"], [id$="Page3"], [id$="Page4"])[style*="overflow-y: auto"] { overflow-x: clip !important; overflow-y: auto !important; }
+    :is(body, main) > :is([id$="Page"], [id$="Page2"], [id$="Page3"], [id$="Page4"])[style*="min-height: 100vh"]:not([style*="height: calc"]):not([style*="position: fixed"]) { overflow-y: visible !important; }
     /* Back stays reachable while scrolling */
     .pr-back, :is(body, main) > div[id] > button:first-child { position: sticky !important; top: 14px; z-index: 60; }
     .pr-done { display: block; margin: 18px auto 0; min-height: 50px; padding: 0 36px; border: none; border-radius: 26px; background: linear-gradient(145deg, #66BB6A, #43A047); color: white; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(67,160,71,0.35); }
@@ -3857,7 +3858,8 @@ function msiNewSalt() {
     else for (var i = 0; i < 16; i++) a[i] = Math.floor(Math.random() * 256);
     return Array.prototype.map.call(a, function(b) { return ('0' + b.toString(16)).slice(-2); }).join('');
 }
-function msiPwHas() { return !!localStorage.getItem(MSI_PW_KEY); }
+function msiIsPage(n) { var q = n && n.parentNode; return q === document.body || (!!q && q.id === 'main-content'); }
+function msiPwHas() { try { return !!localStorage.getItem(MSI_PW_KEY); } catch (e) { return false; } }
 // Role "Myself" with no password: the Parent Portal and "With parent" topics open without a password.
 function msiSelfUser() { var p = window.msiProfile && window.msiProfile(); return !!(p && p.role === 'user' && !msiPwHas()); }
 var MSI_LOCK_TXT = {
@@ -3883,10 +3885,11 @@ function msiUpdateSelfLock() {
 }
 function msiPwSet(pass) {
     var salt = msiNewSalt();
-    return msiHashPass(salt, pass).then(function(h) { localStorage.setItem(MSI_PW_KEY, 'sha256$' + salt + '$' + h); });
+    return msiHashPass(salt, pass).then(function(h) { localStorage.setItem(MSI_PW_KEY, 'sha256$' + salt + '$' + h); }); // rejects when storage is blocked
 }
 function msiPwCheck(pass) {
-    var stored = localStorage.getItem(MSI_PW_KEY);
+    var stored = null;
+    try { stored = localStorage.getItem(MSI_PW_KEY); } catch (e) {}
     if (!stored || !pass) return Promise.resolve(false);
     if (stored.indexOf('sha256$') === 0) {
         var parts = stored.split('$');
@@ -5219,9 +5222,9 @@ var translations = {
         completeVideo: '完成此模块'
     }
 };
-Object.assign(translations.en, { msiSkip: 'Skip to content', msiOk: 'OK', msiGotIt: 'Got it', msiClose: 'Close', msiChoosePhoto: 'Choose a photo', msiListen: 'Listen', msiNoticeTitle: 'Please note', msiConfirmTitle: 'Are you sure?' });
-Object.assign(translations.my, { msiSkip: 'Langkau ke kandungan', msiOk: 'OK', msiGotIt: 'Faham', msiClose: 'Tutup', msiChoosePhoto: 'Pilih foto', msiListen: 'Dengar', msiNoticeTitle: 'Sila ambil perhatian', msiConfirmTitle: 'Adakah anda pasti?' });
-Object.assign(translations.zh, { msiSkip: '\u8df3\u5230\u4e3b\u8981\u5185\u5bb9', msiOk: '\u597d', msiGotIt: '\u77e5\u9053\u4e86', msiClose: '\u5173\u95ed', msiChoosePhoto: '\u9009\u62e9\u7167\u7247', msiListen: '\u542c\u4e00\u542c', msiNoticeTitle: '\u8bf7\u6ce8\u610f', msiConfirmTitle: '\u4f60\u786e\u5b9a\u5417\uff1f' });
+Object.assign(translations.en, { passSaveFail: 'Could not save the password. Please allow this site to store data and try again.', msiSkip: 'Skip to content', msiOk: 'OK', msiGotIt: 'Got it', msiClose: 'Close', msiChoosePhoto: 'Choose a photo', msiListen: 'Listen', msiNoticeTitle: 'Please note', msiConfirmTitle: 'Are you sure?' });
+Object.assign(translations.my, { passSaveFail: 'Tidak dapat menyimpan kata laluan. Sila benarkan laman ini menyimpan data dan cuba lagi.', msiSkip: 'Langkau ke kandungan', msiOk: 'OK', msiGotIt: 'Faham', msiClose: 'Tutup', msiChoosePhoto: 'Pilih foto', msiListen: 'Dengar', msiNoticeTitle: 'Sila ambil perhatian', msiConfirmTitle: 'Adakah anda pasti?' });
+Object.assign(translations.zh, { passSaveFail: '无法保存密码。请允许本网站存储数据后重试。', msiSkip: '\u8df3\u5230\u4e3b\u8981\u5185\u5bb9', msiOk: '\u597d', msiGotIt: '\u77e5\u9053\u4e86', msiClose: '\u5173\u95ed', msiChoosePhoto: '\u9009\u62e9\u7167\u7247', msiListen: '\u542c\u4e00\u542c', msiNoticeTitle: '\u8bf7\u6ce8\u610f', msiConfirmTitle: '\u4f60\u786e\u5b9a\u5417\uff1f' });
 
 // Mouth and private area translations (for practice mode - with "Correct")
 var mouthTrans = {
@@ -10057,7 +10060,7 @@ document.getElementById('savePasswordBtn').addEventListener('click', function() 
         document.getElementById('setPasswordModal').classList.remove('active');
         var next = msiAfterSetPass; msiAfterSetPass = null;
         if (next) next(); else showPage('parentPortal');
-    });
+    }, function() { errorEl.textContent = (translations[currentLang].passSaveFail || 'Could not save the password. Please allow this site to store data and try again.'); errorEl.style.display = 'block'; });
 });
 
 document.getElementById('verifyPasswordBtn').addEventListener('click', function() {
@@ -10905,7 +10908,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
     // Watch page switches (pages are shown/hidden by inline style on body children)
     var lastVisible = {};
     new MutationObserver(function(muts) {
-        if (!muts.some(function(m) { return m.target.parentNode === document.body; })) return;
+        if (!muts.some(function(m) { return msiIsPage(m.target); })) return;
         setCurrent(visiblePage());
         FOCUS_PAGES.forEach(function(id) {
             var el = document.getElementById(id);
@@ -11436,13 +11439,13 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
     function renderWizard() {
         if (!draft.role) return renderRoleStep();
         var x = T(), R = (x.r || {})[draft.role] || {}, selfUser = draft.role === 'user';
-        var needPass = !selfUser && !localStorage.getItem('parentPortalPassword');
+        var needPass = !selfUser && !(msiPwHas() ? '1' : '');
         var p1 = document.getElementById('swPass') ? document.getElementById('swPass').value : (draft.p1 || '');
         var p2 = document.getElementById('swPass2') ? document.getElementById('swPass2').value : (draft.p2 || '');
         document.getElementById('setupWizard').innerHTML =
             '<div class="sw-card"><button type="button" class="sw-back" onclick="msiSetRole(null)">' + x.change + '</button>' +
             '<div style="font-size:56px;text-align:center;">🏝️</div>' + langChips() +
-            '<h1 class="sw-h1" id="swTitle">' + (R.title || x.title) + '</h1><p class="sw-desc">' + ((selfUser && localStorage.getItem('parentPortalPassword') ? R.descPw : R.desc) || x.desc) + '</p>' +
+            '<h1 class="sw-h1" id="swTitle">' + (R.title || x.title) + '</h1><p class="sw-desc">' + ((selfUser && (msiPwHas() ? '1' : '') ? R.descPw : R.desc) || x.desc) + '</p>' +
             (needPass ? '<label class="sw-lbl">🔒 ' + (R.pass || x.pass) + '<input type="password" id="swPass" autocomplete="new-password"></label>' +
                         '<label class="sw-lbl">' + x.confirm + '<input type="password" id="swPass2" autocomplete="new-password"></label>' : '') +
             '<div class="sw-lbl">' + (R.child || x.child) + '</div><div class="sw-row">' + seg('child', 'boy', x.boy, '👦') + seg('child', 'girl', x.girl, '👧') + '</div>' +
@@ -11471,7 +11474,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         }
         if (!draft.child || !draft.voice) return fail(x.errPick);
         if (p && !window.msiWizardPwDone) {
-            msiPwSet(p.value).then(function() { window.msiWizardPwDone = true; finishWizard(); window.msiWizardPwDone = false; });
+            msiPwSet(p.value).then(function() { window.msiWizardPwDone = true; finishWizard(); window.msiWizardPwDone = false; }, function() { fail(translations[currentLang].passSaveFail || translations.en.passSaveFail); });
             return;
         }
         profile = { role: draft.role, child: draft.child, voice: draft.voice, hideOpp: draft.hideOpp };
@@ -11576,7 +11579,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
     function blocked() {
         if (!enabled() || document.hidden) return true;
         if (document.querySelector('.modal-overlay.active')) return true;
-        var anyModal = [].some.call(document.querySelectorAll(':is(body, main) > div[id*="Modal"]'), function(m) { return m.style.display && m.style.display !== 'none'; });
+        var anyModal = [].some.call(document.querySelectorAll('body > div[id*="Modal"], main > div[id*="Modal"]'), function(m) { return m.style.display && m.style.display !== 'none'; });
         if (anyModal) return true;
         if (document.getElementById('setupWizard').style.display !== 'none') return true;
         if (document.getElementById('recBar').style.display === 'block') return true;
@@ -11732,7 +11735,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
     function closeOverlay() {
         var open = document.querySelector('.modal-overlay.active');
         if (open) { open.classList.remove('active'); return true; }
-        var inline = [].filter.call(document.querySelectorAll(':is(body, main) > div[id*="Modal"]'), function(m) { return m.style.display && m.style.display !== 'none'; });
+        var inline = [].filter.call(document.querySelectorAll('body > div[id*="Modal"], main > div[id*="Modal"]'), function(m) { return m.style.display && m.style.display !== 'none'; });
         if (inline.length) { inline[inline.length - 1].style.display = 'none'; return true; }
         var rec = document.getElementById('recBar');
         if (rec.style.display === 'block') { rec.style.display = 'none'; return true; }
@@ -11767,7 +11770,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
     document.addEventListener('click', function(e) {
         var t = e.target;
         if (t.classList && t.classList.contains('modal-overlay')) t.classList.remove('active');
-        else if (t.parentNode === document.body && /Modal$/.test(t.id || '')) t.style.display = 'none';
+        else if (msiIsPage(t) && /Modal$/.test(t.id || '')) t.style.display = 'none';
     });
     document.addEventListener('keydown', function(e) { if (e.key === 'Escape') msiBack(); });
 
@@ -11985,7 +11988,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
     var ver = document.createElement('p');
     ver.id = 'appVersion';
     ver.style.cssText = 'text-align:center;font-size:14px;color:#90A4AE;margin:24px 0 0;';
-    ver.textContent = 'My Safety Island · v2.8 (4 Nov 2026)';
+    ver.textContent = 'My Safety Island · v3.0 new design (17 Nov 2026)';
     document.getElementById('parentPortal').appendChild(ver);
     function renderChecklist() {
         var p = prof();
@@ -12030,7 +12033,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
         muts.forEach(function(m) {
             var el = m.target;
             if (el.classList && el.classList.contains('modal-overlay') && el.classList.contains('active')) setTimeout(function() { focusEmpty(el); }, 60);
-            else if (el.parentNode === document.body && /Modal$/.test(el.id || '') && el.style.display && el.style.display !== 'none') setTimeout(function() { focusEmpty(el); }, 60);
+            else if (msiIsPage(el) && /Modal$/.test(el.id || '') && el.style.display && el.style.display !== 'none') setTimeout(function() { focusEmpty(el); }, 60);
         });
     }).observe(document.body, { attributes: true, attributeFilter: ['class', 'style'], subtree: true });
     new MutationObserver(function() { setTimeout(function() { var w = document.getElementById('setupWizard'); if (w.style.display !== 'none') focusEmpty(w); }, 30); })
@@ -12048,7 +12051,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
         speak(x.cgTitle + ' ' + fmt(x.cgText, { t: title }));
         document.getElementById('cgBack').onclick = function() {
             cg.classList.remove('active');
-            var page = btn && btn.closest(':is(body, main) > div[id]');
+            var page = btn && btn.closest('body > div[id], main > div[id]');
             if (btn) { bypass = true; btn.click(); bypass = false; } else if (after) after();
             // "Back to topics" must always leave: if the button kept us on the same page, open this topic's list
             if (page && page.style.display !== 'none' && page.offsetHeight > 0) renderSubModules(subId.split('-')[0]);
@@ -12061,7 +12064,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
         if (!btn || btn.closest('.fm-bar') || btn.closest('.modal-overlay') || btn.classList.contains('msi-done')) return;
         // Listen / replay buttons never finish a topic (e.g. "replayCompleteLearningBtn" contains "Complete")
         if (btn.getAttribute('aria-label') === 'Listen' || /🔊|replay|speak|listen/i.test((btn.id || '') + ' ' + (btn.getAttribute('onclick') || '') + ' ' + btn.textContent)) return;
-        var page = btn.closest(':is(body, main) > div[id]');
+        var page = btn.closest('body > div[id], main > div[id]');
         if (!page || btn === page.firstElementChild) return;
         var sub = null;
         Object.keys(msiSubPages).forEach(function(s) { var a = msiSubPages[s]; if (a[a.length - 1] === page.id) sub = s; });
@@ -12203,15 +12206,17 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
     var WORD = { en: 'Correct!', my: 'Betul!', zh: '正确！' };
     function badge() {
         var old = document.getElementById('msiBadge'); if (old) old.remove();
-        var b = document.createElement('div'); b.id = 'msiBadge';
+        var b = document.createElement('div'); b.id = 'msiBadge'; b.setAttribute('role', 'status');
         b.innerHTML = '<div class="mb-check">✓</div><div class="mb-text"></div>';
         b.querySelector('.mb-text').textContent = WORD[currentLang] || WORD.en;
         var gb = document.createElement('button'); gb.type = 'button'; gb.className = 'msi-gotit';
         gb.textContent = (translations[currentLang] && translations[currentLang].msiGotIt) || 'Got it';
-        gb.onclick = function() { b.remove(); };
+        var prev = document.activeElement;
+        gb.onclick = function() { b.remove(); if (prev && prev !== document.body && prev.isConnected) prev.focus(); };
         b.appendChild(gb);
         b.dataset.t = Date.now();
         document.body.appendChild(b);
+        if (!prev || prev === document.body) { try { gb.focus(); } catch (e) {} }
     }
 
     // ---- Green / Yellow / Red scenario quiz ----
@@ -12336,7 +12341,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
     }
     function label(i) { return (STEP_WORD[currentLang] || STEP_WORD.en).replace('{n}', i + 1); }
     function narrateStep(zone, i) {
-        var page = zone.closest(':is(body, main) > div[id]'), cfg = page && STEP_FN[page.id];
+        var page = zone.closest('body > div[id], main > div[id]'), cfg = page && STEP_FN[page.id];
         if (!cfg) return;
         setTimeout(function() {
             var line = label(i) + stepText(cfg[0], i);
@@ -12799,7 +12804,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
     function stopReview() { reviewMode = false; bar.style.display = 'none'; showPage('parentFeedback'); }
     // follow page changes while reviewing
     new MutationObserver(function(muts) {
-        if (!reviewMode || !muts.some(function(m) { return m.target.parentNode === document.body; })) return;
+        if (!reviewMode || !muts.some(function(m) { return msiIsPage(m.target); })) return;
         var info = currentPageInfo();
         if (!info || info.id !== lastPage) renderBar();
     }).observe(document.body, { attributes: true, attributeFilter: ['style'], subtree: true });
@@ -13145,7 +13150,7 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
     var NATIVE = { BUTTON: 1, A: 1, INPUT: 1, SELECT: 1, TEXTAREA: 1, SUMMARY: 1 };
     var CLICK_SEL = '[onclick], .menu-card, .portal-card, .gender-tab, .lang-option';
     var LIVE_SEL = '[id$="Feedback"], #feedbackContainer, #feedbackPopup, #quizFeedback, #toothQuizFeedback, #showerQuizFeedback';
-    var DLG_SEL = '.modal-overlay, #setupWizard, :is(body, main) > div[id*="Modal"]';
+    var DLG_SEL = '.modal-overlay, #setupWizard, body > div[id*="Modal"], main > div[id*="Modal"]';
     var FOCUSABLE = 'input:not([type="hidden"]):not([disabled]), button:not([disabled]), select, textarea, [tabindex="0"]';
     var QUIZ_ALT = {
         draggableContainer: function(t, n) { return t['handWashingItem' + n]; },
@@ -13356,7 +13361,11 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
         });
     }
     document.querySelectorAll('#homeTopics .ht-card').forEach(function(b) {
-        b.addEventListener('click', function() { var c = src(b.dataset.module); if (c) c.click(); });
+        b.addEventListener('click', function() {
+          var pr = window.msiProfile && msiProfile();
+          if (pr && !pr.setupDone) { document.getElementById('startBtn').click(); return; }   // same gate as Start
+          var c = src(b.dataset.module); if (c) c.click();
+        });
     });
     var contents = document.getElementById('contents');
     if (contents && window.MutationObserver) {
@@ -13411,7 +13420,7 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
       var c2, f;
       if (lum(fg) > 0.4) {                                  // light text
         if (worst(INK, bgi.cols) >= need) el.style.setProperty('color', css(INK), 'important');   // light fill: dark ink
-        else if (bgi.src) {                                  // mid-tone fill: deepen it, keep the hue
+        else if (bgi.src && (bgi.src.tagName === 'BUTTON' || bgi.src.getBoundingClientRect().width * bgi.src.getBoundingClientRect().height < 60000)) {   // mid-tone fill of a small control: deepen it, keep the hue
           var lay = []; // overlays between the text and the fill are re-applied on top of the deepened fill
           for (var q = el; q && q !== bgi.src; q = q.parentElement) { var bq = parse(getComputedStyle(q).backgroundColor); if (bq && bq.a > 0 && bq.a < 0.99) lay.push(bq); }
           for (f = 0.92; f >= 0.4; f -= 0.04) { c2 = bgi.base.map(function(c) { return scale(c, f); }); if (worst(fg, c2.map(function(c) { return comp(c, lay); })) >= need) break; }
@@ -13428,7 +13437,8 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
     });
   }
   window.msiFixContrast = fix;
-  var t = null; function later() { clearTimeout(t); t = setTimeout(function() { fix(); }, 120); }
+  var t = null;
+  function later() { clearTimeout(t); t = setTimeout(function() { [].slice.call(document.querySelectorAll('main > div[id], body > div[id], body > nav')).forEach(function(e) { if (e.getClientRects().length) fix(e); }); }, 120); }
   var origShow = window.showPage;
   if (origShow) window.showPage = function() { var r = origShow.apply(this, arguments); later(); return r; };
   new MutationObserver(later).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
@@ -13525,10 +13535,11 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
   };
   document.addEventListener('click', function() { setTimeout(scan, 80); }, true);   // some games open without showPage
   var origLang = window.updateLanguage;
-  window.updateLanguage = function() { var r = origLang.apply(this, arguments); stopDemo(); refresh(); return r; };
+  window.updateLanguage = function() { var r = origLang.apply(this, arguments); stopDemo(); refresh(); if (window.msiUpdateSelfLock) msiUpdateSelfLock(); return r; };
 
   // ---- live demo: a finger works the real game on the real screen ----
   var demo = null, FX = 25, FY = 6, opener = null;
+  function calm() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
   function stopDemo() {
     var d = demo; if (!d) return; demo = null;
     d.anims.forEach(function(a) { try { a.cancel(); } catch (e) {} });
@@ -13550,6 +13561,7 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
   }
   function wait(d, ms) { return new Promise(function(res) { d.timers.push(setTimeout(res, ms)); }); }
   async function go(d, x, y, ms, carry) {
+    if (calm()) ms = 1;
     x = Math.min(Math.max(x, 30), window.innerWidth - 30); y = Math.min(Math.max(y, 100), window.innerHeight - 30);
     var a = d.f.animate([{ transform: tf(d.x, d.y, 1) }, { transform: tf(x, y, 1) }], { duration: ms, easing: 'ease-in-out', fill: 'forwards' });
     d.anims.push(a);
@@ -13558,6 +13570,7 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
     try { await a.finished; } catch (e) {}
   }
   async function press(d) {
+    if (calm()) return;
     var ring = document.createElement('span'); ring.className = 'ld-ring'; ring.style.left = d.x + 'px'; ring.style.top = d.y + 'px'; d.ov.appendChild(ring);
     d.anims.push(ring.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: .9 }, { transform: 'translate(-50%,-50%) scale(1.5)', opacity: 0 }], { duration: 700, easing: 'ease-out' }));
     var a = d.f.animate([{ transform: tf(d.x, d.y, 1) }, { transform: tf(d.x, d.y, .82) }, { transform: tf(d.x, d.y, 1) }], { duration: 320 });
@@ -13627,7 +13640,7 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
   // ---- wrong box: a visible cue, not only a sound ----
   var timer = null;
   window.msiWrongBox = function(zone, pic) {
-    var page = zone.closest(':is(body, main) > div[id]'); if (!page) return;
+    var page = zone.closest('body > div[id], main > div[id]'); if (!page || zone.classList.contains('filled')) return;
     document.querySelectorAll('.tap-wrong').forEach(function(z) { z.classList.remove('tap-wrong'); });
     zone.classList.add('tap-wrong');
     var hint = page.querySelector('.tap-hint');

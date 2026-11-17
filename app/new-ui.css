@@ -42,6 +42,7 @@ body { font-family: 'DM Sans', 'Segoe UI', sans-serif !important; background: va
   box-shadow: none !important; padding: 16px 20px !important; gap: 16px !important; position: relative; transition: border-color .15s, background .15s !important; transform: none !important;
 }
 .menu-card:hover, .submenu-card:hover { border-color: #b9c9b4 !important; background: #fcfdfa !important; }
+.menu-card::after, .submenu-card::after { content: "\2192"; }
 .menu-card::after, .submenu-card::after { content: "\2192" / ""; margin-left: auto; font-size: 20px; color: var(--nu-green); flex: none; }
 .menu-card *, .submenu-card * { color: var(--nu-ink) !important; }
 .menu-card .menu-label, .submenu-card .submenu-label { font-family: 'Manrope', sans-serif; font-size: 16px !important; font-weight: 700 !important; line-height: 1.35; }
@@ -149,6 +150,7 @@ button[style*="background: rgb(63, 81, 181)"], button[style*="background: #3F51B
 .portal-card { background: var(--nu-surface) !important; border: 1px solid var(--nu-line) !important; border-radius: 16px !important; box-shadow: none !important;
   padding: 16px 20px !important; gap: 16px !important; position: relative; transform: none !important; transition: border-color .15s, background .15s !important; }
 .portal-card:hover { border-color: #b9c9b4 !important; background: #fcfdfa !important; }
+.portal-card::after { content: "\2192"; }
 .portal-card::after { content: "\2192" / ""; margin-left: auto; font-size: 20px; color: var(--nu-green); flex: none; }
 .portal-card * { color: var(--nu-ink) !important; }
 .portal-card .portal-label { font-family: 'Manrope', sans-serif; font-size: 16px !important; font-weight: 700 !important; }
@@ -197,7 +199,7 @@ button.pulse-next.pulse-next.pulse-next { box-shadow: 0 0 0 4px #FFC107, 0 0 22p
     border-top: 0 !important; border-right: 1px solid var(--nu-line); overflow-y: auto; overflow-x: hidden;
   }
   body > nav::before {
-    content: "\1F3DD\FE0F  My Safety Island" / ""; display: block; margin: 0 8px 28px; line-height: 1.25;
+    content: "\1F3DD\FE0F  My Safety Island"; content: "\1F3DD\FE0F  My Safety Island" / ""; display: block; margin: 0 8px 28px; line-height: 1.25;
     font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 19px; letter-spacing: -0.4px; color: var(--nu-green); white-space: nowrap;
   }
   body > nav button {
@@ -317,8 +319,8 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 
 /* ===== Consistency: one Back position, one title scale, one content column ===== */
 /* Back: pages that scroll themselves already add their own padding to the sticky offset */
-:is(body, main) > div[id][style*="overflow-y: auto"] > button:first-child,
-:is(body, main) > div[id$="Page"][style*="overflow: hidden"] > button:first-child { top: 0 !important; }
+:is(body, main) > div[id][style*="overflow-y: auto"][style*="position: fixed"] > button:first-child,
+:is(body, main) > div[id][style*="overflow-y: auto"][style*="height: calc"] > button:first-child { top: 0 !important; }
 
 /* Titles: one scale for every page title and the line under it (phones keep their own smaller sizes) */
 @media (min-width: 561px) {
