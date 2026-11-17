@@ -314,3 +314,22 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 .ld-ring { position: fixed; width: 80px; height: 80px; border: 5px solid #1e88e5; border-radius: 50%; pointer-events: none; }
 .ld-ghost { position: fixed; object-fit: cover; border-radius: 12px; box-shadow: 0 10px 24px rgba(0,0,0,.35); pointer-events: none; transform-origin: center; }
 .ld-zone { outline: 6px solid #2e7d32; outline-offset: 3px; }
+
+/* ===== Consistency: one Back position, one title scale, one content column ===== */
+/* Back: pages that scroll themselves already add their own padding to the sticky offset */
+:is(body, main) > div[id][style*="overflow-y: auto"] > button:first-child,
+:is(body, main) > div[id$="Page"][style*="overflow: hidden"] > button:first-child { top: 0 !important; }
+
+/* Titles: one scale for every page title and the line under it (phones keep their own smaller sizes) */
+@media (min-width: 561px) {
+  :is(body, main) > div[id]:where(:not(#welcome):not(#setupWizard):not([id*="Modal"]):not([id*="opup"])) > h1, :is(body, main) > div[id]:where(:not(#welcome):not(#setupWizard):not([id*="Modal"]):not([id*="opup"])) h1[id$="Title"], :is(body, main) > div[id]:where(:not(#welcome):not(#setupWizard):not([id*="Modal"]):not([id*="opup"])) .pr-h1 { font-size: 24px !important; line-height: 1.25; }
+  :is(body, main) > div[id]:where(:not(#welcome):not(#setupWizard):not([id*="Modal"]):not([id*="opup"])) > h1 + h2, :is(body, main) > div[id]:where(:not(#welcome):not(#setupWizard):not([id*="Modal"]):not([id*="opup"])) > h1 + p, :is(body, main) > div[id]:where(:not(#welcome):not(#setupWizard):not([id*="Modal"]):not([id*="opup"])) h1[id$="Title"] + h2, :is(body, main) > div[id]:where(:not(#welcome):not(#setupWizard):not([id*="Modal"]):not([id*="opup"])) h1[id$="Title"] + p, :is(body, main) > div[id]:where(:not(#welcome):not(#setupWizard):not([id*="Modal"]):not([id*="opup"])) .pr-sub { font-size: 16px !important; }
+}
+@media (min-width: 900px) {
+  :is(body, main) > div[id]:where(:not(#welcome):not(#setupWizard):not([id*="Modal"]):not([id*="opup"])) > h1, :is(body, main) > div[id]:where(:not(#welcome):not(#setupWizard):not([id*="Modal"]):not([id*="opup"])) h1[id$="Title"], :is(body, main) > div[id]:where(:not(#welcome):not(#setupWizard):not([id*="Modal"]):not([id*="opup"])) .pr-h1 { font-size: 28px !important; }
+  /* Content column: 720px on laptops, instead of 350 / 400 / 500 / 600 depending on the page */
+  :is(body, main) > div[id]:where(:not([id*="Modal"]):not([id*="opup"])) > div:where(:not(:has(> [data-slot])))[style*="max-width: 350px"], :is(body, main) > div[id]:where(:not([id*="Modal"]):not([id*="opup"])) > div:where(:not(:has(> [data-slot])))[style*="max-width: 400px"], :is(body, main) > div[id]:where(:not([id*="Modal"]):not([id*="opup"])) > div:where(:not(:has(> [data-slot])))[style*="max-width: 450px"], :is(body, main) > div[id]:where(:not([id*="Modal"]):not([id*="opup"])) > div:where(:not(:has(> [data-slot])))[style*="max-width: 460px"], :is(body, main) > div[id]:where(:not([id*="Modal"]):not([id*="opup"])) > div:where(:not(:has(> [data-slot])))[style*="max-width: 500px"], :is(body, main) > div[id]:where(:not([id*="Modal"]):not([id*="opup"])) > div:where(:not(:has(> [data-slot])))[style*="max-width: 520px"], :is(body, main) > div[id]:where(:not([id*="Modal"]):not([id*="opup"])) > div:where(:not(:has(> [data-slot])))[style*="max-width: 600px"], :is(body, main) > div[id]:where(:not([id*="Modal"]):not([id*="opup"])) > div:where(:not(:has(> [data-slot])))[style*="max-width: 700px"], :is(body, main) > div[id]:where(:not([id*="Modal"]):not([id*="opup"])) > div:where(:not(:has(> [data-slot])))[style*="max-width:520px"] { max-width: 720px !important; }
+  #parentPhotosBody, #parentFeedbackBody { max-width: 720px !important; }
+  #parentPortal > label { max-width: 720px !important; }
+}
+@media (min-width: 1100px) { #parentPortal > label { max-width: 900px !important; } }
