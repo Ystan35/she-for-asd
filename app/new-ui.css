@@ -216,3 +216,9 @@ button.pulse-next.pulse-next.pulse-next { box-shadow: 0 0 0 4px #FFC107, 0 0 22p
   :is(body, main) > div[id]:not([id*="Modal"]):not(#setupWizard):not(#langBox)[style*="position: fixed"][style*="inset: 0"],
   #photoBar, #reviewBar, #recBar { left: 232px !important; }
 }
+
+/* Setup: who is setting this up (2 x 2 choices) and the way back to it */
+.sw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sw-grid .sw-opt { min-height: 96px; font-family: 'Manrope', sans-serif; }
+.sw-back { background: none; border: 0; padding: 6px 4px; font-size: 15px; font-weight: 600; color: var(--nu-muted); text-decoration: underline; cursor: pointer; }
+.sw-back:hover { color: var(--nu-ink); }
