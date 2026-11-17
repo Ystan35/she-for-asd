@@ -131,7 +131,7 @@ button:not([id*="motion"])[style*="gradient"][style*="#667eea"]:hover, button:no
 /* blue-tinted chips, borders, inputs */
 [style*="background: #E3F2FD"], [style*="background: rgb(227, 242, 253)"] { background: var(--nu-soft) !important; }
 .v-sel, .fb-text, .fb-input { border-color: #c9d3c5 !important; border-radius: 12px !important; }
-.gender-tab { border-color: #c9d3c5 !important; background: var(--nu-surface) !important; color: var(--nu-ink); }
+.gender-tab { border-color: #c9d3c5 !important; background: var(--nu-surface) !important; color: var(--nu-ink) !important; }
 .gender-tab.active, .gender-tab:hover:not(.active) { border: 2px solid var(--nu-green) !important; background: var(--nu-soft) !important; }
 .instruction-box { border: 1px solid var(--nu-line); box-shadow: none !important; border-radius: 14px !important; }
 #backToLearningBtn { color: var(--nu-ink) !important; }
@@ -222,3 +222,46 @@ button.pulse-next.pulse-next.pulse-next { box-shadow: 0 0 0 4px #FFC107, 0 0 22p
 .sw-grid .sw-opt { min-height: 96px; font-family: 'Manrope', sans-serif; }
 .sw-back { background: none; border: 0; padding: 6px 4px; font-size: 15px; font-weight: 600; color: var(--nu-muted); text-decoration: underline; cursor: pointer; }
 .sw-back:hover { color: var(--nu-ink); }
+
+/* ======== Laptop layout: use the width instead of one narrow column ======== */
+#homeTopics { display: none; }
+@media (min-width: 900px) {
+  /* Home: title + Start on the left, the five topics underneath (like the template's "Choose a topic") */
+  #welcome:not([style*="display: none"]) {
+    display: grid !important; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto auto 1fr;
+    column-gap: 40px; align-content: start; align-items: start !important; justify-items: start; text-align: left !important;
+    min-height: 100vh; max-width: 1120px; margin-left: auto !important; margin-right: auto !important; padding: 72px 56px 40px !important; box-sizing: border-box;
+  }
+  #welcome > div:first-child { grid-column: 1; grid-row: 1 / span 3; margin: 0 !important; }
+  #welcomeTitle { grid-column: 2; grid-row: 1; align-self: end; margin: 8px 0 8px !important; }
+  #welcomeSubtitle { grid-column: 2; grid-row: 2; max-width: 560px !important; margin: 0 0 24px !important; }
+  #startBtn { grid-column: 2; grid-row: 3; align-self: start; }
+  #homeTopics { display: block; grid-column: 1 / -1; grid-row: 4; align-self: start; width: 100%; margin-top: 48px; }
+  #homeTopics h2 { font-family: 'Manrope', sans-serif; font-size: 22px; letter-spacing: -0.3px; margin: 0 0 16px; color: var(--nu-ink); }
+  .ht-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+  .ht-card {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 14px; text-align: left; min-height: 150px; padding: 18px;
+    background: var(--nu-surface); border: 1px solid var(--nu-line); border-radius: 16px; cursor: pointer;
+    font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 700; line-height: 1.35; color: var(--nu-ink);
+    transition: border-color .15s, background .15s;
+  }
+  .ht-card:hover { border-color: #b9c9b4; background: #fcfdfa; }
+  .ht-card[hidden] { display: none; }
+  .ht-ico { width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: var(--nu-soft); font-size: 28px; }
+  .ht-card[data-module="1"] .ht-ico { background: #f3ead9; }
+  .ht-card[data-module="2"] .ht-ico { background: #dce8cd; }
+  .ht-card[data-module="3"] .ht-ico { background: #f6e3d6; }
+  .ht-card[data-module="4"] .ht-ico { background: #dbe8e6; }
+  .ht-card[data-module="5"] .ht-ico { background: #ece3ef; }
+  #homeTopics :focus-visible { outline: 3px solid #8a4f12 !important; outline-offset: 3px; }
+  #contents, #subModulePage { --page-pt: 56px; }
+}
+@media (min-width: 1100px) {
+  /* Contents and topic lists in two columns; Parent Portal cards in two columns */
+  #contents > div, #subModuleList { display: grid !important; grid-template-columns: 1fr 1fr; gap: 14px 16px; max-width: 1000px !important; }
+  #contentsTitle, #contentsSubtitle, #subModuleTitle, #subModuleSubtitle { max-width: 1000px; }
+  #parentPortal div:has(> .portal-card) { display: grid !important; grid-template-columns: 1fr 1fr; gap: 14px 16px; max-width: 900px !important; }
+}
+
+/* checkboxes / sliders in settings: green, not purple */
+input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color: var(--nu-green) !important; }
