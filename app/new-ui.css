@@ -94,3 +94,94 @@ body > nav button[style*="E3F2FD"] span:last-child, body > nav button[style*="22
 
 /* The wizard has its own language chips; the floating button would cover them on phones */
 body:has(#setupWizard[style*="block"]) #langBtn, body:has(#setupWizard[style*="block"]) #langDropdown { display: none !important; }
+
+/* ======== Step 3: every other page (lessons, quizzes, Parent Portal, reports) ========
+   Decorative blue / purple becomes the calm palette. Meaning-carrying colours are NOT touched:
+   green/red feedback pages, red-yellow-green touch lights, emotion colours. */
+
+/* page backgrounds: blue, lavender and indigo washes -> neutral cream */
+:is(body, main) > div[id]:not([id*="motion"])[style*="#E3F2FD 0%"],
+:is(body, main) > div[id]:not([id*="motion"])[style*="#F3E5F5 0%"],
+:is(body, main) > div[id]:not([id*="motion"])[style*="#E8EAF6 0%"],
+:is(body, main) > div[id]:not([id*="motion"])[style*="rgb(227, 242, 253)"],
+:is(body, main) > div[id]:not([id*="motion"])[style*="rgb(232, 234, 246)"], :is(body, main) > div[id]:not([id*="motion"])[style*="rgb(197, 202, 233)"],
+:is(body, main) > div[id]:not([id*="motion"])[style*="rgb(243, 229, 245)"], :is(body, main) > div[id]:not([id*="motion"])[style*="rgb(225, 190, 231)"],
+:is(body, main) > div[id]:not([id*="motion"])[style*="#C5CAE9"], :is(body, main) > div[id]:not([id*="motion"])[style*="#E1BEE7"] { background: var(--nu-bg) !important; }
+body { background: var(--nu-bg) !important; }
+
+/* headings and body text: blue -> ink, light blue / grey -> muted (grey #718096 was only 4:1) */
+[style*="color: #1565C0"], [style*="color: #0D47A1"], [style*="color:#1565C0"],
+[style*="color: rgb(21, 101, 192)"], .pr-h1, .pr-val, .match-count:not(.all), .modal h2 { color: var(--nu-ink) !important; }
+[style*="color: #1976D2"], [style*="color: #718096"], [style*="color: rgb(25, 118, 210)"], [style*="color: rgb(113, 128, 150)"] { color: var(--nu-muted) !important; }
+h1, h2 { font-family: 'Manrope', 'DM Sans', sans-serif; }
+
+/* primary blue / purple gradient buttons -> solid green */
+button:not([id*="motion"])[style*="gradient"][style*="#1976D2"], button:not([id*="motion"])[style*="gradient"][style*="#42A5F5"], button:not([id*="motion"])[style*="gradient"][style*="#64B5F6"],
+button:not([id*="motion"])[style*="gradient"][style*="#667eea"], button:not([id*="motion"])[style*="gradient"][style*="#7E57C2"], button:not([id*="motion"])[style*="gradient"][style*="#5C6BC0"],
+.fm-btn.fm-next, .v-btn, .msi-gotit, .q-listen {
+  background: var(--nu-green) !important; color: #fff !important; box-shadow: none !important; border-radius: 14px !important;
+}
+button:not([id*="motion"])[style*="gradient"][style*="#1976D2"]:hover, button:not([id*="motion"])[style*="gradient"][style*="#42A5F5"]:hover, button:not([id*="motion"])[style*="gradient"][style*="#64B5F6"]:hover,
+button:not([id*="motion"])[style*="gradient"][style*="#667eea"]:hover, button:not([id*="motion"])[style*="gradient"][style*="#7E57C2"]:hover, .fm-btn.fm-next:hover, .v-btn:hover { background: var(--nu-green-dark) !important; }
+.vc-btn { background: var(--nu-green) !important; box-shadow: none !important; }
+#voiceAfterBtn { background: var(--nu-green-dark) !important; }
+.vc-btn.on { border-color: #FFC107 !important; }
+.fm-dot.on { background: var(--nu-green) !important; }
+
+/* blue-tinted chips, borders, inputs */
+[style*="background: #E3F2FD"], [style*="background: rgb(227, 242, 253)"] { background: var(--nu-soft) !important; }
+.v-sel, .fb-text, .fb-input { border-color: #c9d3c5 !important; border-radius: 12px !important; }
+.gender-tab { border-color: #c9d3c5 !important; background: var(--nu-surface) !important; color: var(--nu-ink); }
+.gender-tab.active, .gender-tab:hover:not(.active) { border: 2px solid var(--nu-green) !important; background: var(--nu-soft) !important; }
+.instruction-box { border: 1px solid var(--nu-line); box-shadow: none !important; border-radius: 14px !important; }
+#backToLearningBtn { color: var(--nu-ink) !important; }
+
+/* unexpected motion off on lessons too (research: avoid animated page elements) */
+[style*="animation: pulse"], [style*="animation: float"] { animation: none !important; }
+
+/* indigo / purple headings on themed lesson pages */
+[style*="color: #3949AB"], [style*="color: #3F51B5"], [style*="color: #6A1B9A"],
+[style*="color: rgb(57, 73, 171)"], [style*="color: rgb(63, 81, 181)"], [style*="color: rgb(106, 27, 154)"] { color: var(--nu-ink) !important; }
+:not([id*="motion"])[style*="color: #5C6BC0"], :not([id*="motion"])[style*="color: rgb(92, 107, 192)"] { color: var(--nu-muted) !important; }
+button[style*="background: rgb(63, 81, 181)"], button[style*="background: #3F51B5"], button[style*="background: rgb(92, 107, 192)"] { background: var(--nu-green) !important; }
+
+/* Parent Portal cards: same calm card as Contents */
+.portal-card { background: var(--nu-surface) !important; border: 1px solid var(--nu-line) !important; border-radius: 16px !important; box-shadow: none !important;
+  padding: 16px 20px !important; gap: 16px !important; position: relative; transform: none !important; transition: border-color .15s, background .15s !important; }
+.portal-card:hover { border-color: #b9c9b4 !important; background: #fcfdfa !important; }
+.portal-card::after { content: "\2192" / ""; margin-left: auto; font-size: 20px; color: var(--nu-green); flex: none; }
+.portal-card * { color: var(--nu-ink) !important; }
+.portal-card .portal-label { font-family: 'Manrope', sans-serif; font-size: 16px !important; font-weight: 700 !important; }
+.portal-card > div:first-child { width: 60px; height: 60px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 16px; background: var(--nu-soft); font-size: 30px !important; }
+.portal-card[data-portal="report"] > div:first-child { background: #f6e3d6; }
+.portal-card[data-portal="handbook"] > div:first-child { background: #ece3ef; }
+.portal-card[data-portal="topics"] > div:first-child { background: #dce8cd; }
+.portal-card[data-portal="voice"] > div:first-child { background: #dbe8e6; }
+
+/* decorative colour-coded titles (handbook steps, growth lists, skill trainer) -> ink */
+[id*="Title"]:not([id*="motion"])[style*="color: #8E24AA"], [id*="Title"]:not([id*="motion"])[style*="color: #7B1FA2"], [id*="Title"]:not([id*="motion"])[style*="color: #42A5F5"], [id*="Title"]:not([id*="motion"])[style*="color: #64B5F6"],
+[id*="Title"]:not([id*="motion"])[style*="color: rgb(142, 36, 170)"], [id*="Title"]:not([id*="motion"])[style*="color: rgb(123, 31, 162)"], [id*="Title"]:not([id*="motion"])[style*="color: rgb(66, 165, 245)"], [id*="Title"]:not([id*="motion"])[style*="color: rgb(100, 181, 246)"] { color: var(--nu-ink) !important; }
+button[style*="background: #1565C0"], button[style*="background: rgb(21, 101, 192)"], button[style*="background: #1976D2"], button[style*="background: rgb(25, 118, 210)"] { background: var(--nu-green) !important; color: #fff !important; }
+#idleDelay, select { border-color: #c9d3c5 !important; }
+
+/* Gender picker pop-up: both choices neutral (blue/pink split removed) */
+#genderSelectModal { background: rgba(41,62,56,.45) !important; }
+#genderSelectModal > div { border: 1px solid var(--nu-line); border-radius: 20px !important; box-shadow: 0 12px 32px rgba(41,62,56,.18) !important; }
+#selectBoyBtn, #selectGirlBtn { background: var(--nu-surface) !important; color: var(--nu-ink) !important; border: 1px solid #c9d3c5 !important; border-radius: 14px !important; box-shadow: none !important; }
+#selectBoyBtn:hover, #selectGirlBtn:hover { background: var(--nu-soft) !important; border: 2px solid var(--nu-green) !important; }
+#genderSelectModal :focus-visible { outline: 3px solid #8a4f12 !important; outline-offset: 3px; }
+#cancelGenderSelect { color: var(--nu-muted) !important; }
+
+/* ---- review fixes ---- */
+/* buttons whose inline style JS rewrote to rgb(): same green treatment */
+button:not([id*="motion"])[style*="gradient"][style*="rgb(25, 118, 210)"], button:not([id*="motion"])[style*="gradient"][style*="rgb(66, 165, 245)"],
+button:not([id*="motion"])[style*="gradient"][style*="rgb(100, 181, 246)"], button:not([id*="motion"])[style*="gradient"][style*="rgb(102, 126, 234)"],
+button:not([id*="motion"])[style*="gradient"][style*="rgb(126, 87, 194)"], button:not([id*="motion"])[style*="gradient"][style*="rgb(92, 107, 192)"] {
+  background: var(--nu-green) !important; color: #fff !important; box-shadow: none !important; border-radius: 14px !important;
+}
+/* Back stays visibly different from Next: quiet outline button */
+button[id^="back"][style*="gradient"]:not([id*="motion"]):not(.x) {
+  background: var(--nu-surface) !important; color: var(--nu-ink) !important; border: 1px solid #c9d3c5 !important; box-shadow: none !important;
+}
+/* "all done, tap Next" glow must survive */
+button.pulse-next.pulse-next.pulse-next { box-shadow: 0 0 0 4px #FFC107, 0 0 22px rgba(255,193,7,.8) !important; }
