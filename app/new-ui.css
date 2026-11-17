@@ -270,17 +270,11 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 .howto { max-width: 640px; margin: 8px auto 16px; padding: 14px 18px; text-align: left; background: var(--nu-soft); border: 1px solid #cfdccb; border-radius: 16px; color: var(--nu-ink); box-sizing: border-box; }
 .howto-closed { background: none; border: 0; padding: 0; margin: 4px auto 12px; text-align: center; }
 .howto-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 17px; }
-.howto-head span { display: flex; gap: 8px; }
+.howto-head span { display: flex; flex-wrap: wrap; gap: 8px; }
 .howto button { font: inherit; font-size: 14px; font-weight: 700; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--nu-green); background: #fff; color: var(--nu-green) !important; cursor: pointer; }
-.howto button.howto-got { background: var(--nu-green) !important; color: #fff !important; }
+.howto button.howto-replay { background: var(--nu-green) !important; color: #fff !important; }
 .howto-steps { margin: 10px 0 0; padding-left: 22px; font-size: 16px; line-height: 1.55; }
 .howto-steps li { margin: 4px 0; }
-.howto-demo { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 10px; font-size: 30px; }
-.howto-slot { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border: 3px dashed #81c784; border-radius: 12px; font-size: 18px; font-weight: 800; color: var(--nu-green); }
-.howto-arrow { color: var(--nu-green); animation: howtoNudge 1.6s ease-in-out infinite; }
-@keyframes howtoNudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(8px); } }
-.focus-mode .howto-arrow { animation: none; }
-@media (prefers-reduced-motion: reduce) { .howto-arrow { animation: none; } }
 .tap-wrong { background: #fdecea !important; border: 3px solid #c62828 !important; }
 .tap-hintbox { outline: 4px solid #2e7d32; outline-offset: 3px; }
 .tap-hint-wrong { background: #fdecea !important; color: #8e1b1b !important; }
@@ -310,3 +304,13 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
   #boundariesTitle { font-size: 26px !important; }
   #boundariesSubtitle { font-size: 17px !important; }
 }
+
+/* ===== Live demo: a finger works the real game ===== */
+#liveDemo { position: fixed; inset: 0; z-index: 99998; background: rgba(20, 40, 34, .10); cursor: pointer; }
+.ld-bar { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; max-width: min(720px, calc(100vw - 28px)); padding: 10px 12px 10px 18px; background: #fff; border: 2px solid var(--nu-green); border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+.ld-cap { font-size: 20px; font-weight: 800; color: var(--nu-ink); }
+.ld-stop { flex: none; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 2px solid var(--nu-green); background: #fff; color: var(--nu-green); font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+.ld-f { position: fixed; left: 0; top: 0; font-size: 64px; line-height: 1; transform-origin: 25px 6px; filter: drop-shadow(0 4px 4px rgba(0,0,0,.3)); pointer-events: none; }
+.ld-ring { position: fixed; width: 80px; height: 80px; border: 5px solid #1e88e5; border-radius: 50%; pointer-events: none; }
+.ld-ghost { position: fixed; object-fit: cover; border-radius: 12px; box-shadow: 0 10px 24px rgba(0,0,0,.35); pointer-events: none; transform-origin: center; }
+.ld-zone { outline: 6px solid #2e7d32; outline-offset: 3px; }

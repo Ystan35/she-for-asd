@@ -13446,7 +13446,7 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
    ['light', ['scenarioPage']], ['circle', ['relationshipPracticePage']], ['body', ['practiceMode']]
   ].forEach(function(r) { r[1].forEach(function(id) { TYPE[id] = r[0]; }); });
   var TX = {
-    en: { title: 'How to play', got: 'Got it', open: 'How to play', listen: 'Listen',
+    en: { title: 'How to play', got: 'Got it', open: 'How to play', listen: 'Listen', show: 'Show me', stop: 'Stop', ld: { drag: 'Watch: drag the picture to its box.', tap: 'Or: tap the picture, then tap its box.', pick2: 'Tap the picture you choose.', social: 'Tap the answer you choose.', faces: 'Tap each face that shows this feeling.', light: 'Tap a colour.', circle: 'Tap the circle where they belong.', body: 'Tap each private body part on the picture.', tryit: 'Now you try!', done: 'All pictures are in place.' },
       order: ['Tap a picture, then tap its box. Or drag the picture to its box.', 'Right box: the picture stays. Wrong box: try another box.', 'Put all the pictures in order.'],
       pick2: ['Look at the two pictures.', 'Tap the picture that answers the question.', 'Read why. Then press Next.'],
       social: ['Read the story.', 'Tap A or B. Pick the reaction you think is better.', 'Read why. Then press Next.'],
@@ -13455,7 +13455,7 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
       circle: ['Read about the person.', 'Tap the circle where they belong.', 'Press Hint if you need help.'],
       body: ['Tap each private body part on the picture.', 'The counter shows how many you found.'],
       wrong: 'Not this box. Try another box.' },
-    my: { title: 'Cara bermain', got: 'Faham', open: 'Cara bermain', listen: 'Dengar',
+    my: { title: 'Cara bermain', got: 'Faham', open: 'Cara bermain', listen: 'Dengar', show: 'Tunjukkan', stop: 'Berhenti', ld: { drag: 'Lihat: seret gambar ke kotaknya.', tap: 'Atau: tekan gambar, kemudian tekan kotaknya.', pick2: 'Tekan gambar yang anda pilih.', social: 'Tekan jawapan yang anda pilih.', faces: 'Tekan setiap muka yang menunjukkan perasaan ini.', light: 'Tekan satu warna.', circle: 'Tekan bulatan tempat mereka berada.', body: 'Tekan setiap bahagian badan peribadi pada gambar.', tryit: 'Sekarang giliran anda!', done: 'Semua gambar sudah di tempatnya.' },
       order: ['Tekan gambar, kemudian tekan kotaknya. Atau seret gambar ke kotaknya.', 'Kotak betul: gambar kekal. Kotak salah: cuba kotak lain.', 'Susun semua gambar mengikut urutan.'],
       pick2: ['Lihat dua gambar itu.', 'Tekan gambar yang menjawab soalan.', 'Baca sebabnya. Kemudian tekan Seterusnya.'],
       social: ['Baca cerita itu.', 'Tekan A atau B. Pilih reaksi yang anda rasa lebih baik.', 'Baca sebabnya. Kemudian tekan Seterusnya.'],
@@ -13464,7 +13464,7 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
       circle: ['Baca tentang orang itu.', 'Tekan bulatan tempat mereka berada.', 'Tekan Petunjuk jika anda perlukan bantuan.'],
       body: ['Tekan setiap bahagian badan peribadi pada gambar.', 'Pembilang menunjukkan berapa banyak yang anda jumpa.'],
       wrong: 'Bukan kotak ini. Cuba kotak lain.' },
-    zh: { title: '怎么玩', got: '知道了', open: '怎么玩', listen: '听一听',
+    zh: { title: '怎么玩', got: '知道了', open: '怎么玩', listen: '听一听', show: '演示', stop: '停止', ld: { drag: '请看：把图片拖到它的格子里。', tap: '或者：先点图片，再点它的格子。', pick2: '点你选的图片。', social: '点你选的答案。', faces: '点每一张表现这种心情的脸。', light: '点一个颜色。', circle: '点他们所在的圆圈。', body: '在图片上点出每一个隐私部位。', tryit: '现在轮到你啦！', done: '图片都放好了。' },
       order: ['先点图片，再点它的格子。也可以把图片拖到格子里。', '格子对了：图片会留下。格子不对：试试别的格子。', '把所有图片按顺序放好。'],
       pick2: ['看一看这两张图片。', '点一下能回答问题的那张图片。', '读一读原因，然后按“下一步”。'],
       social: ['读一读这个故事。', '点 A 或 B，选你觉得更好的做法。', '读一读原因，然后按“下一步”。'],
@@ -13483,13 +13483,13 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
     var x = T(), t = box.dataset.type;
     if (!open) {
       box.className = 'howto howto-closed';
-      box.innerHTML = '<button type="button" class="howto-open" aria-expanded="false">❓ ' + x.open + '</button>';
+      box.innerHTML = '<button type="button" class="howto-open" aria-expanded="false">\u2753 ' + x.open + '</button>';
     } else {
       box.className = 'howto';
-      box.innerHTML = '<div class="howto-head"><strong>🎮 ' + x.title + '</strong><span><button type="button" class="howto-listen">🔊 ' + x.listen + '</button>' +
+      box.innerHTML = '<div class="howto-head"><strong>\uD83C\uDFAE ' + x.title + '</strong><span><button type="button" class="howto-listen">\uD83D\uDD0A ' + x.listen + '</button>' +
+        '<button type="button" class="howto-replay">\u25B6 ' + x.show + '</button>' +
         '<button type="button" class="howto-got">' + x.got + '</button></span></div>' +
-        '<ol class="howto-steps">' + x[t].map(function(s) { return '<li>' + s + '</li>'; }).join('') + '</ol>' +
-        (t === 'order' ? '<div class="howto-demo" aria-hidden="true"><span>🖼️</span><span class="howto-arrow">➔</span><span class="howto-slot">1</span></div>' : '');
+        '<ol class="howto-steps">' + x[t].map(function(s) { return '<li>' + s + '</li>'; }).join('') + '</ol>';
     }
   }
   document.addEventListener('click', function(e) {
@@ -13497,6 +13497,7 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
     var box = b.closest('.howto');
     if (b.classList.contains('howto-open')) { render(box, true); var g = box.querySelector('.howto-got'); if (g) g.focus(); }
     else if (b.classList.contains('howto-got')) { markSeen(box.dataset.type); render(box, false); var o = box.querySelector('.howto-open'); if (o) o.focus(); }
+    else if (b.classList.contains('howto-replay')) { window.liveDemo(box.parentNode, box.dataset.type).catch(function() {}); }
     else if (b.classList.contains('howto-listen') && window.speak) window.speak(T()[box.dataset.type].join(' '));
   });
   function ensure(id) {
@@ -13516,6 +13517,7 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
   function scan() { Object.keys(TYPE).forEach(function(id) { var el = document.getElementById(id); if (el && el.getClientRects().length) ensure(id); }); }
   window.showPage = function() {
     var r = origShow.apply(this, arguments);
+    stopDemo();
     tries = {};
     document.querySelectorAll('.tap-hintbox, .tap-wrong').forEach(function(z) { z.classList.remove('tap-hintbox', 'tap-wrong'); });
     scan();
@@ -13523,7 +13525,104 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
   };
   document.addEventListener('click', function() { setTimeout(scan, 80); }, true);   // some games open without showPage
   var origLang = window.updateLanguage;
-  window.updateLanguage = function() { var r = origLang.apply(this, arguments); refresh(); return r; };
+  window.updateLanguage = function() { var r = origLang.apply(this, arguments); stopDemo(); refresh(); return r; };
+
+  // ---- live demo: a finger works the real game on the real screen ----
+  var demo = null, FX = 25, FY = 6, opener = null;
+  function stopDemo() {
+    var d = demo; if (!d) return; demo = null;
+    d.anims.forEach(function(a) { try { a.cancel(); } catch (e) {} });
+    d.timers.forEach(clearTimeout);
+    if (d.ghost) d.ghost.remove();
+    if (d.img) d.img.style.opacity = '';
+    document.querySelectorAll('.ld-zone').forEach(function(z) { z.classList.remove('ld-zone'); });
+    d.ov.remove();
+    if (opener && opener.isConnected) { try { opener.focus(); } catch (e) {} }
+    opener = null;
+    if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch (e) {}
+  }
+  function tf(x, y, s) { return 'translate(' + (x - FX) + 'px,' + (y - FY) + 'px) scale(' + s + ')'; }
+  function centre(el) { var r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+  function pick(root, sel, n, min) {
+    return [].slice.call(root.querySelectorAll(sel)).filter(function(e) {
+      var r = e.getBoundingClientRect(); return e.getClientRects().length && !e.closest('.howto') && r.width >= (min || 30) && r.height >= (min || 30);
+    }).slice(0, n || 1);
+  }
+  function wait(d, ms) { return new Promise(function(res) { d.timers.push(setTimeout(res, ms)); }); }
+  async function go(d, x, y, ms, carry) {
+    x = Math.min(Math.max(x, 30), window.innerWidth - 30); y = Math.min(Math.max(y, 100), window.innerHeight - 30);
+    var a = d.f.animate([{ transform: tf(d.x, d.y, 1) }, { transform: tf(x, y, 1) }], { duration: ms, easing: 'ease-in-out', fill: 'forwards' });
+    d.anims.push(a);
+    if (carry) { var b = d.ghost.animate([{ transform: 'translate(' + (d.x - carry[0]) + 'px,' + (d.y - carry[1]) + 'px)' }, { transform: 'translate(' + (x - carry[0]) + 'px,' + (y - carry[1]) + 'px)' }], { duration: ms, easing: 'ease-in-out', fill: 'forwards' }); d.anims.push(b); }
+    d.x = x; d.y = y;
+    try { await a.finished; } catch (e) {}
+  }
+  async function press(d) {
+    var ring = document.createElement('span'); ring.className = 'ld-ring'; ring.style.left = d.x + 'px'; ring.style.top = d.y + 'px'; d.ov.appendChild(ring);
+    d.anims.push(ring.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: .9 }, { transform: 'translate(-50%,-50%) scale(1.5)', opacity: 0 }], { duration: 700, easing: 'ease-out' }));
+    var a = d.f.animate([{ transform: tf(d.x, d.y, 1) }, { transform: tf(d.x, d.y, .82) }, { transform: tf(d.x, d.y, 1) }], { duration: 320 });
+    d.anims.push(a);
+    try { await a.finished; } catch (e) {}
+    setTimeout(function() { ring.remove(); }, 800);
+  }
+  function say(d, text) { d.cap.textContent = text; if (window.speak) try { window.speak(text); } catch (e) {} }
+
+  window.liveDemo = async function(page, type) {
+    stopDemo();
+    opener = document.activeElement;
+    var L = T().ld, ov = document.createElement('div'), d = { ov: ov, anims: [], timers: [], x: window.innerWidth - 70, y: window.innerHeight - 70 };
+    ov.id = 'liveDemo'; ov.setAttribute('data-msi-open', '1');
+    ov.innerHTML = '<div class="ld-bar"><div class="ld-cap" role="status"></div><button type="button" class="ld-stop">■ ' + T().stop + '</button></div><span class="ld-f" aria-hidden="true">👆</span>';
+    document.body.appendChild(ov);
+    d.cap = ov.querySelector('.ld-cap'); d.f = ov.querySelector('.ld-f'); d.f.style.transform = tf(d.x, d.y, 1);
+    ov.addEventListener('click', stopDemo); ov.addEventListener('wheel', stopDemo, { passive: true }); ov.addEventListener('touchmove', stopDemo, { passive: true });
+    ov.querySelector('.ld-stop').focus();
+    demo = d;
+    var alive = function() { return demo === d; };
+    try {
+      if (type === 'order') {
+        var img = pick(page, 'img[data-correct][draggable="true"]', 9).filter(function(i) { return !i.closest('[data-slot]'); })[0];
+        var zone = img && page.querySelector('[data-slot="' + img.getAttribute('data-correct') + '"]');
+        if (!img || !zone) { say(d, L.done); await wait(d, 1500); return stopDemo(); }
+        img.scrollIntoView({ block: 'center' }); await wait(d, 80); if (!alive()) return;
+        var p = centre(img), z = centre(zone), r = img.getBoundingClientRect();
+        // 1. drag
+        say(d, L.drag);
+        await go(d, p[0], p[1], 900); if (!alive()) return;
+        await press(d); if (!alive()) return;
+        var g = img.cloneNode(false); g.removeAttribute('id'); g.className = 'ld-ghost';
+        g.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;';
+        ov.insertBefore(g, d.f); d.ghost = g; d.img = img; img.style.opacity = '.3';
+        await go(d, z[0], z[1], 1500, p); if (!alive()) return;
+        zone.classList.add('ld-zone'); await wait(d, 900); if (!alive()) return;
+        zone.classList.remove('ld-zone'); g.remove(); d.ghost = null; img.style.opacity = '';
+        // 2. tap, then tap
+        say(d, L.tap);
+        await go(d, p[0], p[1], 1000); if (!alive()) return;
+        await press(d); if (!alive()) return;
+        img.classList.add('ld-zone'); await wait(d, 500); if (!alive()) return;
+        await go(d, z[0], z[1], 1000); if (!alive()) return;
+        img.classList.remove('ld-zone'); await press(d); if (!alive()) return;
+        zone.classList.add('ld-zone'); await wait(d, 800); if (!alive()) return;
+        zone.classList.remove('ld-zone');
+      } else {
+        var SEL = { pick2: '.situation-card', social: '[onclick*="electSocialScenario"]', faces: 'img', light: '[onclick^="selectAnswer"]', circle: '[onclick^="checkAnswer"]', body: 'img, svg' };
+        var targets = pick(page, SEL[type], (type === 'faces' || type === 'pick2' || type === 'social') ? 2 : 1, type === 'faces' ? 50 : type === 'body' ? 150 : 30);
+        if (!targets.length) return stopDemo();
+        targets[0].scrollIntoView({ block: 'center' }); await wait(d, 80); if (!alive()) return;
+        say(d, L[type]);
+        for (var i = 0; i < targets.length; i++) {
+          var c = centre(targets[i]);
+          if (type === 'body') { var br = targets[i].getBoundingClientRect(); c = [br.left + br.width / 2, br.top + br.height * 0.12]; }   // near the head, not the answer
+          await go(d, c[0], c[1], 1100); if (!alive()) return;
+          await press(d); if (!alive()) return;
+          await wait(d, 500); if (!alive()) return;
+        }
+      }
+      say(d, L.tryit); await wait(d, 1800);
+    } finally { if (alive()) stopDemo(); }
+  };
+  window.addEventListener('keydown', function(e) { if (e.key === 'Escape' && demo) { e.stopImmediatePropagation(); e.preventDefault(); stopDemo(); } }, true);
 
   // ---- wrong box: a visible cue, not only a sound ----
   var timer = null;
