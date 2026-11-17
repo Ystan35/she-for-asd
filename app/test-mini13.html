@@ -13695,6 +13695,72 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
     window.showPage = function() { var r = os.apply(this, arguments); shuffle(); return r; };
     shuffle();
 })();
+// ===== 5-4-3-2-1 grounding: tap a circle for each thing you find; the next sense is highlighted =====
+(function() {
+    var gp = document.getElementById('groundingPage'); if (!gp) return;
+    var W = {
+        en: { tap: 'Tap a circle each time you find one. Go one sense at a time.', done: 'Done!', all: 'Well done! You are here, now.' },
+        my: { tap: 'Ketik satu bulatan setiap kali anda menjumpainya. Satu deria pada satu masa.', done: 'Siap!', all: 'Bagus! Anda berada di sini, sekarang.' },
+        zh: { tap: '每找到一个，就点一个圆点。一次只做一种感官。', done: '完成！', all: '做得好！你就在这里，在当下。' }
+    };
+    function w() { return W[window.currentLang] || W.en; }
+    var COUNTS = [5, 4, 3, 2, 1], cards = [], hint, allMsg;
+    function cardOf(k) { var t = document.getElementById('groundStep' + (k + 1) + 'Title'); return t && t.parentNode.parentNode; }
+    function spoken(txt) { try { if (window.speak) speak(txt); } catch (e) {} }
+    function refresh() {
+        var cur = -1;
+        cards.forEach(function(c, k) {
+            var row = c.row, n = COUNTS[k], got = row.querySelectorAll('button[aria-pressed="true"]').length, done = got === n;
+            row.querySelector('.gd-msg').textContent = done ? w().done : got + ' / ' + n;
+            c.el.style.outline = ''; c.el.style.opacity = '';
+            if (!done && cur < 0) cur = k;
+        });
+        cards.forEach(function(c, k) {
+            if (cur === -1) { c.el.style.opacity = ''; return; }
+            if (k === cur) { c.el.style.outline = '4px solid #1565C0'; c.el.style.outlineOffset = '2px'; }
+            else if (k > cur) c.el.style.opacity = '0.6';
+        });
+        allMsg.textContent = cur === -1 ? w().all : '';
+        hint.textContent = w().tap;
+    }
+    function build() {
+        COUNTS.forEach(function(n, k) {
+            var el = cardOf(k); if (!el) return;
+            var row = document.createElement('div');
+            row.style.cssText = 'display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;align-items:center;';
+            for (var j = 0; j < n; j++) {
+                var b = document.createElement('button');
+                b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', (j + 1) + ' / ' + n);
+                b.style.cssText = 'width:44px;height:44px;border-radius:50%;border:3px solid #1565C0;background:white;cursor:pointer;font-size:20px;font-weight:800;color:white;';
+                b.onclick = function() {
+                    var on = this.getAttribute('aria-pressed') !== 'true';
+                    this.setAttribute('aria-pressed', on ? 'true' : 'false'); this.textContent = on ? '✓' : '';
+                    this.style.background = on ? '#2E7D32' : 'white'; this.style.borderColor = on ? '#2E7D32' : '#1565C0';
+                    var before = cards.map(function(c) { return c.row.querySelectorAll('button[aria-pressed="true"]').length; });
+                    refresh();
+                    var allOn = cards.every(function(c, i) { return before[i] === COUNTS[i]; });
+                    if (allOn) spoken(w().all);
+                };
+                row.appendChild(b);
+            }
+            var m = document.createElement('span'); m.className = 'gd-msg'; m.setAttribute('role', 'status'); m.style.cssText = 'font-weight:700;color:#2E7D32;';
+            row.appendChild(m); el.querySelector('div').appendChild(row);
+            cards.push({ el: el, row: row });
+        });
+        var sub = document.getElementById('groundingSubtitle');
+        hint = document.createElement('p'); hint.style.cssText = 'text-align:center;font-weight:700;color:#0D47A1;margin:-10px auto 16px;max-width:520px;';
+        if (sub) sub.parentNode.insertBefore(hint, sub.nextSibling);
+        allMsg = document.createElement('p'); allMsg.setAttribute('role', 'status'); allMsg.style.cssText = 'text-align:center;font-weight:800;font-size:20px;color:#2E7D32;margin:6px 0 0;';
+        var wrap = cards[cards.length - 1] && cards[cards.length - 1].el.parentNode; if (wrap) wrap.appendChild(allMsg);
+        refresh();
+    }
+    build();
+    function reset() { cards.forEach(function(c) { [].forEach.call(c.row.querySelectorAll('button'), function(b) { b.setAttribute('aria-pressed', 'false'); b.textContent = ''; b.style.background = 'white'; b.style.borderColor = '#1565C0'; }); }); refresh(); }
+    var os = window.showPage;
+    window.showPage = function(pg) { var r = os.apply(this, arguments); if (pg === 'grounding' || pg === 'groundingPage') reset(); return r; };
+    var ol = window.updateLanguage;
+    window.updateLanguage = function() { var r = ol.apply(this, arguments); refresh(); return r; };
+})();
 </script>
 </body>
 </html>
