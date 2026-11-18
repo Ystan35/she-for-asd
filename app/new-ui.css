@@ -350,7 +350,7 @@ svg [data-msi-btn]:focus-visible { outline: 3px solid #1565C0 !important; outlin
 .tap-hint-wrong { background: #FFF8E1 !important; border-color: #F9A825 !important; color: #6D4C00 !important; }
 
 /* Social scenario: A/B headers are one neutral colour (green/red gave the answer away) */
-[id^="socialScenario"][id*="Option"] > div:first-child { background: #1565C0 !important; }
+[id^="socialScenario"][id$="OptionA"] > div:first-child, [id^="socialScenario"][id$="OptionB"] > div:first-child { background: #1565C0 !important; }
 
 /* Portal: the role card and the "add a password" card sit in the same column as the other cards */
 #roleSwitch, #selfLock, #comfortCard { max-width: 400px; margin: 12px auto 0 !important; box-sizing: border-box; }
@@ -415,3 +415,30 @@ svg circle[data-part] { stroke: transparent; stroke-width: 16px; pointer-events:
 .card-grid.fm-box { max-width: clamp(560px, 72vh, 820px) !important; }
 .fm-box div[style*="height: 180px"][style*="justify-content: center"] { height: clamp(180px, calc(100vh - 410px), 460px) !important; }
 @media (max-width: 560px) { .fm-box div[style*="height: 180px"][style*="justify-content: center"] { height: clamp(180px, 34vh, 300px) !important; } }
+
+/* ===== Bigger pictures and tap targets (accuracy matters more than fitting on one screen) ===== */
+:where(main, body) > div[id] button:not([class*="dot"]) { min-height: 48px !important; min-width: 48px; }
+:where(main, body) > div[id] button[aria-label="Listen"], :where(main, body) > div[id] .q-listen { font-size: 22px; }
+@media (min-width: 561px) {
+  /* emotion match tiles */
+  :root body [id^="emotion"][id$="Grid"] { max-width: min(900px, 100%) !important; gap: 20px !important; }
+  /* two-card pages */
+  .situation-card img { width: 100% !important; height: clamp(220px, 34vh, 340px) !important; max-height: none !important; object-fit: cover !important; }
+  :root body div:has(> .situation-card) { max-width: min(920px, 100%) !important; margin-left: auto !important; margin-right: auto !important; gap: 28px !important; }
+  /* emotion Sad / Angry / Scared teaching pages */
+  :root body div[style*="display: flex; gap: 20px; max-width: 700px"] { max-width: min(920px, 100%) !important; gap: 28px !important; }
+  /* step lists with pictures */
+  img[style*="width: 120px; height: 120px"] { width: 180px !important; height: 180px !important; }
+  img[style*="width: 140px; height: 140px"] { width: 200px !important; height: 200px !important; }
+  #showerDraggableContainer img { width: 150px !important; height: 150px !important; }
+  /* touch types lesson card */
+  .fm-box div[style*="height: 220px"][style*="justify-content: center"] { height: clamp(220px, calc(100vh - 410px), 460px) !important; }
+  /* social scenarios */
+  body [id^="socialScenario"] img { max-height: 26vh !important; }
+  body [id^="socialScenario"] [id$="OptionA"] img, body [id^="socialScenario"] [id$="OptionB"] img { max-height: none !important; height: clamp(170px, 26vh, 240px) !important; }
+}
+/* body-emotion picture cards */
+[id^="bodyEmotion"] div[style*="repeat(3, 1fr)"] { --ch: clamp(170px, 40vh, 340px); }
+
+:root body div[style*="display: flex; gap: 20px; max-width: 700px"] button { flex-shrink: 0; }
+:root body div[style*="display: flex; gap: 20px; max-width: 700px"] > div > div > div:not(:has(img)):not(:has(button)) { min-width: 0; }
