@@ -369,3 +369,33 @@ h1 { overflow-wrap: anywhere; }
 [id^="bodyEmotion"] div[style*="repeat(3, 1fr)"] > div { width: var(--cw); height: calc(var(--cw) * 1.333); }
 [id^="bodyEmotion"] div[style*="repeat(3, 1fr)"] > div img { width: 100% !important; height: 100% !important; max-height: none !important; object-fit: cover !important; object-position: center top; margin: 0 !important; }
 @media (max-width: 560px) { [id^="bodyEmotion"] div[style*="repeat(3, 1fr)"] { gap: 14px !important; } }
+
+/* ===== Autism-friendly core: Calm button, activity plan, break, check-in, help levels ===== */
+#calmBtn { position: fixed; right: 16px; bottom: 16px; z-index: 9000; min-height: 48px; padding: 10px 20px; border-radius: 999px; border: 2px solid #2E7D32; background: #E8F5E9; color: #1B5E20; font: 700 16px/1 inherit; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+#planStrip { position: fixed; left: 50%; transform: translateX(-50%); top: 12px; z-index: 8999; padding: 8px 18px; border-radius: 999px; background: #fff; color: #37474F; border: 1px solid #CFD8DC; font-size: 15px; max-width: calc(100vw - 420px); text-align: center; }
+.ux-dlg { position: fixed; inset: 0; z-index: 10000; align-items: center; justify-content: center; background: rgba(240,244,240,.96); padding: 16px; }
+.ux-card { background: #fff; border-radius: 20px; padding: 28px; max-width: 520px; width: 100%; text-align: center; box-shadow: 0 4px 24px rgba(0,0,0,.1); max-height: 92vh; overflow: auto; }
+.ux-card h2 { margin: 0 0 8px; font-size: 26px; color: #2E5E4E; }
+.ux-card p { margin: 6px 0 14px; font-size: 18px; line-height: 1.5; color: #37474F; }
+.ux-card .ux-q { font-weight: 700; }
+.ux-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 16px; }
+.ux-card button { min-height: 48px; padding: 10px 20px; border-radius: 12px; border: 2px solid #90A4AE; background: #fff; color: #263238; font-size: 16px; font-weight: 600; cursor: pointer; }
+.ux-card button.ux-primary { background: #2E7D32; border-color: #2E7D32; color: #fff; }
+#calmRing { width: 140px; height: 140px; margin: 18px auto; border-radius: 50%; background: radial-gradient(circle, #A5D6A7, #66BB6A); }
+#calmCue { font-size: 22px; font-weight: 700; color: #2E5E4E; min-height: 30px; }
+.ux-faces { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.ux-faces button { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 84px; padding: 10px 6px; }
+.ux-faces button span { font-size: 34px; }
+.ux-faces small { font-size: 13px; font-weight: 600; }
+.ux-thanks { font-size: 44px !important; }
+.ux-help-right { outline: 4px solid #1565C0 !important; outline-offset: 3px; }
+.ux-help-dim { opacity: .55; }
+.ux-pending { outline: 4px solid #1565C0 !important; outline-offset: 3px; opacity: 1 !important; }
+.ux-ok { margin: 10px auto 0; display: block; min-height: 48px; padding: 10px 20px; border-radius: 12px; border: 0; background: #1565C0; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+.ux-set { display: flex; align-items: center; gap: 10px; margin: 10px 0; font-size: 16px; }
+.ux-set input[type=checkbox] { width: 22px; height: 22px; }
+.ux-set select { min-height: 40px; font-size: 16px; }
+.ux-lvl button { min-height: 40px; margin-left: 8px; }
+html.msi-soft { filter: saturate(.7) brightness(1.03); }
+html.msi-large body { zoom: 1.15; }
+@media (max-width: 900px) { #calmBtn { bottom: 96px; } #planStrip { top: 60px; max-width: calc(100vw - 32px); } }
