@@ -1,5 +1,5 @@
 // Builds docs/Navigation-Design-Report.docx: the full report, A4, large type (14 pt body), clean layout.
-// Text pages are portrait; diagram pages are landscape so the diagrams stay large. Needs docx (npm).
+// All pages portrait. Diagrams are drawn tall (sitemap-p-*.png) so type stays large. Needs docx (npm).
 // Run: NODE_PATH=<node_modules> node docs/build_report.js
 const fs = require('fs'), path = require('path');
 const { Document, Packer, Paragraph, TextRun, ImageRun, Table, TableRow, TableCell, AlignmentType, WidthType,
@@ -40,12 +40,12 @@ const pages = l => l[3].length, practise = l => l[3].filter(p => p[1]).length;
 const kinds = l => { const g = l[3].filter(p => p[1] === 'game').length, t = l[3].filter(p => p[1] === 'tool').length; return [g ? g + ' game' + (g > 1 ? 's' : '') : '', t ? t + ' tool' + (t > 1 ? 's' : '') : ''].filter(Boolean).join(', ') || 'Learn only'; };
 const totL = M.reduce((a, m) => a + m[2].length, 0), totP = M.reduce((a, m) => a + m[2].reduce((x, l) => x + pages(l), 0), 0), totG = M.reduce((a, m) => a + m[2].reduce((x, l) => x + practise(l), 0), 0);
 const FG = f => path.join(D, f), FF = f => path.join(D, 'fig', f);
-const PARTS = { 1: [[0, 1]], 2: [[0, 1], [2, 3]], 3: [[0], [1, 2, 3]], 4: [[0], [1], [2, 3]], 5: [[0, 1]] };
+const PARTS = { 1: [[0, 1]], 2: [[0, 1, 2, 3]], 3: [[0], [1, 2, 3]], 4: [[0], [1], [2, 3]], 5: [[0, 1]] };
+const NMOD = Object.values(PARTS).reduce((a, p) => a + p.length, 0), LASTFIG = 8 + NMOD;
 const portrait = { page: { size: { width: PW, height: PH }, margin: { top: MARG, bottom: MARG, left: MARG, right: MARG } } };
-const landscape = { page: { size: { width: PW, height: PH, orientation: PageOrientation.LANDSCAPE }, margin: { top: 900, bottom: 900, left: MARG, right: MARG } } };
 const footer = new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'My Safety Island: Navigation Design Report   |   page ', font: FONT, size: 22, color: MUTED }), new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 22, color: MUTED })] })] });
 const sections = [], sec = (props, children) => sections.push({ properties: props, footers: { default: footer }, children });
-const PWPX = portraitW / 15, LWPX = landW / 15; // content width in px
+const PWPX = portraitW / 15; // content width in px
 const SHOT = 600;
 
 // ---- portrait: title, purpose, structure, lessons at a glance ----
@@ -61,7 +61,7 @@ sec(portrait, [
     ['Method', 'Structure read from the app\'s own data. Screens captured from the running build in English.']]),
   H1('1. Purpose', true),
   P('This report shows how a child, and the adult helping them, get around My Safety Island. It lists what is in the app and how it is grouped, the controls that move people between screens, and the places where finding the way could be easier.'),
-  P('Figure 1 shows the whole structure on one page. Figures 2 to 8 show the main screens. Figures 9 to 17 show each module in detail.'),
+  P('Figure 1 shows the whole structure on one page. Figures 2 to 8 show the main screens. Figures 9 to ' + LASTFIG + ' show each module in detail.'),
   H1('2. What is in the app'),
   P('The app has five modules. Each module holds two to four lessons, and each lesson is a short run of pages. A page is a learn page (look, read, listen), a game (the child answers) or a tool (a calming or skill practice). It is four levels deep: Home, Contents, module menu, then the lesson pages.'),
   table([5300, 1400, 1400, 1646], ['Module', 'Lessons', 'Pages', 'Practice'], [...M.map(m => [`${m[0]}. ${m[1]}`, m[2].length, m[2].reduce((x, l) => x + pages(l), 0), m[2].reduce((x, l) => x + practise(l), 0)]), ['Total', totL, totP, totG]]),
@@ -71,16 +71,12 @@ sec(portrait, [
   table([900, 4100, 1000, 1900, 1846], ['Lesson', 'Name', 'Pages', 'Practice', 'Access'], M.flatMap(m => m[2].map(l => [l[0], l[1], pages(l), kinds(l), l[2] ? 'With parent' : 'Open'])))
 ]);
 
-// ---- landscape: overview map ----
-sec(landscape, [
-  H1('3. The whole app on one page'),
-  ...figure(FG('sitemap-simple.png'), LWPX, 400, 'Home leads to Setup, Contents and Parent Portal. Contents leads to five modules.', 'Hierarchy map: Home, then Setup, Contents and Parent Portal, then five coloured module boxes with lesson and page counts.'),
-  P('The middle is the path a child follows. The left branch is the one-off setup and the right branch is the adult area. Colour shows the module.')
-]);
-
-// ---- portrait: navigation system ----
+// ---- overview map ----
 sec(portrait, [
-  H1('4. How people move around'),
+  H1('3. The whole app on one page'),
+  ...figure(FG('sitemap-p-overview.png'), PWPX, 640, 'Home leads to Setup, Contents and Parent Portal. Contents leads to five modules.', 'Hierarchy map: Home, then Setup, Contents and Parent Portal, then five coloured module boxes with lesson and page counts.'),
+  P('The branch on the left is the path a child follows. The middle branch is the one-off setup and the right branch is the adult area. Colour shows the module.'),
+  H1('4. How people move around', true),
   H2('4.1 Controls that stay put'),
   P('These controls stay in the same place on every page, so a child only has to learn where they are once.'),
   table([2900, 2300, 4546], ['Control', 'Where', 'What it does'], [
@@ -107,22 +103,19 @@ sec(portrait, [
 ]);
 
 // ---- landscape: one figure per module part ----
-const modKids = [H1('5. Module maps')]; let firstFig = true;
+const modKids = [H1('5. Module maps', true)]; let firstFig = true;
 M.forEach(m => {
   const [n, title, lessons] = m, parts = PARTS[n];
   parts.forEach((idx, i) => {
     const suffix = parts.length === 1 ? '' : 'abc'[i];
     modKids.push(H2(`Module ${n}: ${title}` + (parts.length === 1 ? '' : ` (${i + 1} of ${parts.length})`), !firstFig));
     if (i === 0) modKids.push(P(`${lessons.length} lessons, ${lessons.reduce((x, l) => x + pages(l), 0)} pages. Yellow pages are games, green pages are tools, grey pages are learn pages.`));
-    modKids.push(...figure(FG(`sitemap-module-${n}${suffix}.png`), LWPX, 400, 'Lessons and their pages, in order.', `Module ${n} map: ${idx.map(j => lessons[j][1]).join(', ')}, each with its pages in order.`));
+    modKids.push(...figure(FG(`sitemap-p-module-${n}${suffix}.png`), PWPX, 790, 'Lessons and their pages, in order.', `Module ${n} map: ${idx.map(j => lessons[j][1]).join(', ')}, each with its pages in order.`));
     firstFig = false;
   });
 });
-sec(landscape, modKids);
-
-// ---- portrait: principles, findings, next steps ----
-sec(portrait, [
-  H1('6. What the navigation already does'),
+sec(portrait, [...modKids,
+  H1('6. What the navigation already does', true),
   B('The global controls never move, lessons always run in the same order, and Next and Back work the same way in lessons and games.'),
   B('No pop-up interrupts a lesson. A wrong answer gets an explanation, and after repeated tries the right choice is highlighted.'),
   B('Pages and games move on only when the child presses a button. The Calm button is always there.'),
@@ -146,7 +139,7 @@ sec(portrait, [
   P('The diagrams are made by docs/make_sitemap.py. The screens were captured from the build at 1366 x 768 in English.', { r: { size: 24, color: MUTED } })
 ]);
 
-if (figN !== 17) throw new Error('figure count changed: ' + figN + ' (text says 17)');
+if (figN !== LASTFIG) throw new Error('figure count ' + figN + ' != ' + LASTFIG);
 const doc = new Document({
   creator: 'My Safety Island project', title: 'My Safety Island: Navigation Design Report',
   styles: { default: { document: { run: { font: FONT, size: BODY } } },

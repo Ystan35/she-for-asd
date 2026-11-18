@@ -150,12 +150,58 @@ def module(n, t, lessons, part=None, of=1):
 
 PARTS = {1: [[0, 1]], 2: [[0, 1], [2, 3]], 3: [[0], [1, 2, 3]], 4: [[0], [1], [2, 3]], 5: [[0, 1]]}
 
+def overview_portrait():
+    """Tall overview for portrait pages: Home, three branches, modules stacked under Contents."""
+    s = S(); W = 720
+    s.box(230, 10, 260, ['Home'], '#E3E7F5', stroke='#3F51B5', fs=30, bold=True, sw=3, minh=60)
+    s.line([(360, 70), (360, 96)]); s.line([(130, 96), (590, 96)])
+    for x, ls in ((20, ['Contents', 'the 5 modules']), (250, ['Setup', 'first visit only']), (480, ['Parent Portal', 'for the adult'])):
+        s.line([(x + 110, 96), (x + 110, 120)])
+        s.box(x, 120, 220, [ls[0]], '#E3E7F5', stroke='#3F51B5', fs=24, bold=True, sub=ls[1], minh=80)
+    y = 230; cys = []
+    for n, t, lessons in M:
+        pages = sum(len(l[3]) for l in lessons)
+        hh = s.box(160, y, 550, [f'Module {n}: {t}'], MC[n], fs=22, bold=True, tc='#14171F', sub=f'{len(lessons)} lessons, {pages} pages', minh=84, subc='#14171F')
+        cys.append(y + hh / 2); y += hh + 16
+    s.line([(130, 200), (130, cys[-1])])
+    for c in cys: s.line([(130, c), (160, c)])
+    s.text(10, y + 28, 'Colour shows the module.', 22, fill=MUTED)
+    return s.out('sitemap-p-overview.svg', W, y + 44), W, y + 44
+
+def module_portrait(n, t, lessons, part=0, of=1):
+    s = S(); W = 720
+    hh = s.box(10, 10, 700, [f'Module {n}: {t}'], MC[n], bold=True, tc='#14171F', fs=28, minh=64)
+    cur = 10 + hh + 26; lcy = []; lines = []
+    for lid, lt, g, pg in lessons:
+        lh = s.box(58, cur, 652, [f'{lid} {lt}'], tint(MC[n]), stroke=MC[n], bold=True, fs=26, sub='with parent by default' if g else None, minh=60)
+        lcy.append(cur + lh / 2); cur += lh + 22; pcy = []
+        for i, (pt, k) in enumerate(pg):
+            ph = s.box(110, cur, 600, [f'{i + 1}. {pt}'], TYPE[k], fs=24, minh=44)
+            pcy.append(cur + ph / 2); cur += ph + 8
+        lines.append(([(82, cur - 8 - 44 / 2 - 0)], pcy, cur - 8 - (cur - 8 - pcy[-1])))
+        s.line([(82, lcy[-1] + 30), (82, pcy[-1])])
+        for c in pcy: s.line([(82, c), (110, c)])
+        cur += 24
+    s.line([(30, 10 + hh), (30, lcy[-1])])
+    for c in lcy: s.line([(30, c), (58, c)])
+    for i, (k, tx) in enumerate((('', 'Learn page'), ('game', 'Game'), ('tool', 'Tool'))):
+        s.p.append(f'<rect x="{10 + i * 220}" y="{cur}" width="34" height="24" rx="4" fill="{TYPE[k]}" stroke="{LINE}"/>'); s.text(10 + i * 220 + 44, cur + 20, tx, 22)
+    sfx = '' if of == 1 else 'abc'[part]
+    return s.out(f'sitemap-p-module-{n}{sfx}.svg', W, cur + 40), W, cur + 40
+
+PPARTS = {1: [[0, 1]], 2: [[0, 1, 2, 3]], 3: [[0], [1, 2, 3]], 4: [[0], [1], [2, 3]], 5: [[0, 1]]}
+
 if __name__ == '__main__':
     outs = [(overview(), 'sitemap-overview'), (overview_simple(), 'sitemap-simple')]
     for n, t, l in M:
         parts = PARTS[n]
         for i, idx in enumerate(parts):
             outs.append((module(n, t, [l[j] for j in idx], i, len(parts)), f'sitemap-module-{n}' + ('' if len(parts) == 1 else 'abc'[i])))
+    outs.append((overview_portrait(), 'sitemap-p-overview'))
+    for n, t, l in M:
+        ps = PPARTS[n]
+        for i, idx in enumerate(ps):
+            outs.append((module_portrait(n, t, [l[j] for j in idx], i, len(ps)), f'sitemap-p-module-{n}' + ('' if len(ps) == 1 else 'abc'[i])))
     if not os.environ.get('NOPNG'):
         from playwright.sync_api import sync_playwright
         with sync_playwright() as p:
