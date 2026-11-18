@@ -362,4 +362,10 @@ svg [data-msi-btn]:focus-visible { outline: 3px solid #1565C0 !important; outlin
 h1 { overflow-wrap: anywhere; }
 
 /* Bodily Responses: pictures fill their card (a short window used to squeeze them into a thin strip) */
-[id^="bodyEmotion"] div img { width: 100% !important; height: clamp(110px, 26vh, 240px) !important; max-height: none !important; object-fit: contain !important; margin: 0 !important; }
+[id^="bodyEmotion"] div[style*="repeat(3, 1fr)"] {
+  --ch: clamp(150px, 34vh, 280px); --cw: min(calc(var(--ch) * 0.75), 27vw);
+  grid-template-columns: repeat(3, var(--cw)) !important; justify-content: center; gap: 28px !important; max-width: none !important; padding: 0 !important;
+}
+[id^="bodyEmotion"] div[style*="repeat(3, 1fr)"] > div { width: var(--cw); height: calc(var(--cw) * 1.333); }
+[id^="bodyEmotion"] div[style*="repeat(3, 1fr)"] > div img { width: 100% !important; height: 100% !important; max-height: none !important; object-fit: cover !important; object-position: center top; margin: 0 !important; }
+@media (max-width: 560px) { [id^="bodyEmotion"] div[style*="repeat(3, 1fr)"] { gap: 14px !important; } }
