@@ -528,3 +528,6 @@ svg circle[data-part] { stroke: transparent; stroke-width: 16px; pointer-events:
   body > nav > button { flex: 1 1 0 !important; min-width: 0 !important; padding: 8px 2px !important; }
   body > nav > button > span:last-child { font-size: 12px !important; line-height: 1.2; overflow-wrap: anywhere; text-align: center; }
 }
+
+/* One scrollbar: pages that were given their own scroll box use the window instead */
+main > div[id][style*="height: calc("][style*="overflow-y: auto"]:not([style*="position: fixed"]):not([style*="position: absolute"]) { height: auto !important; max-height: none !important; overflow: visible !important; }
