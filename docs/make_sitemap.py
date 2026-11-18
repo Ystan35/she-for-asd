@@ -7,26 +7,26 @@ TYPE = {'': '#E8EBF2', 'game': '#FFE9B8', 'tool': '#CDEFE6'}
 MC = {1: '#7E57C2', 2: '#26A69A', 3: '#FF7043', 4: '#42A5F5', 5: '#EC407A'}
 M = [
  (1, 'My Body: Public and Private', [
-  ('1-1', 'Identifying Private Body Parts', 0, [('My Private Parts (tap the body)', 'game')]),
-  ('1-2', 'Public vs Private Situations', 0, [('Changing Clothes in Private Spaces', ''), ('Using the Toilet Safely', ''), ('Taking a Shower Safely', ''), ('Adjusting Underwear Comfortably', ''), ('Discussing Bodily Functions', ''), ('Online Safety: Pictures', ''), ('Online Safety: Video Calls', '')])]),
+  ('1-1', 'My Private Parts', 0, [('My Private Parts (tap the body)', 'game')]),
+  ('1-2', 'Public or Private Place?', 0, [('Changing Clothes in Private Spaces', ''), ('Using the Toilet Safely', ''), ('Taking a Shower Safely', ''), ('Adjusting Underwear Comfortably', ''), ('Discussing Bodily Functions', ''), ('Online Safety: Pictures', ''), ('Online Safety: Video Calls', '')])]),
  (2, 'OK and Not OK Touch', [
   ('2-1', 'Types of Touch', 0, [('Types of Touch', '')]),
-  ('2-2', 'The Safe Touch Traffic Light', 0, [('Green Light 1', ''), ('Green Light 2', ''), ('Yellow Light 1', ''), ('Yellow Light 2', ''), ('Red Light 1', ''), ('Red Light 2', '')]),
-  ('2-3', 'Is this Green, Yellow or Red?', 0, [('Scenario Judgment Practice', 'game')]),
-  ('2-4', 'How to Respond to Yellow and Red Lights', 0, [('"Saying No" Skill Trainer', 'tool')])]),
+  ('2-2', 'The Touch Traffic Light', 0, [('Green Light 1', ''), ('Green Light 2', ''), ('Yellow Light 1', ''), ('Yellow Light 2', ''), ('Red Light 1', ''), ('Red Light 2', '')]),
+  ('2-3', 'Green, Yellow or Red?', 0, [('Scenario Judgment Practice', 'game')]),
+  ('2-4', 'What to Do at Yellow and Red', 0, [('"Saying No" Skill Trainer', 'tool')])]),
  (3, 'My Feelings', [
-  ('3-1', 'Naming and Recognising Emotions', 0, [('Happy faces', ''), ('Happy: Face Match', 'game'), ('Sad faces', ''), ('Sad: Face Match', 'game'), ('Angry faces', ''), ('Angry: Face Match', 'game'), ('Scared faces', ''), ('Scared: Face Match', 'game')]),
-  ('3-2', 'Body and Emotion Awareness', 0, [('Bodily Responses: Happy', ''), ('Bodily Responses: Sad', ''), ('Bodily Responses: Angry', ''), ('Bodily Responses: Scared', '')]),
-  ('3-3', 'Coping with Strong Emotions', 0, [('Social Scenario 1', 'game'), ('Social Scenario 2', 'game'), ('Social Scenario 3', 'game'), ('Social Scenario 4', 'game')]),
-  ('3-4', 'Calming Tools', 0, [('Deep Breathing', 'tool'), ('Grounding 5-4-3-2-1', 'tool')])]),
+  ('3-1', 'Name the Feeling', 0, [('Happy faces', ''), ('Happy: Face Match', 'game'), ('Sad faces', ''), ('Sad: Face Match', 'game'), ('Angry faces', ''), ('Angry: Face Match', 'game'), ('Scared faces', ''), ('Scared: Face Match', 'game')]),
+  ('3-2', 'Feelings in My Body', 0, [('Bodily Responses: Happy', ''), ('Bodily Responses: Sad', ''), ('Bodily Responses: Angry', ''), ('Bodily Responses: Scared', '')]),
+  ('3-3', 'When Feelings Are Strong', 0, [('Social Scenario 1', 'game'), ('Social Scenario 2', 'game'), ('Social Scenario 3', 'game'), ('Social Scenario 4', 'game')]),
+  ('3-4', 'Calm Down Tools', 0, [('Deep Breathing', 'tool'), ('Grounding 5-4-3-2-1', 'tool')])]),
  (4, 'Growing Up', [
-  ('4-1', 'Common Changes During Puberty', 0, [('Body Growth', ''), ('Hair Changes', ''), ('Skin Changes', ''), ('Emotional Changes', ''), ('Other Changes', ''), ('Learning Complete', '')]),
-  ('4-1a', 'Daily Hygiene Habits', 0, [('Morning Routine', ''), ('Evening Routine', ''), ('Toilet Routine', ''), ('Hand Washing', ''), ('Hand Washing Quiz', 'game'), ('Tooth Brushing', ''), ('Tooth Brushing Quiz', 'game'), ('Shower Steps', ''), ('Showering Quiz', 'game')]),
-  ('4-2', 'Boy-Specific Changes and Coping', 1, [('Voice Changes', ''), ('Wet Dreams', ''), ('Masturbation: Rules', ''), ('Masturbation: Hygiene', ''), ('Masturbation: Privacy', '')]),
-  ('4-3', 'Girl-Specific Changes and Coping', 1, [('Breast Development', ''), ('Menstruation', '')])]),
+  ('4-1', 'Body Changes', 0, [('Body Growth', ''), ('Hair Changes', ''), ('Skin Changes', ''), ('Emotional Changes', ''), ('Other Changes', ''), ('Learning Complete', '')]),
+  ('4-1a', 'Keeping Clean Every Day', 0, [('Morning Routine', ''), ('Evening Routine', ''), ('Toilet Routine', ''), ('Hand Washing', ''), ('Hand Washing Quiz', 'game'), ('Tooth Brushing', ''), ('Tooth Brushing Quiz', 'game'), ('Shower Steps', ''), ('Showering Quiz', 'game')]),
+  ('4-2', 'Changes for Boys', 1, [('Voice Changes', ''), ('Wet Dreams', ''), ('Masturbation: Rules', ''), ('Masturbation: Hygiene', ''), ('Masturbation: Privacy', '')]),
+  ('4-3', 'Changes for Girls', 1, [('Breast Development', ''), ('Menstruation', '')])]),
  (5, 'People and Boundaries', [
-  ('5-1', 'Relationship Categorisation and Core Characteristics', 0, [('My Circles (lesson)', ''), ('My Circles: Practice (3 levels)', 'game')]),
-  ('5-2', 'Boundaries Rules', 0, [('Boundaries Rules (true or false)', 'game')])]),
+  ('5-1', 'Kinds of People I Know', 0, [('My Circles (lesson)', ''), ('My Circles: Practice (3 levels)', 'game')]),
+  ('5-2', 'Boundary Rules', 0, [('Boundaries Rules (true or false)', 'game')])]),
 ]
 
 def tint(h, a=0.78):
@@ -72,16 +72,16 @@ def overview():
     mid = X0 + (5 * colw + 4 * gap) / 2
     s.text(24, 34, 'My Safety Island: site map (hierarchy overview)', 22, bold=True)
     s.text(24, 56, '5 modules, 16 lessons, 60 lesson pages. Pages are shown in the module diagrams.', 13, fill=MUTED)
-    rw = 280; s.box(mid - rw / 2, 80, rw, ['Home (Welcome screen)'], '#E3E7F5', stroke='#3F51B5', fs=16, bold=True, sw=2)
+    rw = 440; s.box(mid - rw / 2, 80, rw, ['Home', 'Start button and topic shortcuts'], '#E3E7F5', stroke='#3F51B5', fs=16, bold=True, sw=2) if False else s.box(mid - rw / 2, 80, rw, ['Home', 'Start button and topic shortcuts'], '#E3E7F5', stroke='#3F51B5', fs=16, bold=True, sw=2)
     y2 = 170
     lx, rx = 24, 1416; bw = 220
     s.line([(mid, 130), (mid, 150)]); s.line([(lx + bw / 2, 150), (rx + bw / 2, 150)])
     for cx in (lx + bw / 2, mid, rx + bw / 2): s.line([(cx, 150), (cx, y2)])
-    s.box(lx, y2, bw, ['Welcome and setup', 'first visit'], '#E3E7F5', stroke='#3F51B5', bold=True)
-    s.box(mid - 110, y2, 220, ['Contents', 'the 5 modules'], '#E3E7F5', stroke='#3F51B5', bold=True)
-    s.box(rx, y2, bw, ['Parent Portal', 'password protected'], '#E3E7F5', stroke='#3F51B5', bold=True)
-    wy = tree_list(s, lx, y2 + 76, bw, [(['Language (EN / MS / ZH)'], None, None, None), (['Role: Parent, Guardian, Teacher, Myself'], None, None, None), (['Child gender and profile'], None, None, None), (['Start'], None, None, None)])
-    py = tree_list(s, rx, y2 + 76, bw, [(['Progress and accuracy'], None, None, None), (['Voice settings'], None, None, None), (['Topic visibility: show, with parent, hide'], None, None, None), (['Comfort and routine'], None, None, None), (['Passwords'], None, None, None)])
+    s.box(lx, y2, bw, ['Setup', 'first visit only'], '#E3E7F5', stroke='#3F51B5', bold=True)
+    s.box(mid - 110, y2, 220, ['Contents', 'the 5 modules (also on Home)'], '#E3E7F5', stroke='#3F51B5', bold=True)
+    s.box(rx, y2, bw, ['Parent Portal', 'for the adult'], '#E3E7F5', stroke='#3F51B5', bold=True)
+    wy = tree_list(s, lx, y2 + 76, bw, [(['Language: English, Bahasa Melayu, Chinese'], None, None, None), (['Who is setting this up? Parent, Guardian, Teacher, Myself'], None, None, None), (['Quick questions about the child (gender, topics)'], None, None, None)])
+    py = tree_list(s, rx, y2 + 76, bw, [(['Learning Report'], None, None, None), (['Parent Handbook'], None, None, None), (['Topics: show, with parent, hide'], None, None, None), (['Voice'], None, None, None), (['My photos'], None, None, None), (['Feedback'], None, None, None), (['Who is using this app?'], None, None, None), (['Comfort and routine'], None, None, None)])
     ys = 260
     s.line([(mid, y2 + 52), (mid, ys - 22)])
     xs = [X0 + i * (colw + gap) for i in range(5)]
