@@ -405,7 +405,7 @@ html.msi-large body { zoom: 1.15; }
 .ux-dots i.on { background: #2E7D32; border-color: #2E7D32; }
 
 /* Body parts: bigger figure and bigger tap areas on the sparkles */
-#bodyPartsPage #bodyContainer { max-width: clamp(360px, 92vh, 900px) !important; }
+#bodyPartsPage #bodyContainer { max-width: clamp(320px, 62vh, 900px) !important; }
 svg circle[id$="Sparkle"] { r: 16px; stroke: transparent; stroke-width: 22px; pointer-events: all; }
 svg circle[data-part] { stroke: transparent; stroke-width: 16px; pointer-events: all; }
 @media (max-width: 560px) { #bodyPartsPage #imageWrapper { flex-direction: column; } }
@@ -413,7 +413,7 @@ svg circle[data-part] { stroke: transparent; stroke-width: 16px; pointer-events:
 
 /* Lesson cards in Focus Mode: picture and card grow with the window instead of a fixed small box */
 .card-grid.fm-box { max-width: clamp(560px, 72vh, 820px) !important; }
-.fm-box div[style*="height: 180px"][style*="justify-content: center"] { height: clamp(180px, calc(100vh - 410px), 460px) !important; }
+.fm-box div[style*="height: 180px"][style*="justify-content: center"] { height: clamp(150px, calc(100vh - 530px), 460px) !important; }
 @media (max-width: 560px) { .fm-box div[style*="height: 180px"][style*="justify-content: center"] { height: clamp(180px, 34vh, 300px) !important; } }
 
 /* ===== Bigger pictures and tap targets (accuracy matters more than fitting on one screen) ===== */
@@ -433,7 +433,7 @@ svg circle[data-part] { stroke: transparent; stroke-width: 16px; pointer-events:
   img[style*="width: 140px; height: 140px"] { width: clamp(200px, calc(100vh - 440px), 320px) !important; height: clamp(200px, calc(100vh - 440px), 320px) !important; }
   #showerDraggableContainer img { width: 150px !important; height: 150px !important; }
   /* touch types lesson card */
-  .fm-box div[style*="height: 220px"][style*="justify-content: center"] { height: clamp(220px, calc(100vh - 410px), 460px) !important; }
+  .fm-box div[style*="height: 220px"][style*="justify-content: center"] { height: clamp(150px, calc(100vh - 530px), 460px) !important; }
   /* social scenarios */
   body [id^="socialScenario"] img { max-height: 26vh !important; }
   body [id^="socialScenario"] [id$="OptionA"] img, body [id^="socialScenario"] [id$="OptionB"] img { max-height: none !important; height: clamp(170px, 26vh, 240px) !important; }
@@ -483,3 +483,48 @@ svg circle[data-part] { stroke: transparent; stroke-width: 16px; pointer-events:
 .rp-fb{font-size:24px;font-weight:800;padding:8px 12px;border-radius:14px;margin-bottom:8px}
 .rp-fb.ok{background:#C8E6C9;color:#1B5E20}
 .rp-fb.try{background:#BBDEFB;color:#0D47A1}
+
+/* ======== One screen on a laptop: padding counts inside the 100% height, so short pages never scroll ======== */
+@media (min-width: 900px) {
+  main > div[id]:not(#welcome):not(#setupWizard):not(#recBar):not(#feedbackPopup):not([id*="Modal"]):not([id*="opup"]) { box-sizing: border-box !important; padding-bottom: 56px !important; }
+}
+@media (min-width: 900px) and (max-height: 820px) {
+  main > div[id] > h1 { margin-bottom: 4px !important; }
+  main > div[id] > p[id$="Subtitle"] { margin-bottom: 12px !important; }
+  body [id^="socialScenario"] img { max-height: 19vh !important; }
+  body [id^="socialScenario"] [id$="OptionA"] img, body [id^="socialScenario"] [id$="OptionB"] img { height: clamp(130px, 19vh, 200px) !important; }
+}
+
+/* ===== "I need help" cards ===== */
+#helpBoardPage { color: var(--nu-ink); }
+#helpBoardPage h1 { text-align: center; margin: 0 0 4px; }
+#helpBoardPage .hb-intro { text-align: center; margin: 0 auto 14px; max-width: 640px; color: var(--nu-muted); font-size: 16px; }
+#helpBoardPage .hb-back { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; background: #fff; border: 0; border-radius: 30px; font-weight: 600; font-size: 14px; color: #5d6e67; box-shadow: 0 2px 10px rgba(0,0,0,.1); cursor: pointer; margin-bottom: 10px; }
+#helpBoardPage .hb-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 18px; max-width: 1040px; margin: 0 auto; align-items: start; }
+#helpBoardPage .hb-board { background: var(--nu-soft); border: 2px solid #cfdccb; border-radius: 18px; padding: 14px 18px; text-align: center; min-height: 112px; display: flex; flex-direction: column; justify-content: center; gap: 4px; margin-bottom: 12px; }
+#helpBoardPage .hb-board small { font-size: 13px; font-weight: 700; letter-spacing: .4px; color: var(--nu-muted); text-transform: uppercase; }
+#helpBoardPage .hb-board strong { font-size: clamp(26px, 4.2vh, 38px); line-height: 1.25; font-family: 'Manrope', sans-serif; }
+#helpBoardPage .hb-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+#helpBoardPage .hb-btn { min-height: 48px; padding: 0 18px; border-radius: 999px; border: 2px solid var(--nu-green); background: #fff; color: var(--nu-green); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+#helpBoardPage .hb-btn.hb-go { background: var(--nu-green); color: #fff; }
+#helpBoardPage .hb-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+#helpBoardPage .hb-card { min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px; background: #fff; border: 2px solid #d4ddd0; border-radius: 16px; font: inherit; font-size: 17px; font-weight: 700; color: var(--nu-ink); cursor: pointer; text-align: center; }
+#helpBoardPage .hb-card span { font-size: 28px; line-height: 1; }
+#helpBoardPage .hb-card:hover { border-color: var(--nu-green); }
+#helpBoardPage .hb-card.on { border-color: var(--nu-green); background: #e6f0e1; box-shadow: 0 0 0 3px #b7cfb0; }
+#helpBoardPage .hb-box { background: #fff; border: 1px solid var(--nu-line); border-radius: 16px; padding: 16px; }
+#helpBoardPage .hb-box h2 { font-size: 18px; margin: 0 0 8px; }
+#helpBoardPage .hb-box ul { margin: 0 0 10px; padding-left: 20px; font-size: 17px; line-height: 1.7; }
+#helpBoardPage .hb-box textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 10px; border: 1px solid #c9d3c5; border-radius: 10px; }
+#helpBoardPage .hb-hint, #helpBoardPage .hb-empty, #helpBoardPage .hb-note { font-size: 14px; color: var(--nu-muted); line-height: 1.6; display: block; margin: 6px 0; }
+#helpBoardPage .hb-danger { font-size: 14px; line-height: 1.6; margin: 10px 2px 0; padding: 10px 12px; border-left: 4px solid #d9a441; background: #fff8e8; border-radius: 0 10px 10px 0; color: #5a4520; }
+@media (max-width: 900px) { #helpBoardPage .hb-grid { grid-template-columns: 1fr; } #helpBoardPage .hb-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#breastDevelopmentPage > div[style*="max-width: 400px"] { max-width: clamp(240px, 52vh, 400px) !important; }
+#breastDevelopmentPage > button:last-of-type { margin-top: 18px !important; margin-bottom: 4px !important; }
+
+/* Phone bottom bar: four buttons must fit side by side in every language */
+@media (max-width: 600px) {
+  body > nav { gap: 2px !important; padding-left: 6px !important; padding-right: 6px !important; }
+  body > nav > button { flex: 1 1 0 !important; min-width: 0 !important; padding: 8px 2px !important; }
+  body > nav > button > span:last-child { font-size: 12px !important; line-height: 1.2; overflow-wrap: anywhere; text-align: center; }
+}
