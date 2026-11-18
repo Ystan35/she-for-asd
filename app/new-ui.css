@@ -360,3 +360,6 @@ svg [data-msi-btn]:focus-visible { outline: 3px solid #1565C0 !important; outlin
 
 /* Long page titles wrap instead of running off the screen */
 h1 { overflow-wrap: anywhere; }
+
+/* Bodily Responses: pictures fill their card (a short window used to squeeze them into a thin strip) */
+[id^="bodyEmotion"] div img { width: 100% !important; height: clamp(110px, 26vh, 240px) !important; max-height: none !important; object-fit: contain !important; margin: 0 !important; }
