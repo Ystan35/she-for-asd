@@ -12517,7 +12517,8 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
         (document.getElementById('speakQuestion_' + k) || sub).insertAdjacentElement('afterend', counter);
         var check = document.getElementById(c[2] + 'Btn'); if (check) check.style.display = 'none'; // checked automatically now
         var done = false;
-        function found() { return (window.selectedEmotionImages || []).filter(function(i) { return correct.indexOf(i) !== -1; }).length; }
+        var LIST = { emotionMatch: 'selectedEmotionImages', emotionSadMatch: 'selectedEmotionSadImages', emotionAngryMatch: 'selectedEmotionAngryImages', emotionScaredMatch: 'selectedEmotionScaredImages' }[k];
+        function found() { return (window[LIST] || []).filter(function(i) { return correct.indexOf(i) !== -1; }).length; }
         function paint() {
             var n = found(), next = document.getElementById(c[3]);
             counter.textContent = n >= correct.length && correct.length ? '🎉 ' + x()[1] : '🔍 ' + x()[0].replace('{n}', n).replace('{t}', correct.length);
@@ -13883,6 +13884,25 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
     window.showPage = function(pg) { var r = os.apply(this, arguments); if (pg === 'parentPortal') renderRole(); return r; };
     var ol = window.updateLanguage;
     window.updateLanguage = function() { var r = ol.apply(this, arguments); paintForgot(); if (document.getElementById('roleSwitch')) renderRole(); return r; };
+})();
+// ===== Social scenario pages: neutral A/B headers, and the right answer is not always on the left =====
+(function() {
+    var os = window.showPage;
+    function shuffle() {
+        [].forEach.call(document.querySelectorAll('[id^="socialScenario"][id$="Options"]'), function(box) {
+            var row = box.firstElementChild; if (!row) return;
+            var cards = [].filter.call(row.children, function(c) { return /Option[AB]$/.test(c.id); });
+            if (cards.length !== 2) return;
+            var flip = Math.random() < 0.5;
+            cards.forEach(function(c, i) {
+                var pos = flip ? 1 - i : i;
+                c.style.order = pos;
+                var head = c.firstElementChild; if (head) head.textContent = pos === 0 ? 'A' : 'B';   // the letter names the position, the click still knows the card
+            });
+        });
+    }
+    window.showPage = function() { var r = os.apply(this, arguments); shuffle(); return r; };
+    shuffle();
 })();
 </script>
 </body>
