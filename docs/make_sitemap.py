@@ -35,7 +35,7 @@ def tint(h, a=0.78):
 
 class S:
     def __init__(s): s.p = []
-    def box(s, x, y, w, lines, fill, stroke=LINE, fs=13, bold=False, sub=None, tc=INK, minh=0, sw=1.5):
+    def box(s, x, y, w, lines, fill, stroke=LINE, fs=13, bold=False, sub=None, tc=INK, minh=0, sw=1.5, subc=MUTED):
         cpl = max(8, int((w - 16) / (fs * 0.55)))
         ls = []
         for l in lines: ls += textwrap.wrap(l, cpl) or ['']
@@ -44,7 +44,7 @@ class S:
         ty = y + 8 + fs + (h - (14 + lh * len(ls) + (lh * 0.95 if sub else 0))) / 2
         for l in ls:
             s.p.append(f'<text x="{x + w / 2}" y="{ty:.1f}" text-anchor="middle" font-size="{fs}" font-weight="{700 if bold else 400}" fill="{tc}">{html.escape(l)}</text>'); ty += lh
-        if sub: s.p.append(f'<text x="{x + w / 2}" y="{ty - 1:.1f}" text-anchor="middle" font-size="{fs - 2}" fill="{MUTED}">{html.escape(sub)}</text>')
+        if sub: s.p.append(f'<text x="{x + w / 2}" y="{ty - 1:.1f}" text-anchor="middle" font-size="{fs - 2}" fill="{subc}">{html.escape(sub)}</text>')
         return h
     def line(s, pts): s.p.append('<polyline points="' + ' '.join(f'{a:.1f},{b:.1f}' for a, b in pts) + f'" fill="none" stroke="{LINE}" stroke-width="2"/>')
     def text(s, x, y, t, fs=13, anchor='start', bold=False, fill=INK): s.p.append(f'<text x="{x}" y="{y}" text-anchor="{anchor}" font-size="{fs}" font-weight="{700 if bold else 400}" fill="{fill}">{html.escape(t)}</text>')
@@ -102,42 +102,66 @@ def overview():
     s.text(24, by + 70, 'Navigation on every page: Back (up one level), language menu, sidebar or phone menu (Home, Contents, Parent Portal).', 12, fill=MUTED)
     return s.out('sitemap-overview.svg', W, by + 90), W, by + 90
 
-def module(n, t, lessons):
-    s = S(); W = 1180
-    mx, mw, lx, lw, px, pw = 24, 230, 330, 300, 710, 420
-    s.text(24, 32, f'Module {n}: {t}', 22, bold=True)
-    s.text(mx, 66, 'MODULE', 11, fill=MUTED, bold=True); s.text(lx, 66, 'LESSONS', 11, fill=MUTED, bold=True); s.text(px, 66, 'PAGES, IN ORDER', 11, fill=MUTED, bold=True)
-    y = 78; ph, pg_gap = 28, 6; blocks = []
+def overview_simple():
+    """Big-text overview for presenting: modules and lesson counts only."""
+    s = S(); W, H = 1280, 560
+    s.box(460, 14, 360, ['Home'], '#E3E7F5', stroke='#3F51B5', fs=30, bold=True, sw=3, minh=64)
+    xs = [(40, 300, ['Setup', 'first visit only']), (490, 300, ['Contents', 'the 5 modules']), (940, 300, ['Parent Portal', 'for the adult'])]
+    s.line([(640, 78), (640, 108)]); s.line([(190, 108), (1090, 108)])
+    for x, w, ls in xs:
+        s.line([(x + w / 2, 108), (x + w / 2, 138)])
+        s.box(x, 138, w, [ls[0]], '#E3E7F5', stroke='#3F51B5', fs=26, bold=True, sub=ls[1], minh=84)
+    s.line([(640, 222), (640, 262)]); s.line([(127, 262), (1145, 262)])
+    cw, gap = 232, 22
+    for i, (n, t, lessons) in enumerate(M):
+        x = 11 + i * (cw + gap)
+        s.line([(x + cw / 2, 262), (x + cw / 2, 292)])
+        pages = sum(len(l[3]) for l in lessons)
+        s.box(x, 292, cw, [f'Module {n}', t], MC[n], fs=22, bold=True, tc='#14171F', sub=f'{len(lessons)} lessons, {pages} pages', minh=190, subc='#14171F')
+    s.text(10, 530, 'Colour shows the module. Back, the language menu and the Calm button are on every lesson page.', 20, fill=MUTED)
+    return s.out('sitemap-simple.svg', W, H), W, H
+
+def module(n, t, lessons, part=None, of=1):
+    s = S(); W = 1370
+    mx, mw, lx, lw, px, pw = 20, 270, 360, 400, 830, 520
+    sfx = '' if of == 1 else 'abc'[part]
+    s.text(mx, 26, 'MODULE', 18, fill=MUTED, bold=True); s.text(lx, 26, 'LESSONS', 18, fill=MUTED, bold=True); s.text(px, 26, 'PAGES, IN ORDER', 18, fill=MUTED, bold=True)
+    y = 40; ph, pg_gap = 46, 10; blocks = []
     for lid, lt, g, pg in lessons:
         ph_total = len(pg) * (ph + pg_gap) - pg_gap
-        blocks.append((y, ph_total)); y += max(ph_total, 56) + 26
+        blocks.append((y, ph_total)); y += max(ph_total, 100) + 28
     total = y
-    mid_y = 78 + (total - 78 - 26) / 2
-    h = s.box(mx, mid_y - 30, mw, [f'Module {n}', t], MC[n], bold=True, tc='#14171F', minh=60)
+    mid_y = 40 + (total - 40 - 28) / 2
+    s.box(mx, mid_y - 50, mw, [f'Module {n}', t], MC[n], bold=True, tc='#14171F', fs=26, minh=100)
     for (lid, lt, g, pg), (by, bh) in zip(lessons, blocks):
-        blk = max(bh, 56); cy = by + blk / 2
-        lh = s.box(lx, cy - 28, lw, [f'{lid} {lt}'], tint(MC[n]), stroke=MC[n], bold=True, fs=13, sub='with parent by default' if g else None, minh=56)
+        blk = max(bh, 100); cy = by + blk / 2
+        s.box(lx, cy - 50, lw, [f'{lid} {lt}'], tint(MC[n]), stroke=MC[n], bold=True, fs=26, sub='with parent by default' if g else None, minh=100)
         xm = (mx + mw + lx) / 2
         s.line([(mx + mw, mid_y), (xm, mid_y), (xm, cy), (lx, cy)])
         py = by + (blk - bh) / 2
         for i, (pt, k) in enumerate(pg):
             yy = py + i * (ph + pg_gap)
-            s.box(px, yy, pw, [f'{i + 1}. {pt}'], TYPE[k], fs=12, minh=ph)
+            s.box(px, yy, pw, [f'{i + 1}. {pt}'], TYPE[k], fs=24, minh=ph)
             xm2 = (lx + lw + px) / 2
             s.line([(lx + lw, cy), (xm2, cy), (xm2, yy + ph / 2), (px, yy + ph / 2)])
-    legend(s, 24, total + 4)
-    s.text(24, total + 40, 'Reached from: Home > Contents > Module. Each page has Back (up one level) and a Calm button.', 12, fill=MUTED)
-    return s.out(f'sitemap-module-{n}.svg', W, total + 56), W, total + 56
+    for i, (k, tx) in enumerate((('', 'Learn page'), ('game', 'Game'), ('tool', 'Tool'))):
+        s.p.append(f'<rect x="{20 + i * 220}" y="{total + 2}" width="34" height="24" rx="4" fill="{TYPE[k]}" stroke="{LINE}"/>'); s.text(20 + i * 220 + 44, total + 22, tx, 22)
+    return s.out(f'sitemap-module-{n}{sfx}.svg', W, total + 40), W, total + 40
+
+PARTS = {1: [[0, 1]], 2: [[0, 1], [2, 3]], 3: [[0], [1, 2, 3]], 4: [[0], [1], [2, 3]], 5: [[0, 1]]}
 
 if __name__ == '__main__':
-    outs = [overview()] + [module(n, t, l) for n, t, l in M]
+    outs = [(overview(), 'sitemap-overview'), (overview_simple(), 'sitemap-simple')]
+    for n, t, l in M:
+        parts = PARTS[n]
+        for i, idx in enumerate(parts):
+            outs.append((module(n, t, [l[j] for j in idx], i, len(parts)), f'sitemap-module-{n}' + ('' if len(parts) == 1 else 'abc'[i])))
     if not os.environ.get('NOPNG'):
         from playwright.sync_api import sync_playwright
         with sync_playwright() as p:
             br = p.chromium.launch(executable_path='C:/Program Files/Google/Chrome/Application/chrome.exe')
-            names = ['sitemap-overview'] + [f'sitemap-module-{n}' for n, _, _ in M]
-            for (svg, w, h), name in zip(outs, names):
+            for (svg, w, h), name in outs:
                 pg = br.new_page(viewport={'width': int(w), 'height': int(h)}, device_scale_factor=2)
                 pg.set_content(f'<body style="margin:0">{svg}</body>'); pg.screenshot(path=os.path.join(OUT, name + '.png')); pg.close()
             br.close()
-    print('done')
+    print('done', len(outs))
