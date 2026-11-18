@@ -51,7 +51,7 @@ const sec = (props, children) => sections.push({ properties: props, footers: { d
 sec(portrait, [
   new Paragraph({ spacing: { before: 600, after: 80 }, children: [new TextRun({ text: 'NAVIGATION DESIGN REPORT', font: FONT, size: 20, bold: true, color: ACC, characterSpacing: 40 })] }),
   new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun('My Safety Island')] }),
-  P('Site map, navigation system and open issues for an autism-friendly learning app on body safety, feelings, growing up and relationships.', { r: { size: 24, color: MUTED }, p: { spacing: { after: 240, line: 300 } } }),
+  P('How children and their adults get around My Safety Island, an app that teaches autistic children about body safety, feelings, growing up and relationships.', { r: { size: 24, color: MUTED }, p: { spacing: { after: 240, line: 300 } } }),
   table([2400, 7346], ['Item', 'Detail'], [
     ['Version described', 'Branch feat/autism-ux-core, commit 308e86a, 18 November 2026'],
     ['Learners', 'Autistic children; used with a Parent, Guardian or Teacher, or alone (role "Myself")'],
@@ -60,14 +60,14 @@ sec(portrait, [
     ['Method', 'Structure read from the app\'s own data. Screens captured from the running build in English. Diagrams generated from the same data (docs/make_sitemap.py).']]),
   sp(),
   H1('1. Purpose and scope'),
-  P('This report describes how a learner, and the adult supporting them, moves through My Safety Island. It covers the information architecture (what exists and how it is grouped), the navigation system (the controls that move people between screens) and the places where navigation could be clearer. Figure 1 shows the whole structure on one page. Figures 2 to 8 show the main screens. Figures 9 to 13 show one module each.'),
+  P('This report shows how a child, and the adult helping them, get around My Safety Island. It lists what is in the app and how it is grouped, the controls that move people between screens, and the places where finding the way could be easier. Figure 1 shows the whole structure on one page. Figures 2 to 8 show the main screens. Figures 9 to 13 show one module each.'),
   H1('2. Information architecture'),
   P('The app has five modules. Each module holds two to four lessons, and each lesson is a short sequence of pages. A page is either a learn page (look, read, listen), a game (the child answers) or a tool (a calming or skill practice). The structure is four levels deep: Home, Contents, Module, then the lesson pages.'),
   table([3300, 1400, 1400, 3646], ['Module', 'Lessons', 'Pages', 'Games and tools'], [
     ...M.map(m => [`${m[0]}. ${m[1]}`, m[2].length, m[2].reduce((x, l) => x + pages(l), 0), m[2].reduce((x, l) => x + practise(l), 0)]),
     ['Total', totL, totP, totG]]),
   sp(),
-  P([R('Two lessons are gated. ', { bold: true }), R('Lessons 4-2 (Changes for Boys) and 4-3 (Changes for Girls) open "with parent" by default. A parent can set any topic to show, with parent, or hide. The learner role "Myself" opens them directly, and the topic for the other gender can be hidden.')]),
+  P([R('Two lessons open with a parent by default. These are 4-2 (Changes for Boys) and 4-3 (Changes for Girls). A parent can set any topic to show, with parent, or hide. When the user is "Myself", they open directly, and the topic for the other gender can be hidden.')]),
   P('The whole map is in Figure 1 on the next page. Module-level detail, with every page in order, is in section 5.')
 ]);
 
@@ -75,7 +75,7 @@ sec(portrait, [
 sec(landscape, [
   H1('3. Overview map'),
   ...fig(FG('sitemap-overview.png'), 960, 430, 'Hierarchy of the whole app. Home leads to Setup, Contents and Parent Portal. Contents leads to five modules and sixteen lessons. Lesson and page counts come from the app data.'),
-  P('How to read it: boxes in the middle are the learner path. The left branch is the one-off setup. The right branch is the adult area. Colour marks the module. "To practise" counts pages that ask the child to answer or do something.', { r: { size: 20, color: MUTED } })
+  P('The middle is the path a child follows. The left branch is the one-off setup and the right branch is the adult area. Colour shows the module. "To practise" counts the pages where the child answers or does something.', { r: { size: 20, color: MUTED } })
 ]);
 
 // ---------- Section 3: navigation system (portrait) ----------
@@ -83,7 +83,7 @@ const S = 640, SH = 360;
 sec(portrait, [
   H1('4. Navigation system'),
   H2('4.1 Global controls'),
-  P('Four controls are in the same place on every page. A learner who learns where they are does not need to look for them again.'),
+  P('These controls stay in the same place on every page, so a child only has to learn where they are once.'),
   table([2600, 2300, 4846], ['Control', 'Where', 'What it does'], [
     ['Sidebar: Home, Contents, Parent Portal', 'Left (wide screens)', 'Jumps to the three top-level places from anywhere.'],
     ['Back', 'Top left', 'Goes up one level (page to module menu, menu to Contents).'],
@@ -124,12 +124,12 @@ M.forEach((m, mi) => {
 
 // ---------- Final section ----------
 sec(portrait, [
-  H1('6. Navigation principles in this build'),
-  B([R('Predictable. ', { bold: true }), R('Global controls never move. Lessons always run in the same order. The same Next and Back pattern is used in lessons and games.')]),
-  B([R('Calm by default. ', { bold: true }), R('No pop-up interrupts a lesson. Wrong answers are explained, not punished, and the right choice is shown after repeated tries.')]),
-  B([R('Learner in control. ', { bold: true }), R('Pages and games advance only when the child presses a button. The Calm button is always available.')]),
-  B([R('Adult in control of access. ', { bold: true }), R('The adult sets who uses the app, which sensitive topics show, and comfort settings, in one place.')]),
-  B([R('Large targets. ', { bold: true }), R('Tap targets are 48 px or larger on laptop, checked on every page at 1366 x 768.')]),
+  H1('6. What the navigation already does'),
+  B('The global controls never move, lessons always run in the same order, and Next and Back work the same way in lessons and games.'),
+  B('No pop-up interrupts a lesson. A wrong answer gets an explanation, and after repeated tries the right choice is highlighted.'),
+  B('Pages and games move on only when the child presses a button. The Calm button is always there.'),
+  B('The adult chooses who uses the app, which sensitive topics appear and the comfort settings, all in the Parent Portal.'),
+  B('Tap targets are 48 px or larger on a laptop. This was checked on every page at 1366 x 768.'),
   H1('7. Findings and open issues'),
   P('These are my own assessment from reading the build, not user-test results.', { r: { italics: true, color: MUTED } }),
   table([600, 3300, 5846], ['#', 'Finding', 'Why it matters and what to try'], [
@@ -142,7 +142,7 @@ sec(portrait, [
     ['7', 'Malay and Chinese voices', 'Some laptops have no Malay or Chinese voice. The portal warns the adult, but the learner hears nothing in that case.']]),
   sp(),
   H1('8. Suggested next steps'),
-  B('Test with two or three autistic learners and their carers, watching for moments of looking for Back, Next or Calm.'),
+  B('Watch two or three autistic learners and their carers use the app, and note when they hunt for Back, Next or Calm.'),
   B('Add the breadcrumb and a Practice entry (findings 1 and 3), then re-check the map.'),
   B('Add a global Listen and Stop control and an auto-read switch (finding 4).'),
   B('Run the phone pass on real devices and update Figures 1 and 9 to 13 if the structure changes.'),
