@@ -1,0 +1,136 @@
+<title>My Safety Island Site Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one overview tree, then one view per module and one for the navigation system, switched by hash tabs. Module colours come from the app itself. */
+:root{
+  --bg:#F5F6F8; --surface:#FFFFFF; --ink:#1D2433; --muted:#5B6578; --line:#D9DDE5; --accent:#3F51B5;
+  --m1:#7E57C2; --m2:#26A69A; --m3:#FF7043; --m4:#42A5F5; --m5:#EC407A;
+  --learn:#E8EBF2; --game:#FFE9B8; --tool:#CDEFE6; --gameInk:#6B4A00; --toolInk:#0F5A48;
+  --font:'Atkinson Hyperlegible',system-ui,sans-serif; --head:'Space Grotesk','Atkinson Hyperlegible',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#12161F;--surface:#1B2130;--ink:#E8ECF4;--muted:#9AA5BA;--line:#2D3548;--accent:#8C9EFF;--learn:#2A3145;--game:#4A3A12;--tool:#16443A;--gameInk:#FFD98A;--toolInk:#8FE3C9;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12161F;--surface:#1B2130;--ink:#E8ECF4;--muted:#9AA5BA;--line:#2D3548;--accent:#8C9EFF;--learn:#2A3145;--game:#4A3A12;--tool:#16443A;--gameInk:#FFD98A;--toolInk:#8FE3C9;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.5;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:var(--head);text-wrap:balance;margin:0}
+h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.01em}
+.sub{color:var(--muted);max-width:68ch;margin:6px 0 18px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:8px 0;z-index:5}
+nav.tabs a{padding:10px 16px;min-height:44px;display:inline-flex;align-items:center;gap:8px;border-radius:999px;border:2px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;background:var(--surface)}
+nav.tabs a[aria-current="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav.tabs a:focus-visible,.mod a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+nav.tabs i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.view{display:none}.view.on{display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin-bottom:22px}
+.flow .step{flex:1 1 150px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;position:relative}
+.flow .step b{display:block;font-family:var(--head)}
+.flow .step small{color:var(--muted)}
+.flow .step:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:700;z-index:1;background:var(--bg);padding:0 1px}
+.tree{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;position:relative;padding-top:22px}
+.tree::before{content:"";position:absolute;left:10%;right:10%;top:0;border-top:3px solid var(--line)}
+.mod{background:var(--surface);border:1px solid var(--line);border-radius:14px;position:relative;min-width:0}
+.mod header{border-radius:13px 13px 0 0}
+.mod::before{content:"";position:absolute;left:50%;top:-22px;height:22px;border-left:3px solid var(--line)}
+.mod header{padding:12px;color:#14171f}
+.mod header small{display:block;opacity:.8}
+.mod header a{color:inherit;font-weight:700;text-decoration:none}
+.mod ul{list-style:none;margin:0;padding:8px}
+.mod li{padding:8px 8px;border-radius:8px;font-size:14px;display:flex;flex-direction:column;gap:4px}
+.mod li+li{border-top:1px solid var(--line)}
+.mod .meta{font-size:12px;color:var(--muted)}
+.guard{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--game);color:var(--gameInk)}
+.support{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.support h3{font-size:16px;margin-bottom:4px}
+.support p{margin:0;color:var(--muted);font-size:14px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 14px;font-size:14px;color:var(--muted)}
+.chip{display:inline-block;padding:4px 10px;border-radius:8px;font-size:13px;margin:0 6px 6px 0;background:var(--learn);color:var(--ink)}
+.chip.game{background:var(--game);color:var(--gameInk)}.chip.tool{background:var(--tool);color:var(--toolInk)}
+.lesson{margin-bottom:14px;border-left:8px solid var(--c);}
+.lesson h3{font-size:19px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lesson .pages{margin-top:10px;display:flex;flex-wrap:wrap}
+.lesson p.note{margin:8px 0 0;color:var(--muted);font-size:14px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.stats div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
+.stats b{font-family:var(--head);font-size:22px;display:block;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.grid h3{font-size:18px;margin-bottom:6px}
+.grid ul{margin:0;padding-left:18px}.grid li{margin:4px 0}
+.gap{border-left:6px solid var(--m3)}
+code{background:var(--learn);padding:1px 6px;border-radius:6px;font-size:.92em}
+@media (max-width:980px){.tree{grid-template-columns:1fr;padding-top:0}.tree::before,.mod::before{display:none}.flow .step:not(:last-child)::after{display:none}}
+@media (prefers-reduced-motion:no-preference){.view.on{animation:f .2s ease}@keyframes f{from{opacity:.4}to{opacity:1}}}
+</style>
+<div class="wrap">
+<h1>My Safety Island: Site Map</h1>
+<p class="sub">Structure of the autism-friendly build on branch <code>feat/autism-ux-core</code>: 5 modules, 16 lessons, 3 languages (English, Malay, Chinese). Overview first, then one view per module and one for the navigation system.</p>
+<nav class="tabs" id="tabs" aria-label="Views"></nav>
+<main id="views"></main>
+</div>
+<script>
+var M = [
+ {id:1,c:'--m1',t:'My Body: Public and Private',d:'Private body parts and public vs private situations',L:[
+  {id:'1-1',t:'Identifying Private Body Parts',P:[['My Private Parts (tap the body)','game']],n:'Tap sparkles on the body; the child’s gender picks the picture set.'},
+  {id:'1-2',t:'Public vs Private Situations',P:[['Changing Clothes in Private Spaces'],['Using the Toilet Safely'],['Taking a Shower Safely'],['Adjusting Underwear Comfortably'],['Discussing Bodily Functions'],['Online Safety: Pictures'],['Online Safety: Video Calls']]}]},
+ {id:2,c:'--m2',t:'OK and Not OK Touch',d:'Safe touch and how to respond',L:[
+  {id:'2-1',t:'Types of Touch',P:[['Types of Touch']]},
+  {id:'2-2',t:'The Safe Touch Traffic Light',P:[['Green Light 1'],['Green Light 2'],['Yellow Light 1'],['Yellow Light 2'],['Red Light 1'],['Red Light 2']],n:'Same colour, two pages each. Green, yellow, red order never changes.'},
+  {id:'2-3',t:'Is this Green, Yellow or Red?',P:[['Scenario Judgment Practice','game']],n:'Progress recorded for the Parent Portal.'},
+  {id:'2-4',t:'How to Respond to Yellow and Red Lights',P:[['The “Saying No” Skill Trainer','tool']]}]},
+ {id:3,c:'--m3',t:'My Feelings',d:'Understand and manage emotions',L:[
+  {id:'3-1',t:'Naming and Recognising Emotions',P:[['Happy faces'],['Happy: Face Match','game'],['Sad faces'],['Sad: Face Match','game'],['Angry faces'],['Angry: Face Match','game'],['Scared faces'],['Scared: Face Match','game']],n:'Learn page, then its match game, four times.'},
+  {id:'3-2',t:'Body and Emotion Awareness',P:[['Bodily Responses: Happy'],['Bodily Responses: Sad'],['Bodily Responses: Angry'],['Bodily Responses: Scared']]},
+  {id:'3-3',t:'Coping with Strong Emotions',P:[['Social Scenario 1','game'],['Social Scenario 2','game'],['Social Scenario 3','game'],['Social Scenario 4','game']],n:'Choose a reaction; optional confirm step.'},
+  {id:'3-4',t:'Calming Tools',P:[['Deep Breathing','tool'],['Grounding 5-4-3-2-1','tool']]}]},
+ {id:4,c:'--m4',t:'Growing Up',d:'Physical and emotional changes',L:[
+  {id:'4-1',t:'Common Changes During Puberty',P:[['Body Growth'],['Hair Changes'],['Skin Changes'],['Emotional Changes'],['Other Changes'],['Learning Complete']]},
+  {id:'4-1a',t:'Daily Hygiene Habits',P:[['Morning Routine'],['Evening Routine'],['Toilet Routine'],['Hand Washing'],['Hand Washing Quiz','game'],['Tooth Brushing'],['Tooth Brushing Quiz','game'],['Shower Steps'],['Showering Quiz','game']]},
+  {id:'4-2',t:'Boy-Specific Changes and Coping',g:1,P:[['Voice Changes'],['Wet Dreams'],['Masturbation: Rules'],['Masturbation: Hygiene'],['Masturbation: Privacy']]},
+  {id:'4-3',t:'Girl-Specific Changes and Coping',g:1,P:[['Breast Development'],['Menstruation']]}]},
+ {id:5,c:'--m5',t:'People and Boundaries',d:'Relationships and boundaries',L:[
+  {id:'5-1',t:'Relationship Categorisation and Core Characteristics',P:[['My Circles (lesson)'],['My Circles: Practice (3 levels)','game']],n:'Practice is the place-people-in-circles game: Simple, Medium, Hard.'},
+  {id:'5-2',t:'Boundaries Rules',P:[['Boundaries Rules (true or false)','game']]}]}
+];
+var $=function(s){return document.querySelector(s)};
+function cnt(l,k){return l.P.filter(function(p){return k?p[1]===k:true}).length}
+function mstat(m){var p=0,g=0;m.L.forEach(function(l){p+=cnt(l);g+=cnt(l,'game')+cnt(l,'tool')});return{p:p,g:g}}
+var tabs=[['overview','Overview'],['navigation','Navigation system']].concat(M.map(function(m){return['module-'+m.id,'Module '+m.id,m.c]}));
+$('#tabs').innerHTML=tabs.map(function(t){return '<a href="#'+t[0]+'" data-v="'+t[0]+'">'+(t[2]?'<i style="background:var('+t[2]+')"></i>':'')+t[1]+'</a>'}).join('');
+var tp=0,tg=0,tl=0;M.forEach(function(m){var s=mstat(m);tp+=s.p;tg+=s.g;tl+=m.L.length});
+var H='';
+// overview
+H+='<section class="view" id="v-overview" aria-label="Overview"><div class="flow">'
+ +'<div class="step"><b>Language</b><small>English, Malay or Chinese, top right on every page</small></div>'
+ +'<div class="step"><b>Welcome</b><small>Start button</small></div>'
+ +'<div class="step"><b>Setup (first visit)</b><small>Role: Parent, Guardian, Teacher, Myself. Child gender.</small></div>'
+ +'<div class="step"><b>Contents</b><small>The 5 modules</small></div>'
+ +'<div class="step"><b>Module</b><small>Its lessons</small></div>'
+ +'<div class="step"><b>Lesson pages</b><small>Learn, game, tool</small></div></div>'
+ +'<div class="stats"><div><b>5</b>modules</div><div><b>'+tl+'</b>lessons</div><div><b>'+tp+'</b>lesson pages</div><div><b>'+tg+'</b>games and tools</div><div><b>4</b>levels deep</div></div>'
+ +'<div class="legend"><span><span class="chip">Learn</span> read, look, listen</span><span><span class="chip game">Game</span> asks the child to answer</span><span><span class="chip tool">Tool</span> a calming or skill practice</span></div>'
+ +'<div class="tree">'+M.map(function(m){var s=mstat(m);return '<div class="mod"><header style="background:var('+m.c+')"><a href="#module-'+m.id+'">Module '+m.id+': '+m.t+'</a><small>'+m.L.length+' lessons · '+s.p+' pages</small></header><ul>'+m.L.map(function(l){return '<li><span>'+l.id+' '+l.t+(l.g?' <span class="guard">with parent</span>':'')+'</span><span class="meta">'+cnt(l)+' page'+(cnt(l)>1?'s':'')+(cnt(l,'game')+cnt(l,'tool')?' · '+(cnt(l,'game')+cnt(l,'tool'))+' to practise':'')+'</span></li>'}).join('')+'</ul></div>'}).join('')+'</div>'
+ +'<div class="support"><div class="card"><h3>Parent Portal</h3><p>Reached from the sidebar (or the phone menu). Progress and accuracy, voice settings, topic visibility (show, with parent, hide), comfort and routine settings, password.</p></div>'
+ +'<div class="card"><h3>Calm button</h3><p>Floating on every lesson page. Opens a breathing screen. Not part of the lesson order.</p></div>'
+ +'<div class="card"><h3>Setup and gates</h3><p>First-run setup, child profile, and the password dialogs that guard the portal and parent-only topics.</p></div></div></section>';
+// module views
+M.forEach(function(m){var s=mstat(m);
+ H+='<section class="view" id="v-module-'+m.id+'" aria-label="Module '+m.id+'"><h2 style="border-left:10px solid var('+m.c+');padding-left:12px;font-size:28px">Module '+m.id+': '+m.t+'</h2><p class="sub">'+m.d+'. Contents → Module '+m.id+' → lesson → pages.</p>'
+ +'<div class="stats"><div><b>'+m.L.length+'</b>lessons</div><div><b>'+s.p+'</b>pages</div><div><b>'+s.g+'</b>games and tools</div></div>'
+ +m.L.map(function(l){return '<article class="card lesson" style="--c:var('+m.c+')"><h3>'+l.id+' · '+l.t+(l.g?' <span class="guard">with parent by default</span>':'')+'</h3><div class="pages">'+l.P.map(function(p,i){return '<span class="chip '+(p[1]||'')+'">'+(i+1)+'. '+p[0]+'</span>'}).join('')+'</div>'+(l.n?'<p class="note">'+l.n+'</p>':'')+(l.g?'<p class="note">Opens with a parent present. The Myself role opens it directly. The other child’s topic can be hidden in the portal.</p>':'')+'</article>'}).join('')+'</section>'});
+// navigation
+H+='<section class="view" id="v-navigation" aria-label="Navigation system"><div class="grid">'
+ +'<div class="card"><h3>Global controls</h3><ul><li>Sidebar from 900px wide: Home, Contents, Parent Portal.</li><li>Phones: bottom menu with the same three places.</li><li>Language menu, top right, on every page.</li><li>Back button, top left, on every page. It goes up one level.</li><li>Calm button, bottom right, on lesson pages only.</li></ul></div>'
+ +'<div class="card"><h3>Entry flow</h3><ul><li>Language, Welcome, Setup (first visit only), Contents.</li><li>Role changes who sees what: Myself skips “with parent” steps.</li><li>Child gender picks the picture set and the matching puberty topic.</li></ul></div>'
+ +'<div class="card"><h3>Inside a lesson</h3><ul><li>Focus Mode (on by default): one picture at a time with Next, Back and 1/N dots.</li><li>Position strip, bottom left: “Lesson n of N” with dots for the topic.</li><li>How to play box on game pages: Listen, Show me, Got it.</li><li>Games never advance by themselves. The child presses Next person, Next level or Next.</li></ul></div>'
+ +'<div class="card"><h3>Predictability rules</h3><ul><li>Lessons always run in the same order.</li><li>Wrong answers show a calm “Try again” banner. No red screens, no failure pages.</li><li>After repeated wrong tries the right answer is shown (errorless help).</li><li>Optional confirm step before an answer counts.</li><li>No pop-ups that interrupt a lesson. The break popup was removed.</li></ul></div>'
+ +'<div class="card"><h3>Access and gating</h3><ul><li>Topics have three modes: show, with parent, hide.</li><li>Lessons 4-2 and 4-3 default to “with parent”.</li><li>Parent Portal and parent-only topics sit behind a password.</li></ul></div>'
+ +'<div class="card"><h3>Keyboard and voice</h3><ul><li>Tab stays inside open dialogs. Escape closes them.</li><li>Every tap target is 48px or larger on laptop.</li><li>Pages read aloud automatically. Each card has a speaker button.</li></ul></div>'
+ +'<div class="card gap"><h3>Open gaps for the report</h3><ul><li>No breadcrumb. Position is shown only inside a topic.</li><li>No global Listen and Stop bar, and no setting to turn auto-read off.</li><li>Four levels from Home to a page; the deepest games sit at level four.</li><li>Phone layout is less tested than laptop.</li></ul></div></div></section>';
+$('#views').innerHTML=H;
+function route(){var h=(location.hash||'#overview').slice(1);if(!$('#v-'+h))h='overview';
+ document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('on',v.id==='v-'+h)});
+ document.querySelectorAll('nav.tabs a').forEach(function(a){a.setAttribute('aria-current',a.dataset.v===h?'true':'false')})}
+addEventListener('hashchange',route);route();
+</script>

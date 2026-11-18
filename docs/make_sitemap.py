@@ -1,0 +1,143 @@
+"""Generates docs/sitemap-overview.svg/png and docs/sitemap-module-N.svg/png (hierarchy diagrams of the app).
+Run: python -I -X utf8 docs/make_sitemap.py   (needs playwright + Chrome only for the PNG step; set NOPNG=1 to skip)"""
+import textwrap, os, html
+OUT = os.path.dirname(os.path.abspath(__file__))
+INK, LINE, MUTED = '#1D2433', '#8A93A6', '#5B6578'
+TYPE = {'': '#E8EBF2', 'game': '#FFE9B8', 'tool': '#CDEFE6'}
+MC = {1: '#7E57C2', 2: '#26A69A', 3: '#FF7043', 4: '#42A5F5', 5: '#EC407A'}
+M = [
+ (1, 'My Body: Public and Private', [
+  ('1-1', 'Identifying Private Body Parts', 0, [('My Private Parts (tap the body)', 'game')]),
+  ('1-2', 'Public vs Private Situations', 0, [('Changing Clothes in Private Spaces', ''), ('Using the Toilet Safely', ''), ('Taking a Shower Safely', ''), ('Adjusting Underwear Comfortably', ''), ('Discussing Bodily Functions', ''), ('Online Safety: Pictures', ''), ('Online Safety: Video Calls', '')])]),
+ (2, 'OK and Not OK Touch', [
+  ('2-1', 'Types of Touch', 0, [('Types of Touch', '')]),
+  ('2-2', 'The Safe Touch Traffic Light', 0, [('Green Light 1', ''), ('Green Light 2', ''), ('Yellow Light 1', ''), ('Yellow Light 2', ''), ('Red Light 1', ''), ('Red Light 2', '')]),
+  ('2-3', 'Is this Green, Yellow or Red?', 0, [('Scenario Judgment Practice', 'game')]),
+  ('2-4', 'How to Respond to Yellow and Red Lights', 0, [('"Saying No" Skill Trainer', 'tool')])]),
+ (3, 'My Feelings', [
+  ('3-1', 'Naming and Recognising Emotions', 0, [('Happy faces', ''), ('Happy: Face Match', 'game'), ('Sad faces', ''), ('Sad: Face Match', 'game'), ('Angry faces', ''), ('Angry: Face Match', 'game'), ('Scared faces', ''), ('Scared: Face Match', 'game')]),
+  ('3-2', 'Body and Emotion Awareness', 0, [('Bodily Responses: Happy', ''), ('Bodily Responses: Sad', ''), ('Bodily Responses: Angry', ''), ('Bodily Responses: Scared', '')]),
+  ('3-3', 'Coping with Strong Emotions', 0, [('Social Scenario 1', 'game'), ('Social Scenario 2', 'game'), ('Social Scenario 3', 'game'), ('Social Scenario 4', 'game')]),
+  ('3-4', 'Calming Tools', 0, [('Deep Breathing', 'tool'), ('Grounding 5-4-3-2-1', 'tool')])]),
+ (4, 'Growing Up', [
+  ('4-1', 'Common Changes During Puberty', 0, [('Body Growth', ''), ('Hair Changes', ''), ('Skin Changes', ''), ('Emotional Changes', ''), ('Other Changes', ''), ('Learning Complete', '')]),
+  ('4-1a', 'Daily Hygiene Habits', 0, [('Morning Routine', ''), ('Evening Routine', ''), ('Toilet Routine', ''), ('Hand Washing', ''), ('Hand Washing Quiz', 'game'), ('Tooth Brushing', ''), ('Tooth Brushing Quiz', 'game'), ('Shower Steps', ''), ('Showering Quiz', 'game')]),
+  ('4-2', 'Boy-Specific Changes and Coping', 1, [('Voice Changes', ''), ('Wet Dreams', ''), ('Masturbation: Rules', ''), ('Masturbation: Hygiene', ''), ('Masturbation: Privacy', '')]),
+  ('4-3', 'Girl-Specific Changes and Coping', 1, [('Breast Development', ''), ('Menstruation', '')])]),
+ (5, 'People and Boundaries', [
+  ('5-1', 'Relationship Categorisation and Core Characteristics', 0, [('My Circles (lesson)', ''), ('My Circles: Practice (3 levels)', 'game')]),
+  ('5-2', 'Boundaries Rules', 0, [('Boundaries Rules (true or false)', 'game')])]),
+]
+
+def tint(h, a=0.78):
+    r, g, b = [int(h[i:i + 2], 16) for i in (1, 3, 5)]
+    return '#%02X%02X%02X' % tuple(int(c + (255 - c) * a) for c in (r, g, b))
+
+class S:
+    def __init__(s): s.p = []
+    def box(s, x, y, w, lines, fill, stroke=LINE, fs=13, bold=False, sub=None, tc=INK, minh=0, sw=1.5):
+        cpl = max(8, int((w - 16) / (fs * 0.55)))
+        ls = []
+        for l in lines: ls += textwrap.wrap(l, cpl) or ['']
+        lh = fs * 1.3; h = max(minh, 14 + lh * len(ls) + (lh * 0.95 if sub else 0))
+        s.p.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h:.0f}" rx="8" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"/>')
+        ty = y + 8 + fs + (h - (14 + lh * len(ls) + (lh * 0.95 if sub else 0))) / 2
+        for l in ls:
+            s.p.append(f'<text x="{x + w / 2}" y="{ty:.1f}" text-anchor="middle" font-size="{fs}" font-weight="{700 if bold else 400}" fill="{tc}">{html.escape(l)}</text>'); ty += lh
+        if sub: s.p.append(f'<text x="{x + w / 2}" y="{ty - 1:.1f}" text-anchor="middle" font-size="{fs - 2}" fill="{MUTED}">{html.escape(sub)}</text>')
+        return h
+    def line(s, pts): s.p.append('<polyline points="' + ' '.join(f'{a:.1f},{b:.1f}' for a, b in pts) + f'" fill="none" stroke="{LINE}" stroke-width="2"/>')
+    def text(s, x, y, t, fs=13, anchor='start', bold=False, fill=INK): s.p.append(f'<text x="{x}" y="{y}" text-anchor="{anchor}" font-size="{fs}" font-weight="{700 if bold else 400}" fill="{fill}">{html.escape(t)}</text>')
+    def out(s, name, w, h):
+        svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h:.0f}" viewBox="0 0 {w} {h:.0f}" font-family="Arial, Helvetica, sans-serif"><rect width="100%" height="100%" fill="#FFFFFF"/>' + ''.join(s.p) + '</svg>'
+        open(os.path.join(OUT, name), 'w', encoding='utf-8').write(svg)
+        return svg
+
+def legend(s, x, y):
+    for i, (k, t) in enumerate((('', 'Learn page'), ('game', 'Game'), ('tool', 'Tool'))):
+        s.p.append(f'<rect x="{x + i * 130}" y="{y}" width="22" height="16" rx="4" fill="{TYPE[k]}" stroke="{LINE}"/>'); s.text(x + i * 130 + 30, y + 13, t, 13)
+
+def tree_list(s, x, y, w, items, fill='#FFFFFF', fs=12):
+    """Vertical list hanging off a spine at x+12; returns bottom y. items: (lines, sub, fill, stroke)."""
+    cy = []; cur = y
+    for lines, sub, f, st in items:
+        h = s.box(x + 28, cur, w - 28, lines, f or fill, stroke=st or LINE, fs=fs, sub=sub); cy.append(cur + h / 2); cur += h + 8
+    if cy:
+        s.line([(x + 12, y - 8), (x + 12, cy[-1])])
+        for c in cy: s.line([(x + 12, c), (x + 28, c)])
+    return cur
+
+def overview():
+    s = S(); W = 1660; colw = 210; gap = 16; X0 = 270
+    mid = X0 + (5 * colw + 4 * gap) / 2
+    s.text(24, 34, 'My Safety Island: site map (hierarchy overview)', 22, bold=True)
+    s.text(24, 56, '5 modules, 16 lessons, 60 lesson pages. Pages are shown in the module diagrams.', 13, fill=MUTED)
+    rw = 280; s.box(mid - rw / 2, 80, rw, ['Home (Welcome screen)'], '#E3E7F5', stroke='#3F51B5', fs=16, bold=True, sw=2)
+    y2 = 170
+    lx, rx = 24, 1416; bw = 220
+    s.line([(mid, 130), (mid, 150)]); s.line([(lx + bw / 2, 150), (rx + bw / 2, 150)])
+    for cx in (lx + bw / 2, mid, rx + bw / 2): s.line([(cx, 150), (cx, y2)])
+    s.box(lx, y2, bw, ['Welcome and setup', 'first visit'], '#E3E7F5', stroke='#3F51B5', bold=True)
+    s.box(mid - 110, y2, 220, ['Contents', 'the 5 modules'], '#E3E7F5', stroke='#3F51B5', bold=True)
+    s.box(rx, y2, bw, ['Parent Portal', 'password protected'], '#E3E7F5', stroke='#3F51B5', bold=True)
+    wy = tree_list(s, lx, y2 + 76, bw, [(['Language (EN / MS / ZH)'], None, None, None), (['Role: Parent, Guardian, Teacher, Myself'], None, None, None), (['Child gender and profile'], None, None, None), (['Start'], None, None, None)])
+    py = tree_list(s, rx, y2 + 76, bw, [(['Progress and accuracy'], None, None, None), (['Voice settings'], None, None, None), (['Topic visibility: show, with parent, hide'], None, None, None), (['Comfort and routine'], None, None, None), (['Passwords'], None, None, None)])
+    ys = 260
+    s.line([(mid, y2 + 52), (mid, ys - 22)])
+    xs = [X0 + i * (colw + gap) for i in range(5)]
+    s.line([(xs[0] + colw / 2, ys - 22), (xs[4] + colw / 2, ys - 22)])
+    bottom = max(wy, py)
+    for (n, t, lessons), x in zip(M, xs):
+        s.line([(x + colw / 2, ys - 22), (x + colw / 2, ys)])
+        h = s.box(x, ys, colw, [f'Module {n}', t], MC[n], bold=True, tc='#14171F', fs=13)
+        items = []
+        for lid, lt, g, pg in lessons:
+            ng = sum(1 for p in pg if p[1])
+            sub = f'{len(pg)} page' + ('s' if len(pg) > 1 else '') + (f' · {ng} to practise' if ng else '') + (' · with parent' if g else '')
+            items.append(([f'{lid} {lt}'], sub, tint(MC[n]), MC[n]))
+        bottom = max(bottom, tree_list(s, x, ys + h + 18, colw, items))
+    by = bottom + 20
+    s.box(24, by, 640, ['Calm button: floats on every lesson page and opens a breathing screen. It sits outside the lesson order.'], '#FFFFFF', fs=12)
+    legend(s, 700, by + 6)
+    s.text(24, by + 70, 'Navigation on every page: Back (up one level), language menu, sidebar or phone menu (Home, Contents, Parent Portal).', 12, fill=MUTED)
+    return s.out('sitemap-overview.svg', W, by + 90), W, by + 90
+
+def module(n, t, lessons):
+    s = S(); W = 1180
+    mx, mw, lx, lw, px, pw = 24, 230, 330, 300, 710, 420
+    s.text(24, 32, f'Module {n}: {t}', 22, bold=True)
+    s.text(mx, 66, 'MODULE', 11, fill=MUTED, bold=True); s.text(lx, 66, 'LESSONS', 11, fill=MUTED, bold=True); s.text(px, 66, 'PAGES, IN ORDER', 11, fill=MUTED, bold=True)
+    y = 78; ph, pg_gap = 28, 6; blocks = []
+    for lid, lt, g, pg in lessons:
+        ph_total = len(pg) * (ph + pg_gap) - pg_gap
+        blocks.append((y, ph_total)); y += max(ph_total, 56) + 26
+    total = y
+    mid_y = 78 + (total - 78 - 26) / 2
+    h = s.box(mx, mid_y - 30, mw, [f'Module {n}', t], MC[n], bold=True, tc='#14171F', minh=60)
+    for (lid, lt, g, pg), (by, bh) in zip(lessons, blocks):
+        blk = max(bh, 56); cy = by + blk / 2
+        lh = s.box(lx, cy - 28, lw, [f'{lid} {lt}'], tint(MC[n]), stroke=MC[n], bold=True, fs=13, sub='with parent by default' if g else None, minh=56)
+        xm = (mx + mw + lx) / 2
+        s.line([(mx + mw, mid_y), (xm, mid_y), (xm, cy), (lx, cy)])
+        py = by + (blk - bh) / 2
+        for i, (pt, k) in enumerate(pg):
+            yy = py + i * (ph + pg_gap)
+            s.box(px, yy, pw, [f'{i + 1}. {pt}'], TYPE[k], fs=12, minh=ph)
+            xm2 = (lx + lw + px) / 2
+            s.line([(lx + lw, cy), (xm2, cy), (xm2, yy + ph / 2), (px, yy + ph / 2)])
+    legend(s, 24, total + 4)
+    s.text(24, total + 40, 'Reached from: Home > Contents > Module. Each page has Back (up one level) and a Calm button.', 12, fill=MUTED)
+    return s.out(f'sitemap-module-{n}.svg', W, total + 56), W, total + 56
+
+if __name__ == '__main__':
+    outs = [overview()] + [module(n, t, l) for n, t, l in M]
+    if not os.environ.get('NOPNG'):
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            br = p.chromium.launch(executable_path='C:/Program Files/Google/Chrome/Application/chrome.exe')
+            names = ['sitemap-overview'] + [f'sitemap-module-{n}' for n, _, _ in M]
+            for (svg, w, h), name in zip(outs, names):
+                pg = br.new_page(viewport={'width': int(w), 'height': int(h)}, device_scale_factor=2)
+                pg.set_content(f'<body style="margin:0">{svg}</body>'); pg.screenshot(path=os.path.join(OUT, name + '.png')); pg.close()
+            br.close()
+    print('done')
