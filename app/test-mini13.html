@@ -14026,15 +14026,11 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
     function showBreak() {
         var t = L(), n = Math.max(seen().length, 1);
         brk.setAttribute('aria-label', t.brT);
-        brk.innerHTML = '<div class="ux-card"><h2>' + t.brT + '</h2><p>' + fmt(t.brD, { n: n }) + '</p><p class="ux-q">' + t.endT + '</p><div id="brFaces"></div>' +
-            '<div class="ux-row"><button type="button" id="brMore" class="ux-primary">' + t.brMore + '</button><button type="button" id="brMore3">' + t.brMore3 + '</button><button type="button" id="brCalm">' + t.brCalm + '</button><button type="button" id="brDone">' + t.brDone + '</button></div></div>';
-        document.getElementById('brFaces').appendChild(faceRow('br', function(v) { logMood(v, 'end'); var f = document.getElementById('brFaces'); f.innerHTML = '<p class="ux-thanks">' + FACES[v - 1] + '</p>'; }));
-        var more = function(n) { ss('msiExtra', String((parseInt(ss('msiExtra') || '0', 10) || 0) + n)); closeDlg(brk); }; brk._more = function() { more(1); };
-        var finish = function() { ss('msiSeen', '[]'); ss('msiExtra', '0'); };
-        document.getElementById('brCalm').onclick = function() { finish(); closeDlg(brk); openCalm(); };
-        document.getElementById('brMore').onclick = function() { more(1); };
-        document.getElementById('brMore3').onclick = function() { more(3); };
-        document.getElementById('brDone').onclick = function() { finish(); closeDlg(brk); showPage('welcome'); };
+        brk.innerHTML = '<div class="ux-card"><h2>' + t.brT + '</h2><p>' + fmt(t.brD, { n: n }) + '</p>' +
+            '<div class="ux-row"><button type="button" id="brMore" class="ux-primary">' + t.brMore + '</button><button type="button" id="brDone">' + t.brDone + '</button></div></div>';
+        var more = function() { ss('msiExtra', String((parseInt(ss('msiExtra') || '0', 10) || 0) + 1)); closeDlg(brk); }; brk._more = more;
+        document.getElementById('brMore').onclick = more;
+        document.getElementById('brDone').onclick = function() { ss('msiSeen', '[]'); ss('msiExtra', '0'); closeDlg(brk); showPage('welcome'); };
         openDlg(brk);
     }
 
