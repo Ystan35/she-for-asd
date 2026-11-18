@@ -443,3 +443,43 @@ svg circle[data-part] { stroke: transparent; stroke-width: 16px; pointer-events:
 
 :root body div[style*="display: flex; gap: 20px; max-width: 700px"] button { flex-shrink: 0; }
 :root body div[style*="display: flex; gap: 20px; max-width: 700px"] > div > div > div:not(:has(img)):not(:has(button)) { min-width: 0; }
+
+
+/* ===== Relationship practice: place people in circles ===== */
+#relationshipPracticePage .rp-old{display:none!important}
+#relationshipPracticePage div[style*="max-width: 400px"]{max-width:none!important}
+#rpGame{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:24px;align-items:center;max-width:1000px;margin:0 auto;text-align:left}
+#rpWheel{width:100%;max-width:min(520px,calc(100vh - 300px));margin:0 auto}
+#rpSvg{display:block;width:100%;height:auto}
+#rpSvg circle[data-ring]:hover{filter:brightness(.96)}
+#rpSvg circle[data-ring]:focus-visible{outline:4px solid #1565C0;outline-offset:-4px}
+#rpSide{display:flex;flex-direction:column;gap:12px}
+.rp-lvl{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:18px;color:#3F51B5}
+.rp-dots i{display:inline-block;width:12px;height:12px;border-radius:50%;background:#C5CAE9;margin-left:6px}
+.rp-dots i.on{background:#3F51B5}
+.rp-card{background:#fff;border-radius:20px;padding:16px;box-shadow:0 4px 12px rgba(0,0,0,.1);text-align:center;border:3px solid transparent}
+.rp-card.try{border-color:#90CAF9;background:#F3F8FF}
+.rp-card.ok{border-color:#A5D6A7;background:#F1F8F2}
+.rp-art svg{width:clamp(120px,22vh,190px);height:auto}
+.rp-name{display:flex;align-items:center;justify-content:center;gap:8px}
+.rp-name h2{margin:6px 0;font-size:26px}
+#rpListen{background:none;border:none;font-size:26px;cursor:pointer}
+#rpMsg{margin:6px 0 10px;font-size:18px;line-height:1.5;color:#333}
+.rp-btn{padding:12px 28px;border:none;border-radius:26px;background:#3F51B5;color:#fff;font-size:18px;font-weight:700;cursor:pointer}
+.rp-big{font-size:64px}
+#rpChips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#rpChips button{min-height:52px;padding:0 18px;border:3px solid;border-radius:26px;font-size:18px;font-weight:700;cursor:pointer}
+@media (max-width:1000px){#rpGame{grid-template-columns:1fr}#rpWheel{max-width:min(420px,100%)}}
+#relationshipPracticePage #relHint{display:none!important}
+#rpGame{padding-bottom:72px}
+.rp-art svg{width:clamp(100px,16vh,140px)!important}
+.rp-card{padding:12px!important}
+#rpSide{gap:8px!important}
+.rp-name h2{margin:2px 0!important}
+#rpMsg{margin:4px 0 8px!important;font-size:17px!important}
+#rpListen{min-width:48px;min-height:48px}
+.rp-btn{min-height:48px!important}
+#rpChips button.rp-help{outline:4px solid #1565C0;outline-offset:2px}
+.rp-fb{font-size:24px;font-weight:800;padding:8px 12px;border-radius:14px;margin-bottom:8px}
+.rp-fb.ok{background:#C8E6C9;color:#1B5E20}
+.rp-fb.try{background:#BBDEFB;color:#0D47A1}

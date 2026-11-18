@@ -10707,6 +10707,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
         else { var m = P.miss[quiz] || (P.miss[quiz] = {}); m[item] = (m[item] || 0) + 1; }
         save();
     }
+    window.msiRecord = record;
     function wrap(name, before) {
         var orig = window[name];
         if (typeof orig !== 'function') return;
@@ -13499,7 +13500,7 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
       social: ['Read the story.', 'Tap A or B. Pick the reaction you think is better.', 'Read why. Then press Next.'],
       faces: ['Look at all the faces.', 'Tap each face that shows this feeling.', 'The counter shows how many you found.'],
       light: ['Read the situation. Press Listen if you want to hear it.', 'Tap a colour. Green means OK. Yellow means be careful. Red means not OK: tell a safe adult.'],
-      circle: ['Read about the person.', 'Tap the circle where they belong.', 'Press Hint if you need help.'],
+      circle: ['Look at the person.', 'Tap the circle where they belong.', 'Not right? Try another circle. There is no rush.'],
       body: ['Tap each private body part on the picture.', 'The counter shows how many you found.'],
       wrong: 'Not this box. Try another box.' },
     my: { title: 'Cara bermain', got: 'Faham', open: 'Cara bermain', listen: 'Dengar', show: 'Tunjukkan', stop: 'Berhenti', ld: { drag: 'Lihat: seret gambar ke kotaknya.', tap: 'Atau: tekan gambar, kemudian tekan kotaknya.', pick2: 'Tekan gambar yang anda pilih.', social: 'Tekan jawapan yang anda pilih.', faces: 'Tekan setiap muka yang menunjukkan perasaan ini.', light: 'Tekan satu warna.', circle: 'Tekan bulatan tempat mereka berada.', body: 'Tekan setiap bahagian badan peribadi pada gambar.', tryit: 'Sekarang giliran anda!', done: 'Semua gambar sudah di tempatnya.' },
@@ -13508,7 +13509,7 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
       social: ['Baca cerita itu.', 'Tekan A atau B. Pilih reaksi yang anda rasa lebih baik.', 'Baca sebabnya. Kemudian tekan Seterusnya.'],
       faces: ['Lihat semua muka.', 'Tekan setiap muka yang menunjukkan perasaan ini.', 'Pembilang menunjukkan berapa banyak yang anda jumpa.'],
       light: ['Baca situasi itu. Tekan Dengar jika mahu mendengarnya.', 'Tekan satu warna. Hijau bermaksud OK. Kuning bermaksud berhati-hati. Merah bermaksud tidak OK: beritahu orang dewasa yang selamat.'],
-      circle: ['Baca tentang orang itu.', 'Tekan bulatan tempat mereka berada.', 'Tekan Petunjuk jika anda perlukan bantuan.'],
+      circle: ['Lihat orang itu.', 'Tekan bulatan tempat mereka berada.', 'Tidak betul? Cuba bulatan lain. Tidak perlu tergesa-gesa.'],
       body: ['Tekan setiap bahagian badan peribadi pada gambar.', 'Pembilang menunjukkan berapa banyak yang anda jumpa.'],
       wrong: 'Bukan kotak ini. Cuba kotak lain.' },
     zh: { title: '怎么玩', got: '知道了', open: '怎么玩', listen: '听一听', show: '演示', stop: '停止', ld: { drag: '请看：把图片拖到它的格子里。', tap: '或者：先点图片，再点它的格子。', pick2: '点你选的图片。', social: '点你选的答案。', faces: '点每一张表现这种心情的脸。', light: '点一个颜色。', circle: '点他们所在的圆圈。', body: '在图片上点出每一个隐私部位。', tryit: '现在轮到你啦！', done: '图片都放好了。' },
@@ -13517,7 +13518,7 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
       social: ['读一读这个故事。', '点 A 或 B，选你觉得更好的做法。', '读一读原因，然后按“下一步”。'],
       faces: ['看一看所有的脸。', '点每一张表现这种心情的脸。', '计数器会显示你找到了几个。'],
       light: ['读一读这个情况。想听的话，按“听一听”。', '点一个颜色。绿色是可以。黄色是要小心。红色是不可以：告诉安全的大人。'],
-      circle: ['读一读这个人的介绍。', '点一下他们所在的圆圈。', '需要帮助就按“提示”。'],
+      circle: ['看一看这个人。', '点一下他们所在的圆圈。', '不对吗？再试别的圆圈，不用着急。'],
       body: ['在图片上点出每一个隐私部位。', '计数器会显示你找到了几个。'],
       wrong: '不是这个格子，试试别的格子。' }
   };
@@ -13656,7 +13657,7 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
         zone.classList.add('ld-zone'); await wait(d, 800); if (!alive()) return;
         zone.classList.remove('ld-zone');
       } else {
-        var SEL = { pick2: '.situation-card', social: '[onclick*="electSocialScenario"]', faces: 'img', light: '[onclick^="selectAnswer"]', circle: '[onclick^="checkAnswer"]', body: 'img, svg' };
+        var SEL = { pick2: '.situation-card', social: '[onclick*="electSocialScenario"]', faces: 'img', light: '[onclick^="selectAnswer"]', circle: '#rpChips [data-ring]', body: 'img, svg' };
         var targets = pick(page, SEL[type], (type === 'faces' || type === 'pick2' || type === 'social') ? 2 : 1, type === 'faces' ? 50 : type === 'body' ? 150 : 30);
         if (!targets.length) return stopDemo();
         targets[0].scrollIntoView({ block: 'center' }); await wait(d, 80); if (!alive()) return;
@@ -13906,26 +13907,219 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
 })();
 </script>
 <script>
+// ===== Relationship Practice: put each person in the right circle, from simple to hard =====
+(function() {
+    var page = document.getElementById('relationshipPracticePage'); if (!page) return;
+    var wrap = page.querySelector('div[style*="max-width: 400px"]'); if (!wrap) return;
+    ['questionCard', 'optionsContainer', 'progressText'].forEach(function(id) { var e = document.getElementById(id); if (e) e.classList.add('rp-old'); });
+    var game = document.createElement('div'); game.id = 'rpGame'; wrap.insertBefore(game, wrap.firstChild);
+
+    var S = {
+        en: { title: 'My Circles - Practice', sub: 'Put each person in the right circle.', lvl: 'Level {n} of {t}', names: ['Simple', 'Medium', 'Hard'],
+              ask: 'Where does {name} belong? Tap a circle.', right: 'Yes! {name} is in the {ring} circle.', wrong: 'Not this one. {ring}: {who}', again: 'Try another circle.', look: 'Look at the blue circle.',
+              next: 'Next person', nextLevel: 'Next level', done: 'Level {n} complete!', all: 'You placed everyone!', replay: 'Play again', me: 'Me', listen: 'Listen' },
+        my: { title: 'Bulatan Saya - Latihan', sub: 'Letakkan setiap orang dalam bulatan yang betul.', lvl: 'Tahap {n} daripada {t}', names: ['Mudah', 'Sederhana', 'Sukar'],
+              ask: 'Di manakah {name} berada? Tekan satu bulatan.', right: 'Betul! {name} berada dalam bulatan {ring}.', wrong: 'Bukan yang ini. {ring}: {who}', again: 'Cuba bulatan lain.', look: 'Lihat bulatan biru.',
+              next: 'Orang seterusnya', nextLevel: 'Tahap seterusnya', done: 'Tahap {n} selesai!', all: 'Anda telah meletakkan semua orang!', replay: 'Main lagi', me: 'Saya', listen: 'Dengar' },
+        zh: { title: '我的圈子 - 练习', sub: '把每个人放进正确的圈里。', lvl: '第 {n} 关，共 {t} 关', names: ['简单', '中等', '较难'],
+              ask: '{name}属于哪一个圈？请点一个圈。', right: '对了！{name}在“{ring}”圈里。', wrong: '不是这个。{ring}：{who}', again: '再试试别的圈。', look: '看看蓝色的圈。',
+              next: '下一个人', nextLevel: '下一关', done: '第 {n} 关完成！', all: '你把大家都放好了！', replay: '再玩一次', me: '我', listen: '听' }
+    };
+    var WHO = {
+        en: ['They live with you or are your family: Mom, Dad, grandparents, brothers and sisters.', 'You play with them and you like them.', 'You see them at school.', 'Teachers, doctors and coaches help you. It is their job.', 'People you do not know, like a delivery rider or a taxi driver.'],
+        my: ['Mereka tinggal bersama anda atau keluarga anda: Emak, Ayah, datuk, nenek, adik-beradik.', 'Anda bermain dengan mereka dan anda suka mereka.', 'Anda berjumpa mereka di sekolah.', 'Guru, doktor dan jurulatih membantu anda. Itu kerja mereka.', 'Orang yang anda tidak kenal, seperti penghantar makanan atau pemandu teksi.'],
+        zh: ['和你住在一起或是你的家人：妈妈、爸爸、爷爷奶奶、兄弟姐妹。', '你和他们一起玩，你喜欢他们。', '你在学校见到他们。', '老师、医生和教练帮助你，这是他们的工作。', '你不认识的人，比如送餐员或出租车司机。']
+    };
+    var TOUCH = {
+        en: ['You can hug them.', 'A high five is OK. Ask before a hug.', 'Wave or say hi.', 'A handshake. A doctor checks you only with Mom or Dad there.', 'No touch. Keep a safe distance.'],
+        my: ['Anda boleh memeluk mereka.', 'High five OK. Tanya dulu sebelum memeluk.', 'Lambai atau kata hai.', 'Berjabat tangan. Doktor memeriksa anda hanya dengan Emak atau Ayah ada bersama.', 'Jangan sentuh. Jaga jarak selamat.'],
+        zh: ['可以拥抱他们。', '可以击掌。拥抱前先问一问。', '挥挥手或打招呼。', '可以握手。医生检查时，要有爸爸妈妈在场。', '不要触碰，保持安全距离。']
+    };
+    function T() { return S[window.currentLang] || S.en; }
+    function tr() { return translations[window.currentLang] || translations.en; }
+    function fmt(s, o) { return s.replace(/\{(\w+)\}/g, function(m, k) { return o[k]; }); }
+    function ringName(i) { return tr()['relationshipTitle' + (i + 1)] || ''; }
+    function lang() { return S[window.currentLang] ? window.currentLang : 'en'; }
+
+    var COL = [{ f: '#F8BBD0', s: '#AD1457' }, { f: '#B2DFDB', s: '#00695C' }, { f: '#FFE0B2', s: '#E65100' }, { f: '#D1C4E9', s: '#4527A0' }, { f: '#E0E0E0', s: '#424242' }];
+    function rin(i) { var lv = LV[st.lvl], n = lv.rings.length, s = 180 / n; return 34 + lv.rings.indexOf(i) * s; }
+    function rout(i) { return rin(i) + 180 / LV[st.lvl].rings.length; }
+
+    // ---------- drawn people ----------
+    function eyes(o) { return '<circle cx="51" cy="58" r="2.8" fill="#3E2723"/><circle cx="69" cy="58" r="2.8" fill="#3E2723"/><path d="M50 67 Q60 76 70 67" stroke="#8D4E3A" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="44" cy="65" r="4" fill="#FF8A80" opacity=".35"/><circle cx="76" cy="65" r="4" fill="#FF8A80" opacity=".35"/>'; }
+    function glasses() { return '<circle cx="51" cy="58" r="8.5" fill="none" stroke="#37474F" stroke-width="2"/><circle cx="69" cy="58" r="8.5" fill="none" stroke="#37474F" stroke-width="2"/><path d="M59.5 58 H60.5" stroke="#37474F" stroke-width="2"/>'; }
+    function bust(o) {
+        var s = o.skin || '#F2C9A5', h = '';
+        h += '<path d="M16 124 C16 94 38 86 60 86 C82 86 104 94 104 124 Z" fill="' + o.shirt + '"/>';
+        if (o.stripes) h += '<rect x="34" y="96" width="52" height="5" fill="#FFF59D"/><rect x="34" y="108" width="52" height="5" fill="#FFF59D"/>';
+        if (o.coat) h += '<path d="M60 86 L46 124 M60 86 L74 124" stroke="#CFD8DC" stroke-width="2.5" fill="none"/><path d="M42 90 Q42 112 60 112 Q78 112 78 90" stroke="#455A64" stroke-width="3" fill="none"/><circle cx="60" cy="114" r="4" fill="#90A4AE"/>';
+        if (o.straps) h += '<path d="M40 88 L38 124 M80 88 L82 124" stroke="#37474F" stroke-width="5" fill="none"/>';
+        h += '<rect x="52" y="74" width="16" height="16" rx="6" fill="' + s + '"/>';
+        if (o.hair === 'long') h += '<path d="M30 58 C28 26 92 26 90 58 L96 100 L24 100 Z" fill="' + o.hc + '"/>';
+        h += '<ellipse cx="60" cy="56" rx="24" ry="27" fill="' + s + '"/>';
+        if (o.hair === 'short' || o.hair === 'bun' || o.hair === 'long') h += '<path d="M35 52 C33 26 87 26 85 52 C78 40 44 40 35 52 Z" fill="' + o.hc + '"/>';
+        if (o.hair === 'bun') h += '<circle cx="60" cy="24" r="11" fill="' + o.hc + '"/>';
+        if (o.hair === 'spiky') h += '<path d="M34 54 L38 30 L47 42 L55 24 L63 40 L74 26 L78 42 L86 34 L86 54 C78 42 44 42 34 54 Z" fill="' + o.hc + '"/>';
+        if (o.hair === 'sides') h += '<path d="M35 58 C32 44 38 38 42 40 L42 62 Z M85 58 C88 44 82 38 78 40 L78 62 Z" fill="' + o.hc + '"/>';
+        h += eyes(o);
+        if (o.glasses) h += glasses();
+        if (o.helmet) h += '<path d="M32 54 C32 20 88 20 88 54 Z" fill="#FBC02D"/><rect x="32" y="48" width="56" height="7" rx="3" fill="#F9A825"/>';
+        if (o.cap) h += '<path d="M34 50 C34 22 86 22 86 50 Z" fill="' + o.cap + '"/><rect x="58" y="44" width="36" height="8" rx="4" fill="' + o.cap + '"/>';
+        if (o.whistle) h += '<path d="M60 88 V98" stroke="#FDD835" stroke-width="2"/><circle cx="60" cy="102" r="5" fill="#FDD835" stroke="#F9A825" stroke-width="1.5"/>';
+        if (o.taxi) h += '<rect x="68" y="98" width="42" height="20" rx="5" fill="#FDD835" stroke="#F9A825" stroke-width="1.5"/><text x="89" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#212121" font-family="sans-serif">TAXI</text>';
+        if (o.box) h += '<rect x="66" y="98" width="42" height="24" rx="3" fill="#D7A86E" stroke="#A1887F" stroke-width="2"/><path d="M66 108 H108" stroke="#A1887F" stroke-width="2"/>';
+        if (o.book) h += '<rect x="64" y="100" width="34" height="22" rx="2" fill="#42A5F5"/><rect x="68" y="104" width="26" height="3" fill="#E3F2FD"/><rect x="68" y="110" width="20" height="3" fill="#E3F2FD"/>';
+        return h;
+    }
+    function group(inner) { return '<g>' + inner + '</g>'; }
+    function mini(o, tx, ty, sc) { return '<g transform="translate(' + tx + ' ' + ty + ') scale(' + sc + ')">' + bust(o) + '</g>'; }
+    var ART = {
+        dad: function() { return bust({ shirt: '#1E88E5', hair: 'short', hc: '#3E2723', skin: '#E8B98D' }); },
+        mom: function() { return bust({ shirt: '#EC407A', hair: 'long', hc: '#3E2723', skin: '#F2C9A5' }); },
+        grandparents: function() { return mini({ shirt: '#7E57C2', hair: 'bun', hc: '#BDBDBD', glasses: true }, -16, 14, 0.7) + mini({ shirt: '#455A64', hair: 'sides', hc: '#EEEEEE', glasses: true, skin: '#E8B98D' }, 38, 14, 0.7); },
+        friend: function() { return bust({ shirt: '#FDD835', hair: 'spiky', hc: '#6D4C41', skin: '#F2C9A5' }); },
+        classmates: function() { return mini({ shirt: '#66BB6A', hair: 'short', hc: '#3E2723' }, -22, 24, 0.55) + mini({ shirt: '#FF7043', hair: 'long', hc: '#6D4C41', skin: '#E8B98D' }, 52, 24, 0.55) + mini({ shirt: '#42A5F5', hair: 'spiky', hc: '#212121', skin: '#C98F63' }, 15, 8, 0.7); },
+        teacher: function() { return bust({ shirt: '#43A047', hair: 'bun', hc: '#5D4037', glasses: true, book: true }); },
+        doctor: function() { return bust({ shirt: '#FFFFFF', coat: true, hair: 'short', hc: '#212121', skin: '#E8B98D' }); },
+        coach: function() { return bust({ shirt: '#FB8C00', cap: '#E65100', whistle: true, skin: '#C98F63' }); },
+        deliveryman: function() { return bust({ shirt: '#FF7043', stripes: true, helmet: true, box: true, skin: '#E8B98D' }); },
+        taxi: function() { return bust({ shirt: '#546E7A', cap: '#37474F', taxi: true, skin: '#F2C9A5' }); },
+        passerby: function() { return bust({ shirt: '#78909C', straps: true, hair: 'short', hc: '#4E342E', skin: '#E8B98D' }); }
+    };
+    var BG = { dad: '#E3F2FD', mom: '#FCE4EC', grandparents: '#EDE7F6', friend: '#FFFDE7', classmates: '#E8F5E9', teacher: '#E8F5E9', doctor: '#E0F7FA', coach: '#FFF3E0', deliveryman: '#FBE9E7', taxi: '#FFFDE7', passerby: '#ECEFF1' };
+    function art(id, size) { return '<svg viewBox="0 0 120 120" width="' + size + '" height="' + size + '" aria-hidden="true"><defs><clipPath id="rpc' + id + size + '"><circle cx="60" cy="60" r="60"/></clipPath></defs><g clip-path="url(#rpc' + id + size + ')"><rect width="120" height="120" fill="' + BG[id] + '"/>' + ART[id]() + '</g></svg>'; }
+
+    // ---------- people and levels ----------
+    var P = { dad: ['questionDad', 0], mom: ['questionMom', 0], grandparents: ['questionGrandparents', 0], friend: ['questionFriend', 1], classmates: ['questionClassmates', 2],
+              teacher: ['questionTeacher', 3], doctor: ['questionDoctor', 3], coach: ['questionCoach', 3], deliveryman: ['questionDeliveryman', 4], taxi: ['questionTaxi', 4], passerby: ['questionPasserby', 4] };
+    var LV = [
+        { rings: [0, 4], people: ['mom', 'taxi', 'dad', 'passerby'] },
+        { rings: [0, 1, 2, 4], people: ['grandparents', 'friend', 'classmates', 'deliveryman'] },
+        { rings: [0, 1, 2, 3, 4], people: ['teacher', 'friend', 'doctor', 'passerby', 'coach'] }
+    ];
+    function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+    function pname(id) { return tr()[P[id][0]] || id; }
+
+    var st = { lvl: 0, order: [], idx: 0, tries: 0, done: false, placed: [], phase: 'play', out: null, flash: -1, help: -1, focusNext: false };
+    function newLevel(l) { st.lvl = l; st.order = shuffle(LV[l].people); st.idx = 0; st.tries = 0; st.done = false; st.placed = []; st.phase = 'play'; st.flash = -1; st.help = -1; st.out = null; }
+    function cur() { return st.order[st.idx]; }
+    function curMsg() {
+        var t = T(), L = lang(), id = cur(), o = st.out;
+        if (!o) return fmt(t.ask, { name: pname(id) });
+        if (o.k === 'right') return fmt(t.right, { name: pname(id), ring: ringName(o.ring) }) + ' ' + TOUCH[L][o.ring];
+        return fmt(t.wrong, { ring: ringName(o.ring), who: WHO[L][o.ring] }) + ' ' + t.again + (st.help >= 0 ? ' ' + t.look : '');
+    }
+    function say(text) { try { if (window.speak) speak(text); } catch (e) {} }
+
+    // ---------- drawing ----------
+    function wheel() {
+        var lv = LV[st.lvl], h = '<defs><clipPath id="rpMe"><circle cx="220" cy="220" r="30"/></clipPath><clipPath id="rpTok"><circle cx="60" cy="60" r="60"/></clipPath></defs>';
+        for (var i = 4; i >= 0; i--) {
+            if (lv.rings.indexOf(i) < 0) continue;
+            var r = rout(i);
+            var w = i === st.help ? 5 : (i === st.flash ? 5 : 2), stroke = i === st.help ? '#1565C0' : (i === st.flash ? '#F9A825' : COL[i].s);
+            h += '<circle cx="220" cy="220" r="' + r + '" fill="' + COL[i].f + '" stroke="' + stroke + '" stroke-width="' + w + '" data-ring="' + i + '" aria-hidden="true" style="cursor:pointer"/>';
+        }
+        h += '<circle cx="220" cy="220" r="34" fill="#FFF59D" stroke="#F9A825" stroke-width="3" pointer-events="none"/><image href="5.1 me.jpg" x="190" y="190" width="60" height="60" clip-path="url(#rpMe)" pointer-events="none"/>';
+        lv.rings.forEach(function(i) { var y = 220 - (rin(i) + rout(i)) / 2; h += '<text x="220" y="' + y + '" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="' + COL[i].s + '" pointer-events="none">' + ringName(i) + '</text>'; });
+        var ang = [40, 150, 220, 320, 100];
+        st.placed.forEach(function(p, k) {
+            var a = ang[k % ang.length] * Math.PI / 180, rr = (rin(p.ring) + rout(p.ring)) / 2, x = 220 + rr * Math.cos(a), y = 220 + rr * Math.sin(a);
+            h += '<g transform="translate(' + (x - 17) + ' ' + (y - 17) + ')" pointer-events="none"><circle cx="17" cy="17" r="18" fill="#fff" stroke="' + COL[p.ring].s + '" stroke-width="2"/><svg x="2" y="2" width="30" height="30" viewBox="0 0 120 120"><g clip-path="url(#rpTok)">' + '<rect width="120" height="120" fill="' + BG[p.id] + '"/>' + ART[p.id]() + '</g></svg></g>';
+        });
+        return h;
+    }
+    function render() {
+        var ae = document.activeElement, keep = null;
+        if (ae && game.contains(ae)) keep = ae.id ? '#' + ae.id : (ae.parentNode.id === 'rpChips' ? '#rpChips [data-ring="' + ae.getAttribute('data-ring') + '"]' : null);
+        var t = T(), lv = LV[st.lvl], id = cur(), L = lang();
+        var dots = ''; lv.people.forEach(function(_, k) { dots += '<i class="' + (k < st.idx || (k === st.idx && st.done) ? 'on' : '') + '"></i>'; });
+        var side = '<div class="rp-lvl"><b>' + fmt(t.lvl, { n: st.lvl + 1, t: LV.length }) + ' · ' + t.names[st.lvl] + '</b><span class="rp-dots" aria-hidden="true">' + dots + '</span></div>';
+        if (st.phase === 'level') {
+            var last = st.lvl === LV.length - 1;
+            side += '<div class="rp-card rp-fin"><div class="rp-big" aria-hidden="true">🎉</div><h2>' + (last ? t.all : fmt(t.done, { n: st.lvl + 1 })) + '</h2><button type="button" id="rpGo" class="rp-btn">' + (last ? t.replay : t.nextLevel) + '</button></div>';
+        } else {
+            var tt = tr(), fb = st.out ? '<div class="rp-fb ' + (st.out.k === 'right' ? 'ok' : 'try') + '" role="status">' + (st.out.k === 'right' ? '✔ ' + (tt.feedbackCorrect || 'Correct!') : '↻ ' + (tt.feedbackWrong || 'Try again!')) + '</div>' : '';
+            side += '<div class="rp-card' + (st.done ? ' ok' : (st.tries ? ' try' : '')) + '">' + fb + '<div class="rp-art">' + art(id, 150) + '</div>' +
+                '<div class="rp-name"><h2>' + pname(id) + '</h2><button type="button" id="rpListen" aria-label="' + t.listen + '">🔊</button></div>' +
+                '<p id="rpMsg" role="status">' + curMsg() + '</p>' +
+                (st.done ? '<button type="button" id="rpNext" class="rp-btn">' + t.next + '</button>' : '') + '</div>';
+            side += '<div id="rpChips">' + lv.rings.map(function(i) { return '<button type="button" data-ring="' + i + '"' + (i === st.help ? ' class="rp-help"' : '') + ' style="border-color:' + COL[i].s + ';background:' + COL[i].f + ';color:' + COL[i].s + '">' + (i === st.help ? '👉 ' : '') + ringName(i) + '</button>'; }).join('') + '</div>';
+        }
+        game.innerHTML = '<div id="rpWheel"><svg id="rpSvg" viewBox="0 0 440 440" role="img" aria-label="' + t.title + '">' + wheel() + '</svg></div><div id="rpSide">' + side + '</div>';
+        bind();
+        var k = keep && game.querySelector(keep); if (k) k.focus();
+        if (st.out) { var cd = game.querySelector('.rp-card'); if (cd && cd.scrollIntoView) cd.scrollIntoView({ block: 'nearest' }); }
+        var f = st.focusNext && game.querySelector('#rpNext, #rpGo'); if (f) f.focus(); st.focusNext = false;
+    }
+    function bind() {
+        var t = T(), id = cur();
+        [].forEach.call(game.querySelectorAll('[data-ring]'), function(c) {
+            c.onclick = function() { choose(+c.getAttribute('data-ring')); };
+            c.onkeydown = function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(+c.getAttribute('data-ring')); } };
+        });
+        var l = document.getElementById('rpListen'); if (l) l.onclick = function() { say(curMsg()); };
+        var n = document.getElementById('rpNext'); if (n) n.onclick = next;
+        var g = document.getElementById('rpGo'); if (g) { g.onclick = function() { newLevel(st.lvl === LV.length - 1 ? 0 : st.lvl + 1); render(); say(fmt(t.ask, { name: pname(cur()) })); }; }
+    }
+    function choose(i) {
+        if (st.done || st.phase !== 'play') return;
+        var t = T(), L = lang(), id = cur(), right = P[id][1];
+        if (i === right) {
+            st.done = true; st.flash = -1; st.help = -1; st.placed.push({ id: id, ring: i }); st.out = { k: 'right', ring: i }; st.focusNext = true;
+            if (window.msiRecord) msiRecord('5-1', id, true);
+            render(); say(curMsg());
+        } else {
+            st.tries++; st.flash = i; st.out = { k: 'wrong', ring: i };
+            if (window.msiRecord) msiRecord('5-1', id, false);
+            if (st.tries >= 2) st.help = right;
+            render(); say(curMsg());
+            setTimeout(function() { if (st.flash === i && !st.done) { st.flash = -1; render(); } }, 1400);
+        }
+    }
+    function next() {
+        st.idx++; st.tries = 0; st.done = false; st.flash = -1; st.help = -1; st.out = null;
+        if (st.idx >= LV[st.lvl].people.length) { st.phase = 'level'; st.focusNext = true; if (st.lvl === LV.length - 1 && window.msiTaskDone) msiTaskDone('5-1'); }
+        render();
+        if (st.phase === 'play') say(fmt(T().ask, { name: pname(cur()) })); else say(st.lvl === LV.length - 1 ? T().all : fmt(T().done, { n: st.lvl + 1 }));
+    }
+    function labels() {
+        var t = T(), tt = tr();
+        var ti = document.getElementById('practiceTitle'), su = document.getElementById('practiceSubtitle'); if (ti) ti.textContent = t.title; if (su) su.textContent = t.sub;
+        var b = page.querySelector('[data-key="back"]'); if (b) b.textContent = tt.back || 'Back';
+        var m = page.querySelector('[data-key="backToModule"]'); if (m) m.textContent = tt.backToModule || 'Back to Module';
+    }
+
+    var fresh = true, started = false, osp = window.showPage;
+    window.showPage = function(pg) { if (!/^relationshipPractice(Page)?$/.test(String(pg || ''))) fresh = true; return osp.apply(this, arguments); };
+    window.updatePracticePage = function() {
+        labels();
+        if (fresh || !started) { fresh = false; started = true; newLevel(0); render(); setTimeout(function() { if (page.style.display !== 'none') say(fmt(T().ask, { name: pname(cur()) })); }, 600); }
+        else render();
+    };
+})();
+</script>
+<script>
 // ===== Autism-friendly core: comfort settings, Calm button, activity plan, feelings check-in, help levels =====
 (function() {
     var KEY = 'msiUx';
     var S = { en: {
         calm: '🌿 Calm', calmT: 'Take a break', calmD: 'Nothing is lost. Breathe with the circle.', inh: 'Breathe in', exh: 'Breathe out', ready: "I'm ready", quiet: 'Softer screen', loud: 'Normal colours',
-        plan: 'Activity {n} of {t} · then a break', lesson: 'Lesson {n} of {t} in this topic', lessonShort: 'Lesson {n} of {t}', extra: 'Extra activity', brT: 'Great work!', brD: 'You did {n} activities. Time for a break.', brCalm: 'Calm break (optional)', brMore: 'One more activity', brMore3: 'Three more activities', brDone: "I'm finished",
+        plan: 'Activity {n} of {t} · then a break', lesson: 'Lesson {n} of {t} in this topic', lessonShort: 'Lesson {n} of {t}', extra: 'Extra activity', brT: 'Great work!', brD: 'You did {n} activities. Time for a break.', brCalm: 'Calm break', brMore: 'One more activity', brMore3: 'Three more activities', brDone: "I'm finished",
         moodT: 'How do I feel right now?', moodSkip: 'Skip', moodBig: 'That is a big feeling. Do you want a calm break first?', moodGo: 'Keep going', endT: 'How do I feel now?',
         faces: ['Very good', 'Good', 'Okay', 'Worried', 'Upset'], confirm: '✓ This one?',
         cT: 'Comfort and routine', cD: 'Settings that make the app predictable and calm. Changes apply at once.', cPlan: 'Activities before a break', off: 'Off', cMood: 'Ask how I feel when I start', cConf: 'Ask me to confirm my answer', cSoft: 'Softer colours', cBig: 'Larger text and pictures',
         cLevel: 'Help level', cLevelD: 'Adjusts by itself: 1 = most help, 3 = none.', cReset: 'Start with most help', cFelt: 'How I felt (latest)' },
     my: {
         calm: '🌿 Tenang', calmT: 'Berehat sebentar', calmD: 'Tiada apa yang hilang. Bernafas bersama bulatan.', inh: 'Tarik nafas', exh: 'Hembus nafas', ready: 'Saya sudah bersedia', quiet: 'Skrin lebih lembut', loud: 'Warna biasa',
-        plan: 'Aktiviti {n} daripada {t} · kemudian rehat', lesson: 'Pelajaran {n} daripada {t} dalam topik ini', lessonShort: 'Pelajaran {n} daripada {t}', extra: 'Aktiviti tambahan', brT: 'Bagus!', brD: 'Anda telah buat {n} aktiviti. Masa untuk berehat.', brCalm: 'Rehat tenang (pilihan)', brMore: 'Satu lagi aktiviti', brMore3: 'Tiga aktiviti lagi', brDone: 'Saya sudah selesai',
+        plan: 'Aktiviti {n} daripada {t} · kemudian rehat', lesson: 'Pelajaran {n} daripada {t} dalam topik ini', lessonShort: 'Pelajaran {n} daripada {t}', extra: 'Aktiviti tambahan', brT: 'Bagus!', brD: 'Anda telah buat {n} aktiviti. Masa untuk berehat.', brCalm: 'Rehat tenang', brMore: 'Satu lagi aktiviti', brMore3: 'Tiga aktiviti lagi', brDone: 'Saya sudah selesai',
         moodT: 'Bagaimana perasaan saya sekarang?', moodSkip: 'Langkau', moodBig: 'Perasaan itu kuat. Mahu rehat tenang dahulu?', moodGo: 'Teruskan', endT: 'Bagaimana perasaan saya sekarang?',
         faces: ['Sangat baik', 'Baik', 'Biasa', 'Risau', 'Kecewa'], confirm: '✓ Yang ini?',
         cT: 'Keselesaan dan rutin', cD: 'Tetapan yang menjadikan aplikasi tenang dan boleh dijangka. Perubahan berlaku serta-merta.', cPlan: 'Aktiviti sebelum rehat', off: 'Mati', cMood: 'Tanya perasaan saya semasa bermula', cConf: 'Minta saya sahkan jawapan', cSoft: 'Warna lebih lembut', cBig: 'Teks dan gambar lebih besar',
         cLevel: 'Tahap bantuan', cLevelD: 'Melaras sendiri: 1 = paling banyak bantuan, 3 = tiada.', cReset: 'Mula dengan bantuan paling banyak', cFelt: 'Perasaan saya (terkini)' },
     zh: {
         calm: '🌿 平静', calmT: '休息一下', calmD: '什么都不会丢失。跟着圆圈一起呼吸。', inh: '吸气', exh: '呼气', ready: '我准备好了', quiet: '柔和画面', loud: '正常颜色',
-        plan: '第 {n} 个活动，共 {t} 个 · 然后休息', lesson: '本主题第 {n} 课，共 {t} 课', lessonShort: '第 {n} 课，共 {t} 课', extra: '额外活动', brT: '做得好！', brD: '你完成了 {n} 个活动。该休息了。', brCalm: '平静休息（可选）', brMore: '再做一个', brMore3: '再做三个', brDone: '我完成了',
+        plan: '第 {n} 个活动，共 {t} 个 · 然后休息', lesson: '本主题第 {n} 课，共 {t} 课', lessonShort: '第 {n} 课，共 {t} 课', extra: '额外活动', brT: '做得好！', brD: '你完成了 {n} 个活动。该休息了。', brCalm: '平静休息', brMore: '再做一个', brMore3: '再做三个', brDone: '我完成了',
         moodT: '我现在感觉怎么样？', moodSkip: '跳过', moodBig: '这是很强烈的感觉。要先平静地休息一下吗？', moodGo: '继续', endT: '我现在感觉怎么样？',
         faces: ['很好', '好', '一般', '担心', '难过'], confirm: '✓ 是这个吗？',
         cT: '舒适与日常安排', cD: '让应用更可预测、更平静的设置。更改立即生效。', cPlan: '休息前的活动数', off: '关闭', cMood: '开始时询问我的感受', cConf: '让我确认答案', cSoft: '柔和颜色', cBig: '更大的文字和图片',
@@ -13989,11 +14183,8 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
     function paintBtn() { calmBtn.textContent = L().calm; calmBtn.setAttribute('aria-label', L().calmT); }
     paintBtn();
 
-    // ---------- activity plan and break screen ----------
+    // ---------- lesson position strip ----------
     var strip = el('div', { id: 'planStrip', role: 'status' }); strip.style.display = 'none'; document.body.appendChild(strip);
-    var brk = shell('breakScreen', 'Break');
-    function seen() { try { return JSON.parse(ss('msiSeen') || '[]'); } catch (e) { return []; } }
-    function allowed() { var u = get(); return u.plan + (parseInt(ss('msiExtra') || '0', 10) || 0); }
     function topicPos() {
         var id = window.__msiTopic, D = window.subModulesData; if (!id || !D) return null;
         for (var m in D) { var it = D[m].items || [], i = it.findIndex(function(x) { return x.id === id; }); if (i > -1 && it.length > 1) return { i: i, t: it.length }; }
@@ -14002,8 +14193,8 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
     function paintStrip() {
         var u = get(), lp = lessonPage(), tp = topicPos();
         calmBtn.style.display = lp ? 'block' : 'none';
-        if (!lp || (!u.plan && !tp)) { strip.style.display = 'none'; return; }
-        var n = seen().length || 1, txt = u.plan ? (n > allowed() ? L().extra : fmt(L().plan, { n: n, t: allowed() })) : '';
+        if (!lp || !tp) { strip.style.display = 'none'; return; }
+        var txt = '';
         strip.innerHTML = '';
         if (txt) strip.appendChild(document.createTextNode(txt));
         if (tp) {
@@ -14023,17 +14214,6 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
         return row;
     }
     function logMood(v, when) { var u = get(); u.moods = (u.moods || []).concat([{ v: v, w: when, t: Date.now() }]).slice(-60); put(u); }
-    function showBreak() {
-        var t = L(), n = Math.max(seen().length, 1);
-        brk.setAttribute('aria-label', t.brT);
-        brk.innerHTML = '<div class="ux-card"><h2>' + t.brT + '</h2><p>' + fmt(t.brD, { n: n }) + '</p>' +
-            '<div class="ux-row"><button type="button" id="brMore" class="ux-primary">' + t.brMore + '</button><button type="button" id="brDone">' + t.brDone + '</button></div></div>';
-        var more = function() { ss('msiExtra', String((parseInt(ss('msiExtra') || '0', 10) || 0) + 1)); closeDlg(brk); }; brk._more = more;
-        document.getElementById('brMore').onclick = more;
-        document.getElementById('brDone').onclick = function() { ss('msiSeen', '[]'); ss('msiExtra', '0'); closeDlg(brk); showPage('welcome'); };
-        openDlg(brk);
-    }
-
     // ---------- feelings check-in when the child presses Start ----------
     var mood = shell('moodStart', 'Mood');
     function showMood() {
@@ -14095,16 +14275,13 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
         var portal = document.getElementById('parentPortal'); if (!portal) return;
         var u = get(), t = L(), c = document.getElementById('comfortCard');
         if (!c) { c = el('div', { id: 'comfortCard', class: 'pr-card' }); var a = portal.querySelector('label[for="focusToggle"]'); if (a) a.parentNode.insertBefore(c, a); else portal.appendChild(c); }
-        var plans = [0, 2, 3, 4].map(function(n) { return '<option value="' + n + '"' + (u.plan === n ? ' selected' : '') + '>' + (n ? n : t.off) + '</option>'; }).join('');
         function chk(id, on, label) { return '<label class="ux-set"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '><span>' + label + '</span></label>'; }
         var felt = (u.moods || []).slice(-7).map(function(m) { return '<span title="' + new Date(m.t).toLocaleDateString() + '">' + FACES[m.v - 1] + '</span>'; }).join(' ') || '—';
         c.innerHTML = '<h2 class="pr-h2">🌿 ' + t.cT + '</h2><p style="margin:6px 0 12px;">' + t.cD + '</p>' +
-            '<label class="ux-set"><span>' + t.cPlan + '</span><select id="uxPlan">' + plans + '</select></label>' +
             chk('uxMood', u.mood, t.cMood) + chk('uxConf', u.confirm, t.cConf) + chk('uxSoft', u.soft, t.cSoft) + chk('uxBig', u.big, t.cBig) +
             '<p class="ux-lvl"><b>' + t.cLevel + ': ' + u.level + '</b> <small>' + t.cLevelD + '</small> <button type="button" id="uxReset">' + t.cReset + '</button></p>' +
             '<p class="ux-felt"><b>' + t.cFelt + ':</b> ' + felt + '</p>';
         function save(fn) { var v = get(); fn(v); put(v); applyComfort(); help(); paintStrip(); }
-        document.getElementById('uxPlan').onchange = function() { var n = parseInt(this.value, 10); save(function(v) { v.plan = n; }); };
         document.getElementById('uxMood').onchange = function() { var b = this.checked; save(function(v) { v.mood = b; }); };
         document.getElementById('uxConf').onchange = function() { var b = this.checked; save(function(v) { v.confirm = b; }); };
         document.getElementById('uxSoft').onchange = function() { var b = this.checked; save(function(v) { v.soft = b; }); };
@@ -14118,9 +14295,7 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
         var r = os.apply(this, arguments);
         [].forEach.call(document.querySelectorAll('[data-ux-tried]'), function(p) { p.removeAttribute('data-ux-tried'); }); clearPending();
         if (/^(welcome|contents|subModule)/i.test(String(pg || ''))) window.__msiTopic = null;
-        var now = lessonPage(), toParent = /^(parent|portal|progress)/i.test(String(pg || ''));
-        if (prevLesson && !now && !toParent && seen().length >= allowed() && get().plan && !brk.hasAttribute('data-msi-open')) setTimeout(showBreak, 250);
-        if (now && now !== prevLesson) { var s = seen(); if (s.indexOf(now) === -1) { s.push(now); ss('msiSeen', JSON.stringify(s)); } }
+        var now = lessonPage();
         prevLesson = now;
         paintStrip(); help(); if (pg === 'parentPortal') renderPortal();
         return r;
@@ -14131,12 +14306,12 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
     window.updateLanguage = function() { var r = ol.apply(this, arguments); paintBtn(); paintStrip(); if (document.getElementById('comfortCard')) renderPortal(); if (calm.hasAttribute('data-msi-open')) { paintCalm(); startRing(); } return r; };
     document.addEventListener('keydown', function(e) {
         if (e.key !== 'Escape') return;
-        var d = [calm, brk, mood].filter(function(x) { return x.hasAttribute('data-msi-open'); })[0]; if (!d) return;
-        e.stopImmediatePropagation(); e.preventDefault(); if (d === calm) closeCalm(); else if (d === mood) { ss('msiMoodAsked', '1'); closeDlg(mood); } else if (brk._more) brk._more(); else closeDlg(brk);
+        var d = [calm, mood].filter(function(x) { return x.hasAttribute('data-msi-open'); })[0]; if (!d) return;
+        e.stopImmediatePropagation(); e.preventDefault(); if (d === calm) closeCalm(); else { ss('msiMoodAsked', '1'); closeDlg(mood); }
     }, true);
     document.addEventListener('keydown', function(e) {   // keep Tab inside whichever dialog is open
         if (e.key !== 'Tab') return;
-        var d = [calm, brk, mood].filter(function(x) { return x.hasAttribute('data-msi-open'); })[0]; if (!d) return;
+        var d = [calm, mood].filter(function(x) { return x.hasAttribute('data-msi-open'); })[0]; if (!d) return;
         var f = [].filter.call(d.querySelectorAll('button'), function(b) { return b.getClientRects().length; }); if (!f.length) return;
         var i = f.indexOf(document.activeElement);
         if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && (i === -1 || i === f.length - 1)) { e.preventDefault(); f[0].focus(); }
