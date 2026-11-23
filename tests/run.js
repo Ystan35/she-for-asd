@@ -343,6 +343,19 @@ async function appTests() {
     noErrors();
   });
 
+  // ---- Mini-games (app/games.js) ----
+  await test('Games: nextStep gives correct, hint, reveal', async () => {
+    eq(await page.evaluate(() => [msiGames.nextStep(0, true), msiGames.nextStep(0, false), msiGames.nextStep(1, false)]), ['correct', 'hint', 'reveal']);
+  });
+
+  await test('Games: Module 2 shows a Games card that opens the games list', async () => {
+    await page.evaluate(() => { msiGames.games.push({ id: 't-tmp', module: 2, type: 'sort', titleKey: 'gamesCard', icon: '🎮', build: () => ({}) }); renderSubModules(2); document.getElementById('gamesCard').click(); });
+    eq(await page.evaluate(() => getComputedStyle(document.getElementById('gamesListPage')).display), 'block');
+    eq(await page.evaluate(() => document.querySelectorAll('.game-card').length), 1);
+    await page.evaluate(() => msiGames.games.pop());
+    noErrors();
+  });
+
   // ---- Voice-over must stop when the child leaves a page or presses Back / Next ----
   const vp = await (await browser.newContext({ viewport: { width: 375, height: 800 } })).newPage(); vp.setDefaultTimeout(3000); // fresh profile: setup runs again
   await vp.addInitScript(() => {

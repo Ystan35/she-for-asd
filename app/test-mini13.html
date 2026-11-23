@@ -418,6 +418,26 @@
     </div>
 </div>
 
+<!-- Games pages (app/games.js) -->
+<div id="gamesListPage" style="display: none; min-height: 100vh; padding: 40px 20px 100px 20px; background: linear-gradient(180deg, #FFF8E1 0%, #FFE082 100%);">
+    <button onclick="msiGames.backFromList()" style="display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 10px 20px; background: white; border: none; border-radius: 30px; cursor: pointer; font-weight: 600; font-size: 14px; color: #718096; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px;">
+        <span>←</span><span id="gamesBackText">Back</span>
+    </button>
+    <h1 id="gamesListTitle" style="font-size: 24px; font-weight: 800; color: #E65100; text-align: center; margin-bottom: 24px;"></h1>
+    <div id="gamesList" style="max-width: 400px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px;"></div>
+</div>
+<div id="gamePlayPage" style="display: none; min-height: 100vh; padding: 40px 20px 100px 20px; background: linear-gradient(180deg, #E8F5E9 0%, #C8E6C9 100%);">
+    <button onclick="msiGames.backFromPlay()" style="display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 10px 20px; background: white; border: none; border-radius: 30px; cursor: pointer; font-weight: 600; font-size: 14px; color: #718096; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px;">
+        <span>←</span><span id="gamePlayBackText">Back</span>
+    </button>
+    <h1 id="gamePlayTitle" style="font-size: 22px; font-weight: 800; color: #2E7D32; text-align: center; margin-bottom: 8px;"></h1>
+    <div id="gameDots" style="text-align: center; font-size: 14px; font-weight: 700; color: #558B2F; margin-bottom: 12px;"></div>
+    <div id="gamePrompt" style="display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 18px; font-weight: 600; color: #33691E; text-align: center; margin-bottom: 16px;"></div>
+    <div id="gameHint" style="text-align: center; min-height: 24px; font-size: 16px; font-weight: 600; color: #EF6C00; margin-bottom: 8px;"></div>
+    <div id="gamePlayHost" style="max-width: 420px; margin: 0 auto;"></div>
+    <div id="gameResult" style="text-align: center; margin-top: 16px;"></div>
+</div>
+
 <!-- Sub-Module Page Template -->
 <div id="subModulePage" style="display: none; min-height: 100vh; padding: 40px 20px 100px 20px; background: linear-gradient(180deg, #E3F2FD 0%, #BBDEFB 100%);">
     <button id="backBtn" style="display: flex; align-items: center; gap: 8px; padding: 10px 20px; background: white; border: none; border-radius: 30px; cursor: pointer; font-weight: 600; font-size: 14px; color: #718096; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px;">
@@ -6334,6 +6354,8 @@ function showPage(pageId) {
     document.getElementById('boundariesRulesPage').style.display = 'none';
     document.getElementById('showerStepsPage').style.display = 'none';
     document.getElementById('completeLearningPage').style.display = 'none';
+    document.getElementById('gamesListPage').style.display = 'none';
+    document.getElementById('gamePlayPage').style.display = 'none';
     document.getElementById('voiceNextPasswordModal').style.display = 'none';
     document.getElementById('girlPasswordModal').style.display = 'none';
     document.getElementById('homeBtn').style.background = 'transparent';
@@ -6472,6 +6494,14 @@ function showPage(pageId) {
     else if (pageId === 'relationshipPractice') {
         document.getElementById('relationshipPracticePage').style.display = 'block';
         updatePracticePage();
+    }
+    else if (pageId === 'gamesList') {
+        document.getElementById('gamesListPage').style.display = 'block';
+        msiGames.renderList();
+    }
+    else if (pageId === 'gamePlay') {
+        document.getElementById('gamePlayPage').style.display = 'block';
+        msiGames.renderPlay();
     }
     else if (pageId === 'boundariesRules') {
         document.getElementById('boundariesRulesPage').style.display = 'block';
@@ -6726,6 +6756,7 @@ function renderSubModules(moduleId) {
         listContainer.appendChild(card);
     });
     
+    if (window.msiGames) msiGames.addCard(listContainer, moduleId);
     // showPage hides every other page (the old list here missed some, e.g. the body parts page)
     showPage('subModule');
 }
@@ -10650,6 +10681,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
 
     // --- quiz results ---
     var lastOk = {};
+    window.msiRecord = record;
     function record(quiz, item, ok) {
         if (ok && lastOk[quiz] === item) return; // ignore repeat taps on an already-correct answer
         lastOk[quiz] = ok ? item : null;
@@ -10763,6 +10795,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
     };
     function subTitle(id) {
         var t = translations[currentLang];
+        if (String(id).indexOf('g:') === 0 && window.msiGames) return msiGames.title(id.slice(2));
         for (var m in subModulesData) {
             var it = subModulesData[m].items.find(function(i) { return i.id === id; });
             if (it) return it.icon + ' ' + (t[it.titleKey] || it.title);
@@ -11797,6 +11830,7 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
     function saveProf(p) { try { localStorage.setItem('msiProfile', JSON.stringify(p)); } catch (e) {} }
     function subTitle(id) {
         var t = translations[currentLang];
+        if (String(id).indexOf('g:') === 0 && window.msiGames) return msiGames.title(id.slice(2));
         for (var m in subModulesData) { var it = subModulesData[m].items.find(function(i) { return i.id === id; }); if (it) return t[it.titleKey] || it.title; }
         return id;
     }
@@ -13244,5 +13278,6 @@ updateLanguage((window.msiProfile && msiProfile() && msiProfile().lang) || 'en')
 })();
 </script>
 
+<script src="games.js"></script>
 </body>
 </html>
