@@ -114,6 +114,8 @@
     st.textContent = '@keyframes gshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}' +
         '@keyframes gpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}.g-shake{animation:gshake .35s}.g-pulse{animation:gpulse .8s 2}' +
         '.sort-card.selected{outline:4px solid #1976D2}.sort-card.done{opacity:.35;pointer-events:none}';
+    // wide screens: bigger pictures, three or more per row
+    st.textContent += '@media(min-width:900px){#gamePlayHost{max-width:780px!important}.g-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important}.sort-card img,.match-pic img{height:170px!important}.sort-bucket{max-width:none}}';
     document.head.appendChild(st);
 
     // ---- Sort: tap a picture, then tap its bucket ----
@@ -129,7 +131,7 @@
     templates.sort = function(host, round, api) {
         var selected = null, cardEls = {};
         var grid = document.createElement('div');
-        grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;';
+        grid.className = 'g-grid'; grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;';
         round.cards.forEach(function(c) {
             var b = document.createElement('button');
             b.className = 'sort-card' + (api.isDone(c.image) ? ' done' : '');
@@ -144,7 +146,7 @@
             cardEls[c.image] = b; grid.appendChild(b);
         });
         var row = document.createElement('div');
-        row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;position:fixed;left:12px;right:12px;bottom:106px;max-width:560px;margin:0 auto;padding:8px;border-radius:14px;background:rgba(232,245,233,.97);box-shadow:0 -2px 10px rgba(0,0,0,.12);z-index:5;'; // stays above the bottom menu so the picture and the answers are tappable without scrolling away
+        row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;position:fixed;left:12px;right:12px;bottom:106px;max-width:780px;margin:0 auto;padding:8px;border-radius:14px;background:rgba(232,245,233,.97);box-shadow:0 -2px 10px rgba(0,0,0,.12);z-index:5;'; // stays above the bottom menu so the picture and the answers are tappable without scrolling away
         round.buckets.forEach(function(k) {
             var d = BUCKET[k], b = document.createElement('button');
             b.className = 'sort-bucket'; b.dataset.bucket = k; b.setAttribute('aria-label', t(d[2]));
@@ -253,7 +255,7 @@
     templates.match = function(host, round, api) {
         var selected = null, pics = {}, labels = {};
         var picsEl = document.createElement('div'), labEl = document.createElement('div');
-        picsEl.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;';
+        picsEl.className = 'g-grid'; picsEl.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;';
         labEl.style.cssText = 'display:flex;flex-direction:column;gap:8px;';
         round.pairs.forEach(function(p) {
             var b = document.createElement('button');
