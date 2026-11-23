@@ -5,9 +5,9 @@
     var games = [], templates = {}, play = null;
 
     var STR = {
-        en: { gamesListTitle: 'Games', gamesBack: 'Back', gamesAgain: 'Play again', gamesDone: 'Well done!', gamesHint: 'Try again. Look at the picture.', gamesOf: 'of' },
-        my: { gamesListTitle: 'Permainan', gamesBack: 'Kembali', gamesAgain: 'Main lagi', gamesDone: 'Bagus!', gamesHint: 'Cuba lagi. Lihat gambar itu.', gamesOf: 'daripada' },
-        zh: { gamesListTitle: '游戏', gamesBack: '返回', gamesAgain: '再玩一次', gamesDone: '做得好！', gamesHint: '再试一次。看看图片。', gamesOf: '共' }
+        en: { gamesListTitle: 'Games', gamesBack: 'Back', gamesAgain: 'Play again', gamesContinue: 'Continue', gamesDone: 'Well done!', gamesHint: 'Try again. Look at the picture.', gamesOf: 'of' },
+        my: { gamesListTitle: 'Permainan', gamesBack: 'Kembali', gamesAgain: 'Main lagi', gamesContinue: 'Teruskan', gamesDone: 'Bagus!', gamesHint: 'Cuba lagi. Lihat gambar itu.', gamesOf: 'daripada' },
+        zh: { gamesListTitle: '游戏', gamesBack: '返回', gamesAgain: '再玩一次', gamesContinue: '继续', gamesDone: '做得好！', gamesHint: '再试一次。看看图片。', gamesOf: '共' }
     };
     window.msiGamesAddStrings = function(s) { Object.keys(s).forEach(function(l) { Object.assign(translations[l], s[l]); }); };
     msiGamesAddStrings(STR);
@@ -37,9 +37,11 @@
         var r = el('gameResult');
         r.innerHTML = '';
         var h = document.createElement('div'); h.textContent = '⭐ ' + t('gamesDone'); h.style.cssText = 'font-size:24px;font-weight:800;color:#2E7D32;margin:16px 0;';
-        var again = document.createElement('button'); again.textContent = t('gamesAgain');
+        var again = document.createElement('button'), g = play.g, topic = play.topic;
+        // inside a topic the child moves on (next game, then the topic's congratulations); standalone it can replay
+        again.textContent = topic ? t('gamesContinue') + ' ›' : t('gamesAgain'); again.id = topic ? 'gameContinue' : 'gameAgain';
         again.style.cssText = 'min-height:48px;padding:12px 28px;border:none;border-radius:30px;background:#1976D2;color:white;font-size:16px;font-weight:700;cursor:pointer;';
-        var g = play.g; again.onclick = function() { open(g.id); };
+        again.onclick = function() { if (!topic) return open(g.id); var next = topic.rest.shift(); if (next) open(next, topic); else topic.onDone(); };
         r.appendChild(h); r.appendChild(again);
         speak(t('gamesDone'));
     }
@@ -80,9 +82,9 @@
         if (Object.keys(p.done).length >= p.round.items.length) finish();
     }
 
-    function open(id) {
+    function open(id, topic) {
         var g = find(id);
-        play = { g: g, round: g.build(), wrong: {}, done: {}, last: {} };
+        play = { g: g, round: g.build(), wrong: {}, done: {}, last: {}, topic: topic };
         showPage('gamePlay');
     }
 
@@ -98,6 +100,10 @@
         games: games, templates: templates, nextStep: nextStep, register: register, listFor: listFor, open: open,
         title: function(id) { var g = find(id); return g ? g.icon + ' ' + t(g.titleKey) : id; },
         renderPlay: renderPlay,
+        // Games that end a topic's lesson, played in order before the topic's congratulations
+        TOPIC: { '2-2': ['2-1-sort'], '2-4': ['2-2-order', '2-3-match', '2-4-pick'] },
+        hasGames: function(sub) { return !!msiGames.TOPIC[sub]; },
+        playTopic: function(sub, onDone) { var ids = msiGames.TOPIC[sub].slice(); open(ids.shift(), { sub: sub, rest: ids, onDone: onDone }); },
         backFromPlay: function() { renderSubModules(play ? play.g.module : 2); }
     };
 

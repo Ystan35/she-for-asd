@@ -485,6 +485,15 @@ async function appTests() {
     eq(bad, []);
   });
 
+  const finishInPage = (id) => {
+    const $ = (s) => document.querySelector(s);
+    if (id === '2-1-sort') for (let i = 0; i < 5; i++) { const c = $('.sort-card:not(.done)'); c.click(); $('.sort-bucket[data-bucket="' + c.dataset.answer + '"]').click(); }
+    if (id === '2-2-order') ['2.4 say no.jpg', '2.4 run.jpg', '2.4 tell mom.jpg'].forEach((i) => $('.order-card[data-id="' + i + '"]').click());
+    if (id === '2-3-match') [...document.querySelectorAll('.match-pic')].forEach((p) => { p.click(); $('.match-label[data-id="' + p.dataset.id + '"]').click(); });
+    if (id === '2-4-pick') for (let i = 0; i < 3; i++) { $('.pick-choice[data-key="pickSayNoMove"],.pick-choice[data-key="pickStop"],.pick-choice[data-key="pickTellAdult"]').click(); const n = $('#pickNext'); if (n && n.style.display !== 'none') n.click(); }
+    return document.getElementById('gameResult').textContent;
+  };
+
   await test('Games: a weak game shows up in the Learning Report by its title, in en and zh', async () => {
     await page.evaluate(() => { for (let i = 0; i < 4; i++) msiRecord('g:2-1-sort', 'x' + i + '.jpg', false); showPage('progressReport'); });
     ok((await page.innerText('#progressReportPage')).includes('Green, Yellow or Red?'), 'English title in report');
@@ -499,15 +508,8 @@ async function appTests() {
     await test('Games: every Module 2 game can be played to the end in ' + lang, async () => {
       await page.evaluate((l) => updateLanguage(l), lang);
       for (const id of ['2-1-sort', '2-2-order', '2-3-match', '2-4-pick']) {
-        const result = await page.evaluate((id) => {
-          msiGames.open(id);
-          const $ = (s) => document.querySelector(s);
-          if (id === '2-1-sort') for (let i = 0; i < 5; i++) { const c = $('.sort-card:not(.done)'); c.click(); $('.sort-bucket[data-bucket="' + c.dataset.answer + '"]').click(); }
-          if (id === '2-2-order') ['2.4 say no.jpg', '2.4 run.jpg', '2.4 tell mom.jpg'].forEach((i) => $('.order-card[data-id="' + i + '"]').click());
-          if (id === '2-3-match') [...document.querySelectorAll('.match-pic')].forEach((p) => { p.click(); $('.match-label[data-id="' + p.dataset.id + '"]').click(); });
-          if (id === '2-4-pick') for (let i = 0; i < 3; i++) { $('.pick-choice[data-key="pickSayNoMove"],.pick-choice[data-key="pickStop"],.pick-choice[data-key="pickTellAdult"]').click(); const n = $('#pickNext'); if (n && n.style.display !== 'none') n.click(); }
-          return document.getElementById('gameResult').textContent;
-        }, id);
+        await page.evaluate((id) => msiGames.open(id), id);
+        const result = await page.evaluate(finishInPage, id);
         ok(result.includes('⭐'), id + ' did not finish in ' + lang + ': ' + result);
       }
       await page.evaluate(() => updateLanguage('en'));
@@ -535,6 +537,21 @@ async function appTests() {
     for (const w of ids.slice(1, 3)) { await page.evaluate((i) => document.querySelector('.match-label[data-id="' + i + '"]').click(), w); await page.waitForTimeout(450); }
     ok(await page.evaluate(() => /✓/.test((document.querySelector('.match-label.revealed') || {}).textContent || '')), 'match: right label marked with a tick');
     await page.evaluate(() => document.body.classList.remove('focus-mode'));
+  });
+
+  await test('Games topic mode: playTopic chains the topic games, then calls onDone once', async () => {
+    await page.evaluate(() => { window.__n = 0; msiGames.TOPIC['9-9'] = ['2-2-order', '2-3-match']; msiGames.playTopic('9-9', () => window.__n++); });
+    eq(await page.evaluate(() => document.getElementById('gamePlayTitle').textContent.includes('Say NO')), true, 'first game open');
+    ok(!(await page.textContent('#gameResult')).includes('Play again'), 'topic mode offers Continue, not Play again');
+    await page.evaluate(finishInPage, '2-2-order');
+    await page.evaluate(() => document.getElementById('gameContinue').click());
+    eq(await page.evaluate(() => document.getElementById('gamePlayTitle').textContent.includes('Who can I tell')), true, 'second game open');
+    eq(await page.evaluate(() => window.__n), 0);
+    await page.evaluate(finishInPage, '2-3-match');
+    await page.evaluate(() => document.getElementById('gameContinue').click());
+    eq(await page.evaluate(() => window.__n), 1);
+    await page.evaluate(() => { delete msiGames.TOPIC['9-9']; });
+    noErrors();
   });
 
   // ---- Voice-over must stop when the child leaves a page or presses Back / Next ----
