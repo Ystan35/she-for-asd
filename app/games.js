@@ -146,10 +146,12 @@
     var BUCKET = { green: ['🟢', '#2E7D32', 'sortGreen'], yellow: ['🟡', '#F9A825', 'sortYellow'], red: ['🔴', '#E53935', 'sortRed'],
         friendly: ['🤝', '#2E7D32', 'sortFriendly'], caring: ['🤗', '#1565C0', 'sortCaring'], medical: ['🩺', '#7B1FA2', 'sortMedical'], harmful: ['🚫', '#C62828', 'sortHarmful'],
         public: ['👥', '#1565C0', 'placePublic'], private: ['🔒', '#7B1FA2', 'placePrivate'],
+        sweat: ['💦', '#1565C0', 'changeSweat'], height: ['📏', '#2E7D32', 'changeHeight'], strong: ['💪', '#7B1FA2', 'changeStrong'], family: ['👪', '#2E7D32', 'peopleFamily'], friend: ['🧑‍🤝‍🧑', '#1565C0', 'peopleFriend'], teacher: ['🧑‍🏫', '#7B1FA2', 'peopleTeacher'],
         happy: ['😊', '#F9A825', 'feelHappy'], sad: ['😢', '#1565C0', 'feelSad'], angry: ['😠', '#C62828', 'feelAngry'], scared: ['😨', '#6A1B9A', 'feelScared'] };
     // One picture at a time with big answer buttons under it: one tap answers, the child presses Next (nothing changes by itself)
     templates.sort = function(host, round, api) {
-        var c = round.cards.filter(function(x) { return !api.isDone(x.image); })[0] || round.cards[round.cards.length - 1], idx = round.cards.indexOf(c);
+        var c = round.cards.filter(function(x) { return x.image === round.cur; })[0] || round.cards.filter(function(x) { return !api.isDone(x.image); })[0] || round.cards[round.cards.length - 1], idx = round.cards.indexOf(c);
+        round.cur = c.image; // stays on the answered picture until the child presses Next, even after a language switch
         var card = document.createElement('div');
         card.className = 'sort-card selected' + (api.isDone(c.image) ? ' done' : '');
         card.dataset.id = c.image; card.dataset.answer = c.answer;
@@ -162,13 +164,13 @@
         var next = document.createElement('button');
         next.textContent = t('pickNext') + ' ›'; next.id = 'sortNext';
         next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:30px;background:#1976D2;color:white;font-size:16px;font-weight:700;cursor:pointer;';
-        next.onclick = function() { updateDots(); window.scrollTo(0, 0); host.innerHTML = ''; templates.sort(host, round, api); };
+        next.onclick = function() { updateDots(); el('gameHint').textContent = ''; round.cur = null; window.scrollTo(0, 0); host.innerHTML = ''; templates.sort(host, round, api); };
         var btns = {};
         round.buckets.forEach(function(k) {
             var d = BUCKET[k], row = document.createElement('div'), b = document.createElement('button');
             row.style.cssText = 'display:flex;gap:8px;align-items:center;';
-            b.className = 'sort-bucket'; b.dataset.bucket = k; b.setAttribute('aria-label', t(d[2]));
-            b.style.cssText = 'flex:1;min-height:60px;border:3px solid transparent;border-radius:12px;background:' + d[1] + ';color:white;font-size:17px;font-weight:800;cursor:pointer;';
+            b.className = 'sort-bucket'; b.dataset.bucket = k;
+            b.style.cssText = 'flex:1;min-height:60px;border:3px solid transparent;border-radius:12px;background:' + d[1] + ';color:' + (d[1] === '#F9A825' ? '#212121' : 'white') + ';font-size:17px;font-weight:800;cursor:pointer;';
             b.textContent = d[0] + ' ' + t(d[2]);
             b.onclick = function() {
                 if (api.isDone(c.image) || b.dataset.out) return;
@@ -178,13 +180,14 @@
                 if (!step) return;
                 card.classList.remove('g-wrong'); card.classList.add('done');
                 var rb = btns[c.answer]; rb.style.borderColor = '#fff'; rb.style.boxShadow = '0 0 0 4px #2E7D32'; if (rb.textContent.indexOf('✓') < 0) rb.textContent = '✓ ' + rb.textContent;
-                if (step === 'reveal') rb.classList.add('g-pulse', 'revealed'); // tick stays visible when animation is off
+                if (step === 'reveal') { rb.classList.add('g-pulse', 'revealed'); if (b !== rb && b.textContent.indexOf('✗') < 0) b.textContent = '✗ ' + b.textContent; } // tick stays visible when animation is off
                 rb.scrollIntoView({ block: 'center', behavior: 'auto' });
-                if (round.cards.some(function(x) { return !api.isDone(x.image); })) next.style.display = 'block';
+                if (round.cards.some(function(x) { return !api.isDone(x.image); })) { next.style.display = 'block'; next.focus(); }
             };
             btns[k] = b; row.appendChild(b); row.appendChild(speakBtn(t(d[2]))); list.appendChild(row);
         });
         host.classList.add('g-pickhost'); host.appendChild(card); host.appendChild(list); host.appendChild(next);
+        if (api.isDone(c.image) && round.cards.some(function(x) { return !api.isDone(x.image); })) next.style.display = 'block';
         if (api.isDone(c.image)) { card.classList.add('done'); var rb0 = btns[c.answer]; rb0.style.boxShadow = '0 0 0 4px #2E7D32'; rb0.textContent = '✓ ' + rb0.textContent; }
     };
     register({
@@ -198,12 +201,13 @@
         }
     });
 
-    function matchGame(id, mod, titleKey, icon, promptKey, pairs) {
-        register({ id: id, module: mod, type: 'match', titleKey: titleKey, icon: icon,
-            build: function() { var ids = pairs.map(function(p) { return p.id; }); return { promptKey: promptKey, items: ids, pairs: shuffle(pairs.slice()), labelOrder: shuffle(ids.slice()) }; } });
+    // a picture and its name: same one-picture mode as the other sort games
+    function nameGame(id, mod, titleKey, icon, promptKey, pairs) {
+        register({ id: id, module: mod, type: 'sort', titleKey: titleKey, icon: icon,
+            build: function() { var cards = pairs.map(function(p) { return { image: p.id, answer: p.key }; }); return { promptKey: promptKey, items: cards.map(function(c) { return c.image; }), cards: shuffle(cards), buckets: shuffle(pairs.map(function(p) { return p.key; })) }; } });
     }
-    matchGame('4-1-change', 4, 'game41Title', '🌱', 'changePrompt', [{ id: '4.1 sweat.jpg', labelKey: 'changeSweat' }, { id: '4.1 height.jpg', labelKey: 'changeHeight' }, { id: '4.1 strength.jpg', labelKey: 'changeStrong' }]);
-    matchGame('5-1-people', 5, 'game51Title', '👥', 'peoplePrompt', [{ id: '5.1 family.jpg', labelKey: 'peopleFamily' }, { id: '5.1 friend.jpg', labelKey: 'peopleFriend' }, { id: '5.1 teacher.jpg', labelKey: 'peopleTeacher' }]);
+    nameGame('4-1-change', 4, 'game41Title', '🌱', 'changePrompt', [{ id: '4.1 sweat.jpg', key: 'sweat' }, { id: '4.1 height.jpg', key: 'height' }, { id: '4.1 strength.jpg', key: 'strong' }]);
+    nameGame('5-1-people', 5, 'game51Title', '👥', 'peoplePrompt', [{ id: '5.1 family.jpg', key: 'family' }, { id: '5.1 friend.jpg', key: 'friend' }, { id: '5.1 teacher.jpg', key: 'teacher' }]);
     register({
         id: '3-1-face', module: 3, type: 'sort', titleKey: 'game31Title', icon: '🙂',
         build: function() {
@@ -368,7 +372,7 @@
         var next = document.createElement('button');
         next.textContent = t('pickNext') + ' ›'; next.id = 'pickNext';
         next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:30px;background:#1976D2;color:white;font-size:16px;font-weight:700;cursor:pointer;';
-        next.onclick = function() { updateDots(); window.scrollTo(0, 0); host.innerHTML = ''; templates.pick(host, round, api); };
+        next.onclick = function() { updateDots(); el('gameHint').textContent = ''; window.scrollTo(0, 0); host.innerHTML = ''; templates.pick(host, round, api); };
         var els = {};
         sc.choices.forEach(function(c) {
             var b = document.createElement('button');

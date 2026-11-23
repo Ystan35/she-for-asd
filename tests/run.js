@@ -474,10 +474,10 @@ async function appTests() {
       const r = await page.evaluate(async ([id, sb]) => {
         const g = msiGames.games.find((x) => x.id === id); if (!g) return { missing: true };
         const round = g.build(), langs = {}, imgs = [];
-        for (const l of ['en', 'my', 'zh']) { updateLanguage(l); msiGames.open(id); langs[l] = [...document.querySelectorAll('#gamePlayPage .match-label')].map((b) => b.textContent.trim()); }
+        for (const l of ['en', 'my', 'zh']) { updateLanguage(l); msiGames.open(id); langs[l] = [...document.querySelectorAll('#gamePlayPage .sort-bucket')].map((b) => b.textContent.trim()); }
         updateLanguage('en');
-        for (const p of round.pairs) imgs.push(await new Promise((res) => { const i = new Image(); i.onload = () => res(true); i.onerror = () => res(false); i.src = p.id; }));
-        return { n: round.pairs.length, imgs, langs, topic: msiGames.TOPIC[sb], module: g.module };
+        for (const p of round.cards) imgs.push(await new Promise((res) => { const i = new Image(); i.onload = () => res(true); i.onerror = () => res(false); i.src = p.image; }));
+        return { n: round.cards.length, imgs, langs, topic: msiGames.TOPIC[sb], module: g.module };
       }, [gid, sub]);
       ok(!r.missing, 'game exists'); eq(r.n, count); eq(r.module, mod); ok(r.imgs.every(Boolean), 'every picture loads');
       ok(Object.values(r.langs).every((a) => a.length === count && a.every((x) => x.length > 1 && !/undefined/.test(x))), 'labels set in every language'); eq(r.topic, [gid]);
@@ -619,6 +619,19 @@ async function appTests() {
     await page.evaluate(() => { const w = [...document.querySelectorAll('.pick-choice')].find((b) => !/pickSayNoMove|pickStop|pickTellAdult/.test(b.dataset.key)); w.click(); });
     await page.evaluate(() => document.querySelector('#pickNext').click());
     eq(await dots(), '2 of 3');
+  });
+
+  await test('Sort games: Next clears the old feedback; a language switch keeps the answered picture and its Next', async () => {
+    await page.evaluate(() => msiGames.open('4-1-change'));
+    eq(await page.evaluate(() => document.querySelectorAll('.sort-card').length), 1);
+    const id1 = await page.evaluate(() => { const c = document.querySelector('.sort-card'); document.querySelector('.sort-bucket[data-bucket="' + c.dataset.answer + '"]').click(); return c.dataset.id; });
+    await page.evaluate(() => updateLanguage('my'));
+    eq(await page.evaluate(() => document.querySelector('.sort-card').dataset.id), id1);
+    ok(await page.evaluate(() => document.querySelector('#sortNext').style.display !== 'none'), 'Next still there after the switch');
+    await page.evaluate(() => { updateLanguage('en'); document.querySelector('#sortNext').click(); });
+    eq((await page.textContent('#gameHint')).trim(), '');
+    ok(await page.evaluate((i) => document.querySelector('.sort-card').dataset.id !== i, id1), 'moved to the next picture');
+    noErrors();
   });
 
   await test('Game pick: the counter moves only when Next is pressed, not under the old question', async () => {
