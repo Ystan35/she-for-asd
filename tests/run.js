@@ -373,6 +373,7 @@ async function appTests() {
     await page.evaluate((b) => document.querySelector('.sort-bucket[data-bucket="' + b + '"]').click(), wrong[0]);
     ok((await page.textContent('#gameHint')).trim().length > 0, 'hint shown after first wrong tap');
     eq((await page.textContent('#gameDots')).trim(), '1 of 5');
+    await page.waitForTimeout(450);
     await page.evaluate((b) => document.querySelector('.sort-bucket[data-bucket="' + b + '"]').click(), wrong[1]);
     eq((await page.textContent('#gameDots')).trim(), '2 of 5');
     eq(await page.evaluate(() => document.querySelectorAll('.sort-card.done').length), 1);
@@ -518,6 +519,28 @@ async function appTests() {
       noErrors();
     });
   }
+
+  await test('Games fix: a fast double-tap on a wrong answer counts once (hint, not reveal)', async () => {
+    await page.evaluate(() => msiGames.open('2-4-pick'));
+    await page.evaluate(() => { const w = [...document.querySelectorAll('.pick-choice')].find((b) => !/pickSayNoMove|pickStop|pickTellAdult/.test(b.dataset.key)); w.click(); w.click(); });
+    eq(await dots(), '1 of 3'); ok((await page.textContent('#gameHint')).trim().length > 0, 'hint still showing');
+    await page.waitForTimeout(450);
+    await page.evaluate(() => { const w = [...document.querySelectorAll('.pick-choice')].find((b) => !/pickSayNoMove|pickStop|pickTellAdult/.test(b.dataset.key)); w.click(); });
+    eq(await dots(), '2 of 3');
+  });
+
+  await test('Games fix: the revealed answer is marked without animation (sort and match)', async () => {
+    await page.evaluate(() => { document.body.classList.add('focus-mode'); msiGames.open('2-1-sort'); document.querySelector('.sort-card').click(); });
+    const wrong = await page.evaluate(() => { const a = document.querySelector('.sort-card.selected').dataset.answer; return ['green', 'yellow', 'red'].filter((b) => b !== a); });
+    for (const b of wrong) { await page.evaluate((x) => document.querySelector('.sort-bucket[data-bucket="' + x + '"]').click(), b); await page.waitForTimeout(450); }
+    ok(await page.evaluate(() => /✓/.test((document.querySelector('.sort-bucket.revealed') || {}).textContent || '')), 'sort: right bucket marked with a tick');
+    await page.evaluate(() => msiGames.open('2-3-match'));
+    const ids = await page.evaluate(() => [...document.querySelectorAll('.match-pic')].map((e) => e.dataset.id));
+    await page.evaluate((i) => document.querySelector('.match-pic[data-id="' + i + '"]').click(), ids[0]);
+    for (const w of ids.slice(1, 3)) { await page.evaluate((i) => document.querySelector('.match-label[data-id="' + i + '"]').click(), w); await page.waitForTimeout(450); }
+    ok(await page.evaluate(() => /✓/.test((document.querySelector('.match-label.revealed') || {}).textContent || '')), 'match: right label marked with a tick');
+    await page.evaluate(() => document.body.classList.remove('focus-mode'));
+  });
 
   // ---- Voice-over must stop when the child leaves a page or presses Back / Next ----
   const vp = await (await browser.newContext({ viewport: { width: 375, height: 800 } })).newPage(); vp.setDefaultTimeout(3000); // fresh profile: setup runs again

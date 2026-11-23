@@ -66,8 +66,11 @@
             isDone: function(id) { return !!p.done[id]; },
             answer: function(id, correct) {
                 if (p.done[id]) return null; // double taps on a finished item count once
-                var w = p.wrong[id] || 0, step = nextStep(w, correct);
-                if (!correct) p.wrong[id] = w + 1;
+                var w = p.wrong[id] || 0, now = Date.now();
+                // a fast double-tap on a wrong answer is one answer, so the child still gets the retry hint
+                if (!correct && p.last[id] && now - p.last[id] < 400) return null;
+                var step = nextStep(w, correct);
+                if (!correct) { p.wrong[id] = w + 1; p.last[id] = now; }
                 if (window.msiRecord) msiRecord('g:' + p.g.id, id, correct);
                 el('gameHint').textContent = step === 'hint' ? t('gamesHint') : '';
                 if (step !== 'hint') {
@@ -96,7 +99,7 @@
 
     function open(id) {
         var g = find(id);
-        play = { g: g, round: g.build(), wrong: {}, done: {} };
+        play = { g: g, round: g.build(), wrong: {}, done: {}, last: {} };
         showPage('gamePlay');
     }
 
@@ -170,7 +173,7 @@
                 if (step === 'hint') { el0.classList.remove('g-shake'); void el0.offsetWidth; el0.classList.add('g-shake'); return; }
                 if (!step) return;
                 el0.classList.remove('selected'); el0.classList.add('done'); selected = null;
-                if (step === 'reveal') { var rb = row.querySelector('[data-bucket="' + c.answer + '"]'); rb.classList.add('g-pulse'); }
+                if (step === 'reveal') { var rb = row.querySelector('[data-bucket="' + c.answer + '"]'); rb.classList.add('g-pulse', 'revealed'); rb.style.outline = '4px solid #fff'; rb.textContent = '✓ ' + rb.textContent; } // tick stays visible when animation is off
             };
             row.appendChild(b);
         });
@@ -263,7 +266,7 @@
                 if (!step) return;
                 pics[cur.id].classList.add('done'); pics[cur.id].style.outline = ''; pics[cur.id].style.opacity = '.45';
                 labels[cur.id].classList.add('done'); labels[cur.id].style.opacity = '.45'; selected = null;
-                if (step === 'reveal') labels[cur.id].classList.add('g-pulse');
+                if (step === 'reveal') { labels[cur.id].classList.add('g-pulse', 'revealed'); labels[cur.id].textContent = '✓ ' + labels[cur.id].textContent; } // tick stays visible when animation is off
             };
             labels[id] = b; row.appendChild(b); row.appendChild(speakBtn(t(p.labelKey))); labEl.appendChild(row);
             if (api.isDone(id)) { pics[id].style.opacity = '.45'; b.style.opacity = '.45'; }
