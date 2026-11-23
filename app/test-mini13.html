@@ -419,13 +419,6 @@
 </div>
 
 <!-- Games pages (app/games.js) -->
-<div id="gamesListPage" style="display: none; min-height: 100vh; padding: 40px 20px 100px 20px; background: linear-gradient(180deg, #FFF8E1 0%, #FFE082 100%);">
-    <button onclick="msiGames.backFromList()" style="display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 10px 20px; background: white; border: none; border-radius: 30px; cursor: pointer; font-weight: 600; font-size: 14px; color: #718096; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px;">
-        <span>←</span><span id="gamesBackText">Back</span>
-    </button>
-    <h1 id="gamesListTitle" style="font-size: 24px; font-weight: 800; color: #E65100; text-align: center; margin-bottom: 24px;"></h1>
-    <div id="gamesList" style="max-width: 400px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px;"></div>
-</div>
 <div id="gamePlayPage" style="display: none; min-height: 100vh; padding: 40px 20px 100px 20px; background: linear-gradient(180deg, #E8F5E9 0%, #C8E6C9 100%);">
     <button onclick="msiGames.backFromPlay()" style="display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 10px 20px; background: white; border: none; border-radius: 30px; cursor: pointer; font-weight: 600; font-size: 14px; color: #718096; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px;">
         <span>←</span><span id="gamePlayBackText">Back</span>
@@ -6354,7 +6347,6 @@ function showPage(pageId) {
     document.getElementById('boundariesRulesPage').style.display = 'none';
     document.getElementById('showerStepsPage').style.display = 'none';
     document.getElementById('completeLearningPage').style.display = 'none';
-    document.getElementById('gamesListPage').style.display = 'none';
     document.getElementById('gamePlayPage').style.display = 'none';
     document.getElementById('voiceNextPasswordModal').style.display = 'none';
     document.getElementById('girlPasswordModal').style.display = 'none';
@@ -6494,10 +6486,6 @@ function showPage(pageId) {
     else if (pageId === 'relationshipPractice') {
         document.getElementById('relationshipPracticePage').style.display = 'block';
         updatePracticePage();
-    }
-    else if (pageId === 'gamesList') {
-        document.getElementById('gamesListPage').style.display = 'block';
-        msiGames.renderList();
     }
     else if (pageId === 'gamePlay') {
         document.getElementById('gamePlayPage').style.display = 'block';
@@ -6756,7 +6744,6 @@ function renderSubModules(moduleId) {
         listContainer.appendChild(card);
     });
     
-    if (window.msiGames) msiGames.addCard(listContainer, moduleId);
     // showPage hides every other page (the old list here missed some, e.g. the body parts page)
     showPage('subModule');
 }

@@ -348,11 +348,9 @@ async function appTests() {
     eq(await page.evaluate(() => [msiGames.nextStep(0, true), msiGames.nextStep(0, false), msiGames.nextStep(1, false)]), ['correct', 'hint', 'reveal']);
   });
 
-  await test('Games: Module 2 shows a Games card that opens the games list', async () => {
-    await page.evaluate(() => { msiGames.games.push({ id: 't-tmp', module: 2, type: 'sort', titleKey: 'gamesCard', icon: '🎮', build: () => ({}) }); renderSubModules(2); document.getElementById('gamesCard').click(); });
-    eq(await page.evaluate(() => getComputedStyle(document.getElementById('gamesListPage')).display), 'block');
-    eq(await page.evaluate(() => document.querySelectorAll('.game-card').length), await page.evaluate(() => msiGames.listFor(2).length));
-    await page.evaluate(() => msiGames.games.pop());
+  await test('Games: the topic list has no separate Games card (games live inside the topics)', async () => {
+    await page.evaluate(() => { showPage('contents'); document.querySelectorAll('#contents .menu-card')[1].click(); });
+    eq(await page.evaluate(() => [!!document.getElementById('gamesCard'), document.querySelectorAll('#subModuleList > div').length]), [false, 4]);
     noErrors();
   });
 
@@ -456,11 +454,10 @@ async function appTests() {
     noErrors();
   });
 
-  await test('Games review: Back from a game returns to that module games list', async () => {
+  await test('Games review: Back from a game returns to the topic list of its module', async () => {
     await page.evaluate(() => msiGames.open('2-3-match'));
     await page.evaluate(() => document.querySelector('#gamePlayPage button').click());
-    eq(await page.evaluate(() => getComputedStyle(document.getElementById('gamesListPage')).display), 'block');
-    eq(await page.evaluate(() => getComputedStyle(document.getElementById('gamePlayPage')).display), 'none');
+    eq(await page.evaluate(() => [getComputedStyle(document.getElementById('subModulePage')).display, getComputedStyle(document.getElementById('gamePlayPage')).display]), ['block', 'none']);
   });
 
   await test('Games review: playing again resets progress and the result', async () => {
@@ -485,8 +482,6 @@ async function appTests() {
       await page.evaluate((i) => msiGames.open(i), id);
       bad.push(...await page.evaluate((i) => [...document.querySelectorAll('#gamePlayPage button')].filter((b) => b.offsetParent !== null && (b.offsetHeight < 47.5 || !(b.getAttribute('aria-label') || b.textContent.trim()))).map((b) => i + ': ' + (b.className || b.textContent) + ' h=' + b.offsetHeight), id));
     }
-    await page.evaluate(() => msiGames.showList(2));
-    bad.push(...await page.evaluate(() => [...document.querySelectorAll('#gamesListPage button')].filter((b) => b.offsetHeight < 47.5 || !(b.getAttribute('aria-label') || b.textContent.trim())).map((b) => 'list: ' + b.className + ' h=' + b.offsetHeight)));
     eq(bad, []);
   });
 
@@ -540,16 +535,6 @@ async function appTests() {
     for (const w of ids.slice(1, 3)) { await page.evaluate((i) => document.querySelector('.match-label[data-id="' + i + '"]').click(), w); await page.waitForTimeout(450); }
     ok(await page.evaluate(() => /✓/.test((document.querySelector('.match-label.revealed') || {}).textContent || '')), 'match: right label marked with a tick');
     await page.evaluate(() => document.body.classList.remove('focus-mode'));
-  });
-
-  await test('Games fix: the Games card also shows when Module 2 is opened from the Contents menu (module id is a string there)', async () => {
-    await page.evaluate(() => { showPage('contents'); document.querySelectorAll('#contents .menu-card')[1].click(); });
-    eq(await page.evaluate(() => !!document.getElementById('gamesCard')), true, 'card after Contents > Module 2');
-    await page.evaluate(() => document.getElementById('gamesCard').click());
-    eq(await page.evaluate(() => document.querySelectorAll('.game-card').length), 4);
-    await page.evaluate(() => { showPage('contents'); document.querySelectorAll('#contents .menu-card')[0].click(); });
-    eq(await page.evaluate(() => !!document.getElementById('gamesCard')), false, 'no card for a module without games');
-    noErrors();
   });
 
   // ---- Voice-over must stop when the child leaves a page or presses Back / Next ----
