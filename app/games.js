@@ -17,7 +17,7 @@
 
     function nextStep(wrongSoFar, correct) { return correct ? 'correct' : (wrongSoFar >= 1 ? 'reveal' : 'hint'); }
     function register(g) { games.push(g); }
-    function listFor(m) { return games.filter(function(g) { return g.module === m; }).sort(function(a, b) { return a.id < b.id ? -1 : 1; }); }
+    function listFor(m) { return games.filter(function(g) { return g.module === Number(m); }).sort(function(a, b) { return a.id < b.id ? -1 : 1; }); }
     function find(id) { return games.filter(function(g) { return g.id === id; })[0]; }
 
     function speakBtn(text) {
@@ -114,7 +114,7 @@
     window.msiGames = {
         games: games, templates: templates, nextStep: nextStep, register: register, listFor: listFor, open: open,
         title: function(id) { var g = find(id); return g ? g.icon + ' ' + t(g.titleKey) : id; },
-        showList: function(m) { listModule = m; showPage('gamesList'); },
+        showList: function(m) { listModule = Number(m); showPage('gamesList'); },
         renderList: renderList, renderPlay: renderPlay,
         backFromList: function() { renderSubModules(listModule); },
         backFromPlay: function() { play ? msiGames.showList(play.g.module) : msiGames.showList(listModule); },

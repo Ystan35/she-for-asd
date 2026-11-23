@@ -542,6 +542,16 @@ async function appTests() {
     await page.evaluate(() => document.body.classList.remove('focus-mode'));
   });
 
+  await test('Games fix: the Games card also shows when Module 2 is opened from the Contents menu (module id is a string there)', async () => {
+    await page.evaluate(() => { showPage('contents'); document.querySelectorAll('#contents .menu-card')[1].click(); });
+    eq(await page.evaluate(() => !!document.getElementById('gamesCard')), true, 'card after Contents > Module 2');
+    await page.evaluate(() => document.getElementById('gamesCard').click());
+    eq(await page.evaluate(() => document.querySelectorAll('.game-card').length), 4);
+    await page.evaluate(() => { showPage('contents'); document.querySelectorAll('#contents .menu-card')[0].click(); });
+    eq(await page.evaluate(() => !!document.getElementById('gamesCard')), false, 'no card for a module without games');
+    noErrors();
+  });
+
   // ---- Voice-over must stop when the child leaves a page or presses Back / Next ----
   const vp = await (await browser.newContext({ viewport: { width: 375, height: 800 } })).newPage(); vp.setDefaultTimeout(3000); // fresh profile: setup runs again
   await vp.addInitScript(() => {
