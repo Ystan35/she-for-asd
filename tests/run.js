@@ -489,6 +489,36 @@ async function appTests() {
     eq(bad, []);
   });
 
+  await test('Games: a weak game shows up in the Learning Report by its title, in en and zh', async () => {
+    await page.evaluate(() => { for (let i = 0; i < 4; i++) msiRecord('g:2-1-sort', 'x' + i + '.jpg', false); showPage('progressReport'); });
+    ok((await page.innerText('#progressReportPage')).includes('Green, Yellow or Red?'), 'English title in report');
+    ok(!(await page.innerText('#progressReportPage')).includes('g:2-1-sort'), 'no raw key in report');
+    await page.evaluate(() => { updateLanguage('zh'); showPage('progressReport'); });
+    ok((await page.innerText('#progressReportPage')).includes('绿灯、黄灯还是红灯？'), 'Chinese title in report');
+    await page.evaluate(() => updateLanguage('en'));
+    noErrors();
+  });
+
+  for (const lang of ['en', 'my', 'zh']) {
+    await test('Games: every Module 2 game can be played to the end in ' + lang, async () => {
+      await page.evaluate((l) => updateLanguage(l), lang);
+      for (const id of ['2-1-sort', '2-2-order', '2-3-match', '2-4-pick']) {
+        const result = await page.evaluate((id) => {
+          msiGames.open(id);
+          const $ = (s) => document.querySelector(s);
+          if (id === '2-1-sort') for (let i = 0; i < 5; i++) { const c = $('.sort-card:not(.done)'); c.click(); $('.sort-bucket[data-bucket="' + c.dataset.answer + '"]').click(); }
+          if (id === '2-2-order') ['2.4 say no.jpg', '2.4 run.jpg', '2.4 tell mom.jpg'].forEach((i) => $('.order-card[data-id="' + i + '"]').click());
+          if (id === '2-3-match') [...document.querySelectorAll('.match-pic')].forEach((p) => { p.click(); $('.match-label[data-id="' + p.dataset.id + '"]').click(); });
+          if (id === '2-4-pick') for (let i = 0; i < 3; i++) { $('.pick-choice[data-key="pickSayNoMove"],.pick-choice[data-key="pickStop"],.pick-choice[data-key="pickTellAdult"]').click(); const n = $('#pickNext'); if (n && n.style.display !== 'none') n.click(); }
+          return document.getElementById('gameResult').textContent;
+        }, id);
+        ok(result.includes('⭐'), id + ' did not finish in ' + lang + ': ' + result);
+      }
+      await page.evaluate(() => updateLanguage('en'));
+      noErrors();
+    });
+  }
+
   // ---- Voice-over must stop when the child leaves a page or presses Back / Next ----
   const vp = await (await browser.newContext({ viewport: { width: 375, height: 800 } })).newPage(); vp.setDefaultTimeout(3000); // fresh profile: setup runs again
   await vp.addInitScript(() => {
