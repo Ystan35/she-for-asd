@@ -379,6 +379,25 @@ async function appTests() {
     noErrors();
   });
 
+  await test('Game 2.2: correct order is say no, move away, tell', async () => {
+    const r = await page.evaluate(() => { const g = msiGames.listFor(2).find((x) => x.id === '2-2-order'); return g ? g.build().steps : null; });
+    ok(r, 'game 2-2-order is registered');
+    eq(r, ['2.4 say no.jpg', '2.4 run.jpg', '2.4 tell mom.jpg']);
+  });
+
+  await test('Game 2.2: tapping steps out of order shows a hint, not a failure', async () => {
+    await page.evaluate(() => msiGames.open('2-2-order'));
+    const click = (img) => page.evaluate((i) => document.querySelector('.order-card[data-id="' + i + '"]').click(), img);
+    await click('2.4 tell mom.jpg'); // wrong first step
+    ok((await page.textContent('#gameHint')).trim().length > 0, 'hint after a wrong tap');
+    eq((await page.textContent('#gameDots')).trim(), '1 of 3');
+    await click('2.4 say no.jpg'); // right
+    eq((await page.textContent('#gameDots')).trim(), '2 of 3');
+    await click('2.4 run.jpg'); await click('2.4 tell mom.jpg');
+    ok((await page.textContent('#gameResult')).includes('⭐'), 'finished with a star');
+    noErrors();
+  });
+
   // ---- Voice-over must stop when the child leaves a page or presses Back / Next ----
   const vp = await (await browser.newContext({ viewport: { width: 375, height: 800 } })).newPage(); vp.setDefaultTimeout(3000); // fresh profile: setup runs again
   await vp.addInitScript(() => {

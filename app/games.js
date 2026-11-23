@@ -186,4 +186,53 @@
             return { promptKey: 'sortPrompt', items: pool.map(function(s) { return s.image; }), cards: shuffle(pool), buckets: ['green', 'yellow', 'red'] };
         }
     });
+
+    // ---- Order: tap the pictures in the right order. A wrong tap counts against the step that was due ----
+    msiGamesAddStrings({
+        en: { orderPrompt: 'Put the steps in order. What do I do first? Tap the first picture.', orderSay: 'Say NO', orderRun: 'Move away', orderTell: 'Tell a trusted adult', game22Title: 'Say NO, Move away, Tell' },
+        my: { orderPrompt: 'Susun langkah mengikut urutan. Apa yang saya buat dahulu? Sentuh gambar pertama.', orderSay: 'Katakan TIDAK', orderRun: 'Jauhkan diri', orderTell: 'Beritahu orang dewasa yang dipercayai', game22Title: 'Katakan TIDAK, Jauhkan diri, Beritahu' },
+        zh: { orderPrompt: '把步骤按顺序排好。我先做什么？点第一张图片。', orderSay: '说“不”', orderRun: '走开', orderTell: '告诉可信任的大人', game22Title: '说“不”、走开、告诉大人' }
+    });
+    templates.order = function(host, round, api) {
+        var slotsEl = document.createElement('div'), tray = document.createElement('div'), slotEl = {};
+        slotsEl.style.cssText = 'display:flex;gap:8px;margin-bottom:16px;';
+        tray.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;justify-content:center;';
+        function card(id) {
+            var b = document.createElement('button');
+            b.className = 'order-card'; b.dataset.id = id; b.setAttribute('aria-label', t(round.labels[id]));
+            b.style.cssText = 'flex:1;min-width:96px;min-height:140px;padding:6px;border:none;border-radius:12px;background:white;cursor:pointer;font-size:13px;font-weight:700;color:#33691E;';
+            b.innerHTML = '<img src="' + id + '" alt="" style="width:100%;height:90px;object-fit:contain;"><div></div>';
+            b.lastChild.textContent = t(round.labels[id]);
+            b.onclick = function() { tap(id, b); };
+            return b;
+        }
+        function place(id, b) { slotEl[id].appendChild(b); b.classList.add('done'); b.style.pointerEvents = 'none'; }
+        function tap(id, b) {
+            var due = round.steps.filter(function(s) { return !api.isDone(s); })[0];
+            if (!due) return;
+            var step = api.answer(due, id === due);
+            if (step === 'hint') { b.classList.remove('g-shake'); void b.offsetWidth; b.classList.add('g-shake'); }
+            else if (step === 'correct') place(id, b);
+            else if (step === 'reveal') { var r = tray.querySelector('[data-id="' + due + '"]'); if (r) { place(due, r); r.classList.add('g-pulse'); } }
+        }
+        round.steps.forEach(function(id, i) {
+            var s = document.createElement('div');
+            s.style.cssText = 'flex:1;min-height:150px;border:3px dashed #81C784;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;font-weight:800;color:#2E7D32;';
+            s.textContent = i + 1; slotEl[id] = s; slotsEl.appendChild(s);
+        });
+        round.tray.forEach(function(id) {
+            var b = card(id);
+            if (api.isDone(id)) place(id, b); else tray.appendChild(b);
+        });
+        host.appendChild(slotsEl); host.appendChild(tray);
+    };
+    register({
+        id: '2-2-order', module: 2, type: 'order', titleKey: 'game22Title', icon: '🛑',
+        build: function() {
+            var steps = ['2.4 say no.jpg', '2.4 run.jpg', '2.4 tell mom.jpg'], tray;
+            do { tray = shuffle(steps.slice()); } while (tray.join() === steps.join()); // never start already in order
+            return { promptKey: 'orderPrompt', items: steps, steps: steps, tray: tray,
+                labels: { '2.4 say no.jpg': 'orderSay', '2.4 run.jpg': 'orderRun', '2.4 tell mom.jpg': 'orderTell' } };
+        }
+    });
 })();
