@@ -734,6 +734,10 @@ async function appTests() {
     await page.evaluate(() => document.getElementById('gameContinue').click());
     ok(await page.evaluate(() => document.getElementById('congratsModal').classList.contains('active')), 'congratulations after the game');
     eq(await page.evaluate(() => msiTopicDone('2-2')), true, 'topic done after the game');
+    await page.evaluate(() => document.getElementById('cgStay').click()); // child chooses to stay on the game page
+    ok(await page.evaluate(() => { const b = document.getElementById('gameContinue'); return b.offsetHeight > 40 && b.offsetWidth > 80; }), 'Continue still has its full size after Stay here');
+    await page.evaluate(() => document.getElementById('gameContinue').click());
+    ok(await page.evaluate(() => document.getElementById('congratsModal').classList.contains('active')), 'Continue works again after Stay here');
     await page.evaluate(() => document.getElementById('cgBack').click());
     ok(await page.evaluate(() => [...document.querySelectorAll('#subModuleList .submenu-card')][1].innerHTML.includes('⭐')), 'star on the topic card');
     noErrors();
