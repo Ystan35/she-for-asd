@@ -669,6 +669,32 @@ async function appTests() {
     noErrors();
   });
 
+  await test('Breadcrumbs: every page shows where the child is, in en and zh; earlier steps are links', async () => {
+    const crumb = () => page.evaluate(() => document.getElementById('msiCrumbs').innerText.replace(/\s+/g, ' ').trim());
+    await page.evaluate(() => showPage('contents')); ok((await crumb()).endsWith('Contents'), await crumb());
+    await page.evaluate(() => renderSubModules(5)); ok((await crumb()).includes('People and Boundaries'), await crumb());
+    await page.evaluate(() => msiGames.open('5-1-touch'));
+    const c = await crumb(); ok(/People and Boundaries.*Games.*Which Touch/.test(c), c);
+    await page.evaluate(() => [...document.querySelectorAll('#msiCrumbs button')].find((b) => b.textContent === 'Games').click());
+    eq(await page.evaluate(() => getComputedStyle(document.getElementById('gamesListPage')).display), 'block', 'Games crumb opens the games list');
+    await page.evaluate(() => { const sub = Object.keys(msiSubPages).find((x) => msiSubPages[x].length > 1); showPage(msiSubPages[sub][1].replace(/Page(\d*)$/, '$1')); });
+    ok(/Page 2 of \d+$/.test(await crumb()), await crumb());
+    await page.evaluate(() => updateLanguage('zh')); ok(/第 2 \/ \d+$/.test(await crumb()), await crumb());
+    await page.evaluate(() => updateLanguage('en'));
+    eq(await page.evaluate(() => [...document.querySelectorAll('[id$="Page"]')].filter((p) => p.style.display !== 'none' && p.offsetHeight > 0).length > 0), true);
+    noErrors();
+  });
+
+  await test('Game end: a congratulations message, Back to module and Play again', async () => {
+    await page.evaluate(() => msiGames.open('2-1-types'));
+    for (let i = 0; i < 4; i++) await page.evaluate(() => { const c = document.querySelector('.sort-card'); document.querySelector('.sort-bucket[data-bucket="' + c.dataset.answer + '"]').click(); const n = document.querySelector('#sortNext'); if (n && n.style.display !== 'none') n.click(); });
+    const t = await page.textContent('#gameResult'); ok(t.includes('⭐') && t.includes('You finished the game'), t);
+    ok(await page.evaluate(() => !!document.getElementById('gameAgain')), 'Play again');
+    await page.evaluate(() => document.getElementById('gameToModule').click());
+    eq(await page.evaluate(() => getComputedStyle(document.getElementById('subModulePage')).display), 'block', 'Back to module opens the module');
+    noErrors();
+  });
+
   await test('Game pick: the counter moves only when Next is pressed, not under the old question', async () => {
     await page.evaluate(() => msiGames.open('2-4-pick'));
     eq((await page.textContent('#gameDots')).trim(), '1 of 3');
