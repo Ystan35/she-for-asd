@@ -454,6 +454,22 @@ async function appTests() {
     noErrors();
   });
 
+  for (const [gid, mod, sub, count] of [['4-1-change', 4, '4-1', 4], ['5-1-people', 5, '5-1', 4]]) {
+    await test('Game ' + gid + ': ' + count + ' pairs with pictures and labels in en, my, zh; topic ' + sub + ' ends with it', async () => {
+      const r = await page.evaluate(async ([id, sb]) => {
+        const g = msiGames.games.find((x) => x.id === id); if (!g) return { missing: true };
+        const round = g.build(), langs = {}, imgs = [];
+        for (const l of ['en', 'my', 'zh']) { updateLanguage(l); msiGames.open(id); langs[l] = [...document.querySelectorAll('#gamePlayPage .match-label')].map((b) => b.textContent.trim()); }
+        updateLanguage('en');
+        for (const p of round.pairs) imgs.push(await new Promise((res) => { const i = new Image(); i.onload = () => res(true); i.onerror = () => res(false); i.src = p.id; }));
+        return { n: round.pairs.length, imgs, langs, topic: msiGames.TOPIC[sb], module: g.module };
+      }, [gid, sub]);
+      ok(!r.missing, 'game exists'); eq(r.n, count); eq(r.module, mod); ok(r.imgs.every(Boolean), 'every picture loads');
+      ok(Object.values(r.langs).every((a) => a.length === count && a.every((x) => x.length > 1 && !/undefined/.test(x))), 'labels set in every language'); eq(r.topic, [gid]);
+      noErrors();
+    });
+  }
+
   await test('Game 2.1 safety: the sort game never shows private-part or threat scenes, and has all three colours', async () => {
     const r = await page.evaluate(() => { const g = msiGames.games.find((x) => x.id === '2-1-sort'); const bad = /private|show himself|hush|look|touch him|teach|haircut|market|teacher/; let leaked = 0, colours = 0; for (let i = 0; i < 60; i++) { const c = g.build().cards; if (c.some((x) => bad.test(x.image))) leaked++; if (new Set(c.map((x) => x.answer)).size === 3) colours++; } return { leaked, colours }; });
     eq(r.leaked, 0); eq(r.colours, 60);
