@@ -428,6 +428,11 @@ async function appTests() {
     });
   });
 
+  await test('Game 2.1 safety: the sort game never shows private-part or threat scenes, and has all three colours', async () => {
+    const r = await page.evaluate(() => { const g = msiGames.games.find((x) => x.id === '2-1-sort'); const bad = /private|show himself|hush|look|touch him|teach|haircut|market|teacher/; let leaked = 0, colours = 0; for (let i = 0; i < 60; i++) { const c = g.build().cards; if (c.some((x) => bad.test(x.image))) leaked++; if (new Set(c.map((x) => x.answer)).size === 3) colours++; } return { leaked, colours }; });
+    eq(r.leaked, 0); eq(r.colours, 60);
+  });
+
   await test('Game 2.4: Module 2 now lists 5 games', async () => {
     eq(await page.evaluate(() => msiGames.listFor(2).map((g) => g.id)), ['2-1-sort', '2-1-types', '2-2-order', '2-3-match', '2-4-pick']);
   });
