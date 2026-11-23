@@ -428,8 +428,8 @@ async function appTests() {
     });
   });
 
-  await test('Game 2.4: Module 2 now lists 4 games', async () => {
-    eq(await page.evaluate(() => msiGames.listFor(2).map((g) => g.id)), ['2-1-sort', '2-2-order', '2-3-match', '2-4-pick']);
+  await test('Game 2.4: Module 2 now lists 5 games', async () => {
+    eq(await page.evaluate(() => msiGames.listFor(2).map((g) => g.id)), ['2-1-sort', '2-1-types', '2-2-order', '2-3-match', '2-4-pick']);
   });
 
   const gameBtn = (sel) => page.evaluate((s) => document.querySelector(s).click(), sel);
@@ -551,6 +551,19 @@ async function appTests() {
     await page.evaluate(() => document.getElementById('gameContinue').click());
     eq(await page.evaluate(() => window.__n), 1);
     await page.evaluate(() => { delete msiGames.TOPIC['9-9']; });
+    noErrors();
+  });
+
+  await test('Game 2.0 (types of touch): 4 pictures, one per bucket, labels in en, my, zh; topic 2-1 ends with it', async () => {
+    const r = await page.evaluate(async () => {
+      const g = msiGames.games.find((x) => x.id === '2-1-types'); if (!g) return { missing: true };
+      const round = g.build(), langs = {};
+      for (const l of ['en', 'my', 'zh']) { updateLanguage(l); msiGames.open('2-1-types'); langs[l] = [...document.querySelectorAll('#gamePlayPage .sort-bucket')].map((b) => b.textContent.trim()); }
+      updateLanguage('en');
+      return { n: round.cards.length, buckets: round.buckets, answers: round.cards.map((c) => c.answer).sort(), langs, topic: msiGames.TOPIC['2-1'] };
+    });
+    ok(!r.missing, 'game exists'); eq(r.n, 4); eq(r.buckets, ['friendly', 'caring', 'medical', 'harmful']); eq(r.answers, ['caring', 'friendly', 'harmful', 'medical']);
+    ok(Object.values(r.langs).every((a) => a.length === 4 && a.every((x) => x.length > 2 && !/undefined/.test(x))), 'labels set in every language'); eq(r.topic, ['2-1-types']);
     noErrors();
   });
 

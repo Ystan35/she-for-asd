@@ -101,7 +101,7 @@
         title: function(id) { var g = find(id); return g ? g.icon + ' ' + t(g.titleKey) : id; },
         renderPlay: renderPlay,
         // Games that end a topic's lesson, played in order before the topic's congratulations
-        TOPIC: { '2-2': ['2-1-sort'], '2-4': ['2-2-order', '2-3-match', '2-4-pick'] },
+        TOPIC: { '2-1': ['2-1-types'], '2-2': ['2-1-sort'], '2-4': ['2-2-order', '2-3-match', '2-4-pick'] },
         hasGames: function(sub) { return !!msiGames.TOPIC[sub]; },
         playTopic: function(sub, onDone) { var ids = msiGames.TOPIC[sub].slice(); open(ids.shift(), { sub: sub, rest: ids, onDone: onDone }); },
         backFromPlay: function() { renderSubModules(play ? play.g.module : 2); }
@@ -116,11 +116,12 @@
 
     // ---- Sort: tap a picture, then tap its bucket ----
     msiGamesAddStrings({
-        en: { sortPrompt: 'Is it Green, Yellow or Red? Tap the picture, then tap the colour.', sortGreen: 'Green', sortYellow: 'Yellow', sortRed: 'Red', gamesPicture: 'Picture', game21Title: 'Green, Yellow or Red?' },
-        my: { sortPrompt: 'Hijau, Kuning atau Merah? Sentuh gambar, kemudian sentuh warna.', sortGreen: 'Hijau', sortYellow: 'Kuning', sortRed: 'Merah', gamesPicture: 'Gambar', game21Title: 'Hijau, Kuning atau Merah?' },
-        zh: { sortPrompt: '是绿灯、黄灯还是红灯？先点图片，再点颜色。', sortGreen: '绿灯', sortYellow: '黄灯', sortRed: '红灯', gamesPicture: '图片', game21Title: '绿灯、黄灯还是红灯？' }
+        en: { typesPrompt: 'What kind of touch is it? Tap the picture, then tap the kind.', sortFriendly: 'Friendly', sortCaring: 'Caring', sortMedical: 'Medical', sortHarmful: 'Harmful', gameTypesTitle: 'Types of Touch', sortPrompt: 'Is it Green, Yellow or Red? Tap the picture, then tap the colour.', sortGreen: 'Green', sortYellow: 'Yellow', sortRed: 'Red', gamesPicture: 'Picture', game21Title: 'Green, Yellow or Red?' },
+        my: { typesPrompt: 'Sentuhan jenis apakah ini? Sentuh gambar, kemudian sentuh jenisnya.', sortFriendly: 'Mesra', sortCaring: 'Penyayang', sortMedical: 'Perubatan', sortHarmful: 'Merbahaya', gameTypesTitle: 'Jenis Sentuhan', sortPrompt: 'Hijau, Kuning atau Merah? Sentuh gambar, kemudian sentuh warna.', sortGreen: 'Hijau', sortYellow: 'Kuning', sortRed: 'Merah', gamesPicture: 'Gambar', game21Title: 'Hijau, Kuning atau Merah?' },
+        zh: { typesPrompt: '这是哪种触碰？先点图片，再点种类。', sortFriendly: '友好', sortCaring: '关爱', sortMedical: '医疗', sortHarmful: '有害', gameTypesTitle: '触碰的种类', sortPrompt: '是绿灯、黄灯还是红灯？先点图片，再点颜色。', sortGreen: '绿灯', sortYellow: '黄灯', sortRed: '红灯', gamesPicture: '图片', game21Title: '绿灯、黄灯还是红灯？' }
     });
-    var BUCKET = { green: ['🟢', '#43A047', 'sortGreen'], yellow: ['🟡', '#F9A825', 'sortYellow'], red: ['🔴', '#E53935', 'sortRed'] };
+    var BUCKET = { green: ['🟢', '#43A047', 'sortGreen'], yellow: ['🟡', '#F9A825', 'sortYellow'], red: ['🔴', '#E53935', 'sortRed'],
+        friendly: ['🤝', '#2E7D32', 'sortFriendly'], caring: ['🤗', '#1565C0', 'sortCaring'], medical: ['🩺', '#7B1FA2', 'sortMedical'], harmful: ['🚫', '#C62828', 'sortHarmful'] };
     templates.sort = function(host, round, api) {
         var selected = null, cardEls = {};
         var grid = document.createElement('div');
@@ -139,11 +140,11 @@
             cardEls[c.image] = b; grid.appendChild(b);
         });
         var row = document.createElement('div');
-        row.style.cssText = 'display:flex;gap:8px;';
+        row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;';
         round.buckets.forEach(function(k) {
             var d = BUCKET[k], b = document.createElement('button');
             b.className = 'sort-bucket'; b.dataset.bucket = k; b.setAttribute('aria-label', t(d[2]));
-            b.style.cssText = 'flex:1;min-height:64px;border:none;border-radius:12px;background:' + d[1] + ';color:white;font-size:16px;font-weight:800;cursor:pointer;';
+            b.style.cssText = 'flex:1 1 ' + (round.buckets.length > 3 ? '45%' : '0') + ';min-height:64px;border:none;border-radius:12px;background:' + d[1] + ';color:white;font-size:16px;font-weight:800;cursor:pointer;';
             b.textContent = d[0] + ' ' + t(d[2]);
             b.onclick = function() {
                 if (!selected) return;
@@ -165,6 +166,14 @@
             ['green', 'yellow', 'red'].forEach(function(k) { pool = pool.concat(shuffle(scenarioData.filter(function(s) { return s.answer === k; })).slice(0, 2)); });
             pool.splice(Math.floor(Math.random() * pool.length), 1);
             return { promptKey: 'sortPrompt', items: pool.map(function(s) { return s.image; }), cards: shuffle(pool), buckets: ['green', 'yellow', 'red'] };
+        }
+    });
+
+    register({
+        id: '2-1-types', module: 2, type: 'sort', titleKey: 'gameTypesTitle', icon: '🤝',
+        build: function() {
+            var cards = [['2.1 handshake.jpg', 'friendly'], ['2.1 hug.jpg', 'caring'], ['2.1 dentist.jpg', 'medical'], ['2.1 harm.jpg', 'harmful']].map(function(c) { return { image: c[0], answer: c[1] }; });
+            return { promptKey: 'typesPrompt', items: cards.map(function(c) { return c.image; }), cards: shuffle(cards), buckets: ['friendly', 'caring', 'medical', 'harmful'] };
         }
     });
 
