@@ -41,7 +41,7 @@
         // inside a topic the child moves on (next game, then the topic's congratulations); standalone it can replay
         again.textContent = topic ? t('gamesContinue') + ' ›' : t('gamesAgain'); again.id = topic ? 'gameContinue' : 'gameAgain';
         again.style.cssText = 'min-height:48px;padding:12px 28px;border:none;border-radius:30px;background:#1976D2;color:white;font-size:16px;font-weight:700;cursor:pointer;';
-        again.onclick = function() { if (!topic) return open(g.id); var next = topic.rest.shift(); if (next) open(next, topic); else topic.onDone(); };
+        again.onclick = function() { if (!topic) return open(g.id); var next = topic.rest.shift(); if (next) open(next, topic); else if (!topic.finished) { topic.finished = true; topic.onDone(); } };
         r.appendChild(h); r.appendChild(again);
         speak(t('gamesDone'));
     }
