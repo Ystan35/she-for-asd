@@ -116,6 +116,8 @@
         '.sort-card.selected{outline:4px solid #1976D2}.sort-card.done{opacity:.35;pointer-events:none}';
     // wide screens: bigger pictures, three or more per row
     st.textContent += '@media(min-width:900px){#gamePlayHost{max-width:780px!important}.g-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important}.sort-card img,.match-pic img{height:170px!important}.sort-bucket{max-width:none}}';
+    // the floating Calm button would sit on top of the answers while a game is open
+    st.textContent += 'body:has(#gamePlayPage:not([style*="display: none"])) #calmBtn{display:none!important}';
     document.head.appendChild(st);
 
     // The pinned answer row starts where the game page starts, so a side menu (laptop layout) never covers it
