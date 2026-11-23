@@ -398,6 +398,26 @@ async function appTests() {
     noErrors();
   });
 
+  await test('Game 2.3: every pair has a picture that exists and labels in en, my, zh', async () => {
+    const r = await page.evaluate(() => { const g = msiGames.listFor(2).find((x) => x.id === '2-3-match'); return g ? { pairs: g.build().pairs, tr: ['en', 'my', 'zh'].map((l) => translations[l]) } : null; });
+    ok(r, 'game 2-3-match is registered');
+    eq(r.pairs.length, 4);
+    r.pairs.forEach((p) => { ok(fs.existsSync(path.join(ROOT, 'app', p.id)), 'missing picture ' + p.id); r.tr.forEach((t) => ok(t[p.labelKey], 'missing label ' + p.labelKey)); });
+  });
+
+  await test('Game 2.3: matching the right label finishes the pair, a wrong label gives a hint', async () => {
+    await page.evaluate(() => msiGames.open('2-3-match'));
+    const pairs = await page.evaluate(() => [...document.querySelectorAll('.match-pic')].map((e) => e.dataset.id));
+    const tap = (sel, id) => page.evaluate(([s, i]) => document.querySelector(s + '[data-id="' + i + '"]').click(), [sel, id]);
+    await tap('.match-pic', pairs[0]); await tap('.match-label', pairs[1]); // wrong label
+    ok((await page.textContent('#gameHint')).trim().length > 0, 'hint after a wrong label');
+    eq((await page.textContent('#gameDots')).trim(), '1 of 4');
+    await tap('.match-label', pairs[0]); // right label for the still-selected picture
+    eq((await page.textContent('#gameDots')).trim(), '2 of 4');
+    eq(await page.evaluate(() => document.querySelectorAll('.match-pic.done').length), 1);
+    noErrors();
+  });
+
   // ---- Voice-over must stop when the child leaves a page or presses Back / Next ----
   const vp = await (await browser.newContext({ viewport: { width: 375, height: 800 } })).newPage(); vp.setDefaultTimeout(3000); // fresh profile: setup runs again
   await vp.addInitScript(() => {

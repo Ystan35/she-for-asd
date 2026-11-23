@@ -17,7 +17,7 @@
 
     function nextStep(wrongSoFar, correct) { return correct ? 'correct' : (wrongSoFar >= 1 ? 'reveal' : 'hint'); }
     function register(g) { games.push(g); }
-    function listFor(m) { return games.filter(function(g) { return g.module === m; }); }
+    function listFor(m) { return games.filter(function(g) { return g.module === m; }).sort(function(a, b) { return a.id < b.id ? -1 : 1; }); }
     function find(id) { return games.filter(function(g) { return g.id === id; })[0]; }
 
     function speakBtn(text) {
@@ -226,6 +226,59 @@
         });
         host.appendChild(slotsEl); host.appendChild(tray);
     };
+    // ---- Match: tap a picture, then tap the label that goes with it ----
+    msiGamesAddStrings({
+        en: { matchPrompt: 'Who can I tell? Tap a picture, then tap who it is.', matchMom: 'Mom or Dad', matchTeacher: 'Teacher', matchPolice: 'Police', matchDoctor: 'Doctor (with Mom or Dad)', game23Title: 'Who can I tell?' },
+        my: { matchPrompt: 'Siapa yang boleh saya beritahu? Sentuh gambar, kemudian sentuh siapa orang itu.', matchMom: 'Emak atau Ayah', matchTeacher: 'Guru', matchPolice: 'Polis', matchDoctor: 'Doktor (bersama Emak atau Ayah)', game23Title: 'Siapa boleh saya beritahu?' },
+        zh: { matchPrompt: '我可以告诉谁？先点图片，再点这是谁。', matchMom: '爸爸或妈妈', matchTeacher: '老师', matchPolice: '警察', matchDoctor: '医生（有爸爸妈妈在场）', game23Title: '我可以告诉谁？' }
+    });
+    templates.match = function(host, round, api) {
+        var selected = null, pics = {}, labels = {};
+        var picsEl = document.createElement('div'), labEl = document.createElement('div');
+        picsEl.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;';
+        labEl.style.cssText = 'display:flex;flex-direction:column;gap:8px;';
+        round.pairs.forEach(function(p) {
+            var b = document.createElement('button');
+            b.className = 'match-pic' + (api.isDone(p.id) ? ' done' : ''); b.dataset.id = p.id; b.setAttribute('aria-label', t('gamesPicture'));
+            b.style.cssText = 'min-height:120px;padding:6px;border:none;border-radius:12px;background:white;cursor:pointer;';
+            b.innerHTML = '<img src="' + p.id + '" alt="" style="width:100%;height:110px;object-fit:contain;">';
+            b.onclick = function() {
+                if (api.isDone(p.id)) return;
+                Object.keys(pics).forEach(function(k) { pics[k].style.outline = ''; });
+                selected = p; b.style.outline = '4px solid #1976D2';
+            };
+            pics[p.id] = b; picsEl.appendChild(b);
+        });
+        round.labelOrder.forEach(function(id) {
+            var p = round.pairs.filter(function(x) { return x.id === id; })[0], row = document.createElement('div');
+            row.style.cssText = 'display:flex;gap:8px;align-items:center;';
+            var b = document.createElement('button');
+            b.className = 'match-label' + (api.isDone(id) ? ' done' : ''); b.dataset.id = id;
+            b.style.cssText = 'flex:1;min-height:56px;border:none;border-radius:12px;background:white;font-size:16px;font-weight:700;color:#1565C0;cursor:pointer;';
+            b.textContent = t(p.labelKey);
+            b.onclick = function() {
+                if (!selected) return;
+                var cur = selected, step = api.answer(cur.id, cur.id === id);
+                if (step === 'hint') { b.classList.remove('g-shake'); void b.offsetWidth; b.classList.add('g-shake'); return; }
+                if (!step) return;
+                pics[cur.id].classList.add('done'); pics[cur.id].style.outline = ''; pics[cur.id].style.opacity = '.45';
+                labels[cur.id].classList.add('done'); labels[cur.id].style.opacity = '.45'; selected = null;
+                if (step === 'reveal') labels[cur.id].classList.add('g-pulse');
+            };
+            labels[id] = b; row.appendChild(b); row.appendChild(speakBtn(t(p.labelKey))); labEl.appendChild(row);
+            if (api.isDone(id)) { pics[id].style.opacity = '.45'; b.style.opacity = '.45'; }
+        });
+        host.appendChild(picsEl); host.appendChild(labEl);
+    };
+    register({
+        id: '2-3-match', module: 2, type: 'match', titleKey: 'game23Title', icon: '🧑‍🤝‍🧑',
+        build: function() {
+            var pairs = [{ id: '2.4 tell mom.jpg', labelKey: 'matchMom' }, { id: '2.2 teacher.jpg', labelKey: 'matchTeacher' },
+                { id: '2.4 tell police.jpg', labelKey: 'matchPolice' }, { id: '2.2 doctor.jpg', labelKey: 'matchDoctor' }];
+            var ids = pairs.map(function(p) { return p.id; });
+            return { promptKey: 'matchPrompt', items: ids, pairs: shuffle(pairs.slice()), labelOrder: shuffle(ids.slice()) };
+        }
+    });
     register({
         id: '2-2-order', module: 2, type: 'order', titleKey: 'game22Title', icon: '🛑',
         build: function() {
