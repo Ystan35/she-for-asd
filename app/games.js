@@ -118,6 +118,10 @@
     st.textContent += '@media(min-width:900px){#gamePlayHost{max-width:780px!important}.g-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important}.sort-card img,.match-pic img{height:170px!important}.sort-bucket{max-width:none}}';
     document.head.appendChild(st);
 
+    // The pinned answer row starts where the game page starts, so a side menu (laptop layout) never covers it
+    function pinRows() { var pg = el('gamePlayPage'), x = pg ? Math.max(0, pg.getBoundingClientRect().left) + 12 : 12; document.querySelectorAll('.g-pinned').forEach(function(r) { r.style.left = x + 'px'; }); }
+    window.addEventListener('resize', pinRows);
+
     // ---- Sort: tap a picture, then tap its bucket ----
     msiGamesAddStrings({
         en: { changePrompt: 'What is this change? Tap a picture, then tap its name.', changeAcne: 'Pimples', changeSweat: 'Sweating', changeHair: 'Body hair', changeHeight: 'Growing taller', game41Title: 'Changes When I Grow', peoplePrompt: 'Who is this? Tap a picture, then tap who it is.', peopleFamily: 'Family', peopleFriend: 'Friend', peopleTeacher: 'Teacher', peopleDelivery: 'Delivery person', game51Title: 'Who Is It?', bodyPrompt: 'What feeling goes with this body clue? Tap the picture, then tap the feeling.', feelHappy: 'Happy', feelSad: 'Sad', feelAngry: 'Angry', feelScared: 'Scared', game32Title: 'Body Clues', placePrompt: 'Is it a Public place or a Private place? Tap the picture, then tap the answer.', placePublic: 'Public', placePrivate: 'Private', game12Title: 'Public or Private Place?', typesPrompt: 'What kind of touch is it? Tap the picture, then tap the kind.', sortFriendly: 'Friendly', sortCaring: 'Caring', sortMedical: 'Medical', sortHarmful: 'Harmful', gameTypesTitle: 'Types of Touch', sortPrompt: 'Is it Green, Yellow or Red? Tap the picture, then tap the colour.', sortGreen: 'Green', sortYellow: 'Yellow', sortRed: 'Red', gamesPicture: 'Picture', game21Title: 'Green, Yellow or Red?' },
@@ -145,7 +149,7 @@
             };
             cardEls[c.image] = b; grid.appendChild(b);
         });
-        var row = document.createElement('div');
+        var row = document.createElement('div'); row.className = 'g-pinned';
         row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;position:fixed;left:12px;right:12px;bottom:106px;max-width:780px;margin:0 auto;padding:8px;border-radius:14px;background:rgba(232,245,233,.97);box-shadow:0 -2px 10px rgba(0,0,0,.12);z-index:5;'; // stays above the bottom menu so the picture and the answers are tappable without scrolling away
         round.buckets.forEach(function(k) {
             var d = BUCKET[k], b = document.createElement('button');
@@ -164,7 +168,7 @@
             row.appendChild(b);
         });
         grid.style.marginBottom = (round.buckets.length > 3 ? 230 : 150) + 'px'; // room so the fixed answer row never covers the last picture
-        host.appendChild(grid); host.appendChild(row);
+        host.appendChild(grid); host.appendChild(row); pinRows();
     };
     register({
         id: '2-1-sort', module: 2, type: 'sort', titleKey: 'game21Title', icon: '🚦',
