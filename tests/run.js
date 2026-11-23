@@ -351,8 +351,31 @@ async function appTests() {
   await test('Games: Module 2 shows a Games card that opens the games list', async () => {
     await page.evaluate(() => { msiGames.games.push({ id: 't-tmp', module: 2, type: 'sort', titleKey: 'gamesCard', icon: '🎮', build: () => ({}) }); renderSubModules(2); document.getElementById('gamesCard').click(); });
     eq(await page.evaluate(() => getComputedStyle(document.getElementById('gamesListPage')).display), 'block');
-    eq(await page.evaluate(() => document.querySelectorAll('.game-card').length), 1);
+    eq(await page.evaluate(() => document.querySelectorAll('.game-card').length), await page.evaluate(() => msiGames.listFor(2).length));
     await page.evaluate(() => msiGames.games.pop());
+    noErrors();
+  });
+
+  await test('Game 2.1: round has 5 items drawn from scenarioData with buckets green/yellow/red', async () => {
+    const r = await page.evaluate(() => {
+      const g = msiGames.listFor(2).find((x) => x.id === '2-1-sort'); if (!g) return null;
+      const round = g.build();
+      return { n: round.items.length, ok: round.cards.every((c) => ['green', 'yellow', 'red'].includes(c.answer) && scenarioData.some((s) => s.image === c.image && s.answer === c.answer)), buckets: round.buckets };
+    });
+    ok(r, 'game 2-1-sort is registered');
+    eq(r.n, 5); ok(r.ok, 'cards come from scenarioData'); eq(r.buckets, ['green', 'yellow', 'red']);
+  });
+
+  await test('Game 2.1: wrong then wrong reveals the answer and the item counts as done', async () => {
+    await page.evaluate(() => msiGames.open('2-1-sort'));
+    const card = await page.evaluate(() => { const c = document.querySelector('.sort-card'); c.click(); return c.dataset.answer; });
+    const wrong = ['green', 'yellow', 'red'].filter((b) => b !== card);
+    await page.evaluate((b) => document.querySelector('.sort-bucket[data-bucket="' + b + '"]').click(), wrong[0]);
+    ok((await page.textContent('#gameHint')).trim().length > 0, 'hint shown after first wrong tap');
+    eq((await page.textContent('#gameDots')).trim(), '1 of 5');
+    await page.evaluate((b) => document.querySelector('.sort-bucket[data-bucket="' + b + '"]').click(), wrong[1]);
+    eq((await page.textContent('#gameDots')).trim(), '2 of 5');
+    eq(await page.evaluate(() => document.querySelectorAll('.sort-card.done').length), 1);
     noErrors();
   });
 

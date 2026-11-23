@@ -125,4 +125,65 @@
             listEl.appendChild(c);
         }
     };
+
+    function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+    var st = document.createElement('style');
+    st.textContent = '@keyframes gshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}' +
+        '@keyframes gpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}.g-shake{animation:gshake .35s}.g-pulse{animation:gpulse .8s 2}' +
+        '.sort-card.selected{outline:4px solid #1976D2}.sort-card.done{opacity:.35;pointer-events:none}';
+    document.head.appendChild(st);
+
+    // ---- Sort: tap a picture, then tap its bucket ----
+    msiGamesAddStrings({
+        en: { sortPrompt: 'Is it Green, Yellow or Red? Tap the picture, then tap the colour.', sortGreen: 'Green', sortYellow: 'Yellow', sortRed: 'Red', gamesPicture: 'Picture', game21Title: 'Green, Yellow or Red?' },
+        my: { sortPrompt: 'Hijau, Kuning atau Merah? Sentuh gambar, kemudian sentuh warna.', sortGreen: 'Hijau', sortYellow: 'Kuning', sortRed: 'Merah', gamesPicture: 'Gambar', game21Title: 'Hijau, Kuning atau Merah?' },
+        zh: { sortPrompt: '是绿灯、黄灯还是红灯？先点图片，再点颜色。', sortGreen: '绿灯', sortYellow: '黄灯', sortRed: '红灯', gamesPicture: '图片', game21Title: '绿灯、黄灯还是红灯？' }
+    });
+    var BUCKET = { green: ['🟢', '#43A047', 'sortGreen'], yellow: ['🟡', '#F9A825', 'sortYellow'], red: ['🔴', '#E53935', 'sortRed'] };
+    templates.sort = function(host, round, api) {
+        var selected = null, cardEls = {};
+        var grid = document.createElement('div');
+        grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;';
+        round.cards.forEach(function(c) {
+            var b = document.createElement('button');
+            b.className = 'sort-card' + (api.isDone(c.image) ? ' done' : '');
+            b.dataset.id = c.image; b.dataset.answer = c.answer; b.setAttribute('aria-label', t('gamesPicture'));
+            b.style.cssText = 'min-height:120px;padding:6px;border:none;border-radius:12px;background:white;cursor:pointer;';
+            b.innerHTML = '<img src="' + c.image + '" alt="" style="width:100%;height:110px;object-fit:contain;">';
+            b.onclick = function() {
+                if (api.isDone(c.image)) return;
+                Object.keys(cardEls).forEach(function(k) { cardEls[k].classList.remove('selected'); });
+                selected = c; b.classList.add('selected');
+            };
+            cardEls[c.image] = b; grid.appendChild(b);
+        });
+        var row = document.createElement('div');
+        row.style.cssText = 'display:flex;gap:8px;';
+        round.buckets.forEach(function(k) {
+            var d = BUCKET[k], b = document.createElement('button');
+            b.className = 'sort-bucket'; b.dataset.bucket = k; b.setAttribute('aria-label', t(d[2]));
+            b.style.cssText = 'flex:1;min-height:64px;border:none;border-radius:12px;background:' + d[1] + ';color:white;font-size:16px;font-weight:800;cursor:pointer;';
+            b.textContent = d[0] + ' ' + t(d[2]);
+            b.onclick = function() {
+                if (!selected) return;
+                var c = selected, step = api.answer(c.image, c.answer === k), el0 = cardEls[c.image];
+                if (step === 'hint') { el0.classList.remove('g-shake'); void el0.offsetWidth; el0.classList.add('g-shake'); return; }
+                if (!step) return;
+                el0.classList.remove('selected'); el0.classList.add('done'); selected = null;
+                if (step === 'reveal') { var rb = row.querySelector('[data-bucket="' + c.answer + '"]'); rb.classList.add('g-pulse'); }
+            };
+            row.appendChild(b);
+        });
+        host.appendChild(grid); host.appendChild(row);
+    };
+    register({
+        id: '2-1-sort', module: 2, type: 'sort', titleKey: 'game21Title', icon: '🚦',
+        build: function() {
+            // 2 of each colour, minus one at random: 5 cards, every colour appears
+            var pool = [];
+            ['green', 'yellow', 'red'].forEach(function(k) { pool = pool.concat(shuffle(scenarioData.filter(function(s) { return s.answer === k; })).slice(0, 2)); });
+            pool.splice(Math.floor(Math.random() * pool.length), 1);
+            return { promptKey: 'sortPrompt', items: pool.map(function(s) { return s.image; }), cards: shuffle(pool), buckets: ['green', 'yellow', 'red'] };
+        }
+    });
 })();
