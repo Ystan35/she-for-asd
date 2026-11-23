@@ -480,7 +480,7 @@ async function appTests() {
         return { n: round.cards.length, imgs, langs, topic: msiGames.TOPIC[sb], module: g.module };
       }, [gid, sub]);
       ok(!r.missing, 'game exists'); eq(r.n, count); eq(r.module, mod); ok(r.imgs.every(Boolean), 'every picture loads');
-      ok(Object.values(r.langs).every((a) => a.length === count && a.every((x) => x.length > 1 && !/undefined/.test(x))), 'labels set in every language'); eq(r.topic, [gid]);
+      ok(Object.values(r.langs).every((a) => a.length === count && a.every((x) => x.length > 1 && !/undefined/.test(x))), 'labels set in every language'); ok(r.topic.includes(gid), 'topic includes the game');
       noErrors();
     });
   }
@@ -652,6 +652,19 @@ async function appTests() {
       updateLanguage('en'); return out;
     });
     for (const l of ['en', 'my', 'zh']) ok(r[l].every((n) => typeof n === 'number' && n > (l === 'zh' ? 15 : 25)), l + ' hint too short or missing: ' + JSON.stringify(r[l]));
+    noErrors();
+  });
+
+  await test('Game 5.1 (which touch): one person per page, five touches, the rule after a wrong tap, ends with a star; topic 5-1 plays it second', async () => {
+    await page.evaluate(() => msiGames.open('5-1-touch'));
+    eq(await page.evaluate(() => document.querySelectorAll('.sort-card').length), 1);
+    eq(await page.evaluate(() => document.querySelectorAll('.sort-bucket').length), 5);
+    eq(await page.evaluate(() => msiGames.TOPIC['5-1']), ['5-1-people', '5-1-touch']);
+    ok((await page.textContent('.sort-card')).trim().length > 2, 'the person is named under the picture');
+    await page.evaluate(() => { const c = document.querySelector('.sort-card'); [...document.querySelectorAll('.sort-bucket')].find((b) => b.dataset.bucket !== c.dataset.answer).click(); });
+    ok((await page.textContent('#gameHint')).includes('Family'), 'rule shown after a wrong tap');
+    for (let i = 0; i < 5; i++) await page.evaluate(() => { const c = document.querySelector('.sort-card'); document.querySelector('.sort-bucket[data-bucket="' + c.dataset.answer + '"]').click(); const n = document.querySelector('#sortNext'); if (n && n.style.display !== 'none') n.click(); });
+    ok((await page.textContent('#gameResult')).includes('⭐'), 'finished');
     noErrors();
   });
 

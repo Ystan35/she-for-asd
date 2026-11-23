@@ -46,7 +46,7 @@
         speak(t('gamesDone'));
     }
 
-    var RULE = { '1-2-place': 'r12', '2-1-types': 'r21t', '2-1-sort': 'r21s', '3-1-face': 'r31', '3-2-body': 'r32', '4-1-change': 'r41', '5-1-people': 'r51', '2-2-order': 'r22', '2-3-match': 'r23', '2-4-pick': 'r24', '3-3-pick': 'r33', '5-2-pick': 'r52' };
+    var RULE = { '1-2-place': 'r12', '2-1-types': 'r21t', '2-1-sort': 'r21s', '3-1-face': 'r31', '3-2-body': 'r32', '4-1-change': 'r41', '5-1-people': 'r51', '5-1-touch': 'r53', '2-2-order': 'r22', '2-3-match': 'r23', '2-4-pick': 'r24', '3-3-pick': 'r33', '5-2-pick': 'r52' };
     function api(p) {
         return {
             isDone: function(id) { return !!p.done[id]; },
@@ -106,7 +106,7 @@
         title: function(id) { var g = find(id); return g ? g.icon + ' ' + t(g.titleKey) : id; },
         renderPlay: renderPlay,
         // Games that end a topic's lesson, played in order before the topic's congratulations
-        TOPIC: { '3-1': ['3-1-face'], '3-3': ['3-3-pick'], '5-2': ['5-2-pick'], '4-1': ['4-1-change'], '5-1': ['5-1-people'], '3-2': ['3-2-body'], '1-2': ['1-2-place'], '2-1': ['2-1-types'], '2-2': ['2-1-sort'], '2-4': ['2-2-order', '2-3-match', '2-4-pick'] },
+        TOPIC: { '3-1': ['3-1-face'], '3-3': ['3-3-pick'], '5-2': ['5-2-pick'], '4-1': ['4-1-change'], '5-1': ['5-1-people', '5-1-touch'], '3-2': ['3-2-body'], '1-2': ['1-2-place'], '2-1': ['2-1-types'], '2-2': ['2-1-sort'], '2-4': ['2-2-order', '2-3-match', '2-4-pick'] },
         hasGames: function(sub) { return !!msiGames.TOPIC[sub]; },
         playTopic: function(sub, onDone) { var ids = msiGames.TOPIC[sub].slice(); open(ids.shift(), { sub: sub, rest: ids, onDone: onDone }); },
         backFromPlay: function() { renderSubModules(play ? play.g.module : 2); }
@@ -157,6 +157,7 @@
         img.src = c.image; img.alt = t('gamesPicture') + ' ' + (idx + 1); // shortcut: numbered only; describe each picture when per-image text exists
         img.style.cssText = 'display:block;width:100%;max-height:min(38vh,300px);object-fit:contain;';
         card.appendChild(img);
+        if (c.captionKey) { var cap = document.createElement('div'); cap.textContent = t(c.captionKey); cap.style.cssText = 'text-align:center;font-size:18px;font-weight:800;color:#33691E;margin-top:4px;'; card.appendChild(cap); }
         var list = document.createElement('div'); list.style.cssText = 'display:flex;flex-direction:column;gap:10px;';
         var next = document.createElement('button');
         next.textContent = t('pickNext') + ' ›'; next.id = 'sortNext';
@@ -358,6 +359,19 @@
               pickSayNoMove: '说“不”并走开', pickHug: '抱住他', pickFreeze: '不出声', pickStop: '说“停，我不喜欢”', pickKeep: '继续抱着', pickHit: '打他',
               pickTellAdult: '走开，告诉可信任的大人', pickPushBack: '推回去', pickNothing: '什么都不说' }
     });
+    // ---- Which touch: one person per page, the five touches as answers (same mode as the other sort games) ----
+    msiGamesAddStrings({
+        en: { linkPrompt: 'Which touch is OK with this person? Tap the answer.', game53Title: 'Which Touch?', touchHug: 'Hug', touchHigh5: 'High five', touchWave: 'Wave', touchHand: 'Handshake', touchNone: 'No touch', r53: 'Family: hug. Friends: high five. Classmates: wave. Helpers: handshake. Strangers: no touch.' },
+        my: { linkPrompt: 'Sentuhan mana yang OK dengan orang ini? Sentuh jawapan.', game53Title: 'Sentuhan Yang Mana?', touchHug: 'Peluk', touchHigh5: 'High five', touchWave: 'Lambai', touchHand: 'Jabat tangan', touchNone: 'Jangan sentuh', r53: 'Keluarga: peluk. Kawan: high five. Kawan sekelas: lambai. Pembantu: jabat tangan. Orang asing: jangan sentuh.' },
+        zh: { linkPrompt: '这个人可以用哪种触碰？点答案。', game53Title: '哪种触碰？', touchHug: '拥抱', touchHigh5: '击掌', touchWave: '挥手', touchHand: '握手', touchNone: '不触碰', r53: '家人：拥抱。朋友：击掌。同学：挥手。帮助者：握手。陌生人：不触碰。' }
+    });
+    BUCKET.touchHug = ['🤗', '#AD1457', 'touchHug']; BUCKET.touchHigh5 = ['✋', '#00695C', 'touchHigh5']; BUCKET.touchWave = ['👋', '#BF360C', 'touchWave']; BUCKET.touchHand = ['🤝', '#4527A0', 'touchHand']; BUCKET.touchNone = ['🚫', '#424242', 'touchNone'];
+    register({ id: '5-1-touch', module: 5, type: 'sort', titleKey: 'game53Title', icon: '🤝',
+        build: function() {
+            var cards = [['5.1 family.jpg', 'relationshipTitle1', 'touchHug'], ['5.1 friend.jpg', 'relationshipTitle2', 'touchHigh5'], ['5.1 classmate.jpg', 'relationshipTitle3', 'touchWave'], ['5.1 teacher.jpg', 'relationshipTitle4', 'touchHand'], ['5.1 deliveryman.jpg', 'relationshipTitle5', 'touchNone']]
+                .map(function(x) { return { image: x[0], captionKey: x[1], answer: x[2] }; });
+            return { promptKey: 'linkPrompt', items: cards.map(function(c) { return c.image; }), cards: shuffle(cards), buckets: ['touchHug', 'touchHigh5', 'touchWave', 'touchHand', 'touchNone'] };
+        } });
     templates.pick = function(host, round, api) {
         var sc = round.scenes.filter(function(s) { return !api.isDone(s.id); })[0] || round.scenes[round.scenes.length - 1];
         var img = document.createElement('img');
