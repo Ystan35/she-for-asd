@@ -118,7 +118,9 @@
     // wide screens: bigger pictures, three or more per row
     st.textContent += '@media(min-width:900px){#gamePlayHost{max-width:780px!important}.g-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important}.sort-card img,.match-pic img{height:170px!important}.sort-bucket{max-width:none}}';
     // the floating Calm button would sit on top of the answers while a game is open
-    st.textContent += 'body:has(#gamePlayPage:not([style*="display: none"])) #calmBtn{display:none!important}';
+    st.textContent += 'body.g-playing #calmBtn{display:none!important}';
+    var origShow = window.showPage;
+    window.showPage = function(id) { var r = origShow.apply(this, arguments); document.body.classList.toggle('g-playing', id === 'gamePlay'); return r; };
     // laptop: everything of a game fits one screen (pictures in one row, picture beside the choices), no hard scrolling
     st.textContent += '@media(min-width:900px) and (min-height:640px){#gamePlayPage{padding-top:14px!important;padding-bottom:16px!important}#gamePlayHost{max-width:1040px!important}' +
         '.g-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important;gap:8px!important;margin-bottom:96px!important}.sort-card img{height:min(28vh,210px)!important}.match-pic img{height:min(16vh,130px)!important}.sort-card{min-height:0!important}.g-pinned{bottom:14px!important}' +
@@ -133,10 +135,10 @@
     // ---- Sort: tap a picture, then tap its bucket ----
     msiGamesAddStrings({
         en: { changePrompt: 'What is this change? Tap a picture, then tap its name.', changeAcne: 'Pimples', changeSweat: 'Sweating', changeHair: 'Body hair', changeHeight: 'Growing taller', game41Title: 'Changes When I Grow', peoplePrompt: 'Who is this? Tap a picture, then tap who it is.', peopleFamily: 'Family', peopleFriend: 'Friend', peopleTeacher: 'Teacher', peopleDelivery: 'Delivery person', game51Title: 'Who Is It?', bodyPrompt: 'What feeling goes with this body clue? Tap the picture, then tap the feeling.', feelHappy: 'Happy', feelSad: 'Sad', feelAngry: 'Angry', feelScared: 'Scared', game32Title: 'Body Clues', placePrompt: 'Is it a Public place or a Private place? Tap the picture, then tap the answer.', placePublic: 'Public', placePrivate: 'Private', game12Title: 'Public or Private Place?', typesPrompt: 'What kind of touch is it? Tap the picture, then tap the kind.', sortFriendly: 'Friendly', sortCaring: 'Caring', sortMedical: 'Medical', sortHarmful: 'Harmful', gameTypesTitle: 'Types of Touch', sortPrompt: 'Is it Green, Yellow or Red? Tap the picture, then tap the colour.', sortGreen: 'Green', sortYellow: 'Yellow', sortRed: 'Red', gamesPicture: 'Picture', game21Title: 'Green, Yellow or Red?' },
-        my: { changePrompt: 'Apa perubahan ini? Sentuh gambar, kemudian sentuh namanya.', changeAcne: 'Jerawat', changeSweat: 'Berpeluh', changeHair: 'Bulu badan', changeHeight: 'Makin tinggi', game41Title: 'Perubahan Semasa Saya Membesar', peoplePrompt: 'Siapa ini? Sentuh gambar, kemudian sentuh siapa dia.', peopleFamily: 'Keluarga', peopleFriend: 'Kawan', peopleTeacher: 'Cikgu', peopleDelivery: 'Penghantar barang', game51Title: 'Siapa Ini?', bodyPrompt: 'Perasaan apa yang sesuai dengan petunjuk badan ini? Sentuh gambar, kemudian sentuh perasaan.', feelHappy: 'Gembira', feelSad: 'Sedih', feelAngry: 'Marah', feelScared: 'Takut', game32Title: 'Petunjuk Badan', placePrompt: 'Adakah ini tempat Awam atau tempat Peribadi? Sentuh gambar, kemudian sentuh jawapan.', placePublic: 'Awam', placePrivate: 'Peribadi', game12Title: 'Tempat Awam atau Peribadi?', typesPrompt: 'Sentuhan jenis apakah ini? Sentuh gambar, kemudian sentuh jenisnya.', sortFriendly: 'Mesra', sortCaring: 'Penyayang', sortMedical: 'Perubatan', sortHarmful: 'Merbahaya', gameTypesTitle: 'Jenis Sentuhan', sortPrompt: 'Hijau, Kuning atau Merah? Sentuh gambar, kemudian sentuh warna.', sortGreen: 'Hijau', sortYellow: 'Kuning', sortRed: 'Merah', gamesPicture: 'Gambar', game21Title: 'Hijau, Kuning atau Merah?' },
+        my: { changePrompt: 'Apa perubahan ini? Sentuh gambar, kemudian sentuh namanya.', changeAcne: 'Jerawat', changeSweat: 'Berpeluh', changeHair: 'Bulu badan', changeHeight: 'Makin tinggi', game41Title: 'Perubahan Semasa Saya Membesar', peoplePrompt: 'Siapa ini? Sentuh gambar, kemudian sentuh siapa dia.', peopleFamily: 'Keluarga', peopleFriend: 'Kawan', peopleTeacher: 'Guru', peopleDelivery: 'Penghantar barang', game51Title: 'Siapa Ini?', bodyPrompt: 'Perasaan apa yang sesuai dengan petunjuk badan ini? Sentuh gambar, kemudian sentuh perasaan.', feelHappy: 'Gembira', feelSad: 'Sedih', feelAngry: 'Marah', feelScared: 'Takut', game32Title: 'Petunjuk Badan', placePrompt: 'Adakah ini tempat Awam atau tempat Peribadi? Sentuh gambar, kemudian sentuh jawapan.', placePublic: 'Awam', placePrivate: 'Peribadi', game12Title: 'Tempat Awam atau Peribadi?', typesPrompt: 'Sentuhan jenis apakah ini? Sentuh gambar, kemudian sentuh jenisnya.', sortFriendly: 'Mesra', sortCaring: 'Penyayang', sortMedical: 'Perubatan', sortHarmful: 'Merbahaya', gameTypesTitle: 'Jenis Sentuhan', sortPrompt: 'Hijau, Kuning atau Merah? Sentuh gambar, kemudian sentuh warna.', sortGreen: 'Hijau', sortYellow: 'Kuning', sortRed: 'Merah', gamesPicture: 'Gambar', game21Title: 'Hijau, Kuning atau Merah?' },
         zh: { changePrompt: '这是什么变化？先点图片，再点它的名字。', changeAcne: '痘痘', changeSweat: '出汗', changeHair: '体毛', changeHeight: '长高', game41Title: '我长大时的变化', peoplePrompt: '这是谁？先点图片，再点是谁。', peopleFamily: '家人', peopleFriend: '朋友', peopleTeacher: '老师', peopleDelivery: '快递员', game51Title: '这是谁？', bodyPrompt: '这个身体线索是哪种感觉？先点图片，再点感觉。', feelHappy: '开心', feelSad: '伤心', feelAngry: '生气', feelScared: '害怕', game32Title: '身体线索', placePrompt: '这是公共的地方还是私密的地方？先点图片，再点答案。', placePublic: '公共', placePrivate: '私密', game12Title: '公共还是私密的地方？', typesPrompt: '这是哪种触碰？先点图片，再点种类。', sortFriendly: '友好', sortCaring: '关爱', sortMedical: '医疗', sortHarmful: '有害', gameTypesTitle: '触碰的种类', sortPrompt: '是绿灯、黄灯还是红灯？先点图片，再点颜色。', sortGreen: '绿灯', sortYellow: '黄灯', sortRed: '红灯', gamesPicture: '图片', game21Title: '绿灯、黄灯还是红灯？' }
     });
-    var BUCKET = { green: ['🟢', '#43A047', 'sortGreen'], yellow: ['🟡', '#F9A825', 'sortYellow'], red: ['🔴', '#E53935', 'sortRed'],
+    var BUCKET = { green: ['🟢', '#2E7D32', 'sortGreen'], yellow: ['🟡', '#F9A825', 'sortYellow'], red: ['🔴', '#E53935', 'sortRed'],
         friendly: ['🤝', '#2E7D32', 'sortFriendly'], caring: ['🤗', '#1565C0', 'sortCaring'], medical: ['🩺', '#7B1FA2', 'sortMedical'], harmful: ['🚫', '#C62828', 'sortHarmful'],
         public: ['👥', '#1565C0', 'placePublic'], private: ['🔒', '#7B1FA2', 'placePrivate'],
         happy: ['😊', '#F9A825', 'feelHappy'], sad: ['😢', '#1565C0', 'feelSad'], angry: ['😠', '#C62828', 'feelAngry'], scared: ['😨', '#6A1B9A', 'feelScared'] };
@@ -144,16 +146,18 @@
         var selected = null, cardEls = {};
         var grid = document.createElement('div');
         grid.className = 'g-grid'; grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;';
-        round.cards.forEach(function(c) {
+        round.cards.forEach(function(c, i) {
             var b = document.createElement('button');
             b.className = 'sort-card' + (api.isDone(c.image) ? ' done' : '');
-            b.dataset.id = c.image; b.dataset.answer = c.answer; b.setAttribute('aria-label', t('gamesPicture'));
+            // shortcut: numbered names tell the pictures apart for a screen reader; describing each picture needs per-image text, add when the pictures are described
+            b.dataset.id = c.image; b.dataset.answer = c.answer; b.setAttribute('aria-label', t('gamesPicture') + ' ' + (i + 1)); b.setAttribute('aria-pressed', 'false');
+            if (api.isDone(c.image)) b.setAttribute('aria-disabled', 'true');
             b.style.cssText = 'min-height:120px;padding:6px;border:none;border-radius:12px;background:white;cursor:pointer;';
             b.innerHTML = '<img src="' + c.image + '" alt="" style="width:100%;height:110px;object-fit:contain;">';
             b.onclick = function() {
                 if (api.isDone(c.image)) return;
-                Object.keys(cardEls).forEach(function(k) { cardEls[k].classList.remove('selected', 'g-wrong'); });
-                selected = c; b.classList.add('selected');
+                Object.keys(cardEls).forEach(function(k) { cardEls[k].classList.remove('selected', 'g-wrong'); cardEls[k].setAttribute('aria-pressed', 'false'); });
+                selected = c; b.classList.add('selected'); b.setAttribute('aria-pressed', 'true');
             };
             cardEls[c.image] = b; grid.appendChild(b);
         });
@@ -170,7 +174,7 @@
                 var c = selected, step = api.answer(c.image, c.answer === k), el0 = cardEls[c.image];
                 if (step === 'hint') { el0.classList.remove('g-shake'); void el0.offsetWidth; el0.classList.add('g-shake', 'g-wrong'); return; }
                 if (!step) return;
-                el0.classList.remove('selected', 'g-wrong'); el0.classList.add('done'); selected = null;
+                el0.classList.remove('selected', 'g-wrong'); el0.classList.add('done'); selected = null; el0.setAttribute('aria-pressed', 'false'); el0.setAttribute('aria-disabled', 'true');
                 if (step === 'reveal') { var rb = row.querySelector('[data-bucket="' + c.answer + '"]'); rb.classList.add('g-pulse', 'revealed'); rb.style.outline = '4px solid #fff'; rb.textContent = '✓ ' + rb.textContent; } // tick stays visible when animation is off
             };
             row.appendChild(b);
@@ -279,16 +283,16 @@
         var picsEl = document.createElement('div'), labEl = document.createElement('div');
         picsEl.className = 'g-grid'; picsEl.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;';
         labEl.style.cssText = 'display:flex;flex-direction:column;gap:8px;';
-        round.pairs.forEach(function(p) {
+        round.pairs.forEach(function(p, i) {
             var b = document.createElement('button');
-            b.className = 'match-pic' + (api.isDone(p.id) ? ' done' : ''); b.dataset.id = p.id; b.setAttribute('aria-label', t('gamesPicture'));
+            b.className = 'match-pic' + (api.isDone(p.id) ? ' done' : ''); b.dataset.id = p.id; b.setAttribute('aria-label', t('gamesPicture') + ' ' + (i + 1)); b.setAttribute('aria-pressed', 'false');
             b.style.cssText = 'min-height:120px;padding:6px;border:none;border-radius:12px;background:white;cursor:pointer;';
             b.innerHTML = '<img src="' + p.id + '" alt="" style="width:100%;height:110px;object-fit:contain;">';
             b.onclick = function() {
                 if (api.isDone(p.id)) return;
-                Object.keys(pics).forEach(function(k) { pics[k].style.outline = ''; pics[k].classList.remove('g-wrong'); });
+                Object.keys(pics).forEach(function(k) { pics[k].style.outline = ''; pics[k].classList.remove('g-wrong'); pics[k].setAttribute('aria-pressed', 'false'); });
                 Object.keys(labels).forEach(function(k) { labels[k].classList.remove('g-wrong'); });
-                selected = p; b.style.outline = '4px solid #1976D2';
+                selected = p; b.style.outline = '4px solid #1976D2'; b.setAttribute('aria-pressed', 'true');
             };
             pics[p.id] = b; picsEl.appendChild(b);
         });
@@ -339,7 +343,7 @@
               pickS1: 'Someone I do not know wants to hug me. What do I do?', pickS2: 'A hug is too tight and I do not like it. What do I do?', pickS3: 'Someone pushed me and it hurt. What do I do?',
               pickSayNoMove: 'Say NO and move away', pickHug: 'Hug them', pickFreeze: 'Stay quiet', pickStop: 'Say "Stop, I do not like it"', pickKeep: 'Keep hugging', pickHit: 'Hit them',
               pickTellAdult: 'Move away and tell a trusted adult', pickPushBack: 'Push back', pickNothing: 'Say nothing' },
-        my: { facePrompt: 'Apakah perasaan pada wajah ini? Sentuh gambar, kemudian sentuh perasaan.', game31Title: 'Namakan Perasaan', game33Title: 'Kekal Tenang', calmS1: 'Seseorang merampas mainan saya. Apa yang saya buat?', calmS2: 'Mainan saya hilang dan saya sedih. Apa yang saya buat?', calmS3: 'Mak kata tidak untuk snek. Apa yang saya buat?', calmBreathTell: 'Tarik nafas dalam-dalam dan beritahu guru', calmGrab: 'Rampas balik', calmHit: 'Pukul dia', calmBreathAsk: 'Tarik nafas dalam-dalam dan minta tolong', calmYell: 'Menjerit kuat-kuat', calmRun: 'Lari pergi', calmBreathOk: 'Tarik nafas dalam-dalam dan kata OK', calmGrabSnack: 'Ambil snek itu', game52Title: 'Sempadan Saya', bndS1: 'Orang yang tidak dikenali menawarkan gula-gula kepada saya. Apa yang saya buat?', bndS2: 'Seseorang menarik lengan saya dan saya tidak suka. Apa yang saya buat?', bndS3: 'Kawan mahu bermain tetapi saya tidak mahu. Apa yang saya kata?', bndNoThanks: 'Kata "Tidak, terima kasih" dan berjalan pergi', bndTake: 'Ambil gula-gula itu', bndGo: 'Ikut dia', bndStopTell: 'Kata "Berhenti" dan beritahu orang dewasa yang dipercayai', bndFight: 'Tarik balik dengan kuat', bndQuiet: 'Diam sahaja', bndNoKind: 'Kata "Tidak, terima kasih. Mungkin lain kali."', bndHit: 'Tolak dia', bndForce: 'Bermain walaupun saya tidak mahu', pickPrompt: 'Lihat gambar. Sentuh pilihan yang terbaik.', pickNext: 'Seterusnya', game24Title: 'Apa yang saya buat?',
+        my: { facePrompt: 'Apakah perasaan pada wajah ini? Sentuh gambar, kemudian sentuh perasaan.', game31Title: 'Namakan Perasaan', game33Title: 'Kekal Tenang', calmS1: 'Seseorang merampas mainan saya. Apa yang saya buat?', calmS2: 'Mainan saya hilang dan saya sedih. Apa yang saya buat?', calmS3: 'Emak kata tidak untuk snek. Apa yang saya buat?', calmBreathTell: 'Tarik nafas dalam-dalam dan beritahu guru', calmGrab: 'Rampas balik', calmHit: 'Pukul dia', calmBreathAsk: 'Tarik nafas dalam-dalam dan minta tolong', calmYell: 'Menjerit kuat-kuat', calmRun: 'Lari pergi', calmBreathOk: 'Tarik nafas dalam-dalam dan kata OK', calmGrabSnack: 'Ambil snek itu', game52Title: 'Sempadan Saya', bndS1: 'Orang yang tidak dikenali menawarkan gula-gula kepada saya. Apa yang saya buat?', bndS2: 'Seseorang menarik lengan saya dan saya tidak suka. Apa yang saya buat?', bndS3: 'Kawan mahu bermain tetapi saya tidak mahu. Apa yang saya kata?', bndNoThanks: 'Kata "Tidak, terima kasih" dan berjalan pergi', bndTake: 'Ambil gula-gula itu', bndGo: 'Ikut dia', bndStopTell: 'Kata "Berhenti" dan beritahu orang dewasa yang dipercayai', bndFight: 'Tarik balik dengan kuat', bndQuiet: 'Diam sahaja', bndNoKind: 'Kata "Tidak, terima kasih. Mungkin lain kali."', bndHit: 'Tolak dia', bndForce: 'Bermain walaupun saya tidak mahu', pickPrompt: 'Lihat gambar. Sentuh pilihan yang terbaik.', pickNext: 'Seterusnya', game24Title: 'Apa yang saya buat?',
               pickS1: 'Seseorang yang saya tidak kenal mahu memeluk saya. Apa yang saya buat?', pickS2: 'Pelukan terlalu ketat dan saya tidak suka. Apa yang saya buat?', pickS3: 'Seseorang menolak saya dan ia sakit. Apa yang saya buat?',
               pickSayNoMove: 'Katakan TIDAK dan jauhkan diri', pickHug: 'Peluk dia', pickFreeze: 'Diam sahaja', pickStop: 'Katakan "Berhenti, saya tidak suka"', pickKeep: 'Terus berpelukan', pickHit: 'Pukul dia',
               pickTellAdult: 'Jauhkan diri dan beritahu orang dewasa yang dipercayai', pickPushBack: 'Tolak balik', pickNothing: 'Tidak berkata apa-apa' },
