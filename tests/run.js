@@ -564,9 +564,9 @@ async function appTests() {
 
   await test('Games review: Focus Mode switches the shake animation off', async () => {
     await page.evaluate(() => { msiGames.open('2-1-sort'); document.body.classList.add('focus-mode'); document.querySelector('.sort-card').click(); });
-    const wrong = await page.evaluate(() => { const a = document.querySelector('.sort-card.selected').dataset.answer; return ['green', 'yellow', 'red'].find((b) => b !== a); });
+    const wrong = await page.evaluate(() => { const a = document.querySelector('.sort-card').dataset.answer; return ['green', 'yellow', 'red'].find((b) => b !== a); });
     await page.evaluate((b) => document.querySelector('.sort-bucket[data-bucket="' + b + '"]').click(), wrong);
-    eq(await page.evaluate(() => getComputedStyle(document.querySelector('.sort-card.selected')).animationName), 'none');
+    eq(await page.evaluate(() => getComputedStyle(document.querySelector('.sort-card')).animationName), 'none');
     await page.evaluate(() => document.body.classList.remove('focus-mode'));
   });
 
@@ -634,6 +634,27 @@ async function appTests() {
     noErrors();
   });
 
+  await test('Wrong answers say the rule, calmly, in en, my and zh, for every game', async () => {
+    const r = await page.evaluate(async () => {
+      const out = {};
+      for (const l of ['en', 'my', 'zh']) {
+        updateLanguage(l); out[l] = [];
+        for (const g of msiGames.games) {
+          msiGames.open(g.id); await new Promise((res) => setTimeout(res, 20));
+          const b = document.querySelector('.sort-bucket,.pick-choice,.match-label,.order-card'); if (!b) { out[l].push(g.id + ':nobutton'); continue; }
+          if (g.type === 'sort') { const c = document.querySelector('.sort-card'); [...document.querySelectorAll('.sort-bucket')].find((x) => x.dataset.bucket !== c.dataset.answer).click(); }
+          else if (g.type === 'pick') [...document.querySelectorAll('.pick-choice')].find((x) => !/pickSayNoMove|pickStop|pickTellAdult|calmBreath|bndNoThanks|bndStopTell|bndNoKind/.test(x.dataset.key)).click();
+          else if (g.type === 'match') { const p = document.querySelector('.match-pic'); p.click(); [...document.querySelectorAll('.match-label')].find((x) => x.dataset.id !== p.dataset.id).click(); }
+          else if (g.type === 'order') { document.querySelector('.order-card[data-id="2.4 tell mom.jpg"]').click(); }
+          out[l].push(document.getElementById('gameHint').textContent.trim().length);
+        }
+      }
+      updateLanguage('en'); return out;
+    });
+    for (const l of ['en', 'my', 'zh']) ok(r[l].every((n) => typeof n === 'number' && n > (l === 'zh' ? 15 : 25)), l + ' hint too short or missing: ' + JSON.stringify(r[l]));
+    noErrors();
+  });
+
   await test('Game pick: the counter moves only when Next is pressed, not under the old question', async () => {
     await page.evaluate(() => msiGames.open('2-4-pick'));
     eq((await page.textContent('#gameDots')).trim(), '1 of 3');
@@ -646,7 +667,7 @@ async function appTests() {
 
   await test('Games fix: the revealed answer is marked without animation (sort and match)', async () => {
     await page.evaluate(() => { document.body.classList.add('focus-mode'); msiGames.open('2-1-sort'); document.querySelector('.sort-card').click(); });
-    const wrong = await page.evaluate(() => { const a = document.querySelector('.sort-card.selected').dataset.answer; return ['green', 'yellow', 'red'].filter((b) => b !== a); });
+    const wrong = await page.evaluate(() => { const a = document.querySelector('.sort-card').dataset.answer; return ['green', 'yellow', 'red'].filter((b) => b !== a); });
     for (const b of wrong) { await page.evaluate((x) => document.querySelector('.sort-bucket[data-bucket="' + x + '"]').click(), b); await page.waitForTimeout(450); }
     ok(await page.evaluate(() => /✓/.test((document.querySelector('.sort-bucket.revealed') || {}).textContent || '')), 'sort: right bucket marked with a tick');
     await page.evaluate(() => msiGames.open('2-3-match'));

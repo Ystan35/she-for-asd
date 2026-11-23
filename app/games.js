@@ -5,9 +5,9 @@
     var games = [], templates = {}, play = null;
 
     var STR = {
-        en: { changeStrong: 'Getting stronger', gamesPickFirst: 'Tap a picture first.', gamesListTitle: 'Games', gamesBack: 'Back', gamesAgain: 'Play again', gamesContinue: 'Continue', gamesDone: 'Well done!', gamesYes: 'Yes!', gamesReveal: 'This is the right answer.', gamesHint: 'Try again. Look at the picture.', gamesOf: 'of' },
-        my: { changeStrong: 'Makin kuat', gamesPickFirst: 'Sentuh gambar dahulu.', gamesListTitle: 'Permainan', gamesBack: 'Kembali', gamesAgain: 'Main lagi', gamesContinue: 'Teruskan', gamesDone: 'Bagus!', gamesYes: 'Betul!', gamesReveal: 'Ini jawapan yang betul.', gamesHint: 'Cuba lagi. Lihat gambar itu.', gamesOf: 'daripada' },
-        zh: { changeStrong: '变强壮', gamesPickFirst: '请先点图片。', gamesListTitle: '游戏', gamesBack: '返回', gamesAgain: '再玩一次', gamesContinue: '继续', gamesDone: '做得好！', gamesYes: '对！', gamesReveal: '这是正确答案。', gamesHint: '再试一次。看看图片。', gamesOf: '共' }
+        en: { changeStrong: 'Getting stronger', gamesTry: 'Try again.', r12: 'Private places have a door that closes, like a bathroom or a bedroom. Public places are for everyone.', r21t: 'Friendly and caring touch feels safe. Medical touch is from a doctor with a trusted adult. Harmful touch is never OK.', r21s: 'Green touch is OK. Yellow means check with a trusted adult. Red is not OK: say STOP and tell.', r31: 'Look at the eyes and the mouth. They show the feeling.', r32: 'The body gives clues. Look at the face and the body.', r41: 'Growing up changes our body. This is normal.', r51: 'Family live with you. Friends play with you. Teachers help you learn.', r22: 'First say no. Then move away. Then tell a trusted adult.', r23: 'We can tell Mom or Dad, a teacher, the police or a doctor.', r24: 'Say NO, move away, and tell a trusted adult.', r33: 'Take a deep breath first. Then ask for help.', r52: 'You can say no, thank you, and tell a trusted adult.', gamesListTitle: 'Games', gamesBack: 'Back', gamesAgain: 'Play again', gamesContinue: 'Continue', gamesDone: 'Well done!', gamesYes: 'Yes!', gamesReveal: 'This is the right answer.', gamesHint: 'Try again. Look at the picture.', gamesOf: 'of' },
+        my: { changeStrong: 'Makin kuat', gamesTry: 'Cuba lagi.', r12: 'Tempat peribadi ada pintu yang boleh ditutup, seperti bilik air atau bilik tidur. Tempat awam untuk semua orang.', r21t: 'Sentuhan mesra dan penyayang terasa selamat. Sentuhan perubatan datang daripada doktor bersama orang dewasa yang dipercayai. Sentuhan merbahaya tidak pernah OK.', r21s: 'Sentuhan hijau OK. Kuning bermaksud tanya orang dewasa yang dipercayai. Merah tidak OK: kata BERHENTI dan beritahu.', r31: 'Lihat mata dan mulut. Ia menunjukkan perasaan.', r32: 'Badan memberi petunjuk. Lihat muka dan badan.', r41: 'Membesar mengubah badan kita. Ini normal.', r51: 'Keluarga tinggal bersama anda. Kawan bermain dengan anda. Guru membantu anda belajar.', r22: 'Mula-mula kata tidak. Kemudian beredar. Kemudian beritahu orang dewasa yang dipercayai.', r23: 'Kita boleh beritahu Emak atau Ayah, guru, polis atau doktor.', r24: 'Kata TIDAK, beredar, dan beritahu orang dewasa yang dipercayai.', r33: 'Tarik nafas dalam-dalam dahulu. Kemudian minta tolong.', r52: 'Anda boleh kata tidak, terima kasih, dan beritahu orang dewasa yang dipercayai.', gamesListTitle: 'Permainan', gamesBack: 'Kembali', gamesAgain: 'Main lagi', gamesContinue: 'Teruskan', gamesDone: 'Bagus!', gamesYes: 'Betul!', gamesReveal: 'Ini jawapan yang betul.', gamesHint: 'Cuba lagi. Lihat gambar itu.', gamesOf: 'daripada' },
+        zh: { changeStrong: '变强壮', gamesTry: '再试一次。', r12: '私密的地方有可以关上的门，比如浴室或卧室。公共的地方是给大家用的。', r21t: '友好和关爱的触碰让人感觉安全。医疗触碰来自医生，并且有可信任的大人在场。有害的触碰永远不可以。', r21s: '绿灯的触碰可以。黄灯要问可信任的大人。红灯不可以：说“停”，然后告诉大人。', r31: '看眼睛和嘴巴，它们会显示感觉。', r32: '身体会给出线索。看看脸和身体。', r41: '长大会让身体发生变化。这是正常的。', r51: '家人和你住在一起。朋友和你一起玩。老师帮助你学习。', r22: '先说不。然后走开。再告诉可信任的大人。', r23: '我们可以告诉爸爸或妈妈、老师、警察或医生。', r24: '说不，走开，告诉可信任的大人。', r33: '先深呼吸。然后请人帮忙。', r52: '你可以说“不，谢谢”，并告诉可信任的大人。', gamesListTitle: '游戏', gamesBack: '返回', gamesAgain: '再玩一次', gamesContinue: '继续', gamesDone: '做得好！', gamesYes: '对！', gamesReveal: '这是正确答案。', gamesHint: '再试一次。看看图片。', gamesOf: '共' }
     };
     window.msiGamesAddStrings = function(s) { Object.keys(s).forEach(function(l) { Object.assign(translations[l], s[l]); }); };
     msiGamesAddStrings(STR);
@@ -36,8 +36,6 @@
     function finish() {
         var r = el('gameResult');
         r.innerHTML = '';
-        // the answer row is done once the game ends: it must not sit over Continue or invite more taps
-        document.querySelectorAll('.g-pinned').forEach(function(x) { x.style.display = 'none'; });
         var h = document.createElement('div'); h.textContent = '⭐ ' + t('gamesDone'); h.style.cssText = 'font-size:24px;font-weight:800;color:#2E7D32;margin:16px 0;';
         var again = document.createElement('button'), g = play.g, topic = play.topic;
         // inside a topic the child moves on (next game, then the topic's congratulations); standalone it can replay
@@ -48,6 +46,7 @@
         speak(t('gamesDone'));
     }
 
+    var RULE = { '1-2-place': 'r12', '2-1-types': 'r21t', '2-1-sort': 'r21s', '3-1-face': 'r31', '3-2-body': 'r32', '4-1-change': 'r41', '5-1-people': 'r51', '2-2-order': 'r22', '2-3-match': 'r23', '2-4-pick': 'r24', '3-3-pick': 'r33', '5-2-pick': 'r52' };
     function api(p) {
         return {
             isDone: function(id) { return !!p.done[id]; },
@@ -59,7 +58,8 @@
                 var step = nextStep(w, correct);
                 if (!correct) { p.wrong[id] = w + 1; p.last[id] = now; }
                 if (window.msiRecord) msiRecord('g:' + p.g.id, id, correct);
-                var hintEl = el('gameHint'), msg = step === 'hint' ? '✗ ' + t('gamesHint') : step === 'correct' ? '✓ ' + t('gamesYes') : '✓ ' + t('gamesReveal');
+                var hintEl = el('gameHint'), rk = RULE[p.g.id], rule = rk ? ' ' + t(rk) : ''; // the rule is said calmly, never just "wrong"
+                var msg = step === 'hint' ? '✗ ' + (rk ? t('gamesTry') + rule : t('gamesHint')) : step === 'correct' ? '✓ ' + t('gamesYes') : '✓ ' + t('gamesReveal') + rule;
                 hintEl.textContent = msg; hintEl.style.color = step === 'hint' ? '#BF360C' : '#2E7D32'; hintEl.style.fontWeight = '800';
                 if (!(step === 'correct' && Object.keys(p.done).length + 1 >= p.round.items.length)) speak(msg.slice(2)); // the last answer is followed by the Well done voice
                 if (step !== 'hint') {
@@ -128,14 +128,11 @@
         return r; };
     // laptop: everything of a game fits one screen (pictures in one row, picture beside the choices), no hard scrolling
     st.textContent += '@media(min-width:900px) and (min-height:640px){#gamePlayPage{padding-top:14px!important;padding-bottom:16px!important}#gamePlayHost{max-width:1040px!important}' +
-        '.g-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important;gap:8px!important;margin-bottom:96px!important}.sort-card img{height:min(28vh,210px)!important}.match-pic img{height:min(16vh,130px)!important}.sort-card{min-height:0!important}.g-pinned{bottom:14px!important}' +
+        '.g-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important;gap:8px!important;margin-bottom:96px!important}.sort-card img{height:min(28vh,210px)!important}.match-pic img{height:min(16vh,130px)!important}.sort-card{min-height:0!important}' +
         '.g-pickhost{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 24px;align-items:start}.g-pickhost>img{grid-column:1;grid-row:1/span 4;max-height:min(48vh,400px)!important;margin:0!important}.g-pickhost>.sort-card{grid-column:1;grid-row:1/span 4;margin:0!important}.g-pickhost>*:not(img):not(.sort-card){grid-column:2}' +
         '.g-matchhost{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.g-matchhost .g-grid{grid-template-columns:1fr 1fr!important;margin-bottom:0!important}}';
     document.head.appendChild(st);
 
-    // The pinned answer row starts where the game page starts, so a side menu (laptop layout) never covers it
-    function pinRows() { var pg = el('gamePlayPage'), x = pg ? Math.max(0, pg.getBoundingClientRect().left) + 12 : 12; document.querySelectorAll('.g-pinned').forEach(function(r) { r.style.left = x + 'px'; }); }
-    window.addEventListener('resize', pinRows);
 
     // ---- Sort: tap a picture, then tap its bucket ----
     msiGamesAddStrings({
@@ -153,7 +150,7 @@
         var c = round.cards.filter(function(x) { return x.image === round.cur; })[0] || round.cards.filter(function(x) { return !api.isDone(x.image); })[0] || round.cards[round.cards.length - 1], idx = round.cards.indexOf(c);
         round.cur = c.image; // stays on the answered picture until the child presses Next, even after a language switch
         var card = document.createElement('div');
-        card.className = 'sort-card selected' + (api.isDone(c.image) ? ' done' : '');
+        card.className = 'sort-card' + (api.isDone(c.image) ? ' done' : '');
         card.dataset.id = c.image; card.dataset.answer = c.answer;
         card.style.cssText = 'position:relative;display:block;width:100%;padding:6px;border-radius:12px;background:white;margin-bottom:12px;';
         var img = document.createElement('img');
