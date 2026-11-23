@@ -288,4 +288,67 @@
                 labels: { '2.4 say no.jpg': 'orderSay', '2.4 run.jpg': 'orderRun', '2.4 tell mom.jpg': 'orderTell' } };
         }
     });
+    // ---- Pick: a picture and a question, tap the best of three choices. Next is a button, never a timer ----
+    msiGamesAddStrings({
+        en: { pickPrompt: 'Look at the picture. Tap the best choice.', pickNext: 'Next', game24Title: 'What do I do?',
+              pickS1: 'Someone you do not know wants to hug you. What do I do?', pickS2: 'A hug is too tight and you do not like it. What do I do?', pickS3: 'Someone pushed you and it hurt. What do I do?',
+              pickSayNoMove: 'Say NO and move away', pickHug: 'Hug them', pickFreeze: 'Stay quiet', pickStop: 'Say "Stop, I do not like it"', pickKeep: 'Keep hugging', pickHit: 'Hit them',
+              pickTellAdult: 'Tell a teacher or a trusted adult', pickPushBack: 'Push back', pickNothing: 'Say nothing' },
+        my: { pickPrompt: 'Lihat gambar. Sentuh pilihan yang terbaik.', pickNext: 'Seterusnya', game24Title: 'Apa yang saya buat?',
+              pickS1: 'Seseorang yang anda tidak kenal mahu memeluk anda. Apa yang saya buat?', pickS2: 'Pelukan terlalu ketat dan anda tidak suka. Apa yang saya buat?', pickS3: 'Seseorang menolak anda dan ia sakit. Apa yang saya buat?',
+              pickSayNoMove: 'Katakan TIDAK dan jauhkan diri', pickHug: 'Peluk dia', pickFreeze: 'Diam sahaja', pickStop: 'Katakan "Berhenti, saya tidak suka"', pickKeep: 'Terus berpelukan', pickHit: 'Pukul dia',
+              pickTellAdult: 'Beritahu guru atau orang dewasa yang dipercayai', pickPushBack: 'Tolak balik', pickNothing: 'Tidak berkata apa-apa' },
+        zh: { pickPrompt: '看图片。点最好的选择。', pickNext: '下一个', game24Title: '我该怎么做？',
+              pickS1: '一个你不认识的人想抱你。我该怎么做？', pickS2: '拥抱太紧，你不喜欢。我该怎么做？', pickS3: '有人推了你，很痛。我该怎么做？',
+              pickSayNoMove: '说“不”并走开', pickHug: '抱住他', pickFreeze: '不出声', pickStop: '说“停，我不喜欢”', pickKeep: '继续抱着', pickHit: '打他',
+              pickTellAdult: '告诉老师或可信任的大人', pickPushBack: '推回去', pickNothing: '什么都不说' }
+    });
+    templates.pick = function(host, round, api) {
+        var sc = round.scenes.filter(function(s) { return !api.isDone(s.id); })[0] || round.scenes[round.scenes.length - 1];
+        var img = document.createElement('img');
+        img.src = sc.id; img.alt = ''; img.style.cssText = 'display:block;width:100%;max-height:260px;object-fit:contain;border-radius:12px;background:white;margin-bottom:12px;';
+        var q = document.createElement('div');
+        q.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;font-weight:700;color:#33691E;text-align:center;margin-bottom:12px;';
+        var qt = document.createElement('span'); qt.textContent = t(sc.sceneKey); q.appendChild(qt); q.appendChild(speakBtn(t(sc.sceneKey)));
+        var list = document.createElement('div'); list.style.cssText = 'display:flex;flex-direction:column;gap:10px;';
+        var next = document.createElement('button');
+        next.textContent = t('pickNext') + ' ›'; next.id = 'pickNext';
+        next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:30px;background:#1976D2;color:white;font-size:16px;font-weight:700;cursor:pointer;';
+        next.onclick = function() { host.innerHTML = ''; templates.pick(host, round, api); };
+        var els = {};
+        sc.choices.forEach(function(c) {
+            var b = document.createElement('button');
+            b.className = 'pick-choice'; b.dataset.key = c.key; b.setAttribute('aria-label', t(c.key));
+            b.style.cssText = 'display:flex;align-items:center;gap:12px;min-height:60px;padding:12px 16px;border:3px solid transparent;border-radius:14px;background:white;font-size:16px;font-weight:700;color:#1565C0;text-align:left;cursor:pointer;';
+            b.textContent = c.icon + ' ' + t(c.key);
+            b.onclick = function() {
+                if (api.isDone(sc.id)) return;
+                var step = api.answer(sc.id, !!c.right);
+                if (step === 'hint') { b.classList.remove('g-shake'); void b.offsetWidth; b.classList.add('g-shake'); return; }
+                if (!step) return;
+                var rb = els[sc.choices.filter(function(x) { return x.right; })[0].key];
+                rb.style.borderColor = '#43A047'; rb.style.background = '#E8F5E9';
+                if (step === 'reveal') rb.classList.add('g-pulse');
+                if (round.scenes.some(function(s) { return !api.isDone(s.id); })) next.style.display = 'block';
+            };
+            els[c.key] = b; list.appendChild(b);
+        });
+        host.appendChild(img); host.appendChild(q); host.appendChild(list); host.appendChild(next);
+        if (api.isDone(sc.id)) { var rr = els[sc.choices.filter(function(x) { return x.right; })[0].key]; rr.style.borderColor = '#43A047'; rr.style.background = '#E8F5E9'; }
+    };
+    register({
+        id: '2-4-pick', module: 2, type: 'pick', titleKey: 'game24Title', icon: '🙋',
+        build: function() {
+            var defs = [
+                ['2.2 hug stranger.jpg', 'pickS1', ['pickSayNoMove', '🛑'], [['pickHug', '🤗'], ['pickFreeze', '🤐']]],
+                ['2.2 hug too long.jpg', 'pickS2', ['pickStop', '✋'], [['pickKeep', '😬'], ['pickHit', '👊']]],
+                ['2.2 push.jpg', 'pickS3', ['pickTellAdult', '🧑‍🏫'], [['pickPushBack', '💥'], ['pickNothing', '🤐']]]
+            ];
+            var scenes = defs.map(function(d) {
+                var choices = [{ key: d[2][0], icon: d[2][1], right: true }].concat(d[3].map(function(w) { return { key: w[0], icon: w[1], right: false }; }));
+                return { id: d[0], sceneKey: d[1], choices: shuffle(choices) };
+            });
+            return { promptKey: 'pickPrompt', items: scenes.map(function(s) { return s.id; }), scenes: scenes };
+        }
+    });
 })();

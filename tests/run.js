@@ -418,6 +418,21 @@ async function appTests() {
     noErrors();
   });
 
+  await test('Game 2.4: each scene has exactly one right choice, with a picture and text in en, my, zh', async () => {
+    const r = await page.evaluate(() => { const g = msiGames.listFor(2).find((x) => x.id === '2-4-pick'); return g ? { scenes: g.build().scenes, tr: ['en', 'my', 'zh'].map((l) => translations[l]) } : null; });
+    ok(r, 'game 2-4-pick is registered');
+    eq(r.scenes.length, 3);
+    r.scenes.forEach((sc) => {
+      eq(sc.choices.filter((c) => c.right).length, 1, 'one right choice in ' + sc.id); eq(sc.choices.length, 3);
+      ok(fs.existsSync(path.join(ROOT, 'app', sc.id)), 'missing picture ' + sc.id);
+      r.tr.forEach((t) => { ok(t[sc.sceneKey], 'missing ' + sc.sceneKey); sc.choices.forEach((c) => ok(t[c.key], 'missing ' + c.key)); });
+    });
+  });
+
+  await test('Game 2.4: Module 2 now lists 4 games', async () => {
+    eq(await page.evaluate(() => msiGames.listFor(2).map((g) => g.id)), ['2-1-sort', '2-2-order', '2-3-match', '2-4-pick']);
+  });
+
   // ---- Voice-over must stop when the child leaves a page or presses Back / Next ----
   const vp = await (await browser.newContext({ viewport: { width: 375, height: 800 } })).newPage(); vp.setDefaultTimeout(3000); // fresh profile: setup runs again
   await vp.addInitScript(() => {
