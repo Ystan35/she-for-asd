@@ -398,6 +398,16 @@ async function appTests() {
     noErrors();
   });
 
+  await test('Game end: the pinned answer row is gone once the game is finished', async () => {
+    await page.evaluate(() => msiGames.open('2-1-types'));
+    ok(await page.evaluate(() => getComputedStyle(document.querySelector('.g-pinned')).display !== 'none'), 'row shows while playing');
+    await page.evaluate(() => { for (const c of document.querySelectorAll('.sort-card')) { c.click(); document.querySelector('.sort-bucket[data-bucket="' + c.dataset.answer + '"]').click(); } });
+    await page.waitForTimeout(100);
+    ok((await page.textContent('#gameResult')).includes('⭐'), 'finished');
+    eq(await page.evaluate(() => getComputedStyle(document.querySelector('.g-pinned')).display), 'none');
+    noErrors();
+  });
+
   await test('Game 2.3: every pair has a picture that exists and labels in en, my, zh', async () => {
     const r = await page.evaluate(() => { const g = msiGames.listFor(2).find((x) => x.id === '2-3-match'); return g ? { pairs: g.build().pairs, tr: ['en', 'my', 'zh'].map((l) => translations[l]) } : null; });
     ok(r, 'game 2-3-match is registered');
@@ -516,8 +526,10 @@ async function appTests() {
   await test('Games review: double-tapping a right answer counts one answer', async () => {
     await page.evaluate(() => { localStorage.removeItem('msiProgress'); msiGames.open('2-4-pick'); });
     await page.evaluate(() => { const right = [...document.querySelectorAll('.pick-choice')].find((b) => /Say NO|Stop|Tell a teacher/.test(b.textContent)); right.click(); right.click(); });
-    eq(await dots(), '2 of 3');
+    await page.waitForTimeout(600); // progress saves a moment after the tap
     eq(await page.evaluate(() => JSON.parse(localStorage.getItem('msiProgress')).quiz['g:2-4-pick'].a), 1);
+    await page.evaluate(() => document.querySelector('#pickNext').click());
+    eq(await dots(), '2 of 3');
   });
 
   await test('Games review: switching language mid-game keeps progress', async () => {
@@ -601,7 +613,18 @@ async function appTests() {
     eq(await dots(), '1 of 3'); ok((await page.textContent('#gameHint')).trim().length > 0, 'hint still showing');
     await page.waitForTimeout(450);
     await page.evaluate(() => { const w = [...document.querySelectorAll('.pick-choice')].find((b) => !/pickSayNoMove|pickStop|pickTellAdult/.test(b.dataset.key)); w.click(); });
+    await page.evaluate(() => document.querySelector('#pickNext').click());
     eq(await dots(), '2 of 3');
+  });
+
+  await test('Game pick: the counter moves only when Next is pressed, not under the old question', async () => {
+    await page.evaluate(() => msiGames.open('2-4-pick'));
+    eq((await page.textContent('#gameDots')).trim(), '1 of 3');
+    await page.evaluate(() => { const b = document.querySelector('.pick-choice[data-key="pickSayNoMove"],.pick-choice[data-key="pickStop"],.pick-choice[data-key="pickTellAdult"]'); b.click(); });
+    eq((await page.textContent('#gameDots')).trim(), '1 of 3');
+    await page.evaluate(() => document.querySelector('#pickNext').click());
+    eq((await page.textContent('#gameDots')).trim(), '2 of 3');
+    noErrors();
   });
 
   await test('Games fix: the revealed answer is marked without animation (sort and match)', async () => {

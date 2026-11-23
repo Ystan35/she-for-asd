@@ -36,6 +36,8 @@
     function finish() {
         var r = el('gameResult');
         r.innerHTML = '';
+        // the answer row is done once the game ends: it must not sit over Continue or invite more taps
+        document.querySelectorAll('.g-pinned').forEach(function(x) { x.style.display = 'none'; });
         var h = document.createElement('div'); h.textContent = '⭐ ' + t('gamesDone'); h.style.cssText = 'font-size:24px;font-weight:800;color:#2E7D32;margin:16px 0;';
         var again = document.createElement('button'), g = play.g, topic = play.topic;
         // inside a topic the child moves on (next game, then the topic's congratulations); standalone it can replay
@@ -61,7 +63,7 @@
                 hintEl.textContent = msg; hintEl.style.color = step === 'hint' ? '#BF360C' : '#2E7D32'; hintEl.style.fontWeight = '800';
                 if (!(step === 'correct' && Object.keys(p.done).length + 1 >= p.round.items.length)) speak(msg.slice(2)); // the last answer is followed by the Well done voice
                 if (step !== 'hint') {
-                    p.done[id] = 1; updateDots();
+                    p.done[id] = 1; if (p.g.type !== 'pick') updateDots(); // pick moves its counter on Next, so it never reads 2 of 3 under the old question
                     if (Object.keys(p.done).length >= p.round.items.length) finish();
                 }
                 return step;
@@ -363,7 +365,7 @@
         var next = document.createElement('button');
         next.textContent = t('pickNext') + ' ›'; next.id = 'pickNext';
         next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:30px;background:#1976D2;color:white;font-size:16px;font-weight:700;cursor:pointer;';
-        next.onclick = function() { host.innerHTML = ''; templates.pick(host, round, api); };
+        next.onclick = function() { updateDots(); window.scrollTo(0, 0); host.innerHTML = ''; templates.pick(host, round, api); };
         var els = {};
         sc.choices.forEach(function(c) {
             var b = document.createElement('button');
@@ -379,6 +381,7 @@
                 var rb = els[sc.choices.filter(function(x) { return x.right; })[0].key];
                 rb.style.borderColor = '#43A047'; rb.style.background = '#E8F5E9'; if (rb.textContent.indexOf('✓') < 0) rb.textContent = '✓ ' + rb.textContent;
                 if (step === 'reveal') rb.classList.add('g-pulse');
+                rb.scrollIntoView({ block: 'center', behavior: 'auto' }); // the right answer must not hide behind the bottom nav
                 if (round.scenes.some(function(s) { return !api.isDone(s.id); })) next.style.display = 'block';
             };
             var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;align-items:center;';
