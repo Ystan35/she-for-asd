@@ -433,6 +433,62 @@ async function appTests() {
     eq(await page.evaluate(() => msiGames.listFor(2).map((g) => g.id)), ['2-1-sort', '2-2-order', '2-3-match', '2-4-pick']);
   });
 
+  const gameBtn = (sel) => page.evaluate((s) => document.querySelector(s).click(), sel);
+  const dots = async () => (await page.textContent('#gameDots')).trim();
+
+  await test('Games review: double-tapping a right answer counts one answer', async () => {
+    await page.evaluate(() => { localStorage.removeItem('msiProgress'); msiGames.open('2-4-pick'); });
+    await page.evaluate(() => { const right = [...document.querySelectorAll('.pick-choice')].find((b) => /Say NO|Stop|Tell a teacher/.test(b.textContent)); right.click(); right.click(); });
+    eq(await dots(), '2 of 3');
+    eq(await page.evaluate(() => JSON.parse(localStorage.getItem('msiProgress')).quiz['g:2-4-pick'].a), 1);
+  });
+
+  await test('Games review: switching language mid-game keeps progress', async () => {
+    await page.evaluate(() => msiGames.open('2-2-order'));
+    await gameBtn('.order-card[data-id="2.4 say no.jpg"]');
+    eq(await dots(), '2 of 3');
+    await page.evaluate(() => updateLanguage('zh'));
+    ok(/共/.test(await dots()) && /2/.test(await dots()), 'dots in Chinese keep the count: ' + await dots());
+    eq(await page.evaluate(() => document.querySelectorAll('.order-card.done').length), 1);
+    ok(/[一-鿿]/.test(await page.textContent('#gamePrompt')), 'prompt is Chinese');
+    await page.evaluate(() => updateLanguage('en'));
+    noErrors();
+  });
+
+  await test('Games review: Back from a game returns to that module games list', async () => {
+    await page.evaluate(() => msiGames.open('2-3-match'));
+    await page.evaluate(() => document.querySelector('#gamePlayPage button').click());
+    eq(await page.evaluate(() => getComputedStyle(document.getElementById('gamesListPage')).display), 'block');
+    eq(await page.evaluate(() => getComputedStyle(document.getElementById('gamePlayPage')).display), 'none');
+  });
+
+  await test('Games review: playing again resets progress and the result', async () => {
+    await page.evaluate(() => msiGames.open('2-2-order'));
+    for (const id of ['2.4 say no.jpg', '2.4 run.jpg', '2.4 tell mom.jpg']) await gameBtn('.order-card[data-id="' + id + '"]');
+    ok((await page.textContent('#gameResult')).includes('⭐'), 'finished');
+    await page.evaluate(() => msiGames.open('2-2-order'));
+    eq(await dots(), '1 of 3'); eq((await page.textContent('#gameResult')).trim(), '');
+  });
+
+  await test('Games review: Focus Mode switches the shake animation off', async () => {
+    await page.evaluate(() => { msiGames.open('2-1-sort'); document.body.classList.add('focus-mode'); document.querySelector('.sort-card').click(); });
+    const wrong = await page.evaluate(() => { const a = document.querySelector('.sort-card.selected').dataset.answer; return ['green', 'yellow', 'red'].find((b) => b !== a); });
+    await page.evaluate((b) => document.querySelector('.sort-bucket[data-bucket="' + b + '"]').click(), wrong);
+    eq(await page.evaluate(() => getComputedStyle(document.querySelector('.sort-card.selected')).animationName), 'none');
+    await page.evaluate(() => document.body.classList.remove('focus-mode'));
+  });
+
+  await test('Games review: every game control is labelled and at least 48px tall', async () => {
+    const bad = [];
+    for (const id of ['2-1-sort', '2-2-order', '2-3-match', '2-4-pick']) {
+      await page.evaluate((i) => msiGames.open(i), id);
+      bad.push(...await page.evaluate((i) => [...document.querySelectorAll('#gamePlayPage button')].filter((b) => b.offsetParent !== null && (b.offsetHeight < 47.5 || !(b.getAttribute('aria-label') || b.textContent.trim()))).map((b) => i + ': ' + (b.className || b.textContent) + ' h=' + b.offsetHeight), id));
+    }
+    await page.evaluate(() => msiGames.showList(2));
+    bad.push(...await page.evaluate(() => [...document.querySelectorAll('#gamesListPage button')].filter((b) => b.offsetHeight < 47.5 || !(b.getAttribute('aria-label') || b.textContent.trim())).map((b) => 'list: ' + b.className + ' h=' + b.offsetHeight)));
+    eq(bad, []);
+  });
+
   // ---- Voice-over must stop when the child leaves a page or presses Back / Next ----
   const vp = await (await browser.newContext({ viewport: { width: 375, height: 800 } })).newPage(); vp.setDefaultTimeout(3000); // fresh profile: setup runs again
   await vp.addInitScript(() => {
