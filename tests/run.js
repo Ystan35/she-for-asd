@@ -374,8 +374,10 @@ async function appTests() {
     eq((await page.textContent('#gameDots')).trim(), '1 of 5');
     await page.waitForTimeout(450);
     await page.evaluate((b) => document.querySelector('.sort-bucket[data-bucket="' + b + '"]').click(), wrong[1]);
-    eq((await page.textContent('#gameDots')).trim(), '2 of 5');
+    eq((await page.textContent('#gameDots')).trim(), '1 of 5'); // the counter moves on Next, not under the old picture
     eq(await page.evaluate(() => document.querySelectorAll('.sort-card.done').length), 1);
+    await page.evaluate(() => document.querySelector('#sortNext').click());
+    eq((await page.textContent('#gameDots')).trim(), '2 of 5');
     noErrors();
   });
 
@@ -398,13 +400,15 @@ async function appTests() {
     noErrors();
   });
 
-  await test('Game end: the pinned answer row is gone once the game is finished', async () => {
+  await test('Sort games show one picture at a time; Next is pressed by the child; the game ends with a star', async () => {
     await page.evaluate(() => msiGames.open('2-1-types'));
-    ok(await page.evaluate(() => getComputedStyle(document.querySelector('.g-pinned')).display !== 'none'), 'row shows while playing');
-    await page.evaluate(() => { for (const c of document.querySelectorAll('.sort-card')) { c.click(); document.querySelector('.sort-bucket[data-bucket="' + c.dataset.answer + '"]').click(); } });
-    await page.waitForTimeout(100);
+    eq(await page.evaluate(() => document.querySelectorAll('.sort-card').length), 1);
+    for (let i = 0; i < 4; i++) {
+      await page.evaluate(() => { const c = document.querySelector('.sort-card'); document.querySelector('.sort-bucket[data-bucket="' + c.dataset.answer + '"]').click(); });
+      const n = await page.evaluate(() => { const x = document.querySelector('#sortNext'); const shown = !!x && x.style.display !== 'none'; if (shown) x.click(); return shown; });
+      eq(n, i < 3);
+    }
     ok((await page.textContent('#gameResult')).includes('⭐'), 'finished');
-    eq(await page.evaluate(() => getComputedStyle(document.querySelector('.g-pinned')).display), 'none');
     noErrors();
   });
 
@@ -577,7 +581,7 @@ async function appTests() {
 
   const finishInPage = (id) => {
     const $ = (s) => document.querySelector(s);
-    if (id === '2-1-sort') for (let i = 0; i < 5; i++) { const c = $('.sort-card:not(.done)'); c.click(); $('.sort-bucket[data-bucket="' + c.dataset.answer + '"]').click(); }
+    if (id === '2-1-sort') for (let i = 0; i < 5; i++) { const c = $('.sort-card'); $('.sort-bucket[data-bucket="' + c.dataset.answer + '"]').click(); const n = $('#sortNext'); if (n && n.style.display !== 'none') n.click(); }
     if (id === '2-2-order') ['2.4 say no.jpg', '2.4 run.jpg', '2.4 tell mom.jpg'].forEach((i) => $('.order-card[data-id="' + i + '"]').click());
     if (id === '2-3-match') [...document.querySelectorAll('.match-pic')].forEach((p) => { p.click(); $('.match-label[data-id="' + p.dataset.id + '"]').click(); });
     if (id === '2-4-pick') for (let i = 0; i < 3; i++) { $('.pick-choice[data-key="pickSayNoMove"],.pick-choice[data-key="pickStop"],.pick-choice[data-key="pickTellAdult"]').click(); const n = $('#pickNext'); if (n && n.style.display !== 'none') n.click(); }
