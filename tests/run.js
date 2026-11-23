@@ -428,6 +428,19 @@ async function appTests() {
     });
   });
 
+  await test('Game 1.2 (public or private place): 4 pictures, 2 per bucket, labels in en, my, zh; topic 1-2 ends with it', async () => {
+    const r = await page.evaluate(() => {
+      const g = msiGames.games.find((x) => x.id === '1-2-place'); if (!g) return { missing: true };
+      const round = g.build(), langs = {};
+      for (const l of ['en', 'my', 'zh']) { updateLanguage(l); msiGames.open('1-2-place'); langs[l] = [...document.querySelectorAll('#gamePlayPage .sort-bucket')].map((b) => b.textContent.trim()); }
+      updateLanguage('en');
+      return { n: round.cards.length, buckets: round.buckets, answers: round.cards.map((c) => c.answer).sort(), langs, topic: msiGames.TOPIC['1-2'], module: g.module };
+    });
+    ok(!r.missing, 'game exists'); eq(r.n, 4); eq(r.buckets, ['public', 'private']); eq(r.answers, ['private', 'private', 'public', 'public']); eq(r.module, 1);
+    ok(Object.values(r.langs).every((a) => a.length === 2 && a.every((x) => x.length > 2 && !/undefined/.test(x))), 'labels set in every language'); eq(r.topic, ['1-2-place']);
+    noErrors();
+  });
+
   await test('Game 2.1 safety: the sort game never shows private-part or threat scenes, and has all three colours', async () => {
     const r = await page.evaluate(() => { const g = msiGames.games.find((x) => x.id === '2-1-sort'); const bad = /private|show himself|hush|look|touch him|teach|haircut|market|teacher/; let leaked = 0, colours = 0; for (let i = 0; i < 60; i++) { const c = g.build().cards; if (c.some((x) => bad.test(x.image))) leaked++; if (new Set(c.map((x) => x.answer)).size === 3) colours++; } return { leaked, colours }; });
     eq(r.leaked, 0); eq(r.colours, 60);

@@ -103,7 +103,7 @@
         title: function(id) { var g = find(id); return g ? g.icon + ' ' + t(g.titleKey) : id; },
         renderPlay: renderPlay,
         // Games that end a topic's lesson, played in order before the topic's congratulations
-        TOPIC: { '2-1': ['2-1-types'], '2-2': ['2-1-sort'], '2-4': ['2-2-order', '2-3-match', '2-4-pick'] },
+        TOPIC: { '1-2': ['1-2-place'], '2-1': ['2-1-types'], '2-2': ['2-1-sort'], '2-4': ['2-2-order', '2-3-match', '2-4-pick'] },
         hasGames: function(sub) { return !!msiGames.TOPIC[sub]; },
         playTopic: function(sub, onDone) { var ids = msiGames.TOPIC[sub].slice(); open(ids.shift(), { sub: sub, rest: ids, onDone: onDone }); },
         backFromPlay: function() { renderSubModules(play ? play.g.module : 2); }
@@ -118,12 +118,13 @@
 
     // ---- Sort: tap a picture, then tap its bucket ----
     msiGamesAddStrings({
-        en: { typesPrompt: 'What kind of touch is it? Tap the picture, then tap the kind.', sortFriendly: 'Friendly', sortCaring: 'Caring', sortMedical: 'Medical', sortHarmful: 'Harmful', gameTypesTitle: 'Types of Touch', sortPrompt: 'Is it Green, Yellow or Red? Tap the picture, then tap the colour.', sortGreen: 'Green', sortYellow: 'Yellow', sortRed: 'Red', gamesPicture: 'Picture', game21Title: 'Green, Yellow or Red?' },
-        my: { typesPrompt: 'Sentuhan jenis apakah ini? Sentuh gambar, kemudian sentuh jenisnya.', sortFriendly: 'Mesra', sortCaring: 'Penyayang', sortMedical: 'Perubatan', sortHarmful: 'Merbahaya', gameTypesTitle: 'Jenis Sentuhan', sortPrompt: 'Hijau, Kuning atau Merah? Sentuh gambar, kemudian sentuh warna.', sortGreen: 'Hijau', sortYellow: 'Kuning', sortRed: 'Merah', gamesPicture: 'Gambar', game21Title: 'Hijau, Kuning atau Merah?' },
-        zh: { typesPrompt: '这是哪种触碰？先点图片，再点种类。', sortFriendly: '友好', sortCaring: '关爱', sortMedical: '医疗', sortHarmful: '有害', gameTypesTitle: '触碰的种类', sortPrompt: '是绿灯、黄灯还是红灯？先点图片，再点颜色。', sortGreen: '绿灯', sortYellow: '黄灯', sortRed: '红灯', gamesPicture: '图片', game21Title: '绿灯、黄灯还是红灯？' }
+        en: { placePrompt: 'Is it a Public place or a Private place? Tap the picture, then tap the answer.', placePublic: 'Public', placePrivate: 'Private', game12Title: 'Public or Private Place?', typesPrompt: 'What kind of touch is it? Tap the picture, then tap the kind.', sortFriendly: 'Friendly', sortCaring: 'Caring', sortMedical: 'Medical', sortHarmful: 'Harmful', gameTypesTitle: 'Types of Touch', sortPrompt: 'Is it Green, Yellow or Red? Tap the picture, then tap the colour.', sortGreen: 'Green', sortYellow: 'Yellow', sortRed: 'Red', gamesPicture: 'Picture', game21Title: 'Green, Yellow or Red?' },
+        my: { placePrompt: 'Adakah ini tempat Awam atau tempat Peribadi? Sentuh gambar, kemudian sentuh jawapan.', placePublic: 'Awam', placePrivate: 'Peribadi', game12Title: 'Tempat Awam atau Peribadi?', typesPrompt: 'Sentuhan jenis apakah ini? Sentuh gambar, kemudian sentuh jenisnya.', sortFriendly: 'Mesra', sortCaring: 'Penyayang', sortMedical: 'Perubatan', sortHarmful: 'Merbahaya', gameTypesTitle: 'Jenis Sentuhan', sortPrompt: 'Hijau, Kuning atau Merah? Sentuh gambar, kemudian sentuh warna.', sortGreen: 'Hijau', sortYellow: 'Kuning', sortRed: 'Merah', gamesPicture: 'Gambar', game21Title: 'Hijau, Kuning atau Merah?' },
+        zh: { placePrompt: '这是公共的地方还是私密的地方？先点图片，再点答案。', placePublic: '公共', placePrivate: '私密', game12Title: '公共还是私密的地方？', typesPrompt: '这是哪种触碰？先点图片，再点种类。', sortFriendly: '友好', sortCaring: '关爱', sortMedical: '医疗', sortHarmful: '有害', gameTypesTitle: '触碰的种类', sortPrompt: '是绿灯、黄灯还是红灯？先点图片，再点颜色。', sortGreen: '绿灯', sortYellow: '黄灯', sortRed: '红灯', gamesPicture: '图片', game21Title: '绿灯、黄灯还是红灯？' }
     });
     var BUCKET = { green: ['🟢', '#43A047', 'sortGreen'], yellow: ['🟡', '#F9A825', 'sortYellow'], red: ['🔴', '#E53935', 'sortRed'],
-        friendly: ['🤝', '#2E7D32', 'sortFriendly'], caring: ['🤗', '#1565C0', 'sortCaring'], medical: ['🩺', '#7B1FA2', 'sortMedical'], harmful: ['🚫', '#C62828', 'sortHarmful'] };
+        friendly: ['🤝', '#2E7D32', 'sortFriendly'], caring: ['🤗', '#1565C0', 'sortCaring'], medical: ['🩺', '#7B1FA2', 'sortMedical'], harmful: ['🚫', '#C62828', 'sortHarmful'],
+        public: ['👥', '#1565C0', 'placePublic'], private: ['🔒', '#7B1FA2', 'placePrivate'] };
     templates.sort = function(host, round, api) {
         var selected = null, cardEls = {};
         var grid = document.createElement('div');
@@ -173,6 +174,13 @@
         }
     });
 
+    register({
+        id: '1-2-place', module: 1, type: 'sort', titleKey: 'game12Title', icon: '🏠',
+        build: function() {
+            var cards = [['1.2 classtoom.jpg', 'public'], ['1.2 shower public.jpg', 'public'], ['1.2 bedroom.jpg', 'private'], ['1.2 shower private.jpg', 'private']].map(function(c) { return { image: c[0], answer: c[1] }; });
+            return { promptKey: 'placePrompt', items: cards.map(function(c) { return c.image; }), cards: shuffle(cards), buckets: ['public', 'private'] };
+        }
+    });
     register({
         id: '2-1-types', module: 2, type: 'sort', titleKey: 'gameTypesTitle', icon: '🤝',
         build: function() {
