@@ -103,7 +103,7 @@
         title: function(id) { var g = find(id); return g ? g.icon + ' ' + t(g.titleKey) : id; },
         renderPlay: renderPlay,
         // Games that end a topic's lesson, played in order before the topic's congratulations
-        TOPIC: { '1-2': ['1-2-place'], '2-1': ['2-1-types'], '2-2': ['2-1-sort'], '2-4': ['2-2-order', '2-3-match', '2-4-pick'] },
+        TOPIC: { '3-2': ['3-2-body'], '1-2': ['1-2-place'], '2-1': ['2-1-types'], '2-2': ['2-1-sort'], '2-4': ['2-2-order', '2-3-match', '2-4-pick'] },
         hasGames: function(sub) { return !!msiGames.TOPIC[sub]; },
         playTopic: function(sub, onDone) { var ids = msiGames.TOPIC[sub].slice(); open(ids.shift(), { sub: sub, rest: ids, onDone: onDone }); },
         backFromPlay: function() { renderSubModules(play ? play.g.module : 2); }
@@ -118,13 +118,14 @@
 
     // ---- Sort: tap a picture, then tap its bucket ----
     msiGamesAddStrings({
-        en: { placePrompt: 'Is it a Public place or a Private place? Tap the picture, then tap the answer.', placePublic: 'Public', placePrivate: 'Private', game12Title: 'Public or Private Place?', typesPrompt: 'What kind of touch is it? Tap the picture, then tap the kind.', sortFriendly: 'Friendly', sortCaring: 'Caring', sortMedical: 'Medical', sortHarmful: 'Harmful', gameTypesTitle: 'Types of Touch', sortPrompt: 'Is it Green, Yellow or Red? Tap the picture, then tap the colour.', sortGreen: 'Green', sortYellow: 'Yellow', sortRed: 'Red', gamesPicture: 'Picture', game21Title: 'Green, Yellow or Red?' },
-        my: { placePrompt: 'Adakah ini tempat Awam atau tempat Peribadi? Sentuh gambar, kemudian sentuh jawapan.', placePublic: 'Awam', placePrivate: 'Peribadi', game12Title: 'Tempat Awam atau Peribadi?', typesPrompt: 'Sentuhan jenis apakah ini? Sentuh gambar, kemudian sentuh jenisnya.', sortFriendly: 'Mesra', sortCaring: 'Penyayang', sortMedical: 'Perubatan', sortHarmful: 'Merbahaya', gameTypesTitle: 'Jenis Sentuhan', sortPrompt: 'Hijau, Kuning atau Merah? Sentuh gambar, kemudian sentuh warna.', sortGreen: 'Hijau', sortYellow: 'Kuning', sortRed: 'Merah', gamesPicture: 'Gambar', game21Title: 'Hijau, Kuning atau Merah?' },
-        zh: { placePrompt: '这是公共的地方还是私密的地方？先点图片，再点答案。', placePublic: '公共', placePrivate: '私密', game12Title: '公共还是私密的地方？', typesPrompt: '这是哪种触碰？先点图片，再点种类。', sortFriendly: '友好', sortCaring: '关爱', sortMedical: '医疗', sortHarmful: '有害', gameTypesTitle: '触碰的种类', sortPrompt: '是绿灯、黄灯还是红灯？先点图片，再点颜色。', sortGreen: '绿灯', sortYellow: '黄灯', sortRed: '红灯', gamesPicture: '图片', game21Title: '绿灯、黄灯还是红灯？' }
+        en: { bodyPrompt: 'What feeling goes with this body clue? Tap the picture, then tap the feeling.', feelHappy: 'Happy', feelSad: 'Sad', feelAngry: 'Angry', feelScared: 'Scared', game32Title: 'Body Clues', placePrompt: 'Is it a Public place or a Private place? Tap the picture, then tap the answer.', placePublic: 'Public', placePrivate: 'Private', game12Title: 'Public or Private Place?', typesPrompt: 'What kind of touch is it? Tap the picture, then tap the kind.', sortFriendly: 'Friendly', sortCaring: 'Caring', sortMedical: 'Medical', sortHarmful: 'Harmful', gameTypesTitle: 'Types of Touch', sortPrompt: 'Is it Green, Yellow or Red? Tap the picture, then tap the colour.', sortGreen: 'Green', sortYellow: 'Yellow', sortRed: 'Red', gamesPicture: 'Picture', game21Title: 'Green, Yellow or Red?' },
+        my: { bodyPrompt: 'Perasaan apa yang sesuai dengan petunjuk badan ini? Sentuh gambar, kemudian sentuh perasaan.', feelHappy: 'Gembira', feelSad: 'Sedih', feelAngry: 'Marah', feelScared: 'Takut', game32Title: 'Petunjuk Badan', placePrompt: 'Adakah ini tempat Awam atau tempat Peribadi? Sentuh gambar, kemudian sentuh jawapan.', placePublic: 'Awam', placePrivate: 'Peribadi', game12Title: 'Tempat Awam atau Peribadi?', typesPrompt: 'Sentuhan jenis apakah ini? Sentuh gambar, kemudian sentuh jenisnya.', sortFriendly: 'Mesra', sortCaring: 'Penyayang', sortMedical: 'Perubatan', sortHarmful: 'Merbahaya', gameTypesTitle: 'Jenis Sentuhan', sortPrompt: 'Hijau, Kuning atau Merah? Sentuh gambar, kemudian sentuh warna.', sortGreen: 'Hijau', sortYellow: 'Kuning', sortRed: 'Merah', gamesPicture: 'Gambar', game21Title: 'Hijau, Kuning atau Merah?' },
+        zh: { bodyPrompt: '这个身体线索是哪种感觉？先点图片，再点感觉。', feelHappy: '开心', feelSad: '伤心', feelAngry: '生气', feelScared: '害怕', game32Title: '身体线索', placePrompt: '这是公共的地方还是私密的地方？先点图片，再点答案。', placePublic: '公共', placePrivate: '私密', game12Title: '公共还是私密的地方？', typesPrompt: '这是哪种触碰？先点图片，再点种类。', sortFriendly: '友好', sortCaring: '关爱', sortMedical: '医疗', sortHarmful: '有害', gameTypesTitle: '触碰的种类', sortPrompt: '是绿灯、黄灯还是红灯？先点图片，再点颜色。', sortGreen: '绿灯', sortYellow: '黄灯', sortRed: '红灯', gamesPicture: '图片', game21Title: '绿灯、黄灯还是红灯？' }
     });
     var BUCKET = { green: ['🟢', '#43A047', 'sortGreen'], yellow: ['🟡', '#F9A825', 'sortYellow'], red: ['🔴', '#E53935', 'sortRed'],
         friendly: ['🤝', '#2E7D32', 'sortFriendly'], caring: ['🤗', '#1565C0', 'sortCaring'], medical: ['🩺', '#7B1FA2', 'sortMedical'], harmful: ['🚫', '#C62828', 'sortHarmful'],
-        public: ['👥', '#1565C0', 'placePublic'], private: ['🔒', '#7B1FA2', 'placePrivate'] };
+        public: ['👥', '#1565C0', 'placePublic'], private: ['🔒', '#7B1FA2', 'placePrivate'],
+        happy: ['😊', '#F9A825', 'feelHappy'], sad: ['😢', '#1565C0', 'feelSad'], angry: ['😠', '#C62828', 'feelAngry'], scared: ['😨', '#6A1B9A', 'feelScared'] };
     templates.sort = function(host, round, api) {
         var selected = null, cardEls = {};
         var grid = document.createElement('div');
@@ -174,6 +175,15 @@
         }
     });
 
+    register({
+        id: '3-2-body', module: 3, type: 'sort', titleKey: 'game32Title', icon: '💪',
+        build: function() {
+            // one clear picture per feeling, chosen from pictures whose feeling is obvious to look at
+            var SETS = { happy: ['3.2 light.jpg', '3.2 relaxed.jpg', '3.2 yeah.jpg', '3.2 warm.jpg'], sad: ['3.2 cry.jpg', '3.2 alone 1.jpg', '3.2 alone 2.jpg'], angry: ['3.2 shout.jpg', '3.2 throw.jpg', '3.2 hot.jpg'], scared: ['3.2 hide.jpg', '3.2 spider.jpg', '3.2 bed.jpg'] };
+            var cards = Object.keys(SETS).map(function(k) { return { image: shuffle(SETS[k].slice())[0], answer: k }; });
+            return { promptKey: 'bodyPrompt', items: cards.map(function(c) { return c.image; }), cards: shuffle(cards), buckets: ['happy', 'sad', 'angry', 'scared'] };
+        }
+    });
     register({
         id: '1-2-place', module: 1, type: 'sort', titleKey: 'game12Title', icon: '🏠',
         build: function() {
