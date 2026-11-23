@@ -177,6 +177,7 @@ async function appTests() {
   });
 
   await test('Setup: empty password, mismatched password and missing choices are rejected', async () => {
+    await page.click('.sw-grid .sw-opt >> nth=0'); // step 1: who is setting this up (Parent)
     await page.click('#swStart');
     ok((await page.textContent('#swErr')).length > 0, 'error for empty password');
     await page.fill('#swPass', 'abcd'); await page.fill('#swPass2', 'zzzz'); await page.click('#swStart');
@@ -645,7 +646,7 @@ async function appTests() {
     window.SpeechSynthesisUtterance = function (t) { this.text = t; };
   });
   await vp.goto('file://' + APP_FILE); await vp.waitForTimeout(500);
-  await vp.fill('#swPass', 'abcd'); await vp.fill('#swPass2', 'abcd'); await vp.click('.sw-opt >> nth=0'); await vp.press('#swPass2', 'Enter'); await vp.waitForTimeout(400);
+  await vp.click('.sw-grid .sw-opt >> nth=0'); await vp.fill('#swPass', 'abcd'); await vp.fill('#swPass2', 'abcd'); await vp.click('.sw-opt >> nth=0'); await vp.press('#swPass2', 'Enter'); await vp.waitForTimeout(400);
   await vp.click('#ckStart'); await vp.waitForTimeout(300); await vp.click('#startBtn'); await vp.waitForTimeout(500);
   const openTopic = async (mod, title) => {
     await vp.evaluate(() => showPage('contents')); await vp.waitForTimeout(250);
@@ -683,6 +684,30 @@ async function appTests() {
     await vp.evaluate(() => { showPage('contents'); window.__ev = []; showPage('situations'); });
     await vp.waitForTimeout(1500);
     ok((await vp.evaluate(() => window.__ev)).some((e) => e.startsWith('speak:')), 'new page did not speak');
+  });
+
+  // ----- Roles: who may open the Parent Portal without a password -----
+  const withProfile = async (profile, pw) => {
+    await vp.evaluate(([pr, pass]) => { localStorage.setItem('msiProfile', JSON.stringify(pr)); if (pass) localStorage.setItem('parentPortalPassword', pass); else localStorage.removeItem('parentPortalPassword'); }, [profile, pw]);
+    await vp.reload(); await vp.waitForTimeout(600);
+  };
+  await test('Roles: "Myself" with no password is a self user and "With parent" topics are shown', async () => {
+    await withProfile({ role: 'user', child: 'girl', voice: 'female', setupDone: true }, null);
+    ok(await vp.evaluate(() => msiSelfUser()), 'self user');
+    eq(await vp.evaluate(() => msiTopicMode('4-2')), 'show');
+  });
+  await test('Roles: "Myself" does not skip an existing password', async () => {
+    await withProfile({ role: 'user', child: 'girl', voice: 'female', setupDone: true }, 'plain');
+    ok(!(await vp.evaluate(() => msiSelfUser())), 'password still applies');
+  });
+  await test('Roles: an old profile with no role and a password keeps the gate', async () => {
+    await withProfile({ child: 'girl', voice: 'female', setupDone: true }, 'plain');
+    ok(!(await vp.evaluate(() => msiSelfUser())), 'old profile is not a self user');
+    await vp.click('#parentBtn'); await vp.waitForTimeout(300);
+    ok(await vp.isVisible('#enterPasswordModal'), 'password prompt shown');
+  });
+  await test('Roles: password hashing works without crypto.subtle (fallback matches)', async () => {
+    ok(await vp.evaluate(async () => (await msiSha256Js('abc')) === 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'), 'sha256 fallback');
   });
 
   await browser.close();
