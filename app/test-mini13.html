@@ -10713,7 +10713,8 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
     }, true);
 
     // Topics with a practice task are done only when the task is finished, not just opened
-    var TASKS = { '1-1': 1, '2-3': 1, '5-2': 1 };
+    var TASKS = { '1-1': 1, '2-2': 1, '2-3': 1, '2-4': 1, '5-2': 1 }; // topics ending in a game/practice: done only when that is finished
+    window.msiPagesSeen = function(id) { var s = P.subs[id]; return !!s && SUB_PAGES[id].every(function(p) { return s.pages[p]; }); };
     window.msiTaskDone = function(id) { var s = sub(id); if (!s.task) { s.task = 1; save(); } };
     function subDone(id) {
         var s = P.subs[id];
@@ -10890,7 +10891,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
     // Watch page switches (pages are shown/hidden by inline style on body children)
     var lastVisible = {};
     new MutationObserver(function(muts) {
-        if (!muts.some(function(m) { return m.target.parentNode === document.body; })) return;
+        if (!muts.some(function(m) { var p = m.target.parentNode; return p === document.body || (p && p.id === 'main-content'); })) return;
         setCurrent(visiblePage());
         FOCUS_PAGES.forEach(function(id) {
             var el = document.getElementById(id);
@@ -11998,9 +11999,12 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
         Object.keys(msiSubPages).forEach(function(s) { var a = msiSubPages[s]; if (a[a.length - 1] === page.id) sub = s; });
         if (!sub) return;
         if (!/module|modul|模块|complete|finish|done|selesai|完成|lengkap|backToHome/i.test((btn.id || '') + ' ' + (btn.getAttribute('onclick') || '') + ' ' + btn.textContent)) return;
-        if (window.msiTopicDone && !msiTopicDone(sub)) return;
+        // topics that end in games: once the lesson pages are seen, the games come before the congratulations
+        var games = window.msiGames && msiGames.hasGames(sub);
+        if (games ? !msiPagesSeen(sub) : (window.msiTopicDone && !msiTopicDone(sub))) return;
         e.preventDefault(); e.stopImmediatePropagation();
-        showCongrats(sub, btn);
+        if (games) msiGames.playTopic(sub, function() { msiTaskDone(sub); showCongrats(sub, btn); });
+        else showCongrats(sub, btn);
     }, true);
 
     function subOfLastPage(pageId) {
@@ -12011,6 +12015,10 @@ document.getElementById('langBtn').parentNode.id = 'langBox';
     window.msiFinishTopic = function(page) {
         var sub = subOfLastPage(page.id);
         var toList = function() { renderSubModules(sub ? sub.split('-')[0] : (currentModuleId || 1)); };
+        if (sub && window.msiGames && msiGames.hasGames(sub)) {
+            if (msiPagesSeen(sub)) msiGames.playTopic(sub, function() { msiTaskDone(sub); showCongrats(sub, null, toList); }); else toList();
+            return;
+        }
         if (sub && (!window.msiTopicDone || msiTopicDone(sub))) showCongrats(sub, null, toList); else toList();
     };
     // Topic end pages with no way forward get a Done button

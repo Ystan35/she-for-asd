@@ -554,6 +554,26 @@ async function appTests() {
     noErrors();
   });
 
+  await test('Topic 2-2: finishing the lesson opens the game, then the congratulations; the star needs the game', async () => {
+    await page.evaluate(async () => { renderSubModules(2); for (const p of msiSubPages['2-2']) { showPage(p.replace(/Page(\d*)$/, "$1")); await new Promise((r) => setTimeout(r, 20)); } }); // pages count as seen once the switch settles
+    const lastId = await page.evaluate(() => msiSubPages['2-2'].slice(-1)[0]);
+    const finishBtn = () => page.evaluate((id) => [...document.querySelectorAll('#' + id + ' button')].find((b) => /module/i.test(b.id)).click(), lastId);
+    eq(await page.evaluate(() => msiTopicDone('2-2')), false, 'not done before the game');
+    await finishBtn();
+    ok(await page.evaluate(() => document.getElementById('gamePlayTitle').textContent.includes('Green, Yellow or Red')), 'the topic game opened');
+    await page.evaluate(() => document.querySelector('#gamePlayPage button').click()); // Back mid-game leaves the topic unfinished
+    eq(await page.evaluate(() => msiTopicDone('2-2')), false, 'leaving mid-game does not finish the topic');
+    await page.evaluate(() => { showPage(msiSubPages['2-2'].slice(-1)[0].replace(/Page(\d*)$/, "$1")); });
+    await finishBtn();
+    await page.evaluate(finishInPage, '2-1-sort');
+    await page.evaluate(() => document.getElementById('gameContinue').click());
+    ok(await page.evaluate(() => document.getElementById('congratsModal').classList.contains('active')), 'congratulations after the game');
+    eq(await page.evaluate(() => msiTopicDone('2-2')), true, 'topic done after the game');
+    await page.evaluate(() => document.getElementById('cgBack').click());
+    ok(await page.evaluate(() => [...document.querySelectorAll('#subModuleList .submenu-card')][1].innerHTML.includes('⭐')), 'star on the topic card');
+    noErrors();
+  });
+
   // ---- Voice-over must stop when the child leaves a page or presses Back / Next ----
   const vp = await (await browser.newContext({ viewport: { width: 375, height: 800 } })).newPage(); vp.setDefaultTimeout(3000); // fresh profile: setup runs again
   await vp.addInitScript(() => {
