@@ -487,6 +487,20 @@ async function appTests() {
     });
   }
 
+  await test('Game 3.1 (name the feeling): one face per feeling, labels in en, my, zh; topic 3-1 ends with it', async () => {
+    const r = await page.evaluate(async () => {
+      const g = msiGames.games.find((x) => x.id === '3-1-face'); if (!g) return { missing: true };
+      const round = g.build(), langs = {};
+      for (const l of ['en', 'my', 'zh']) { updateLanguage(l); msiGames.open('3-1-face'); langs[l] = [...document.querySelectorAll('#gamePlayPage .sort-bucket')].map((b) => b.textContent.trim()).concat(document.querySelector('#gamePrompt span').textContent); }
+      updateLanguage('en');
+      const imgs = []; for (const c of round.cards) imgs.push(await new Promise((res) => { const i = new Image(); i.onload = () => res(true); i.onerror = () => res(false); i.src = c.image; }));
+      return { answers: round.cards.map((c) => c.answer).sort(), imgs, langs, topic: msiGames.TOPIC['3-1'] };
+    });
+    ok(!r.missing, 'game exists'); eq(r.answers, ['angry', 'happy', 'sad', 'scared']); ok(r.imgs.every(Boolean), 'every picture loads'); eq(r.topic, ['3-1-face']);
+    ok(Object.values(r.langs).every((a) => a.length === 5 && a.every((x) => x.length > 2 && !/undefined|facePrompt/.test(x))), 'text set in every language');
+    noErrors();
+  });
+
   await test('Game 2.1 safety: the sort game never shows private-part or threat scenes, and has all three colours', async () => {
     const r = await page.evaluate(() => { const g = msiGames.games.find((x) => x.id === '2-1-sort'); const bad = /private|show himself|hush|look|touch him|teach|haircut|market|teacher/; let leaked = 0, colours = 0; for (let i = 0; i < 60; i++) { const c = g.build().cards; if (c.some((x) => bad.test(x.image))) leaked++; if (new Set(c.map((x) => x.answer)).size === 3) colours++; } return { leaked, colours }; });
     eq(r.leaked, 0); eq(r.colours, 60);
