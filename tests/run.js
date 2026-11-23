@@ -349,9 +349,12 @@ async function appTests() {
     eq(await page.evaluate(() => [msiGames.nextStep(0, true), msiGames.nextStep(0, false), msiGames.nextStep(1, false)]), ['correct', 'hint', 'reveal']);
   });
 
-  await test('Games: the topic list has no separate Games card (games live inside the topics)', async () => {
+  await test('Games: a module shows its own Games card, separate from the lessons, that opens the games list', async () => {
     await page.evaluate(() => { showPage('contents'); document.querySelectorAll('#contents .menu-card')[1].click(); });
-    eq(await page.evaluate(() => [!!document.getElementById('gamesCard'), document.querySelectorAll('#subModuleList > div').length]), [false, 4]);
+    eq(await page.evaluate(() => !!document.getElementById('gamesCard')), true, 'card after Contents > Module 2');
+    await page.evaluate(() => document.getElementById('gamesCard').click());
+    eq(await page.evaluate(() => getComputedStyle(document.getElementById('gamesListPage')).display), 'block');
+    eq(await page.evaluate(() => document.querySelectorAll('.game-card').length), await page.evaluate(() => msiGames.listFor(2).length));
     noErrors();
   });
 
@@ -443,29 +446,29 @@ async function appTests() {
     });
   });
 
-  await test('Game 1.2 (public or private place): 4 pictures, 2 per bucket, labels in en, my, zh; topic 1-2 ends with it', async () => {
+  await test('Game 1.2 (public or private place): 4 pictures, 2 per bucket, labels in en, my, zh', async () => {
     const r = await page.evaluate(() => {
       const g = msiGames.games.find((x) => x.id === '1-2-place'); if (!g) return { missing: true };
       const round = g.build(), langs = {};
       for (const l of ['en', 'my', 'zh']) { updateLanguage(l); msiGames.open('1-2-place'); langs[l] = [...document.querySelectorAll('#gamePlayPage .sort-bucket')].map((b) => b.textContent.trim()); }
       updateLanguage('en');
-      return { n: round.cards.length, buckets: round.buckets, answers: round.cards.map((c) => c.answer).sort(), langs, topic: msiGames.TOPIC['1-2'], module: g.module };
+      return { n: round.cards.length, buckets: round.buckets, answers: round.cards.map((c) => c.answer).sort(), langs, module: g.module };
     });
     ok(!r.missing, 'game exists'); eq(r.n, 4); eq(r.buckets, ['public', 'private']); eq(r.answers, ['private', 'private', 'public', 'public']); eq(r.module, 1);
-    ok(Object.values(r.langs).every((a) => a.length === 2 && a.every((x) => x.length > 2 && !/undefined/.test(x))), 'labels set in every language'); eq(r.topic, ['1-2-place']);
+    ok(Object.values(r.langs).every((a) => a.length === 2 && a.every((x) => x.length > 2 && !/undefined/.test(x))), 'labels set in every language');
     noErrors();
   });
 
-  await test('Game 3.2 (body clues): one picture per feeling, 4 buckets, labels in en, my, zh; topic 3-2 ends with it', async () => {
+  await test('Game 3.2 (body clues): one picture per feeling, 4 buckets, labels in en, my, zh', async () => {
     const r = await page.evaluate(() => {
       const g = msiGames.games.find((x) => x.id === '3-2-body'); if (!g) return { missing: true };
       const round = g.build(), langs = {};
       for (const l of ['en', 'my', 'zh']) { updateLanguage(l); msiGames.open('3-2-body'); langs[l] = [...document.querySelectorAll('#gamePlayPage .sort-bucket')].map((b) => b.textContent.trim()); }
       updateLanguage('en');
-      return { n: round.cards.length, answers: round.cards.map((c) => c.answer).sort(), langs, topic: msiGames.TOPIC['3-2'], module: g.module };
+      return { n: round.cards.length, answers: round.cards.map((c) => c.answer).sort(), langs, module: g.module };
     });
     ok(!r.missing, 'game exists'); eq(r.n, 4); eq(r.answers, ['angry', 'happy', 'sad', 'scared']); eq(r.module, 3);
-    ok(Object.values(r.langs).every((a) => a.length === 4 && a.every((x) => x.length > 2 && !/undefined/.test(x))), 'labels set in every language'); eq(r.topic, ['3-2-body']);
+    ok(Object.values(r.langs).every((a) => a.length === 4 && a.every((x) => x.length > 2 && !/undefined/.test(x))), 'labels set in every language');
     noErrors();
   });
 
@@ -477,11 +480,10 @@ async function appTests() {
         for (const l of ['en', 'my', 'zh']) { updateLanguage(l); msiGames.open(id); langs[l] = [...document.querySelectorAll('#gamePlayPage .sort-bucket')].map((b) => b.textContent.trim()); }
         updateLanguage('en');
         for (const p of round.cards) imgs.push(await new Promise((res) => { const i = new Image(); i.onload = () => res(true); i.onerror = () => res(false); i.src = p.image; }));
-        return { n: round.cards.length, imgs, langs, topic: msiGames.TOPIC[sb], module: g.module };
+        return { n: round.cards.length, imgs, langs, module: g.module };
       }, [gid, sub]);
       ok(!r.missing, 'game exists'); eq(r.n, count); eq(r.module, mod); ok(r.imgs.every(Boolean), 'every picture loads');
-      ok(Object.values(r.langs).every((a) => a.length === count && a.every((x) => x.length > 1 && !/undefined/.test(x))), 'labels set in every language'); ok(r.topic.includes(gid), 'topic includes the game');
-      noErrors();
+      ok(Object.values(r.langs).every((a) => a.length === count && a.every((x) => x.length > 1 && !/undefined/.test(x))), 'labels set in every language');       noErrors();
     });
   }
 
@@ -493,24 +495,24 @@ async function appTests() {
         for (const l of ['en', 'my', 'zh']) { updateLanguage(l); msiGames.open(id); langs[l] = [...document.querySelectorAll('#gamePlayPage .pick-choice')].map((b) => b.textContent.trim()).concat(document.querySelector('#gamePlayHost span').textContent); }
         updateLanguage('en');
         for (const sc of round.scenes) imgs.push(await new Promise((res) => { const i = new Image(); i.onload = () => res(true); i.onerror = () => res(false); i.src = sc.id; }));
-        return { n: round.scenes.length, rights: round.scenes.map((sc) => sc.choices.filter((c) => c.right).length), imgs, langs, topic: msiGames.TOPIC[sb], module: g.module };
+        return { n: round.scenes.length, rights: round.scenes.map((sc) => sc.choices.filter((c) => c.right).length), imgs, langs, module: g.module };
       }, [gid, sub]);
       ok(!r.missing, 'game exists'); eq(r.n, 3); eq(r.rights, [1, 1, 1]); eq(r.module, mod); ok(r.imgs.every(Boolean), 'every picture loads');
-      ok(Object.values(r.langs).every((a) => a.length === 4 && a.every((x) => x.length > 3 && !/undefined/.test(x) && x !== 'pickS1')), 'text set in every language'); eq(r.topic, [gid]);
+      ok(Object.values(r.langs).every((a) => a.length === 4 && a.every((x) => x.length > 3 && !/undefined/.test(x) && x !== 'pickS1')), 'text set in every language');
       noErrors();
     });
   }
 
-  await test('Game 3.1 (name the feeling): one face per feeling, labels in en, my, zh; topic 3-1 ends with it', async () => {
+  await test('Game 3.1 (name the feeling): one face per feeling, labels in en, my, zh', async () => {
     const r = await page.evaluate(async () => {
       const g = msiGames.games.find((x) => x.id === '3-1-face'); if (!g) return { missing: true };
       const round = g.build(), langs = {};
       for (const l of ['en', 'my', 'zh']) { updateLanguage(l); msiGames.open('3-1-face'); langs[l] = [...document.querySelectorAll('#gamePlayPage .sort-bucket')].map((b) => b.textContent.trim()).concat(document.querySelector('#gamePrompt span').textContent); }
       updateLanguage('en');
       const imgs = []; for (const c of round.cards) imgs.push(await new Promise((res) => { const i = new Image(); i.onload = () => res(true); i.onerror = () => res(false); i.src = c.image; }));
-      return { answers: round.cards.map((c) => c.answer).sort(), imgs, langs, topic: msiGames.TOPIC['3-1'] };
+      return { answers: round.cards.map((c) => c.answer).sort(), imgs, langs };
     });
-    ok(!r.missing, 'game exists'); eq(r.answers, ['angry', 'happy', 'sad', 'scared']); ok(r.imgs.every(Boolean), 'every picture loads'); eq(r.topic, ['3-1-face']);
+    ok(!r.missing, 'game exists'); eq(r.answers, ['angry', 'happy', 'sad', 'scared']); ok(r.imgs.every(Boolean), 'every picture loads');
     ok(Object.values(r.langs).every((a) => a.length === 5 && a.every((x) => x.length > 2 && !/undefined|facePrompt/.test(x))), 'text set in every language');
     noErrors();
   });
@@ -548,10 +550,10 @@ async function appTests() {
     noErrors();
   });
 
-  await test('Games review: Back from a game returns to the topic list of its module', async () => {
+  await test('Games review: Back from a game returns to that module games list', async () => {
     await page.evaluate(() => msiGames.open('2-3-match'));
     await page.evaluate(() => document.querySelector('#gamePlayPage button').click());
-    eq(await page.evaluate(() => [getComputedStyle(document.getElementById('subModulePage')).display, getComputedStyle(document.getElementById('gamePlayPage')).display]), ['block', 'none']);
+    eq(await page.evaluate(() => [getComputedStyle(document.getElementById('gamesListPage')).display, getComputedStyle(document.getElementById('gamePlayPage')).display]), ['block', 'none']);
   });
 
   await test('Games review: playing again resets progress and the result', async () => {
@@ -655,11 +657,10 @@ async function appTests() {
     noErrors();
   });
 
-  await test('Game 5.1 (which touch): one person per page, five touches, the rule after a wrong tap, ends with a star; topic 5-1 plays it second', async () => {
+  await test('Game 5.1 (which touch): one person per page, five touches, the rule after a wrong tap, ends with a star', async () => {
     await page.evaluate(() => msiGames.open('5-1-touch'));
     eq(await page.evaluate(() => document.querySelectorAll('.sort-card').length), 1);
     eq(await page.evaluate(() => document.querySelectorAll('.sort-bucket').length), 5);
-    eq(await page.evaluate(() => msiGames.TOPIC['5-1']), ['5-1-people', '5-1-touch']);
     ok((await page.textContent('.sort-card')).trim().length > 2, 'the person is named under the picture');
     await page.evaluate(() => { const c = document.querySelector('.sort-card'); [...document.querySelectorAll('.sort-bucket')].find((b) => b.dataset.bucket !== c.dataset.answer).click(); });
     ok((await page.textContent('#gameHint')).includes('Family'), 'rule shown after a wrong tap');
@@ -691,55 +692,26 @@ async function appTests() {
     await page.evaluate(() => document.body.classList.remove('focus-mode'));
   });
 
-  await test('Games topic mode: playTopic chains the topic games, then calls onDone once', async () => {
-    await page.evaluate(() => { window.__n = 0; msiGames.TOPIC['9-9'] = ['2-2-order', '2-3-match']; msiGames.playTopic('9-9', () => window.__n++); });
-    eq(await page.evaluate(() => document.getElementById('gamePlayTitle').textContent.includes('Say NO')), true, 'first game open');
-    ok(!(await page.textContent('#gameResult')).includes('Play again'), 'topic mode offers Continue, not Play again');
-    await page.evaluate(finishInPage, '2-2-order');
-    await page.evaluate(() => document.getElementById('gameContinue').click());
-    eq(await page.evaluate(() => document.getElementById('gamePlayTitle').textContent.includes('Who can I tell')), true, 'second game open');
-    eq(await page.evaluate(() => window.__n), 0);
-    await page.evaluate(finishInPage, '2-3-match');
-    await page.evaluate(() => document.getElementById('gameContinue').click());
-    eq(await page.evaluate(() => window.__n), 1);
-    await page.evaluate(() => { delete msiGames.TOPIC['9-9']; });
-    noErrors();
-  });
-
-  await test('Game 2.0 (types of touch): 4 pictures, one per bucket, labels in en, my, zh; topic 2-1 ends with it', async () => {
+  await test('Game 2.0 (types of touch): 4 pictures, one per bucket, labels in en, my, zh', async () => {
     const r = await page.evaluate(async () => {
       const g = msiGames.games.find((x) => x.id === '2-1-types'); if (!g) return { missing: true };
       const round = g.build(), langs = {};
       for (const l of ['en', 'my', 'zh']) { updateLanguage(l); msiGames.open('2-1-types'); langs[l] = [...document.querySelectorAll('#gamePlayPage .sort-bucket')].map((b) => b.textContent.trim()); }
       updateLanguage('en');
-      return { n: round.cards.length, buckets: round.buckets, answers: round.cards.map((c) => c.answer).sort(), langs, topic: msiGames.TOPIC['2-1'] };
+      return { n: round.cards.length, buckets: round.buckets, answers: round.cards.map((c) => c.answer).sort(), langs };
     });
     ok(!r.missing, 'game exists'); eq(r.n, 4); eq(r.buckets, ['friendly', 'caring', 'medical', 'harmful']); eq(r.answers, ['caring', 'friendly', 'harmful', 'medical']);
-    ok(Object.values(r.langs).every((a) => a.length === 4 && a.every((x) => x.length > 2 && !/undefined/.test(x))), 'labels set in every language'); eq(r.topic, ['2-1-types']);
+    ok(Object.values(r.langs).every((a) => a.length === 4 && a.every((x) => x.length > 2 && !/undefined/.test(x))), 'labels set in every language');
     noErrors();
   });
 
-  await test('Topic 2-2: finishing the lesson opens the game, then the congratulations; the star needs the game', async () => {
-    await page.evaluate(async () => { renderSubModules(2); for (const p of msiSubPages['2-2']) { showPage(p.replace(/Page(\d*)$/, "$1")); await new Promise((r) => setTimeout(r, 20)); } }); // pages count as seen once the switch settles
+  await test('Topic 2-2: finishing the lesson goes straight to the congratulations; the game is not part of it', async () => {
+    await page.evaluate(async () => { renderSubModules(2); for (const p of msiSubPages['2-2']) { showPage(p.replace(/Page(\d*)$/, "$1")); await new Promise((r) => setTimeout(r, 20)); } });
     const lastId = await page.evaluate(() => msiSubPages['2-2'].slice(-1)[0]);
-    const finishBtn = () => page.evaluate((id) => [...document.querySelectorAll('#' + id + ' button')].find((b) => /module/i.test(b.id)).click(), lastId);
-    eq(await page.evaluate(() => msiTopicDone('2-2')), false, 'not done before the game');
-    await finishBtn();
-    ok(await page.evaluate(() => document.getElementById('gamePlayTitle').textContent.includes('Green, Yellow or Red')), 'the topic game opened');
-    await page.evaluate(() => document.querySelector('#gamePlayPage button').click()); // Back mid-game leaves the topic unfinished
-    eq(await page.evaluate(() => msiTopicDone('2-2')), false, 'leaving mid-game does not finish the topic');
-    await page.evaluate(() => { showPage(msiSubPages['2-2'].slice(-1)[0].replace(/Page(\d*)$/, "$1")); });
-    await finishBtn();
-    await page.evaluate(finishInPage, '2-1-sort');
-    await page.evaluate(() => document.getElementById('gameContinue').click());
-    ok(await page.evaluate(() => document.getElementById('congratsModal').classList.contains('active')), 'congratulations after the game');
-    eq(await page.evaluate(() => msiTopicDone('2-2')), true, 'topic done after the game');
-    await page.evaluate(() => document.getElementById('cgStay').click()); // child chooses to stay on the game page
-    ok(await page.evaluate(() => { const b = document.getElementById('gameContinue'); return b.offsetHeight > 40 && b.offsetWidth > 80; }), 'Continue still has its full size after Stay here');
-    await page.evaluate(() => document.getElementById('gameContinue').click());
-    ok(await page.evaluate(() => document.getElementById('congratsModal').classList.contains('active')), 'Continue works again after Stay here');
-    await page.evaluate(() => document.getElementById('cgBack').click());
-    ok(await page.evaluate(() => [...document.querySelectorAll('#subModuleList .submenu-card')][1].innerHTML.includes('⭐')), 'star on the topic card');
+    await page.evaluate((id) => [...document.querySelectorAll('#' + id + ' button')].find((b) => /module/i.test(b.id)).click(), lastId);
+    ok(await page.evaluate(() => document.getElementById('congratsModal').classList.contains('active')), 'congratulations right after the lesson');
+    eq(await page.evaluate(() => getComputedStyle(document.getElementById('gamePlayPage')).display), 'none', 'no game opened');
+    eq(await page.evaluate(() => msiTopicDone('2-2')), true, 'lesson done without a game');
     noErrors();
   });
 

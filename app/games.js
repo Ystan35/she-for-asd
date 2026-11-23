@@ -2,12 +2,12 @@
 // Rules: tap only, no timers, no fail state. 1st wrong tap = hint, 2nd wrong tap = reveal the right answer.
 // Design: docs/superpowers/specs/2026-11-23-more-games-design.md
 (function() {
-    var games = [], templates = {}, play = null;
+    var games = [], templates = {}, play = null, listModule = 2;
 
     var STR = {
-        en: { changeStrong: 'Getting stronger', gamesTry: 'Try again.', r12: 'Private places have a door that closes, like a bathroom or a bedroom. Public places are for everyone.', r21t: 'Friendly and caring touch feels safe. Medical touch is from a doctor with a trusted adult. Harmful touch is never OK.', r21s: 'Green touch is OK. Yellow means check with a trusted adult. Red is not OK: say STOP and tell.', r31: 'Look at the eyes and the mouth. They show the feeling.', r32: 'The body gives clues. Look at the face and the body.', r41: 'Growing up changes our body. This is normal.', r51: 'Family live with you. Friends play with you. Teachers help you learn.', r22: 'First say no. Then move away. Then tell a trusted adult.', r23: 'We can tell Mom or Dad, a teacher, the police or a doctor.', r24: 'Say NO, move away, and tell a trusted adult.', r33: 'Take a deep breath first. Then ask for help.', r52: 'You can say no, thank you, and tell a trusted adult.', gamesListTitle: 'Games', gamesBack: 'Back', gamesAgain: 'Play again', gamesContinue: 'Continue', gamesDone: 'Well done!', gamesYes: 'Yes!', gamesReveal: 'This is the right answer.', gamesHint: 'Try again. Look at the picture.', gamesOf: 'of' },
-        my: { changeStrong: 'Makin kuat', gamesTry: 'Cuba lagi.', r12: 'Tempat peribadi ada pintu yang boleh ditutup, seperti bilik air atau bilik tidur. Tempat awam untuk semua orang.', r21t: 'Sentuhan mesra dan penyayang terasa selamat. Sentuhan perubatan datang daripada doktor bersama orang dewasa yang dipercayai. Sentuhan merbahaya tidak pernah OK.', r21s: 'Sentuhan hijau OK. Kuning bermaksud tanya orang dewasa yang dipercayai. Merah tidak OK: kata BERHENTI dan beritahu.', r31: 'Lihat mata dan mulut. Ia menunjukkan perasaan.', r32: 'Badan memberi petunjuk. Lihat muka dan badan.', r41: 'Membesar mengubah badan kita. Ini normal.', r51: 'Keluarga tinggal bersama anda. Kawan bermain dengan anda. Guru membantu anda belajar.', r22: 'Mula-mula kata tidak. Kemudian beredar. Kemudian beritahu orang dewasa yang dipercayai.', r23: 'Kita boleh beritahu Emak atau Ayah, guru, polis atau doktor.', r24: 'Kata TIDAK, beredar, dan beritahu orang dewasa yang dipercayai.', r33: 'Tarik nafas dalam-dalam dahulu. Kemudian minta tolong.', r52: 'Anda boleh kata tidak, terima kasih, dan beritahu orang dewasa yang dipercayai.', gamesListTitle: 'Permainan', gamesBack: 'Kembali', gamesAgain: 'Main lagi', gamesContinue: 'Teruskan', gamesDone: 'Bagus!', gamesYes: 'Betul!', gamesReveal: 'Ini jawapan yang betul.', gamesHint: 'Cuba lagi. Lihat gambar itu.', gamesOf: 'daripada' },
-        zh: { changeStrong: '变强壮', gamesTry: '再试一次。', r12: '私密的地方有可以关上的门，比如浴室或卧室。公共的地方是给大家用的。', r21t: '友好和关爱的触碰让人感觉安全。医疗触碰来自医生，并且有可信任的大人在场。有害的触碰永远不可以。', r21s: '绿灯的触碰可以。黄灯要问可信任的大人。红灯不可以：说“停”，然后告诉大人。', r31: '看眼睛和嘴巴，它们会显示感觉。', r32: '身体会给出线索。看看脸和身体。', r41: '长大会让身体发生变化。这是正常的。', r51: '家人和你住在一起。朋友和你一起玩。老师帮助你学习。', r22: '先说不。然后走开。再告诉可信任的大人。', r23: '我们可以告诉爸爸或妈妈、老师、警察或医生。', r24: '说不，走开，告诉可信任的大人。', r33: '先深呼吸。然后请人帮忙。', r52: '你可以说“不，谢谢”，并告诉可信任的大人。', gamesListTitle: '游戏', gamesBack: '返回', gamesAgain: '再玩一次', gamesContinue: '继续', gamesDone: '做得好！', gamesYes: '对！', gamesReveal: '这是正确答案。', gamesHint: '再试一次。看看图片。', gamesOf: '共' }
+        en: { changeStrong: 'Getting stronger', gamesTry: 'Try again.', r12: 'Private places have a door that closes, like a bathroom or a bedroom. Public places are for everyone.', r21t: 'Friendly and caring touch feels safe. Medical touch is from a doctor with a trusted adult. Harmful touch is never OK.', r21s: 'Green touch is OK. Yellow means check with a trusted adult. Red is not OK: say STOP and tell.', r31: 'Look at the eyes and the mouth. They show the feeling.', r32: 'The body gives clues. Look at the face and the body.', r41: 'Growing up changes our body. This is normal.', r51: 'Family live with you. Friends play with you. Teachers help you learn.', r22: 'First say no. Then move away. Then tell a trusted adult.', r23: 'We can tell Mom or Dad, a teacher, the police or a doctor.', r24: 'Say NO, move away, and tell a trusted adult.', r33: 'Take a deep breath first. Then ask for help.', r52: 'You can say no, thank you, and tell a trusted adult.', gamesCard: 'Games', gamesCardSub: 'Practise with fun games', gamesListTitle: 'Games', gamesBack: 'Back', gamesAgain: 'Play again', gamesContinue: 'Continue', gamesDone: 'Well done!', gamesYes: 'Yes!', gamesReveal: 'This is the right answer.', gamesHint: 'Try again. Look at the picture.', gamesOf: 'of' },
+        my: { changeStrong: 'Makin kuat', gamesTry: 'Cuba lagi.', r12: 'Tempat peribadi ada pintu yang boleh ditutup, seperti bilik air atau bilik tidur. Tempat awam untuk semua orang.', r21t: 'Sentuhan mesra dan penyayang terasa selamat. Sentuhan perubatan datang daripada doktor bersama orang dewasa yang dipercayai. Sentuhan merbahaya tidak pernah OK.', r21s: 'Sentuhan hijau OK. Kuning bermaksud tanya orang dewasa yang dipercayai. Merah tidak OK: kata BERHENTI dan beritahu.', r31: 'Lihat mata dan mulut. Ia menunjukkan perasaan.', r32: 'Badan memberi petunjuk. Lihat muka dan badan.', r41: 'Membesar mengubah badan kita. Ini normal.', r51: 'Keluarga tinggal bersama anda. Kawan bermain dengan anda. Guru membantu anda belajar.', r22: 'Mula-mula kata tidak. Kemudian beredar. Kemudian beritahu orang dewasa yang dipercayai.', r23: 'Kita boleh beritahu Emak atau Ayah, guru, polis atau doktor.', r24: 'Kata TIDAK, beredar, dan beritahu orang dewasa yang dipercayai.', r33: 'Tarik nafas dalam-dalam dahulu. Kemudian minta tolong.', r52: 'Anda boleh kata tidak, terima kasih, dan beritahu orang dewasa yang dipercayai.', gamesCard: 'Permainan', gamesCardSub: 'Berlatih dengan permainan yang menyeronokkan', gamesListTitle: 'Permainan', gamesBack: 'Kembali', gamesAgain: 'Main lagi', gamesContinue: 'Teruskan', gamesDone: 'Bagus!', gamesYes: 'Betul!', gamesReveal: 'Ini jawapan yang betul.', gamesHint: 'Cuba lagi. Lihat gambar itu.', gamesOf: 'daripada' },
+        zh: { changeStrong: '变强壮', gamesTry: '再试一次。', r12: '私密的地方有可以关上的门，比如浴室或卧室。公共的地方是给大家用的。', r21t: '友好和关爱的触碰让人感觉安全。医疗触碰来自医生，并且有可信任的大人在场。有害的触碰永远不可以。', r21s: '绿灯的触碰可以。黄灯要问可信任的大人。红灯不可以：说“停”，然后告诉大人。', r31: '看眼睛和嘴巴，它们会显示感觉。', r32: '身体会给出线索。看看脸和身体。', r41: '长大会让身体发生变化。这是正常的。', r51: '家人和你住在一起。朋友和你一起玩。老师帮助你学习。', r22: '先说不。然后走开。再告诉可信任的大人。', r23: '我们可以告诉爸爸或妈妈、老师、警察或医生。', r24: '说不，走开，告诉可信任的大人。', r33: '先深呼吸。然后请人帮忙。', r52: '你可以说“不，谢谢”，并告诉可信任的大人。', gamesCard: '游戏', gamesCardSub: '用有趣的游戏来练习', gamesListTitle: '游戏', gamesBack: '返回', gamesAgain: '再玩一次', gamesContinue: '继续', gamesDone: '做得好！', gamesYes: '对！', gamesReveal: '这是正确答案。', gamesHint: '再试一次。看看图片。', gamesOf: '共' }
     };
     window.msiGamesAddStrings = function(s) { Object.keys(s).forEach(function(l) { Object.assign(translations[l], s[l]); }); };
     msiGamesAddStrings(STR);
@@ -28,6 +28,23 @@
         return b;
     }
 
+    function renderList() {
+        var host = el('gamesList'), md = subModulesData[listModule];
+        host.innerHTML = '';
+        el('gamesListTitle').textContent = '🎮 ' + t('gamesListTitle') + ' · ' + (t(md.titleKey) || md.title);
+        el('gamesBackText').textContent = t('gamesBack');
+        listFor(listModule).forEach(function(g) {
+            var b = document.createElement('button');
+            b.className = 'game-card'; b.setAttribute('aria-label', t(g.titleKey));
+            b.style.cssText = 'display:flex;align-items:center;gap:12px;min-height:64px;padding:14px 18px;border:none;border-radius:14px;background:white;font-size:16px;font-weight:700;color:#1565C0;text-align:left;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.1);';
+            var i = document.createElement('span'); i.style.fontSize = '30px'; i.textContent = g.icon;
+            var s = document.createElement('span'); s.textContent = t(g.titleKey);
+            b.appendChild(i); b.appendChild(s);
+            b.onclick = function() { open(g.id); };
+            host.appendChild(b);
+        });
+    }
+
     function updateDots() {
         var n = play.round.items.length, d = Object.keys(play.done).length;
         el('gameDots').textContent = Math.min(d + 1, n) + ' ' + t('gamesOf') + ' ' + n;
@@ -37,11 +54,10 @@
         var r = el('gameResult');
         r.innerHTML = '';
         var h = document.createElement('div'); h.textContent = '⭐ ' + t('gamesDone'); h.style.cssText = 'font-size:24px;font-weight:800;color:#2E7D32;margin:16px 0;';
-        var again = document.createElement('button'), g = play.g, topic = play.topic;
-        // inside a topic the child moves on (next game, then the topic's congratulations); standalone it can replay
-        again.textContent = topic ? t('gamesContinue') + ' ›' : t('gamesAgain'); again.id = topic ? 'gameContinue' : 'gameAgain';
+        var again = document.createElement('button'), g = play.g;
+        again.textContent = t('gamesAgain'); again.id = 'gameAgain';
         again.style.cssText = 'min-height:48px;padding:12px 28px;border:none;border-radius:30px;background:#1976D2;color:white;font-size:16px;font-weight:700;cursor:pointer;';
-        again.onclick = function() { if (!topic) return open(g.id); var next = topic.rest.shift(); if (next) open(next, topic); else topic.onDone(); }; // pressing it again after "Stay here" shows the congratulations again, never a dead button
+        again.onclick = function() { open(g.id); };
         r.appendChild(h); r.appendChild(speakBtn(t('gamesDone'))); r.appendChild(again);
         speak(t('gamesDone'));
     }
@@ -86,9 +102,9 @@
         if (Object.keys(p.done).length >= p.round.items.length) finish();
     }
 
-    function open(id, topic) {
+    function open(id) {
         var g = find(id);
-        play = { g: g, round: g.build(), wrong: {}, done: {}, last: {}, topic: topic };
+        play = { g: g, round: g.build(), wrong: {}, done: {}, last: {} };
         showPage('gamePlay');
         speak(t(play.round.promptKey)); // read the instruction once when a game opens
     }
@@ -97,19 +113,26 @@
     var origLang = window.updateLanguage;
     window.updateLanguage = function() {
         var r = origLang.apply(this, arguments);
-        if (currentPage === 'gamePlay') renderPlay();
+        if (currentPage === 'gamesList') renderList(); else if (currentPage === 'gamePlay') renderPlay();
         return r;
     };
 
     window.msiGames = {
         games: games, templates: templates, nextStep: nextStep, register: register, listFor: listFor, open: open,
         title: function(id) { var g = find(id); return g ? g.icon + ' ' + t(g.titleKey) : id; },
-        renderPlay: renderPlay,
-        // Games that end a topic's lesson, played in order before the topic's congratulations
-        TOPIC: { '3-1': ['3-1-face'], '3-3': ['3-3-pick'], '5-2': ['5-2-pick'], '4-1': ['4-1-change'], '5-1': ['5-1-people', '5-1-touch'], '3-2': ['3-2-body'], '1-2': ['1-2-place'], '2-1': ['2-1-types'], '2-2': ['2-1-sort'], '2-4': ['2-2-order', '2-3-match', '2-4-pick'] },
-        hasGames: function(sub) { return !!msiGames.TOPIC[sub]; },
-        playTopic: function(sub, onDone) { var ids = msiGames.TOPIC[sub].slice(); open(ids.shift(), { sub: sub, rest: ids, onDone: onDone }); },
-        backFromPlay: function() { renderSubModules(play ? play.g.module : 2); }
+        showList: function(m) { listModule = Number(m); showPage('gamesList'); },
+        renderList: renderList, renderPlay: renderPlay,
+        backFromList: function() { renderSubModules(listModule); },
+        backFromPlay: function() { play ? msiGames.showList(play.g.module) : msiGames.showList(listModule); },
+        addCard: function(listEl, moduleId) {
+            if (!listFor(moduleId).length) return;
+            var c = document.createElement('div');
+            c.id = 'gamesCard'; c.className = 'submenu-card';
+            c.style.cssText = 'background:linear-gradient(145deg,#FFB300,#FFA000);padding:18px 20px;border-radius:14px;cursor:pointer;box-shadow:0 4px 15px rgba(255,160,0,.4);display:flex;align-items:center;gap:15px;';
+            c.innerHTML = '<div style="font-size:30px;">🎮</div><div><span style="font-size:14px;font-weight:700;color:white;">' + t('gamesCard') + '</span><div style="font-size:12px;color:white;opacity:.9;">' + t('gamesCardSub') + '</div></div>';
+            c.onclick = function() { msiGames.showList(moduleId); };
+            listEl.appendChild(c);
+        }
     };
 
     function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
