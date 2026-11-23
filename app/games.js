@@ -5,9 +5,9 @@
     var games = [], templates = {}, play = null;
 
     var STR = {
-        en: { gamesListTitle: 'Games', gamesBack: 'Back', gamesAgain: 'Play again', gamesContinue: 'Continue', gamesDone: 'Well done!', gamesHint: 'Try again. Look at the picture.', gamesOf: 'of' },
-        my: { gamesListTitle: 'Permainan', gamesBack: 'Kembali', gamesAgain: 'Main lagi', gamesContinue: 'Teruskan', gamesDone: 'Bagus!', gamesHint: 'Cuba lagi. Lihat gambar itu.', gamesOf: 'daripada' },
-        zh: { gamesListTitle: '游戏', gamesBack: '返回', gamesAgain: '再玩一次', gamesContinue: '继续', gamesDone: '做得好！', gamesHint: '再试一次。看看图片。', gamesOf: '共' }
+        en: { changeStrong: 'Getting stronger', gamesPickFirst: 'Tap a picture first.', gamesListTitle: 'Games', gamesBack: 'Back', gamesAgain: 'Play again', gamesContinue: 'Continue', gamesDone: 'Well done!', gamesHint: 'Try again. Look at the picture.', gamesOf: 'of' },
+        my: { changeStrong: 'Makin kuat', gamesPickFirst: 'Sentuh gambar dahulu.', gamesListTitle: 'Permainan', gamesBack: 'Kembali', gamesAgain: 'Main lagi', gamesContinue: 'Teruskan', gamesDone: 'Bagus!', gamesHint: 'Cuba lagi. Lihat gambar itu.', gamesOf: 'daripada' },
+        zh: { changeStrong: '变强壮', gamesPickFirst: '请先点图片。', gamesListTitle: '游戏', gamesBack: '返回', gamesAgain: '再玩一次', gamesContinue: '继续', gamesDone: '做得好！', gamesHint: '再试一次。看看图片。', gamesOf: '共' }
     };
     window.msiGamesAddStrings = function(s) { Object.keys(s).forEach(function(l) { Object.assign(translations[l], s[l]); }); };
     msiGamesAddStrings(STR);
@@ -151,8 +151,8 @@
             b.style.cssText = 'flex:1 1 ' + (round.buckets.length > 3 ? '45%' : '0') + ';min-height:64px;border:none;border-radius:12px;background:' + d[1] + ';color:white;font-size:16px;font-weight:800;cursor:pointer;';
             b.textContent = d[0] + ' ' + t(d[2]);
             b.onclick = function() {
+                if (!selected) { speak(t('gamesPickFirst')); return; }
                 speak(t(d[2])); // say the colour/kind that was tapped
-                if (!selected) return;
                 var c = selected, step = api.answer(c.image, c.answer === k), el0 = cardEls[c.image];
                 if (step === 'hint') { el0.classList.remove('g-shake'); void el0.offsetWidth; el0.classList.add('g-shake'); return; }
                 if (!step) return;
@@ -179,13 +179,13 @@
         register({ id: id, module: mod, type: 'match', titleKey: titleKey, icon: icon,
             build: function() { var ids = pairs.map(function(p) { return p.id; }); return { promptKey: promptKey, items: ids, pairs: shuffle(pairs.slice()), labelOrder: shuffle(ids.slice()) }; } });
     }
-    matchGame('4-1-change', 4, 'game41Title', '🌱', 'changePrompt', [{ id: '4.1 acne.jpg', labelKey: 'changeAcne' }, { id: '4.1 sweat.jpg', labelKey: 'changeSweat' }, { id: '4.1 hair boy.jpg', labelKey: 'changeHair' }, { id: '4.1 height.jpg', labelKey: 'changeHeight' }]);
-    matchGame('5-1-people', 5, 'game51Title', '👥', 'peoplePrompt', [{ id: '5.1 family.jpg', labelKey: 'peopleFamily' }, { id: '5.1 friend.jpg', labelKey: 'peopleFriend' }, { id: '5.1 teacher.jpg', labelKey: 'peopleTeacher' }, { id: '5.1 deliveryman.jpg', labelKey: 'peopleDelivery' }]);
+    matchGame('4-1-change', 4, 'game41Title', '🌱', 'changePrompt', [{ id: '4.1 sweat.jpg', labelKey: 'changeSweat' }, { id: '4.1 height.jpg', labelKey: 'changeHeight' }, { id: '4.1 strength.jpg', labelKey: 'changeStrong' }]);
+    matchGame('5-1-people', 5, 'game51Title', '👥', 'peoplePrompt', [{ id: '5.1 family.jpg', labelKey: 'peopleFamily' }, { id: '5.1 friend.jpg', labelKey: 'peopleFriend' }, { id: '5.1 teacher.jpg', labelKey: 'peopleTeacher' }]);
     register({
         id: '3-2-body', module: 3, type: 'sort', titleKey: 'game32Title', icon: '💪',
         build: function() {
-            // one clear picture per feeling, chosen from pictures whose feeling is obvious to look at
-            var SETS = { happy: ['3.2 light.jpg', '3.2 relaxed.jpg', '3.2 yeah.jpg', '3.2 warm.jpg'], sad: ['3.2 cry.jpg', '3.2 alone 1.jpg', '3.2 alone 2.jpg'], angry: ['3.2 shout.jpg', '3.2 throw.jpg', '3.2 hot.jpg'], scared: ['3.2 hide.jpg', '3.2 spider.jpg', '3.2 bed.jpg'] };
+            // one clear picture per feeling; frightening, ambiguous or watermarked pictures are left out on purpose
+            var SETS = { happy: ['3.2 light.jpg', '3.2 relaxed.jpg', '3.2 yeah.jpg'], sad: ['3.2 cry.jpg'], angry: ['3.2 shout.jpg'], scared: ['3.2 hide.jpg', '3.2 spider.jpg'] };
             var cards = Object.keys(SETS).map(function(k) { return { image: shuffle(SETS[k].slice())[0], answer: k }; });
             return { promptKey: 'bodyPrompt', items: cards.map(function(c) { return c.image; }), cards: shuffle(cards), buckets: ['happy', 'sad', 'angry', 'scared'] };
         }

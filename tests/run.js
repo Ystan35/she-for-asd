@@ -454,7 +454,7 @@ async function appTests() {
     noErrors();
   });
 
-  for (const [gid, mod, sub, count] of [['4-1-change', 4, '4-1', 4], ['5-1-people', 5, '5-1', 4]]) {
+  for (const [gid, mod, sub, count] of [['4-1-change', 4, '4-1', 3], ['5-1-people', 5, '5-1', 3]]) {
     await test('Game ' + gid + ': ' + count + ' pairs with pictures and labels in en, my, zh; topic ' + sub + ' ends with it', async () => {
       const r = await page.evaluate(async ([id, sb]) => {
         const g = msiGames.games.find((x) => x.id === id); if (!g) return { missing: true };
