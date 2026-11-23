@@ -10768,7 +10768,7 @@ document.getElementById('girlPassword').addEventListener('keydown', function(e) 
     }, true);
 
     // Topics with a practice task are done only when the task is finished, not just opened
-    var TASKS = { '4-1': 1, '5-1': 1, '1-1': 1, '1-2': 1, '3-2': 1, '2-1': 1, '2-2': 1, '2-3': 1, '2-4': 1, '5-2': 1 }; // topics ending in a game/practice: done only when that is finished
+    var TASKS = { '3-3': 1, '4-1': 1, '5-1': 1, '1-1': 1, '1-2': 1, '3-2': 1, '2-1': 1, '2-2': 1, '2-3': 1, '2-4': 1, '5-2': 1 }; // topics ending in a game/practice: done only when that is finished
     // One-off: topics that gained a game keep the star a child had already earned
     if (!P.gm) { ['1-2', '2-1', '2-2', '2-4', '3-2', '4-1', '5-1'].forEach(function(id) { var s = P.subs[id]; if (s && !s.task && SUB_PAGES[id].every(function(p) { return s.pages[p]; })) s.task = 1; }); P.gm = 1; save(); }
     window.msiPagesSeen = function(id) { var s = P.subs[id]; return !!s && SUB_PAGES[id].every(function(p) { return s.pages[p]; }); };

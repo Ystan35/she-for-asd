@@ -471,6 +471,22 @@ async function appTests() {
     });
   }
 
+  for (const [gid, mod, sub] of [['3-3-pick', 3, '3-3'], ['5-2-pick', 5, '5-2']]) {
+    await test('Game ' + gid + ': 3 scenes, one right choice each, pictures load, labels in en, my, zh; topic ' + sub + ' ends with it', async () => {
+      const r = await page.evaluate(async ([id, sb]) => {
+        const g = msiGames.games.find((x) => x.id === id); if (!g) return { missing: true };
+        const round = g.build(), langs = {}, imgs = [];
+        for (const l of ['en', 'my', 'zh']) { updateLanguage(l); msiGames.open(id); langs[l] = [...document.querySelectorAll('#gamePlayPage .pick-choice')].map((b) => b.textContent.trim()).concat(document.querySelector('#gamePlayHost span').textContent); }
+        updateLanguage('en');
+        for (const sc of round.scenes) imgs.push(await new Promise((res) => { const i = new Image(); i.onload = () => res(true); i.onerror = () => res(false); i.src = sc.id; }));
+        return { n: round.scenes.length, rights: round.scenes.map((sc) => sc.choices.filter((c) => c.right).length), imgs, langs, topic: msiGames.TOPIC[sb], module: g.module };
+      }, [gid, sub]);
+      ok(!r.missing, 'game exists'); eq(r.n, 3); eq(r.rights, [1, 1, 1]); eq(r.module, mod); ok(r.imgs.every(Boolean), 'every picture loads');
+      ok(Object.values(r.langs).every((a) => a.length === 4 && a.every((x) => x.length > 3 && !/undefined/.test(x) && x !== 'pickS1')), 'text set in every language'); eq(r.topic, [gid]);
+      noErrors();
+    });
+  }
+
   await test('Game 2.1 safety: the sort game never shows private-part or threat scenes, and has all three colours', async () => {
     const r = await page.evaluate(() => { const g = msiGames.games.find((x) => x.id === '2-1-sort'); const bad = /private|show himself|hush|look|touch him|teach|haircut|market|teacher/; let leaked = 0, colours = 0; for (let i = 0; i < 60; i++) { const c = g.build().cards; if (c.some((x) => bad.test(x.image))) leaked++; if (new Set(c.map((x) => x.answer)).size === 3) colours++; } return { leaked, colours }; });
     eq(r.leaked, 0); eq(r.colours, 60);

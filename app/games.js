@@ -71,7 +71,7 @@
 
     function renderPlay() {
         var p = play, host = el('gamePlayHost');
-        host.innerHTML = '';
+        host.innerHTML = ''; host.className = '';
         el('gamePlayBackText').textContent = t('gamesBack');
         el('gameHint').textContent = ''; el('gameResult').innerHTML = '';
         if (!p) { el('gamePlayTitle').textContent = '🎮 ' + t('gamesListTitle'); el('gameDots').textContent = ''; el('gamePrompt').innerHTML = ''; return; }
@@ -104,7 +104,7 @@
         title: function(id) { var g = find(id); return g ? g.icon + ' ' + t(g.titleKey) : id; },
         renderPlay: renderPlay,
         // Games that end a topic's lesson, played in order before the topic's congratulations
-        TOPIC: { '4-1': ['4-1-change'], '5-1': ['5-1-people'], '3-2': ['3-2-body'], '1-2': ['1-2-place'], '2-1': ['2-1-types'], '2-2': ['2-1-sort'], '2-4': ['2-2-order', '2-3-match', '2-4-pick'] },
+        TOPIC: { '3-3': ['3-3-pick'], '5-2': ['5-2-pick'], '4-1': ['4-1-change'], '5-1': ['5-1-people'], '3-2': ['3-2-body'], '1-2': ['1-2-place'], '2-1': ['2-1-types'], '2-2': ['2-1-sort'], '2-4': ['2-2-order', '2-3-match', '2-4-pick'] },
         hasGames: function(sub) { return !!msiGames.TOPIC[sub]; },
         playTopic: function(sub, onDone) { var ids = msiGames.TOPIC[sub].slice(); open(ids.shift(), { sub: sub, rest: ids, onDone: onDone }); },
         backFromPlay: function() { renderSubModules(play ? play.g.module : 2); }
@@ -119,6 +119,11 @@
     st.textContent += '@media(min-width:900px){#gamePlayHost{max-width:780px!important}.g-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important}.sort-card img,.match-pic img{height:170px!important}.sort-bucket{max-width:none}}';
     // the floating Calm button would sit on top of the answers while a game is open
     st.textContent += 'body:has(#gamePlayPage:not([style*="display: none"])) #calmBtn{display:none!important}';
+    // laptop: everything of a game fits one screen (pictures in one row, picture beside the choices), no hard scrolling
+    st.textContent += '@media(min-width:900px) and (min-height:640px){#gamePlayPage{padding-top:14px!important;padding-bottom:16px!important}#gamePlayHost{max-width:1040px!important}' +
+        '.g-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important;gap:8px!important;margin-bottom:96px!important}.sort-card img{height:min(28vh,210px)!important}.match-pic img{height:min(16vh,130px)!important}.sort-card{min-height:0!important}.g-pinned{bottom:14px!important}' +
+        '.g-pickhost{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 24px;align-items:start}.g-pickhost>img{grid-column:1;grid-row:1/span 4;max-height:min(48vh,400px)!important;margin:0!important}.g-pickhost>*:not(img){grid-column:2}' +
+        '.g-matchhost{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.g-matchhost .g-grid{grid-template-columns:1fr 1fr!important;margin-bottom:0!important}}';
     document.head.appendChild(st);
 
     // The pinned answer row starts where the game page starts, so a side menu (laptop layout) never covers it
@@ -299,7 +304,7 @@
             labels[id] = b; row.appendChild(b); row.appendChild(speakBtn(t(p.labelKey))); labEl.appendChild(row);
             if (api.isDone(id)) { b.style.opacity = '.6'; }
         });
-        host.appendChild(picsEl); host.appendChild(labEl);
+        host.classList.add('g-matchhost'); host.appendChild(picsEl); host.appendChild(labEl);
     };
     register({
         id: '2-3-match', module: 2, type: 'match', titleKey: 'game23Title', icon: '🧑‍🤝‍🧑',
@@ -321,15 +326,15 @@
     });
     // ---- Pick: a picture and a question, tap the best of three choices. Next is a button, never a timer ----
     msiGamesAddStrings({
-        en: { pickPrompt: 'Look at the picture. Tap the best choice.', pickNext: 'Next', game24Title: 'What do I do?',
+        en: { game33Title: 'Staying Calm', calmS1: 'Someone grabs my toy. What do I do?', calmS2: 'My toy is lost and I feel sad. What do I do?', calmS3: 'Mom says no to a snack. What do I do?', calmBreathTell: 'Take a deep breath and tell a teacher', calmGrab: 'Grab it back', calmHit: 'Hit them', calmBreathAsk: 'Take a deep breath and ask for help', calmYell: 'Yell loudly', calmRun: 'Run away', calmBreathOk: 'Take a deep breath and say OK', calmGrabSnack: 'Grab the snack', game52Title: 'My Boundaries', bndS1: 'A stranger offers me candy. What do I do?', bndS2: 'Someone pulls my arm and I do not like it. What do I do?', bndS3: 'A friend wants to play but I do not want to. What do I say?', bndNoThanks: 'Say "No, thank you" and walk away', bndTake: 'Take the candy', bndGo: 'Go with them', bndStopTell: 'Say "STOP" and tell a trusted adult', bndFight: 'Pull back hard', bndQuiet: 'Stay quiet', bndNoKind: 'Say "No, thank you. Maybe later."', bndHit: 'Push them away', bndForce: 'Play even if I do not want to', pickPrompt: 'Look at the picture. Tap the best choice.', pickNext: 'Next', game24Title: 'What do I do?',
               pickS1: 'Someone I do not know wants to hug me. What do I do?', pickS2: 'A hug is too tight and I do not like it. What do I do?', pickS3: 'Someone pushed me and it hurt. What do I do?',
               pickSayNoMove: 'Say NO and move away', pickHug: 'Hug them', pickFreeze: 'Stay quiet', pickStop: 'Say "Stop, I do not like it"', pickKeep: 'Keep hugging', pickHit: 'Hit them',
               pickTellAdult: 'Move away and tell a trusted adult', pickPushBack: 'Push back', pickNothing: 'Say nothing' },
-        my: { pickPrompt: 'Lihat gambar. Sentuh pilihan yang terbaik.', pickNext: 'Seterusnya', game24Title: 'Apa yang saya buat?',
+        my: { game33Title: 'Kekal Tenang', calmS1: 'Seseorang merampas mainan saya. Apa yang saya buat?', calmS2: 'Mainan saya hilang dan saya sedih. Apa yang saya buat?', calmS3: 'Mak kata tidak untuk snek. Apa yang saya buat?', calmBreathTell: 'Tarik nafas dalam-dalam dan beritahu guru', calmGrab: 'Rampas balik', calmHit: 'Pukul dia', calmBreathAsk: 'Tarik nafas dalam-dalam dan minta tolong', calmYell: 'Menjerit kuat-kuat', calmRun: 'Lari pergi', calmBreathOk: 'Tarik nafas dalam-dalam dan kata OK', calmGrabSnack: 'Ambil snek itu', game52Title: 'Sempadan Saya', bndS1: 'Orang yang tidak dikenali menawarkan gula-gula kepada saya. Apa yang saya buat?', bndS2: 'Seseorang menarik lengan saya dan saya tidak suka. Apa yang saya buat?', bndS3: 'Kawan mahu bermain tetapi saya tidak mahu. Apa yang saya kata?', bndNoThanks: 'Kata "Tidak, terima kasih" dan berjalan pergi', bndTake: 'Ambil gula-gula itu', bndGo: 'Ikut dia', bndStopTell: 'Kata "Berhenti" dan beritahu orang dewasa yang dipercayai', bndFight: 'Tarik balik dengan kuat', bndQuiet: 'Diam sahaja', bndNoKind: 'Kata "Tidak, terima kasih. Mungkin lain kali."', bndHit: 'Tolak dia', bndForce: 'Bermain walaupun saya tidak mahu', pickPrompt: 'Lihat gambar. Sentuh pilihan yang terbaik.', pickNext: 'Seterusnya', game24Title: 'Apa yang saya buat?',
               pickS1: 'Seseorang yang saya tidak kenal mahu memeluk saya. Apa yang saya buat?', pickS2: 'Pelukan terlalu ketat dan saya tidak suka. Apa yang saya buat?', pickS3: 'Seseorang menolak saya dan ia sakit. Apa yang saya buat?',
               pickSayNoMove: 'Katakan TIDAK dan jauhkan diri', pickHug: 'Peluk dia', pickFreeze: 'Diam sahaja', pickStop: 'Katakan "Berhenti, saya tidak suka"', pickKeep: 'Terus berpelukan', pickHit: 'Pukul dia',
               pickTellAdult: 'Jauhkan diri dan beritahu orang dewasa yang dipercayai', pickPushBack: 'Tolak balik', pickNothing: 'Tidak berkata apa-apa' },
-        zh: { pickPrompt: '看图片。点最好的选择。', pickNext: '下一个', game24Title: '我该怎么做？',
+        zh: { game33Title: '保持平静', calmS1: '有人抢了我的玩具。我该怎么做？', calmS2: '我的玩具不见了，我很难过。我该怎么做？', calmS3: '妈妈说不能吃零食。我该怎么做？', calmBreathTell: '深呼吸，告诉老师', calmGrab: '抢回来', calmHit: '打他', calmBreathAsk: '深呼吸，请人帮忙', calmYell: '大声喊叫', calmRun: '跑开', calmBreathOk: '深呼吸，说“好的”', calmGrabSnack: '抢零食', game52Title: '我的界线', bndS1: '陌生人给我糖果。我该怎么做？', bndS2: '有人拉我的手臂，我不喜欢。我该怎么做？', bndS3: '朋友想玩，但我不想玩。我该说什么？', bndNoThanks: '说“不，谢谢”，然后走开', bndTake: '拿糖果', bndGo: '跟他走', bndStopTell: '说“停”，告诉可信任的大人', bndFight: '用力拉回来', bndQuiet: '不出声', bndNoKind: '说“不，谢谢，下次吧”', bndHit: '推开他', bndForce: '不想玩也要玩', pickPrompt: '看图片。点最好的选择。', pickNext: '下一个', game24Title: '我该怎么做？',
               pickS1: '一个我不认识的人想抱我。我该怎么做？', pickS2: '拥抱太紧，我不喜欢。我该怎么做？', pickS3: '有人推了我，我很痛。我该怎么做？',
               pickSayNoMove: '说“不”并走开', pickHug: '抱住他', pickFreeze: '不出声', pickStop: '说“停，我不喜欢”', pickKeep: '继续抱着', pickHit: '打他',
               pickTellAdult: '走开，告诉可信任的大人', pickPushBack: '推回去', pickNothing: '什么都不说' }
@@ -367,22 +372,33 @@
             b.style.flex = '1'; row.appendChild(b); row.appendChild(speakBtn(t(c.key)));
             els[c.key] = b; list.appendChild(row);
         });
-        host.appendChild(img); host.appendChild(q); host.appendChild(list); host.appendChild(next);
+        host.classList.add('g-pickhost'); host.appendChild(img); host.appendChild(q); host.appendChild(list); host.appendChild(next);
         if (api.isDone(sc.id)) { var rr = els[sc.choices.filter(function(x) { return x.right; })[0].key]; rr.style.borderColor = '#43A047'; rr.style.background = '#E8F5E9'; }
     };
-    register({
-        id: '2-4-pick', module: 2, type: 'pick', titleKey: 'game24Title', icon: '🙋',
-        build: function() {
-            var defs = [
-                ['2.2 hug stranger.jpg', 'pickS1', ['pickSayNoMove', '🛑'], [['pickHug', '🤗'], ['pickFreeze', '🤐']]],
-                ['2.2 hug too long.jpg', 'pickS2', ['pickStop', '✋'], [['pickKeep', '😬'], ['pickHit', '👊']]],
-                ['2.2 push.jpg', 'pickS3', ['pickTellAdult', '🧑‍🏫'], [['pickPushBack', '💥'], ['pickNothing', '🤐']]]
-            ];
-            var scenes = defs.map(function(d) {
-                var choices = [{ key: d[2][0], icon: d[2][1], right: true }].concat(d[3].map(function(w) { return { key: w[0], icon: w[1], right: false }; }));
-                return { id: d[0], sceneKey: d[1], choices: shuffle(choices) };
-            });
-            return { promptKey: 'pickPrompt', items: scenes.map(function(s) { return s.id; }), scenes: scenes };
-        }
-    });
+    // A pick game is data: [picture, question key, [right choice key, icon], [[wrong key, icon], [wrong key, icon]]] per scene
+    function pickGame(id, mod, titleKey, icon, defs) {
+        register({ id: id, module: mod, type: 'pick', titleKey: titleKey, icon: icon,
+            build: function() {
+                var scenes = defs.map(function(d) {
+                    var choices = [{ key: d[2][0], icon: d[2][1], right: true }].concat(d[3].map(function(w) { return { key: w[0], icon: w[1], right: false }; }));
+                    return { id: d[0], sceneKey: d[1], choices: shuffle(choices) };
+                });
+                return { promptKey: 'pickPrompt', items: scenes.map(function(s) { return s.id; }), scenes: scenes };
+            } });
+    }
+    pickGame('2-4-pick', 2, 'game24Title', '🙋', [
+        ['2.2 hug stranger.jpg', 'pickS1', ['pickSayNoMove', '🛑'], [['pickHug', '🤗'], ['pickFreeze', '🤐']]],
+        ['2.2 hug too long.jpg', 'pickS2', ['pickStop', '✋'], [['pickKeep', '😬'], ['pickHit', '👊']]],
+        ['2.2 push.jpg', 'pickS3', ['pickTellAdult', '🧑‍🏫'], [['pickPushBack', '💥'], ['pickNothing', '🤐']]]
+    ]);
+    pickGame('3-3-pick', 3, 'game33Title', '🌬️', [
+        ['3.3 toy snatch.jpg', 'calmS1', ['calmBreathTell', '🌬️'], [['calmGrab', '🤲'], ['calmHit', '👊']]],
+        ['3.3 toy lost.jpg', 'calmS2', ['calmBreathAsk', '🌬️'], [['calmYell', '😫'], ['calmRun', '🏃']]],
+        ['3.3 market.jpg', 'calmS3', ['calmBreathOk', '🌬️'], [['calmYell', '😫'], ['calmGrabSnack', '🍪']]]
+    ]);
+    pickGame('5-2-pick', 5, 'game52Title', '🚧', [
+        ['5.2 candy.jpg', 'bndS1', ['bndNoThanks', '🙅'], [['bndTake', '🍬'], ['bndGo', '🚶']]],
+        ['5.2 pull.jpg', 'bndS2', ['bndStopTell', '✋'], [['bndFight', '💢'], ['bndQuiet', '🤐']]],
+        ['5.2 back.jpg', 'bndS3', ['bndNoKind', '🙂'], [['bndHit', '💥'], ['bndForce', '😟']]]
+    ]);
 })();
