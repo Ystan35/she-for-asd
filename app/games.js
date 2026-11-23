@@ -116,13 +116,16 @@
     var st = document.createElement('style');
     st.textContent = '@keyframes gshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}' +
         '@keyframes gpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}.g-shake{animation:gshake .35s}.g-pulse{animation:gpulse .8s 2}' +
-        '.sort-card.selected{outline:4px solid #1976D2}.sort-card.done{pointer-events:none}.sort-card.done img,.match-pic.done img{opacity:.35}.sort-card.g-wrong,.match-label.g-wrong{outline:5px solid #EF6C00}.sort-card,.match-pic{position:relative}.sort-card.done::after,.match-pic.done::after{content:"✓";position:absolute;top:4px;right:10px;font-size:34px;font-weight:900;color:#2E7D32}.sort-card.g-wrong::after,.match-pic.g-wrong::after{content:"✗";position:absolute;top:4px;right:10px;font-size:34px;font-weight:900;color:#EF6C00}';
+        '.sort-card.selected{outline:4px solid #1976D2}.sort-card.done{pointer-events:none}.sort-card.done img,.match-pic.done img{opacity:.35}.sort-card.g-wrong,.match-label.g-wrong{outline:5px solid #EF6C00}.sort-card,.match-pic,.match-label,.order-card{position:relative}.order-card.g-wrong{outline:5px solid #EF6C00}.sort-card.done::after,.match-pic.done::after{content:"✓";position:absolute;top:4px;right:10px;font-size:34px;font-weight:900;color:#2E7D32}.sort-card.g-wrong::after,.match-pic.g-wrong::after,.match-label.g-wrong::after,.order-card.g-wrong::after{content:"✗";position:absolute;top:4px;right:10px;font-size:34px;font-weight:900;color:#EF6C00}';
     // wide screens: bigger pictures, three or more per row
     st.textContent += '@media(min-width:900px){#gamePlayHost{max-width:780px!important}.g-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important}.sort-card img,.match-pic img{height:170px!important}.sort-bucket{max-width:none}}';
     // the floating Calm button would sit on top of the answers while a game is open
     st.textContent += 'body.g-playing #calmBtn{display:none!important}';
     var origShow = window.showPage;
-    window.showPage = function(id) { var r = origShow.apply(this, arguments); document.body.classList.toggle('g-playing', id === 'gamePlay'); return r; };
+    window.showPage = function(id) { var r = origShow.apply(this, arguments); document.body.classList.toggle('g-playing', id === 'gamePlay');
+        var lb = document.getElementById('langBtn'); // phone: let the language button scroll away during a game so it never covers the title or prompt
+        if (lb && lb.parentElement) lb.parentElement.style.position = (id === 'gamePlay' && window.matchMedia('(max-width:600px)').matches) ? 'absolute' : 'fixed';
+        return r; };
     // laptop: everything of a game fits one screen (pictures in one row, picture beside the choices), no hard scrolling
     st.textContent += '@media(min-width:900px) and (min-height:640px){#gamePlayPage{padding-top:14px!important;padding-bottom:16px!important}#gamePlayHost{max-width:1040px!important}' +
         '.g-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important;gap:8px!important;margin-bottom:96px!important}.sort-card img{height:min(28vh,210px)!important}.match-pic img{height:min(16vh,130px)!important}.sort-card{min-height:0!important}.g-pinned{bottom:14px!important}' +
@@ -258,8 +261,8 @@
             var due = round.steps.filter(function(s) { return !api.isDone(s); })[0];
             if (!due) return;
             var step = api.answer(due, id === due);
-            tray.querySelectorAll('.order-card').forEach(function(x) { x.style.outline = ''; });
-            if (step === 'hint') { b.classList.remove('g-shake'); void b.offsetWidth; b.classList.add('g-shake'); b.style.outline = '5px solid #EF6C00'; }
+            tray.querySelectorAll('.order-card').forEach(function(x) { x.style.outline = ''; x.classList.remove('g-wrong'); });
+            if (step === 'hint') { b.classList.remove('g-shake'); void b.offsetWidth; b.classList.add('g-shake', 'g-wrong'); }
             else if (step === 'correct') place(id, b);
             else if (step === 'reveal') { var r = tray.querySelector('[data-id="' + due + '"]'); if (r) { place(due, r); r.classList.add('g-pulse'); } }
         }
