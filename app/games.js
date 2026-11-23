@@ -5,9 +5,9 @@
     var games = [], templates = {}, play = null;
 
     var STR = {
-        en: { changeStrong: 'Getting stronger', gamesPickFirst: 'Tap a picture first.', gamesListTitle: 'Games', gamesBack: 'Back', gamesAgain: 'Play again', gamesContinue: 'Continue', gamesDone: 'Well done!', gamesHint: 'Try again. Look at the picture.', gamesOf: 'of' },
-        my: { changeStrong: 'Makin kuat', gamesPickFirst: 'Sentuh gambar dahulu.', gamesListTitle: 'Permainan', gamesBack: 'Kembali', gamesAgain: 'Main lagi', gamesContinue: 'Teruskan', gamesDone: 'Bagus!', gamesHint: 'Cuba lagi. Lihat gambar itu.', gamesOf: 'daripada' },
-        zh: { changeStrong: '变强壮', gamesPickFirst: '请先点图片。', gamesListTitle: '游戏', gamesBack: '返回', gamesAgain: '再玩一次', gamesContinue: '继续', gamesDone: '做得好！', gamesHint: '再试一次。看看图片。', gamesOf: '共' }
+        en: { changeStrong: 'Getting stronger', gamesPickFirst: 'Tap a picture first.', gamesListTitle: 'Games', gamesBack: 'Back', gamesAgain: 'Play again', gamesContinue: 'Continue', gamesDone: 'Well done!', gamesYes: 'Yes!', gamesReveal: 'This is the right answer.', gamesHint: 'Try again. Look at the picture.', gamesOf: 'of' },
+        my: { changeStrong: 'Makin kuat', gamesPickFirst: 'Sentuh gambar dahulu.', gamesListTitle: 'Permainan', gamesBack: 'Kembali', gamesAgain: 'Main lagi', gamesContinue: 'Teruskan', gamesDone: 'Bagus!', gamesYes: 'Betul!', gamesReveal: 'Ini jawapan yang betul.', gamesHint: 'Cuba lagi. Lihat gambar itu.', gamesOf: 'daripada' },
+        zh: { changeStrong: '变强壮', gamesPickFirst: '请先点图片。', gamesListTitle: '游戏', gamesBack: '返回', gamesAgain: '再玩一次', gamesContinue: '继续', gamesDone: '做得好！', gamesYes: '对！', gamesReveal: '这是正确答案。', gamesHint: '再试一次。看看图片。', gamesOf: '共' }
     };
     window.msiGamesAddStrings = function(s) { Object.keys(s).forEach(function(l) { Object.assign(translations[l], s[l]); }); };
     msiGamesAddStrings(STR);
@@ -57,8 +57,9 @@
                 var step = nextStep(w, correct);
                 if (!correct) { p.wrong[id] = w + 1; p.last[id] = now; }
                 if (window.msiRecord) msiRecord('g:' + p.g.id, id, correct);
-                el('gameHint').textContent = step === 'hint' ? t('gamesHint') : '';
-                if (step === 'hint') speak(t('gamesHint'));
+                var hintEl = el('gameHint'), msg = step === 'hint' ? '✗ ' + t('gamesHint') : step === 'correct' ? '✓ ' + t('gamesYes') : '✓ ' + t('gamesReveal');
+                hintEl.textContent = msg; hintEl.style.color = step === 'hint' ? '#BF360C' : '#2E7D32'; hintEl.style.fontWeight = '800';
+                if (!(step === 'correct' && Object.keys(p.done).length + 1 >= p.round.items.length)) speak(msg.slice(2)); // the last answer is followed by the Well done voice
                 if (step !== 'hint') {
                     p.done[id] = 1; updateDots();
                     if (Object.keys(p.done).length >= p.round.items.length) finish();
@@ -113,7 +114,7 @@
     var st = document.createElement('style');
     st.textContent = '@keyframes gshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}' +
         '@keyframes gpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}.g-shake{animation:gshake .35s}.g-pulse{animation:gpulse .8s 2}' +
-        '.sort-card.selected{outline:4px solid #1976D2}.sort-card.done{opacity:.35;pointer-events:none}';
+        '.sort-card.selected{outline:4px solid #1976D2}.sort-card.done{pointer-events:none}.sort-card.done img,.match-pic.done img{opacity:.35}.sort-card.g-wrong,.match-label.g-wrong{outline:5px solid #EF6C00}.sort-card,.match-pic{position:relative}.sort-card.done::after,.match-pic.done::after{content:"✓";position:absolute;top:4px;right:10px;font-size:34px;font-weight:900;color:#2E7D32}.sort-card.g-wrong::after,.match-pic.g-wrong::after{content:"✗";position:absolute;top:4px;right:10px;font-size:34px;font-weight:900;color:#EF6C00}';
     // wide screens: bigger pictures, three or more per row
     st.textContent += '@media(min-width:900px){#gamePlayHost{max-width:780px!important}.g-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important}.sort-card img,.match-pic img{height:170px!important}.sort-bucket{max-width:none}}';
     // the floating Calm button would sit on top of the answers while a game is open
@@ -146,7 +147,7 @@
             b.innerHTML = '<img src="' + c.image + '" alt="" style="width:100%;height:110px;object-fit:contain;">';
             b.onclick = function() {
                 if (api.isDone(c.image)) return;
-                Object.keys(cardEls).forEach(function(k) { cardEls[k].classList.remove('selected'); });
+                Object.keys(cardEls).forEach(function(k) { cardEls[k].classList.remove('selected', 'g-wrong'); });
                 selected = c; b.classList.add('selected');
             };
             cardEls[c.image] = b; grid.appendChild(b);
@@ -162,9 +163,9 @@
                 if (!selected) { speak(t('gamesPickFirst')); return; }
                 speak(t(d[2])); // say the colour/kind that was tapped
                 var c = selected, step = api.answer(c.image, c.answer === k), el0 = cardEls[c.image];
-                if (step === 'hint') { el0.classList.remove('g-shake'); void el0.offsetWidth; el0.classList.add('g-shake'); return; }
+                if (step === 'hint') { el0.classList.remove('g-shake'); void el0.offsetWidth; el0.classList.add('g-shake', 'g-wrong'); return; }
                 if (!step) return;
-                el0.classList.remove('selected'); el0.classList.add('done'); selected = null;
+                el0.classList.remove('selected', 'g-wrong'); el0.classList.add('done'); selected = null;
                 if (step === 'reveal') { var rb = row.querySelector('[data-bucket="' + c.answer + '"]'); rb.classList.add('g-pulse', 'revealed'); rb.style.outline = '4px solid #fff'; rb.textContent = '✓ ' + rb.textContent; } // tick stays visible when animation is off
             };
             row.appendChild(b);
@@ -237,7 +238,8 @@
             var due = round.steps.filter(function(s) { return !api.isDone(s); })[0];
             if (!due) return;
             var step = api.answer(due, id === due);
-            if (step === 'hint') { b.classList.remove('g-shake'); void b.offsetWidth; b.classList.add('g-shake'); }
+            tray.querySelectorAll('.order-card').forEach(function(x) { x.style.outline = ''; });
+            if (step === 'hint') { b.classList.remove('g-shake'); void b.offsetWidth; b.classList.add('g-shake'); b.style.outline = '5px solid #EF6C00'; }
             else if (step === 'correct') place(id, b);
             else if (step === 'reveal') { var r = tray.querySelector('[data-id="' + due + '"]'); if (r) { place(due, r); r.classList.add('g-pulse'); } }
         }
@@ -270,7 +272,8 @@
             b.innerHTML = '<img src="' + p.id + '" alt="" style="width:100%;height:110px;object-fit:contain;">';
             b.onclick = function() {
                 if (api.isDone(p.id)) return;
-                Object.keys(pics).forEach(function(k) { pics[k].style.outline = ''; });
+                Object.keys(pics).forEach(function(k) { pics[k].style.outline = ''; pics[k].classList.remove('g-wrong'); });
+                Object.keys(labels).forEach(function(k) { labels[k].classList.remove('g-wrong'); });
                 selected = p; b.style.outline = '4px solid #1976D2';
             };
             pics[p.id] = b; picsEl.appendChild(b);
@@ -285,14 +288,16 @@
             b.onclick = function() {
                 if (!selected) return;
                 var cur = selected, step = api.answer(cur.id, cur.id === id);
-                if (step === 'hint') { b.classList.remove('g-shake'); void b.offsetWidth; b.classList.add('g-shake'); return; }
+                if (step === 'hint') { b.classList.remove('g-shake'); void b.offsetWidth; b.classList.add('g-shake', 'g-wrong'); pics[cur.id].classList.add('g-wrong'); return; }
                 if (!step) return;
-                pics[cur.id].classList.add('done'); pics[cur.id].style.outline = ''; pics[cur.id].style.opacity = '.45';
-                labels[cur.id].classList.add('done'); labels[cur.id].style.opacity = '.45'; selected = null;
+                pics[cur.id].classList.remove('g-wrong'); labels[cur.id].classList.remove('g-wrong');
+                pics[cur.id].classList.add('done'); pics[cur.id].style.outline = '';
+                labels[cur.id].classList.add('done'); labels[cur.id].style.opacity = '.6'; selected = null;
+                if (step === 'correct') labels[cur.id].textContent = '✓ ' + labels[cur.id].textContent;
                 if (step === 'reveal') { labels[cur.id].classList.add('g-pulse', 'revealed'); labels[cur.id].textContent = '✓ ' + labels[cur.id].textContent; } // tick stays visible when animation is off
             };
             labels[id] = b; row.appendChild(b); row.appendChild(speakBtn(t(p.labelKey))); labEl.appendChild(row);
-            if (api.isDone(id)) { pics[id].style.opacity = '.45'; b.style.opacity = '.45'; }
+            if (api.isDone(id)) { b.style.opacity = '.6'; }
         });
         host.appendChild(picsEl); host.appendChild(labEl);
     };
@@ -350,10 +355,11 @@
             b.onclick = function() {
                 if (api.isDone(sc.id)) return;
                 var step = api.answer(sc.id, !!c.right);
+                if (step === 'hint' || step === 'reveal') { b.style.borderColor = '#EF6C00'; b.style.background = '#FFF3E0'; if (c.right !== true && b.textContent.indexOf('✗') < 0) b.textContent = '✗ ' + b.textContent; }
                 if (step === 'hint') { b.classList.remove('g-shake'); void b.offsetWidth; b.classList.add('g-shake'); return; }
                 if (!step) return;
                 var rb = els[sc.choices.filter(function(x) { return x.right; })[0].key];
-                rb.style.borderColor = '#43A047'; rb.style.background = '#E8F5E9';
+                rb.style.borderColor = '#43A047'; rb.style.background = '#E8F5E9'; if (rb.textContent.indexOf('✓') < 0) rb.textContent = '✓ ' + rb.textContent;
                 if (step === 'reveal') rb.classList.add('g-pulse');
                 if (round.scenes.some(function(s) { return !api.isDone(s.id); })) next.style.display = 'block';
             };
