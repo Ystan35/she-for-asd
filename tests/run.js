@@ -7,6 +7,12 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const APP_FILE = path.join(ROOT, 'app', 'test-mini13.html');
+// the page plus every local script and stylesheet it links, in order (the code no longer lives inside the HTML)
+function appSource() {
+  const html = fs.readFileSync(APP_FILE, 'utf8'), dir = path.dirname(APP_FILE);
+  const files = [...html.matchAll(/(?:src|href)="((?:js|css)\/[^"]+|[\w-]+\.js)"/g)].map((m) => m[1]);
+  return html + '\n' + files.map((f) => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
+}
 let passed = 0, failed = 0;
 const failures = [];
 
@@ -163,6 +169,7 @@ async function appTests() {
   const { chromium } = require('playwright');
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 375, height: 800 } });
+  await ctx.addInitScript(() => localStorage.setItem('msi_watched', JSON.stringify({ '1-2-place': 1, '2-1-types': 1, '2-1-sort': 1, '3-1-face': 1, '3-2-body': 1, '4-1-change': 1, '5-1-people': 1, '5-1-touch': 1 }))); // games start live in these tests; the watch-first example has its own test
   const page = await ctx.newPage();
   const pageErrors = [];
   page.on('pageerror', (e) => pageErrors.push(e.message));
@@ -256,7 +263,7 @@ async function appTests() {
   });
 
   await test('Every image file referenced by the app exists', async () => {
-    const html = fs.readFileSync(APP_FILE, 'utf8');
+    const html = appSource();
     const dir = path.dirname(APP_FILE);
     const refs = new Set([...html.matchAll(/['"(]([^'"()<>\n\\]+\.(?:jpg|jpeg|png|m4a|mp3))['")]/gi)].map((m) => m[1]).filter((f) => !/^(https?:|data:)/.test(f)));
     const missing = [...refs].filter((f) => {
@@ -267,7 +274,8 @@ async function appTests() {
   });
 
   // Every page, in every language: showPage must not throw and the page must not be blank.
-  const pageIds = fs.readFileSync(APP_FILE, 'utf8').split('\n').slice(6253, 7000).join('\n')
+  const srcLines = appSource().split('\n'), at = srcLines.findIndex((l) => l.startsWith('function showPage(')); // showPage and the lines after it
+  const pageIds = srcLines.slice(at, at + 680).join('\n')
     .match(/pageId === '([A-Za-z0-9]+)'/g).map((s) => s.match(/'(.+)'/)[1]).filter((v, i, a) => a.indexOf(v) === i && !['welcome', 'parentPortal', 'progressReport', 'parentHandbook', 'parentHandbookPage2', 'parentHandbookPage3', 'parentHandbookPage4'].includes(v));
   for (const lang of ['en', 'my', 'zh']) {
     await test('All ' + pageIds.length + ' pages open without errors in ' + lang, async () => {
@@ -307,10 +315,10 @@ async function appTests() {
     const first = await page.evaluate(() => shuffledScenarios[currentScenarioIndex].answer);
     const wrong = ['green', 'yellow', 'red'].find((c) => c !== first);
     await page.evaluate((a) => selectAnswer(a), wrong);
-    eq(await page.evaluate(() => getComputedStyle(document.getElementById('feedbackText')).color), 'rgb(244, 67, 54)', 'wrong = red text');
+    eq(await page.evaluate(() => getComputedStyle(document.getElementById('feedbackText')).color), 'rgb(229, 27, 13)', 'wrong = red text');
     await page.evaluate(() => loadCurrentScenario());
     await page.evaluate((a) => selectAnswer(a), first);
-    eq(await page.evaluate(() => getComputedStyle(document.getElementById('feedbackText')).color), 'rgb(76, 175, 80)', 'right = green text');
+    eq(await page.evaluate(() => getComputedStyle(document.getElementById('feedbackText')).color), 'rgb(53, 122, 56)', 'right = green text');
     ok(await page.isVisible('#feedbackContainer'), 'feedback visible');
     noErrors();
   });
@@ -329,9 +337,9 @@ async function appTests() {
     const correct = await page.evaluate(() => boundariesQuestions[0].correctAnswer);
     await page.evaluate((c) => checkBoundariesAnswer(c), correct);
     const col = await page.evaluate((c) => getComputedStyle(document.getElementById(c ? 'boundariesYesBtn' : 'boundariesNoBtn')).borderColor, correct);
-    eq(col, 'rgb(76, 175, 80)');
+    eq(col, 'rgb(53, 122, 56)');
     await page.evaluate((c) => checkBoundariesAnswer(!c), correct); // second tap is ignored
-    eq(await page.evaluate((c) => getComputedStyle(document.getElementById(c ? 'boundariesNoBtn' : 'boundariesYesBtn')).borderColor, correct) !== 'rgb(244, 67, 54)', true, 'second tap ignored');
+    eq(await page.evaluate((c) => getComputedStyle(document.getElementById(c ? 'boundariesNoBtn' : 'boundariesYesBtn')).borderColor, correct) !== 'rgb(229, 27, 13)', true, 'second tap ignored');
     await page.evaluate(() => { currentBoundariesIndex = boundariesQuestions.length - 1; loadBoundariesQuestion(); checkBoundariesAnswer(true); });
     eq(await page.evaluate(() => document.getElementById('boundariesNextQuestionBtn').style.display), 'none');
     noErrors();
@@ -381,6 +389,20 @@ async function appTests() {
     eq(await page.evaluate(() => document.querySelectorAll('.sort-card.done').length), 1);
     await page.evaluate(() => document.querySelector('#sortNext').click());
     eq((await page.textContent('#gameDots')).trim(), '2 of 5');
+    noErrors();
+  });
+
+  await test('Game 2.1: a choice shows what would happen, and the right one says what to do', async () => {
+    await page.evaluate(() => msiGames.forget && msiGames.forget());
+    await page.evaluate(() => msiGames.open('2-1-sort'));
+    const ans = await page.evaluate(() => { const c = document.querySelector('.sort-card'); c.click(); return c.dataset.answer; });
+    const wrong = ['green', 'yellow', 'red'].find((b) => b !== ans);
+    await page.evaluate((b) => document.querySelector('.sort-bucket[data-bucket="' + b + '"]').click(), wrong);
+    const w = (await page.textContent('#gameHint')).trim();
+    eq(w, await page.evaluate((b) => { const T = translations[currentLang] || translations.en; return T['cqw_' + b] + ' ' + T.gamesTry; }, wrong)); // the result of the wrong choice, then try again
+    await page.waitForTimeout(450);
+    await page.evaluate((b) => document.querySelector('.sort-bucket[data-bucket="' + b + '"]').click(), ans);
+    eq((await page.textContent('#gameHint')).trim(), await page.evaluate((b) => (translations[currentLang] || translations.en)['cqr_' + b], ans)); // the right answer says what to do
     noErrors();
   });
 
@@ -459,7 +481,7 @@ async function appTests() {
     noErrors();
   });
 
-  await test('Game 3.2 (body clues): one picture per feeling, 4 buckets, labels in en, my, zh', async () => {
+  await test('Game 3.2 (body clues): up to two pictures per feeling, 4 buckets, labels in en, my, zh', async () => {
     const r = await page.evaluate(() => {
       const g = msiGames.games.find((x) => x.id === '3-2-body'); if (!g) return { missing: true };
       const round = g.build(), langs = {};
@@ -467,7 +489,7 @@ async function appTests() {
       updateLanguage('en');
       return { n: round.cards.length, answers: round.cards.map((c) => c.answer).sort(), langs, module: g.module };
     });
-    ok(!r.missing, 'game exists'); eq(r.n, 4); eq(r.answers, ['angry', 'happy', 'sad', 'scared']); eq(r.module, 3);
+    ok(!r.missing, 'game exists'); eq(r.n, 6); eq(r.answers, ['angry', 'happy', 'happy', 'sad', 'scared', 'scared']); eq(r.module, 3);
     ok(Object.values(r.langs).every((a) => a.length === 4 && a.every((x) => x.length > 2 && !/undefined/.test(x))), 'labels set in every language');
     noErrors();
   });
@@ -503,7 +525,7 @@ async function appTests() {
     });
   }
 
-  await test('Game 3.1 (name the feeling): one face per feeling, labels in en, my, zh', async () => {
+  await test('Game 3.1 (name the feeling): two different faces per feeling, labels in en, my, zh', async () => {
     const r = await page.evaluate(async () => {
       const g = msiGames.games.find((x) => x.id === '3-1-face'); if (!g) return { missing: true };
       const round = g.build(), langs = {};
@@ -512,7 +534,7 @@ async function appTests() {
       const imgs = []; for (const c of round.cards) imgs.push(await new Promise((res) => { const i = new Image(); i.onload = () => res(true); i.onerror = () => res(false); i.src = c.image; }));
       return { answers: round.cards.map((c) => c.answer).sort(), imgs, langs };
     });
-    ok(!r.missing, 'game exists'); eq(r.answers, ['angry', 'happy', 'sad', 'scared']); ok(r.imgs.every(Boolean), 'every picture loads');
+    ok(!r.missing, 'game exists'); eq(r.answers, ['angry', 'angry', 'happy', 'happy', 'sad', 'sad', 'scared', 'scared']); ok(r.imgs.every(Boolean), 'every picture loads');
     ok(Object.values(r.langs).every((a) => a.length === 5 && a.every((x) => x.length > 2 && !/undefined|facePrompt/.test(x))), 'text set in every language');
     noErrors();
   });
@@ -654,6 +676,81 @@ async function appTests() {
       updateLanguage('en'); return out;
     });
     for (const l of ['en', 'my', 'zh']) ok(r[l].every((n) => typeof n === 'number' && n > (l === 'zh' ? 15 : 25)), l + ' hint too short or missing: ' + JSON.stringify(r[l]));
+    noErrors();
+  });
+
+  await test('Games for autistic learners: first time shows a solved example (not scored), wrong taps are calm, the Rule button always works', async () => {
+    await page.evaluate(() => localStorage.removeItem('msi_watched'));
+    await page.evaluate(() => msiGames.open('2-1-sort'));
+    const first = await page.evaluate(() => document.querySelector('.sort-card').dataset.id);
+    ok((await page.textContent('#gameHint')).includes('Watch first'), 'example message');
+    await page.evaluate(() => { const c = document.querySelector('.sort-card'); [...document.querySelectorAll('.sort-bucket')].find((b) => b.dataset.bucket !== c.dataset.answer).click(); });
+    eq(await page.evaluate(() => document.querySelector('.sort-card').classList.contains('done')), false, 'taps do nothing during the example');
+    ok(await page.evaluate(() => { const c = document.querySelector('.sort-card'); return document.querySelector('.sort-bucket[data-bucket="' + c.dataset.answer + '"]').textContent.includes('✓'); }), 'right answer shown');
+    await page.evaluate(() => document.getElementById('sortNext').click());
+    eq(await page.evaluate(() => document.querySelector('.sort-card').dataset.id), first, 'same picture, now for real');
+    await page.evaluate(() => { const c = document.querySelector('.sort-card'); [...document.querySelectorAll('.sort-bucket')].find((b) => b.dataset.bucket !== c.dataset.answer).click(); });
+    const hint = await page.textContent('#gameHint');
+    ok(hint.includes('Try again') && !hint.includes('✗'), 'calm hint, no cross');
+    eq(await page.evaluate(() => document.querySelector('.sort-card').classList.contains('g-shake')), false, 'no shaking');
+    await page.evaluate(() => document.getElementById('gameRuleBtn').click());
+    ok((await page.textContent('#gameHint')).length > 20, 'rule shown on demand');
+    await page.evaluate(() => msiGames.open('2-1-sort'));
+    ok(!(await page.textContent('#gameHint')).includes('Watch first'), 'example only the first time');
+    await page.evaluate(() => localStorage.setItem('msi_watched', JSON.stringify({ '1-2-place': 1, '2-1-types': 1, '2-1-sort': 1, '3-1-face': 1, '3-2-body': 1, '4-1-change': 1, '5-1-people': 1, '5-1-touch': 1 }))); // later tests start games live
+    noErrors();
+  });
+
+  await test('Pace: pictures rotate between sessions and two different pictures are drawn per feeling', async () => {
+    await page.evaluate(() => msiGames.forget());
+    const r = await page.evaluate(() => {
+      const g = msiGames.games.find((x) => x.id === '3-1-face'), a = g.build().cards.map((c) => c.image), b = g.build().cards.map((c) => c.image);
+      const per = (cards) => cards.reduce((m, c) => (m[c.split(' ')[1]] = new Set([...(m[c.split(' ')[1]] || []), c]), m), {});
+      return { a, b, distinct: Object.values(per(a)).every((s) => s.size === 2) };
+    });
+    ok(r.distinct, 'two different pictures per feeling');
+    ok(r.b.some((x) => !r.a.includes(x)), 'the second session brings pictures the first did not show');
+    noErrors();
+  });
+
+  await test('Pace: the games list shows New, Played or Mastered, and a clean run counts toward Mastered', async () => {
+    await page.evaluate(() => { msiGames.forget(); msiGames.showList(3); });
+    ok((await page.textContent('#gamesList')).includes('New'), 'new games are marked New');
+    await page.evaluate(async () => { for (let k = 0; k < 2; k++) { msiGames.open('3-1-face'); const n = msiGames.games.find((g) => g.id === '3-1-face').build().cards.length; for (let i = 0; i < n; i++) { const c = document.querySelector('.sort-card'); if (document.getElementById('sortNext') && document.getElementById('gameHint').textContent.includes('Watch')) document.getElementById('sortNext').click(); document.querySelector('.sort-bucket[data-bucket="' + document.querySelector('.sort-card').dataset.answer + '"]').click(); const nx = document.getElementById('sortNext'); if (nx && nx.style.display !== 'none') nx.click(); } } });
+    eq(await page.evaluate(() => [msiGames.stat('3-1-face').plays, msiGames.stat('3-1-face').clean, msiGames.level('3-1-face')]), [2, 2, 'none']);
+    await page.evaluate(() => msiGames.showList(3));
+    ok((await page.textContent('#gamesList')).includes('Mastered'), 'two clean runs show Mastered');
+    noErrors();
+  });
+
+  await test('Pace: the help fades - a glow on the right answer first, then the rule, then nothing; and nothing is lost by waiting', async () => {
+    const r = await page.evaluate(async () => {
+      msiGames.hintMs = { help: 40, rule: 40 }; msiGames.forget(); const out = {};
+      msiGames.open('5-1-people'); await new Promise((x) => setTimeout(x, 150));
+      out.help = document.querySelector('.sort-bucket[data-bucket="' + document.querySelector('.sort-card').dataset.answer + '"]').classList.contains('g-pulse');
+      out.notScored = !document.querySelector('.sort-card').classList.contains('done');
+      msiGames.setStat('5-1-people', (o) => { o.plays = 1; o.clean = 1; }); msiGames.open('5-1-people'); await new Promise((x) => setTimeout(x, 150));
+      out.rule = document.getElementById('gameHint').textContent.length > 20;
+      msiGames.setStat('5-1-people', (o) => { o.plays = 3; o.clean = 2; }); msiGames.open('5-1-people'); await new Promise((x) => setTimeout(x, 150));
+      out.none = document.getElementById('gameHint').textContent === '' && !document.querySelector('.sort-bucket.g-pulse');
+      msiGames.hintMs = { help: 3000, rule: 6000 }; return out;
+    });
+    eq(r, { help: true, notScored: true, rule: true, none: true });
+    await page.evaluate(() => msiGames.forget());
+    noErrors();
+  });
+
+  await test('Pace: after a game the grown-up gets a practise-it-for-real card with a tick, and the reward picture can be chosen', async () => {
+    const r = await page.evaluate(async () => {
+      msiGames.forget(); localStorage.setItem('msi_reward', JSON.stringify({ k: 'train' }));
+      msiGames.open('1-2-place');
+      const n = msiGames.games.find((g) => g.id === '1-2-place').build().cards.length;
+      for (let i = 0; i < n; i++) { const w = document.getElementById('sortNext'); if (document.getElementById('gameHint').textContent.includes('Watch') && w) w.click(); document.querySelector('.sort-bucket[data-bucket="' + document.querySelector('.sort-card').dataset.answer + '"]').click(); const nx = document.getElementById('sortNext'); if (nx && nx.style.display !== 'none') nx.click(); }
+      const card = document.getElementById('gamePractice'); card.querySelector('input').click();
+      return { text: card.textContent.length > 60, reward: document.getElementById('gameResult').textContent.includes('🚂'), real: msiGames.stat('1-2-place').real };
+    });
+    eq(r, { text: true, reward: true, real: true });
+    await page.evaluate(() => msiGames.forget());
     noErrors();
   });
 

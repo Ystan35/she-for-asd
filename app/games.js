@@ -1,16 +1,60 @@
 // Mini-game engine for My Safety Island. A game is a data entry; a template draws it.
-// Rules: tap only, no timers, no fail state. 1st wrong tap = hint, 2nd wrong tap = reveal the right answer.
+// Rules: tap only, no time limits (a hint may appear after a pause, never a countdown), no fail state. 1st wrong tap = hint, 2nd wrong tap = reveal the right answer.
 // Design: docs/superpowers/specs/2026-11-23-more-games-design.md
 (function() {
     var games = [], templates = {}, play = null, listModule = 2;
 
     var STR = {
-        en: { changeStrong: 'Getting stronger', gamesTry: 'Try again.', r12: 'Private places have a door that closes, like a bathroom or a bedroom. Public places are for everyone.', r21t: 'Friendly and caring touch feels safe. Medical touch is from a doctor with a trusted adult. Harmful touch is never OK.', r21s: 'Green touch is OK. Yellow means check with a trusted adult. Red is not OK: say STOP and tell.', r31: 'Look at the eyes and the mouth. They show the feeling.', r32: 'The body gives clues. Look at the face and the body.', r41: 'Growing up changes our body. This is normal.', r51: 'Family live with you. Friends play with you. Teachers help you learn.', r22: 'First say no. Then move away. Then tell a trusted adult.', r23: 'We can tell Mom or Dad, a teacher, the police or a doctor.', r24: 'Say NO, move away, and tell a trusted adult.', r33: 'Take a deep breath first. Then ask for help.', r52: 'You can say no, thank you, and tell a trusted adult.', gamesCard: 'Games', gamesCardSub: 'Practise with fun games', gamesListTitle: 'Games', gamesBack: 'Back', gamesAgain: 'Play again', gamesContinue: 'Continue', gamesDone: 'Well done!', gamesCongrats: 'Great job! You finished the game.', gamesToModule: 'Back to module', gamesYes: 'Yes!', gamesReveal: 'This is the right answer.', gamesHint: 'Try again. Look at the picture.', gamesOf: 'of' },
-        my: { changeStrong: 'Makin kuat', gamesTry: 'Cuba lagi.', r12: 'Tempat peribadi ada pintu yang boleh ditutup, seperti bilik air atau bilik tidur. Tempat awam untuk semua orang.', r21t: 'Sentuhan mesra dan penyayang terasa selamat. Sentuhan perubatan datang daripada doktor bersama orang dewasa yang dipercayai. Sentuhan merbahaya tidak pernah OK.', r21s: 'Sentuhan hijau OK. Kuning bermaksud tanya orang dewasa yang dipercayai. Merah tidak OK: kata BERHENTI dan beritahu.', r31: 'Lihat mata dan mulut. Ia menunjukkan perasaan.', r32: 'Badan memberi petunjuk. Lihat muka dan badan.', r41: 'Membesar mengubah badan kita. Ini normal.', r51: 'Keluarga tinggal bersama anda. Kawan bermain dengan anda. Guru membantu anda belajar.', r22: 'Mula-mula kata tidak. Kemudian beredar. Kemudian beritahu orang dewasa yang dipercayai.', r23: 'Kita boleh beritahu Emak atau Ayah, guru, polis atau doktor.', r24: 'Kata TIDAK, beredar, dan beritahu orang dewasa yang dipercayai.', r33: 'Tarik nafas dalam-dalam dahulu. Kemudian minta tolong.', r52: 'Anda boleh kata tidak, terima kasih, dan beritahu orang dewasa yang dipercayai.', gamesCard: 'Permainan', gamesCardSub: 'Berlatih dengan permainan yang menyeronokkan', gamesListTitle: 'Permainan', gamesBack: 'Kembali', gamesAgain: 'Main lagi', gamesContinue: 'Teruskan', gamesDone: 'Bagus!', gamesCongrats: 'Syabas! Anda telah menamatkan permainan ini.', gamesToModule: 'Kembali ke modul', gamesYes: 'Betul!', gamesReveal: 'Ini jawapan yang betul.', gamesHint: 'Cuba lagi. Lihat gambar itu.', gamesOf: 'daripada' },
-        zh: { changeStrong: '变强壮', gamesTry: '再试一次。', r12: '私密的地方有可以关上的门，比如浴室或卧室。公共的地方是给大家用的。', r21t: '友好和关爱的触碰让人感觉安全。医疗触碰来自医生，并且有可信任的大人在场。有害的触碰永远不可以。', r21s: '绿灯的触碰可以。黄灯要问可信任的大人。红灯不可以：说“停”，然后告诉大人。', r31: '看眼睛和嘴巴，它们会显示感觉。', r32: '身体会给出线索。看看脸和身体。', r41: '长大会让身体发生变化。这是正常的。', r51: '家人和你住在一起。朋友和你一起玩。老师帮助你学习。', r22: '先说不。然后走开。再告诉可信任的大人。', r23: '我们可以告诉爸爸或妈妈、老师、警察或医生。', r24: '说不，走开，告诉可信任的大人。', r33: '先深呼吸。然后请人帮忙。', r52: '你可以说“不，谢谢”，并告诉可信任的大人。', gamesCard: '游戏', gamesCardSub: '用有趣的游戏来练习', gamesListTitle: '游戏', gamesBack: '返回', gamesAgain: '再玩一次', gamesContinue: '继续', gamesDone: '做得好！', gamesCongrats: '太棒了！你完成了这个游戏。', gamesToModule: '返回模块', gamesYes: '对！', gamesReveal: '这是正确答案。', gamesHint: '再试一次。看看图片。', gamesOf: '共' }
+        en: { changeStrong: 'Getting stronger', gamesTry: 'Try again.', gamesRule: 'Rule', gamesWatch: 'Watch first. The answer is shown for you.', gamesGotIt: 'Got it', r12: 'Private places have a door that closes, like a bathroom or a bedroom. Public places are for everyone.', r21t: 'Friendly and caring touch feels safe. Medical touch is from a doctor with a trusted adult. Harmful touch is never OK.', r21s: 'Green touch is OK. Yellow means check with a trusted adult. Red is not OK: say STOP and tell.', r31: 'Look at the eyes and the mouth. They show the feeling.', r32: 'The body gives clues. Look at the face and the body.', r41: 'Growing up changes our body. This is normal.', r51: 'Family live with you. Friends play with you. Teachers help you learn.', r22: 'First say no. Then move away. Then tell a trusted adult.', r23: 'We can tell Mom or Dad, a teacher, the police or a doctor.', r24: 'Say NO, move away, and tell a trusted adult.', r33: 'Take a deep breath first. Then ask for help.', r52: 'You can say no, thank you, and tell a trusted adult.', gamesCard: 'Games', gamesCardSub: 'Practise with fun games', gamesListTitle: 'Games', gamesBack: 'Back', gamesAgain: 'Play again', gamesContinue: 'Continue', gamesDone: 'Well done!', gamesCongrats: 'Great job! You finished the game.', gamesToModule: 'Back to module', gamesYes: 'Yes!', gamesReveal: 'This is the right answer.', gamesHint: 'Try again. Look at the picture.', gamesOf: 'of' },
+        my: { changeStrong: 'Makin kuat', gamesTry: 'Cuba lagi.', gamesRule: 'Peraturan', gamesWatch: 'Tengok dulu. Jawapan ditunjukkan untuk anda.', gamesGotIt: 'Faham', r12: 'Tempat peribadi ada pintu yang boleh ditutup, seperti bilik air atau bilik tidur. Tempat awam untuk semua orang.', r21t: 'Sentuhan mesra dan penyayang terasa selamat. Sentuhan perubatan datang daripada doktor bersama orang dewasa yang dipercayai. Sentuhan merbahaya tidak pernah OK.', r21s: 'Sentuhan hijau OK. Kuning bermaksud tanya orang dewasa yang dipercayai. Merah tidak OK: kata BERHENTI dan beritahu.', r31: 'Lihat mata dan mulut. Ia menunjukkan perasaan.', r32: 'Badan memberi petunjuk. Lihat muka dan badan.', r41: 'Membesar mengubah badan kita. Ini normal.', r51: 'Keluarga tinggal bersama anda. Kawan bermain dengan anda. Guru membantu anda belajar.', r22: 'Mula-mula kata tidak. Kemudian beredar. Kemudian beritahu orang dewasa yang dipercayai.', r23: 'Kita boleh beritahu Emak atau Ayah, guru, polis atau doktor.', r24: 'Kata TIDAK, beredar, dan beritahu orang dewasa yang dipercayai.', r33: 'Tarik nafas dalam-dalam dahulu. Kemudian minta tolong.', r52: 'Anda boleh kata tidak, terima kasih, dan beritahu orang dewasa yang dipercayai.', gamesCard: 'Permainan', gamesCardSub: 'Berlatih dengan permainan yang menyeronokkan', gamesListTitle: 'Permainan', gamesBack: 'Kembali', gamesAgain: 'Main lagi', gamesContinue: 'Teruskan', gamesDone: 'Bagus!', gamesCongrats: 'Syabas! Anda telah menamatkan permainan ini.', gamesToModule: 'Kembali ke modul', gamesYes: 'Betul!', gamesReveal: 'Ini jawapan yang betul.', gamesHint: 'Cuba lagi. Lihat gambar itu.', gamesOf: 'daripada' },
+        zh: { changeStrong: '变强壮', gamesTry: '再试一次。', gamesRule: '规则', gamesWatch: '先看一看。答案已经为你标出来了。', gamesGotIt: '明白了', r12: '私密的地方有可以关上的门，比如浴室或卧室。公共的地方是给大家用的。', r21t: '友好和关爱的触碰让人感觉安全。医疗触碰来自医生，并且有可信任的大人在场。有害的触碰永远不可以。', r21s: '绿灯的触碰可以。黄灯要问可信任的大人。红灯不可以：说“停”，然后告诉大人。', r31: '看眼睛和嘴巴，它们会显示感觉。', r32: '身体会给出线索。看看脸和身体。', r41: '长大会让身体发生变化。这是正常的。', r51: '家人和你住在一起。朋友和你一起玩。老师帮助你学习。', r22: '先说不。然后走开。再告诉可信任的大人。', r23: '我们可以告诉爸爸或妈妈、老师、警察或医生。', r24: '说不，走开，告诉可信任的大人。', r33: '先深呼吸。然后请人帮忙。', r52: '你可以说“不，谢谢”，并告诉可信任的大人。', gamesCard: '游戏', gamesCardSub: '用有趣的游戏来练习', gamesListTitle: '游戏', gamesBack: '返回', gamesAgain: '再玩一次', gamesContinue: '继续', gamesDone: '做得好！', gamesCongrats: '太棒了！你完成了这个游戏。', gamesToModule: '返回模块', gamesYes: '对！', gamesReveal: '这是正确答案。', gamesHint: '再试一次。看看图片。', gamesOf: '共' }
     };
     window.msiGamesAddStrings = function(s) { Object.keys(s).forEach(function(l) { Object.assign(translations[l], s[l]); }); };
     msiGamesAddStrings(STR);
+    msiGamesAddStrings({
+        en: { gamesNew: 'New', gamesPlayed: 'Played', gamesMastered: 'Mastered', gamesPracticeH: 'For the grown-up: practise it for real', gamesPracticeDone: 'We practised this for real', gamesOptions: 'Grown-up options', gamesRewardLabel: 'Picture after a game', rwStar: 'Star', rwTrain: 'Train', rwDog: 'Dog', rwRocket: 'Rocket', rwFish: 'Fish',
+            p_r12: 'Walk around your home together. Point to a private place (a bedroom, or a bathroom with the door closed) and a public place (the living room). Ask: "Where can we change clothes?"',
+            p_r21t: 'Practise a handshake and a hug the safe way: ask first, and let the child say yes or no. Then practise saying "No, stop" in a clear voice.',
+            p_r21s: 'Pick three touches from daily life (a high five, a tight hug, a push). Ask the child to name the colour for each one and say what they would do.',
+            p_r31: 'Make a happy, sad, angry and scared face in a mirror together. Let the child guess each one, then swap.',
+            p_r32: 'Ask: "How does your body feel when you are scared, or happy?" Point to the place on the body together.',
+            p_r41: 'Talk about one change you can see at home, such as getting taller. Look at old and new photos together.',
+            p_r51: 'Look at a family photo. Name each person and say if they are family, a friend or a helper.',
+            p_r53: 'Practise the right greeting for each person: a hug for family, a high five for a friend, a wave for a classmate, a handshake for a helper.',
+            p_r22: 'Role-play it: you are a stranger who asks the child to come along. Practise saying "No", walking away and telling a trusted adult. Do it a few times in different places.',
+            p_r23: 'Make a list of three trusted adults together. Practise how to find each one at home, at school and outside.',
+            p_r24: 'Describe a pretend situation. Ask what the child could do, and practise the first step together.',
+            p_r33: 'Practise a calm way to ask for something, or to say "I am upset". Role-play it with a toy.',
+            p_r52: 'Practise asking before touching, and accepting "no". Role-play it with a soft toy.' },
+        my: { gamesNew: 'Baru', gamesPlayed: 'Sudah main', gamesMastered: 'Sudah mahir', gamesPracticeH: 'Untuk orang dewasa: latih dalam hidup sebenar', gamesPracticeDone: 'Kami sudah berlatih dalam hidup sebenar', gamesOptions: 'Pilihan orang dewasa', gamesRewardLabel: 'Gambar selepas permainan', rwStar: 'Bintang', rwTrain: 'Kereta api', rwDog: 'Anjing', rwRocket: 'Roket', rwFish: 'Ikan',
+            p_r12: 'Berjalan di sekeliling rumah bersama. Tunjuk tempat peribadi (bilik tidur, atau bilik air dengan pintu tertutup) dan tempat awam (ruang tamu). Tanya: "Di mana kita boleh tukar baju?"',
+            p_r21t: 'Berlatih berjabat tangan dan berpeluk dengan cara yang selamat: tanya dahulu, dan biar anak berkata ya atau tidak. Kemudian latih sebut "Tidak, berhenti" dengan suara yang jelas.',
+            p_r21s: 'Pilih tiga sentuhan dalam kehidupan harian (high five, pelukan yang ketat, tolakan). Minta anak menyebut warna bagi setiap satu dan apa yang akan dibuat.',
+            p_r31: 'Buat muka gembira, sedih, marah dan takut di depan cermin bersama. Biar anak meneka setiap satu, kemudian bertukar.',
+            p_r32: 'Tanya: "Bagaimana badan anda rasa apabila takut, atau gembira?" Tunjuk tempatnya pada badan bersama.',
+            p_r41: 'Bercakap tentang satu perubahan yang boleh dilihat di rumah, seperti makin tinggi. Lihat gambar lama dan baru bersama.',
+            p_r51: 'Lihat gambar keluarga. Sebut nama setiap orang dan katakan sama ada keluarga, kawan atau pembantu.',
+            p_r53: 'Latih ucapan yang betul untuk setiap orang: peluk untuk keluarga, high five untuk kawan, lambai untuk kawan sekelas, jabat tangan untuk pembantu.',
+            p_r22: 'Lakonkan: anda orang asing yang mengajak anak ikut. Latih sebut "Tidak", berjalan pergi dan beritahu orang dewasa yang dipercayai. Buat beberapa kali di tempat berbeza.',
+            p_r23: 'Buat senarai tiga orang dewasa yang dipercayai bersama. Latih cara mencari setiap seorang di rumah, di sekolah dan di luar.',
+            p_r24: 'Terangkan satu keadaan olok-olok. Tanya apa yang anak boleh buat, dan latih langkah pertama bersama.',
+            p_r33: 'Latih cara yang tenang untuk meminta sesuatu, atau berkata "Saya sedih". Lakonkan dengan mainan.',
+            p_r52: 'Latih bertanya sebelum menyentuh, dan menerima jawapan "tidak". Lakonkan dengan mainan lembut.' },
+        zh: { gamesNew: '新的', gamesPlayed: '玩过', gamesMastered: '已掌握', gamesPracticeH: '给大人：在真实生活中练习', gamesPracticeDone: '我们在真实生活中练习过了', gamesOptions: '大人的选项', gamesRewardLabel: '游戏后的图片', rwStar: '星星', rwTrain: '火车', rwDog: '小狗', rwRocket: '火箭', rwFish: '小鱼',
+            p_r12: '一起在家里走一走。指出私密的地方（卧室，或关上门的浴室）和公共的地方（客厅）。问：“我们可以在哪里换衣服？”',
+            p_r21t: '用安全的方式练习握手和拥抱：先问，让孩子说好或不好。然后练习用清楚的声音说“不要，停下”。',
+            p_r21s: '从日常生活中选三种触碰（击掌、很紧的拥抱、推人）。请孩子说出每一种是什么颜色，以及会怎么做。',
+            p_r31: '一起对着镜子做开心、伤心、生气和害怕的表情。让孩子猜，然后换过来。',
+            p_r32: '问：“你害怕或开心的时候，身体有什么感觉？”一起指出是身体的哪里。',
+            p_r41: '聊一个在家里看得到的变化，比如长高了。一起看以前和现在的照片。',
+            p_r51: '看一张家人的照片。说出每个人的名字，以及他是家人、朋友还是帮助者。',
+            p_r53: '练习对每个人合适的打招呼方式：家人拥抱，朋友击掌，同学挥手，帮助者握手。',
+            p_r22: '角色扮演：你扮演邀请孩子跟你走的陌生人。练习说“不”、走开，并告诉信任的大人。在不同的地方多练几次。',
+            p_r23: '一起列出三位信任的大人。练习在家里、学校和外面怎么找到他们。',
+            p_r24: '说一个假想的情况。问孩子可以怎么做，一起练习第一步。',
+            p_r33: '练习用平静的方式请求，或者说“我很难过”。用玩具来演一演。',
+            p_r52: '练习碰别人之前先问，并接受对方说“不”。用软软的玩具来演一演。' }
+    });
 
     function t(k) { var T = translations[currentLang] || translations.en; return T[k] || translations.en[k] || k; }
     function el(id) { return document.getElementById(id); }
@@ -38,22 +82,77 @@
             b.className = 'game-card'; b.setAttribute('aria-label', t(g.titleKey));
             b.style.cssText = 'display:flex;align-items:center;gap:12px;min-height:64px;padding:14px 18px;border:none;border-radius:14px;background:white;font-size:16px;font-weight:700;color:#1565C0;text-align:left;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.1);';
             var i = document.createElement('span'); i.style.fontSize = '30px'; i.textContent = g.icon;
-            var s = document.createElement('span'); s.textContent = t(g.titleKey);
-            b.appendChild(i); b.appendChild(s);
+            var s = document.createElement('span'); s.textContent = t(g.titleKey); s.style.flex = '1';
+            var st = stat(g.id), chip = document.createElement('span'); // a status to see where you have been, never a rank
+            chip.className = 'game-status'; chip.textContent = st.clean >= 2 ? '✓ ' + t('gamesMastered') : st.plays ? t('gamesPlayed') : t('gamesNew');
+            chip.style.cssText = 'font-size:13px;font-weight:700;padding:4px 10px;border-radius:12px;white-space:nowrap;' + (st.clean >= 2 ? 'background:#C8E6C9;color:#1B5E20;' : st.plays ? 'background:#E3F2FD;color:#0D47A1;' : 'background:#FFF3E0;color:#7A3B00;');
+            b.appendChild(i); b.appendChild(s); b.appendChild(chip);
             b.onclick = function() { open(g.id); };
             host.appendChild(b);
         });
+        var det = document.createElement('details'); det.id = 'gamesOptions'; det.style.cssText = 'margin-top:18px;color:#37474F;';
+        var sum = document.createElement('summary'); sum.textContent = t('gamesOptions'); sum.style.cssText = 'cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;';
+        var fs = document.createElement('fieldset'); fs.style.cssText = 'border:2px solid #C8E6C9;border-radius:12px;padding:10px 14px;';
+        var lg = document.createElement('legend'); lg.textContent = t('gamesRewardLabel'); fs.appendChild(lg);
+        Object.keys(REWARD).forEach(function(k) {
+            var lab = document.createElement('label'), rd = document.createElement('input');
+            lab.style.cssText = 'display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-right:14px;font-weight:700;cursor:pointer;';
+            rd.type = 'radio'; rd.name = 'gameReward'; rd.value = k; rd.checked = reward() === k; rd.style.cssText = 'width:22px;height:22px;';
+            rd.onchange = function() { save('msi_reward', { k: k }); };
+            lab.appendChild(rd); lab.appendChild(document.createTextNode(REWARD[k] + ' ' + t('rw' + k.charAt(0).toUpperCase() + k.slice(1))));
+            fs.appendChild(lab);
+        });
+        det.appendChild(sum); det.appendChild(fs); host.appendChild(det);
     }
 
+    var seenNow = {}; // same answer as the stored flag when localStorage is blocked
+    function seen(id) { if (seenNow[id]) return true; try { return !!JSON.parse(localStorage.getItem('msi_watched') || '{}')[id]; } catch (e) { return false; } }
+    function setSeen(id) { seenNow[id] = 1; try { var o = JSON.parse(localStorage.getItem('msi_watched') || '{}'); o[id] = 1; localStorage.setItem('msi_watched', JSON.stringify(o)); } catch (e) {} }
+    // What this learner has done on this device (nothing leaves it). Memory first, so it still works when storage is blocked.
+    var mem = {};
+    function load(k) { if (mem[k]) return mem[k]; try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch (e) { return {}; } }
+    function save(k, o) { mem[k] = o; try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} }
+    function stat(id) { var o = load('msi_games')[id] || {}; return { plays: o.plays || 0, clean: o.clean || 0, real: !!o.real }; }
+    function setStat(id, f) { var all = load('msi_games'), o = all[id] || {}; f(o); all[id] = o; save('msi_games', all); }
+    // Help fades with success: a new game gets a glow after a short pause, then the rule, then nothing (the Rule button is always there). A round with no wrong tap counts as clean.
+    function level(id) { var c = stat(id).clean; return c >= 2 ? 'none' : c >= 1 ? 'rule' : 'help'; }
+    var REWARD = { star: '⭐', train: '🚂', dog: '🐶', rocket: '🚀', fish: '🐟' }; // the picture after a game; the grown-up picks it, star by default
+    function reward() { var k = load('msi_reward').k; return REWARD[k] ? k : 'star'; }
+    // Two different pictures per answer where the pool allows it, the ones seen least recently first, so a child learns the rule and not one picture
+    function draw(id, sets, per) {
+        var rec = load('msi_recent'), recent = rec[id] || [], cards = [], picked = [];
+        Object.keys(sets).forEach(function(k) {
+            var pool = shuffle(sets[k].slice()).sort(function(a, b) { return recent.indexOf(a) - recent.indexOf(b); });
+            pool.slice(0, Math.min(per, pool.length)).forEach(function(img) { cards.push({ image: img, answer: k }); picked.push(img); });
+        });
+        rec[id] = recent.concat(picked).slice(-12); save('msi_recent', rec);
+        return cards;
+    }
     function updateDots() {
         var n = play.round.items.length, d = Object.keys(play.done).length;
         el('gameDots').textContent = Math.min(d + 1, n) + ' ' + t('gamesOf') + ' ' + n;
     }
 
+    // After the game: one role-play idea for the grown-up, because knowing a rule in a game does not show it works for real
+    function practiceCard(g) {
+        var rk = RULE[g.id], d = document.createElement('div');
+        if (!rk) return d;
+        d.id = 'gamePractice'; d.style.cssText = 'max-width:520px;margin:20px auto 0;padding:14px 16px;background:white;border:2px dashed #1976D2;border-radius:14px;text-align:left;';
+        var h = document.createElement('div'); h.textContent = t('gamesPracticeH'); h.style.cssText = 'font-weight:800;color:#1565C0;margin-bottom:6px;';
+        var pp = document.createElement('p'); pp.textContent = t('p_' + rk); pp.style.cssText = 'margin:0 0 10px;font-size:15px;color:#37474F;line-height:1.5;';
+        var lab = document.createElement('label'); lab.style.cssText = 'display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;color:#37474F;cursor:pointer;';
+        var cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'gamePracticeDone'; cb.checked = stat(g.id).real; cb.style.cssText = 'width:24px;height:24px;';
+        cb.onchange = function() { setStat(g.id, function(o) { o.real = cb.checked; }); };
+        lab.appendChild(cb); lab.appendChild(document.createTextNode(t('gamesPracticeDone')));
+        d.appendChild(h); d.appendChild(pp); d.appendChild(lab);
+        return d;
+    }
+
     function finish() {
         var r = el('gameResult');
         r.innerHTML = '';
-        var h = document.createElement('div'); h.textContent = '⭐ ' + t('gamesDone'); h.style.cssText = 'font-size:24px;font-weight:800;color:#2E7D32;margin:16px 0;';
+        if (!play.recorded) { play.recorded = 1; var clean = !Object.keys(play.wrong).some(function(k) { return play.wrong[k]; }); setStat(play.g.id, function(o) { o.plays = (o.plays || 0) + 1; if (clean) o.clean = (o.clean || 0) + 1; }); }
+        var h = document.createElement('div'); h.textContent = REWARD[reward()] + ' ' + t('gamesDone'); h.style.cssText = 'font-size:24px;font-weight:800;color:#2E7D32;margin:16px 0;';
         var g = play.g, congrats = document.createElement('p');
         congrats.textContent = t('gamesCongrats'); congrats.style.cssText = 'font-size:17px;font-weight:700;color:#33691E;margin:0 0 14px;';
         function btn(id, label, primary, fn) {
@@ -64,7 +163,7 @@
         var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:12px;flex-wrap:wrap;justify-content:center;';
         row.appendChild(btn('gameToModule', t('gamesToModule'), true, function() { renderSubModules(g.module); }));
         row.appendChild(btn('gameAgain', t('gamesAgain'), false, function() { open(g.id); }));
-        r.appendChild(h); r.appendChild(speakBtn(t('gamesDone') + ' ' + t('gamesCongrats'))); r.appendChild(congrats); r.appendChild(row);
+        r.appendChild(h); r.appendChild(speakBtn(t('gamesDone') + ' ' + t('gamesCongrats'))); r.appendChild(congrats); r.appendChild(row); r.appendChild(practiceCard(g));
         speak(t('gamesDone') + ' ' + t('gamesCongrats'));
     }
 
@@ -72,6 +171,7 @@
     function api(p) {
         return {
             isDone: function(id) { return !!p.done[id]; },
+            level: function() { return level(p.g.id); },
             answer: function(id, correct) {
                 if (p.done[id]) return null; // double taps on a finished item count once
                 var w = p.wrong[id] || 0, now = Date.now();
@@ -81,9 +181,9 @@
                 if (!correct) { p.wrong[id] = w + 1; p.last[id] = now; }
                 if (window.msiRecord) msiRecord('g:' + p.g.id, id, correct);
                 var hintEl = el('gameHint'), rk = RULE[p.g.id], rule = rk ? ' ' + t(rk) : ''; // the rule is said calmly, never just "wrong"
-                var msg = step === 'hint' ? '✗ ' + (rk ? t('gamesTry') + rule : t('gamesHint')) : step === 'correct' ? '✓ ' + t('gamesYes') : '✓ ' + t('gamesReveal') + rule;
-                hintEl.textContent = msg; hintEl.style.color = step === 'hint' ? '#BF360C' : '#2E7D32'; hintEl.style.fontWeight = '800';
-                if (!(step === 'correct' && Object.keys(p.done).length + 1 >= p.round.items.length)) speak(msg.slice(2)); // the last answer is followed by the Well done voice
+                var say = step === 'hint' ? (rk ? t('gamesTry') + rule : t('gamesHint')) : step === 'correct' ? t('gamesYes') : t('gamesReveal') + rule, msg = (step === 'hint' ? '' : '✓ ') + say; // a wrong tap is never marked with a cross or red
+                hintEl.textContent = msg; hintEl.style.color = step === 'hint' ? '#37474F' : '#2E7D32'; hintEl.style.fontWeight = '800';
+                if (!(step === 'correct' && Object.keys(p.done).length + 1 >= p.round.items.length)) speak(say); // the last answer is followed by the Well done voice
                 if (step !== 'hint') {
                     p.done[id] = 1; if (p.g.type !== 'pick' && p.g.type !== 'sort') updateDots(); // pick and sort move its counter on Next, so it never reads 2 of 3 under the old question
                     if (Object.keys(p.done).length >= p.round.items.length) finish();
@@ -103,6 +203,14 @@
         var pr = el('gamePrompt'); pr.innerHTML = '';
         var txt = document.createElement('span'); txt.textContent = t(p.round.promptKey);
         pr.appendChild(txt); pr.appendChild(speakBtn(t(p.round.promptKey)));
+        var rk = RULE[p.g.id];
+        if (rk) { // the rule is always one tap away, not only after a mistake
+            var rb = document.createElement('button'); rb.id = 'gameRuleBtn'; rb.type = 'button'; rb.textContent = '? ' + t('gamesRule');
+            rb.style.cssText = 'min-height:44px;padding:6px 16px;border:3px solid #1976D2;border-radius:24px;background:white;color:#1565C0;font-size:15px;font-weight:800;cursor:pointer;';
+            rb.onclick = function() { var h = el('gameHint'); h.textContent = t(rk); h.style.color = '#37474F'; h.style.fontWeight = '800'; speak(t(rk)); };
+            pr.appendChild(rb);
+        }
+        p.round.gid = p.g.id; p.round.watching = p.g.type === 'sort' && !seen(p.g.id) && !Object.keys(p.done).length; // first time in a game: see one solved example before trying
         updateDots();
         templates[p.g.type](host, p.round, api(p));
         if (Object.keys(p.done).length >= p.round.items.length) finish();
@@ -112,7 +220,7 @@
         var g = find(id);
         play = { g: g, round: g.build(), wrong: {}, done: {}, last: {} };
         showPage('gamePlay');
-        speak(t(play.round.promptKey)); // read the instruction once when a game opens
+        if (!play.round.watching) speak(t(play.round.promptKey)); // read the instruction once when a game opens (the example round speaks its own message)
     }
 
     // Keep language switches live on the games pages.
@@ -126,6 +234,7 @@
     window.msiGames = {
         games: games, templates: templates, nextStep: nextStep, register: register, listFor: listFor, open: open,
         current: function() { return play && play.g; },
+        stat: stat, setStat: setStat, level: level, forget: function() { mem = {}; ['msi_games', 'msi_recent', 'msi_reward'].forEach(function(k) { try { localStorage.removeItem(k); } catch (e) {} }); },  hintMs: { help: 3000, rule: 6000 }, // hint delays in ms: a gentle help after a pause, never a countdown
         title: function(id) { var g = find(id); return g ? g.icon + ' ' + t(g.titleKey) : id; },
         showList: function(m) { listModule = Number(m); showPage('gamesList'); },
         renderList: renderList, renderPlay: renderPlay,
@@ -146,7 +255,7 @@
     var st = document.createElement('style');
     st.textContent = '@keyframes gshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}' +
         '@keyframes gpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}.g-shake{animation:gshake .35s}.g-pulse{animation:gpulse .8s 2}' +
-        '.match-pic.done img{opacity:.35}.sort-card.g-wrong,.match-label.g-wrong{outline:5px solid #EF6C00}.sort-card,.match-pic,.match-label,.order-card{position:relative}.order-card.g-wrong{outline:5px solid #EF6C00}.sort-card.done::after,.match-pic.done::after{content:"✓";position:absolute;top:4px;right:10px;font-size:34px;font-weight:900;color:#2E7D32}.sort-card.g-wrong::after,.match-pic.g-wrong::after,.match-label.g-wrong::after,.order-card.g-wrong::after{content:"✗";position:absolute;top:4px;right:10px;font-size:34px;font-weight:900;color:#EF6C00}';
+        '.match-pic.done img{opacity:.35}.sort-card.g-wrong,.match-label.g-wrong{outline:5px solid #7986CB}.sort-card,.match-pic,.match-label,.order-card{position:relative}.order-card.g-wrong{outline:5px solid #7986CB}.sort-card.done::after,.match-pic.done::after{content:"✓";position:absolute;top:4px;right:10px;font-size:34px;font-weight:900;color:#2E7D32}';
     // wide screens: bigger pictures, three or more per row
     st.textContent += '@media(min-width:900px){#gamePlayHost{max-width:780px!important}.g-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important}.sort-card img,.match-pic img{height:170px!important}.sort-bucket{max-width:none}}';
     // the floating Calm button would sit on top of the answers while a game is open
@@ -166,10 +275,11 @@
 
     // ---- Sort: tap a picture, then tap its bucket ----
     msiGamesAddStrings({
-        en: { changePrompt: 'What is this change? Tap the answer.', changeAcne: 'Pimples', changeSweat: 'Sweating', changeHair: 'Body hair', changeHeight: 'Growing taller', game41Title: 'Changes When I Grow', peoplePrompt: 'Who is this? Tap the answer.', peopleFamily: 'Family', peopleFriend: 'Friend', peopleTeacher: 'Teacher', peopleDelivery: 'Delivery person', game51Title: 'Who Is It?', bodyPrompt: 'What feeling goes with this body clue? Tap the answer.', feelHappy: 'Happy', feelSad: 'Sad', feelAngry: 'Angry', feelScared: 'Scared', game32Title: 'Body Clues', placePrompt: 'Is it a Public place or a Private place? Tap the answer.', placePublic: 'Public', placePrivate: 'Private', game12Title: 'Public or Private Place?', typesPrompt: 'What kind of touch is it? Tap the answer.', sortFriendly: 'Friendly', sortCaring: 'Caring', sortMedical: 'Medical', sortHarmful: 'Harmful', gameTypesTitle: 'Types of Touch', sortPrompt: 'Is it Green, Yellow or Red? Tap the answer.', sortGreen: 'Green', sortYellow: 'Yellow', sortRed: 'Red', gamesPicture: 'Picture', game21Title: 'Green, Yellow or Red?' },
-        my: { changePrompt: 'Apa perubahan ini? Sentuh jawapan.', changeAcne: 'Jerawat', changeSweat: 'Berpeluh', changeHair: 'Bulu badan', changeHeight: 'Makin tinggi', game41Title: 'Perubahan Semasa Saya Membesar', peoplePrompt: 'Siapa ini? Sentuh jawapan.', peopleFamily: 'Keluarga', peopleFriend: 'Kawan', peopleTeacher: 'Guru', peopleDelivery: 'Penghantar barang', game51Title: 'Siapa Ini?', bodyPrompt: 'Perasaan apa yang sesuai dengan petunjuk badan ini? Sentuh jawapan.', feelHappy: 'Gembira', feelSad: 'Sedih', feelAngry: 'Marah', feelScared: 'Takut', game32Title: 'Petunjuk Badan', placePrompt: 'Adakah ini tempat Awam atau tempat Peribadi? Sentuh jawapan.', placePublic: 'Awam', placePrivate: 'Peribadi', game12Title: 'Tempat Awam atau Peribadi?', typesPrompt: 'Sentuhan jenis apakah ini? Sentuh jawapan.', sortFriendly: 'Mesra', sortCaring: 'Penyayang', sortMedical: 'Perubatan', sortHarmful: 'Merbahaya', gameTypesTitle: 'Jenis Sentuhan', sortPrompt: 'Hijau, Kuning atau Merah? Sentuh jawapan.', sortGreen: 'Hijau', sortYellow: 'Kuning', sortRed: 'Merah', gamesPicture: 'Gambar', game21Title: 'Hijau, Kuning atau Merah?' },
-        zh: { changePrompt: '这是什么变化？点答案。', changeAcne: '痘痘', changeSweat: '出汗', changeHair: '体毛', changeHeight: '长高', game41Title: '我长大时的变化', peoplePrompt: '这是谁？点答案。', peopleFamily: '家人', peopleFriend: '朋友', peopleTeacher: '老师', peopleDelivery: '快递员', game51Title: '这是谁？', bodyPrompt: '这个身体线索是哪种感觉？点答案。', feelHappy: '开心', feelSad: '伤心', feelAngry: '生气', feelScared: '害怕', game32Title: '身体线索', placePrompt: '这是公共的地方还是私密的地方？点答案。', placePublic: '公共', placePrivate: '私密', game12Title: '公共还是私密的地方？', typesPrompt: '这是哪种触碰？点答案。', sortFriendly: '友好', sortCaring: '关爱', sortMedical: '医疗', sortHarmful: '有害', gameTypesTitle: '触碰的种类', sortPrompt: '是绿灯、黄灯还是红灯？点答案。', sortGreen: '绿灯', sortYellow: '黄灯', sortRed: '红灯', gamesPicture: '图片', game21Title: '绿灯、黄灯还是红灯？' }
+        en: { changePrompt: 'What is this change? Tap the answer.', changeAcne: 'Pimples', changeSweat: 'Sweating', changeHair: 'Body hair', changeHeight: 'Growing taller', game41Title: 'Changes When I Grow', peoplePrompt: 'Who is this? Tap the answer.', peopleFamily: 'Family', peopleFriend: 'Friend', peopleTeacher: 'Teacher', peopleDelivery: 'Delivery person', game51Title: 'Who Is It?', bodyPrompt: 'What feeling goes with this body clue? Tap the answer.', feelHappy: 'Happy', feelSad: 'Sad', feelAngry: 'Angry', feelScared: 'Scared', game32Title: 'Body Clues', placePrompt: 'Is it a Public place or a Private place? Tap the answer.', placePublic: 'Public', placePrivate: 'Private', game12Title: 'Public or Private Place?', typesPrompt: 'What kind of touch is it? Tap the answer.', sortFriendly: 'Friendly', sortCaring: 'Caring', sortMedical: 'Medical', sortHarmful: 'Harmful', gameTypesTitle: 'Types of Touch', sortPrompt: 'Is it Green, Yellow or Red? Tap the answer.', sortGreen: 'Green', sortYellow: 'Yellow', sortRed: 'Red', cqw_green: 'A touch that is not safe could keep happening.', cqr_green: 'Safe touch. We can enjoy it.', cqw_yellow: 'We might wait too long and not stop it.', cqr_yellow: 'Wait and ask first. We can say stop if we do not like it.', cqw_red: 'We might stop a touch that is safe and kind.', cqr_red: 'Say stop, move away and tell a trusted adult.', cqw_friendly: 'We might think a touch is a friendly hello when it is something else.', cqr_friendly: 'A friendly touch is fine when we want it.', cqw_caring: 'We might not notice a touch that is meant to comfort us.', cqr_caring: 'A caring touch from family helps us feel safe.', cqw_medical: 'We might feel scared of a doctor or dentist who is helping us.', cqr_medical: 'A doctor or dentist touches to help us, with a parent near.', cqw_harmful: 'A harmful touch could be missed and we might not tell anyone.', cqr_harmful: 'Say no, move away and tell a trusted adult.', cqw_public: 'We might do private things where other people can see.', cqr_public: 'Other people can see here, so private things stay for private places.', cqw_private: 'We might think nobody can see us when they can.', cqr_private: 'A closed door means private. Private things are done here.', gamesPicture: 'Picture', game21Title: 'Green, Yellow or Red?' },
+        my: { changePrompt: 'Apa perubahan ini? Sentuh jawapan.', changeAcne: 'Jerawat', changeSweat: 'Berpeluh', changeHair: 'Bulu badan', changeHeight: 'Makin tinggi', game41Title: 'Perubahan Semasa Saya Membesar', peoplePrompt: 'Siapa ini? Sentuh jawapan.', peopleFamily: 'Keluarga', peopleFriend: 'Kawan', peopleTeacher: 'Guru', peopleDelivery: 'Penghantar barang', game51Title: 'Siapa Ini?', bodyPrompt: 'Perasaan apa yang sesuai dengan petunjuk badan ini? Sentuh jawapan.', feelHappy: 'Gembira', feelSad: 'Sedih', feelAngry: 'Marah', feelScared: 'Takut', game32Title: 'Petunjuk Badan', placePrompt: 'Adakah ini tempat Awam atau tempat Peribadi? Sentuh jawapan.', placePublic: 'Awam', placePrivate: 'Peribadi', game12Title: 'Tempat Awam atau Peribadi?', typesPrompt: 'Sentuhan jenis apakah ini? Sentuh jawapan.', sortFriendly: 'Mesra', sortCaring: 'Penyayang', sortMedical: 'Perubatan', sortHarmful: 'Merbahaya', gameTypesTitle: 'Jenis Sentuhan', sortPrompt: 'Hijau, Kuning atau Merah? Sentuh jawapan.', sortGreen: 'Hijau', sortYellow: 'Kuning', sortRed: 'Merah', cqw_green: 'Sentuhan yang tidak selamat boleh berterusan.', cqr_green: 'Sentuhan selamat. Kita boleh menikmatinya.', cqw_yellow: 'Kita mungkin menunggu terlalu lama dan tidak menghentikannya.', cqr_yellow: 'Tunggu dan tanya dahulu. Kita boleh kata berhenti jika tidak suka.', cqw_red: 'Kita mungkin menghentikan sentuhan yang selamat dan baik.', cqr_red: 'Katakan berhenti, menjauh dan beritahu orang dewasa yang dipercayai.', cqw_friendly: 'Kita mungkin menyangka sentuhan itu salam mesra padahal bukan.', cqr_friendly: 'Sentuhan mesra tidak mengapa apabila kita mahu.', cqw_caring: 'Kita mungkin tidak sedar sentuhan itu untuk menenangkan kita.', cqr_caring: 'Sentuhan penyayang daripada keluarga membuat kita berasa selamat.', cqw_medical: 'Kita mungkin takut kepada doktor atau doktor gigi yang membantu kita.', cqr_medical: 'Doktor atau doktor gigi menyentuh untuk membantu kita, dengan ibu bapa berdekatan.', cqw_harmful: 'Sentuhan yang membahayakan mungkin terlepas dan kita tidak memberitahu sesiapa.', cqr_harmful: 'Katakan tidak, menjauh dan beritahu orang dewasa yang dipercayai.', cqw_public: 'Kita mungkin membuat perkara peribadi di tempat orang lain boleh nampak.', cqr_public: 'Orang lain boleh nampak di sini, jadi perkara peribadi dibuat di tempat peribadi.', cqw_private: 'Kita mungkin menyangka tiada siapa nampak, padahal mereka nampak.', cqr_private: 'Pintu tertutup bermaksud peribadi. Perkara peribadi dibuat di sini.', gamesPicture: 'Gambar', game21Title: 'Hijau, Kuning atau Merah?' },
+        zh: { changePrompt: '这是什么变化？点答案。', changeAcne: '痘痘', changeSweat: '出汗', changeHair: '体毛', changeHeight: '长高', game41Title: '我长大时的变化', peoplePrompt: '这是谁？点答案。', peopleFamily: '家人', peopleFriend: '朋友', peopleTeacher: '老师', peopleDelivery: '快递员', game51Title: '这是谁？', bodyPrompt: '这个身体线索是哪种感觉？点答案。', feelHappy: '开心', feelSad: '伤心', feelAngry: '生气', feelScared: '害怕', game32Title: '身体线索', placePrompt: '这是公共的地方还是私密的地方？点答案。', placePublic: '公共', placePrivate: '私密', game12Title: '公共还是私密的地方？', typesPrompt: '这是哪种触碰？点答案。', sortFriendly: '友好', sortCaring: '关爱', sortMedical: '医疗', sortHarmful: '有害', gameTypesTitle: '触碰的种类', sortPrompt: '是绿灯、黄灯还是红灯？点答案。', sortGreen: '绿灯', sortYellow: '黄灯', sortRed: '红灯', cqw_green: '不安全的触碰可能会继续发生。', cqr_green: '安全的触碰。我们可以放心享受。', cqw_yellow: '我们可能会等太久，没有及时让它停止。', cqr_yellow: '先等一等，先问一问。不喜欢可以说停。', cqw_red: '我们可能会拒绝一个安全又友善的触碰。', cqr_red: '说“停”，走开，告诉信任的大人。', cqw_friendly: '我们可能会把别的触碰当成友好的问候。', cqr_friendly: '我们愿意时，友好的触碰没问题。', cqw_caring: '我们可能没发现这个触碰是为了安慰我们。', cqr_caring: '家人关爱的触碰让我们觉得安全。', cqw_medical: '我们可能会害怕正在帮助我们的医生或牙医。', cqr_medical: '医生或牙医是为了帮助我们才触碰，家长在旁边。', cqw_harmful: '我们可能没发现有害的触碰，也就不会告诉别人。', cqr_harmful: '说“不”，走开，告诉信任的大人。', cqw_public: '我们可能会在别人看得到的地方做私密的事。', cqr_public: '这里别人看得到，所以私密的事要在私密的地方做。', cqw_private: '我们可能以为没人看得到，其实别人看得到。', cqr_private: '门关上就是私密的地方。私密的事在这里做。', gamesPicture: '图片', game21Title: '绿灯、黄灯还是红灯？' }
     });
+    var T_CQ = { green: 1, yellow: 1, red: 1, friendly: 1, caring: 1, medical: 1, harmful: 1, public: 1, private: 1 }; // buckets that have a consequence line
     var BUCKET = { green: ['🟢', '#2E7D32', 'sortGreen'], yellow: ['🟡', '#F9A825', 'sortYellow'], red: ['🔴', '#E53935', 'sortRed'],
         friendly: ['🤝', '#2E7D32', 'sortFriendly'], caring: ['🤗', '#1565C0', 'sortCaring'], medical: ['🩺', '#7B1FA2', 'sortMedical'], harmful: ['🚫', '#C62828', 'sortHarmful'],
         public: ['👥', '#1565C0', 'placePublic'], private: ['🔒', '#7B1FA2', 'placePrivate'],
@@ -178,6 +288,7 @@
     // One picture at a time with big answer buttons under it: one tap answers, the child presses Next (nothing changes by itself)
     templates.sort = function(host, round, api) {
         var c = round.cards.filter(function(x) { return x.image === round.cur; })[0] || round.cards.filter(function(x) { return !api.isDone(x.image); })[0] || round.cards[round.cards.length - 1], idx = round.cards.indexOf(c);
+        if (round.watching) { c = round.cards[0]; idx = 0; }
         round.cur = c.image; // stays on the answered picture until the child presses Next, even after a language switch
         var card = document.createElement('div');
         card.className = 'sort-card' + (api.isDone(c.image) ? ' done' : '');
@@ -201,19 +312,35 @@
             b.style.cssText = 'flex:1;min-height:60px;border:3px solid transparent;border-radius:12px;background:' + d[1] + ';color:' + (d[1] === '#F9A825' ? '#212121' : 'white') + ';font-size:17px;font-weight:800;cursor:pointer;';
             b.textContent = d[0] + ' ' + t(d[2]);
             b.onclick = function() {
-                if (api.isDone(c.image) || b.dataset.out) return;
+                if (round.watching || api.isDone(c.image) || b.dataset.out) return;
                 speak(t(d[2])); // say the colour/kind that was tapped
                 var step = api.answer(c.image, c.answer === k);
-                if (step === 'hint') { b.dataset.out = '1'; b.style.opacity = '.55'; b.style.borderColor = '#EF6C00'; b.textContent = '✗ ' + b.textContent; card.classList.remove('g-shake'); void card.offsetWidth; card.classList.add('g-shake', 'g-wrong'); return; }
+                if (step && T_CQ[k]) { var cq = t(step === 'hint' ? 'cqw_' + k : 'cqr_' + c.answer) + (step === 'hint' ? ' ' + t('gamesTry') : ''); el('gameHint').textContent = cq; speak(cq); } // the result of the choice, then a nudge to try again
+                if (step === 'hint') { b.dataset.out = '1'; b.style.opacity = '.5'; b.style.borderColor = '#7986CB'; card.classList.add('g-wrong'); return; }
                 if (!step) return;
                 card.classList.remove('g-wrong'); card.classList.add('done');
                 var rb = btns[c.answer]; rb.style.borderColor = '#fff'; rb.style.boxShadow = '0 0 0 4px #2E7D32'; if (rb.textContent.indexOf('✓') < 0) rb.textContent = '✓ ' + rb.textContent;
-                if (step === 'reveal') { rb.classList.add('g-pulse', 'revealed'); if (b !== rb && b.textContent.indexOf('✗') < 0) b.textContent = '✗ ' + b.textContent; } // tick stays visible when animation is off
+                if (step === 'reveal') { rb.classList.add('g-pulse', 'revealed'); } // tick stays visible when animation is off
                 rb.scrollIntoView({ block: 'center', behavior: 'auto' });
                 if (round.cards.some(function(x) { return !api.isDone(x.image); })) { next.style.display = 'block'; next.focus(); }
             };
             btns[k] = b; row.appendChild(b); row.appendChild(speakBtn(t(d[2]))); list.appendChild(row);
         });
+        if (round.watching) { // example round: the right answer is shown and nothing is scored; Got it starts the real try with the same picture
+            Object.keys(btns).forEach(function(k) { if (k === c.answer) { btns[k].style.boxShadow = '0 0 0 4px #2E7D32'; btns[k].classList.add('g-pulse'); if (btns[k].textContent.indexOf('✓') < 0) btns[k].textContent = '✓ ' + btns[k].textContent; } else btns[k].style.opacity = '.45'; });
+            next.textContent = t('gamesGotIt') + ' ›'; next.style.display = 'block'; setTimeout(function() { next.focus(); }, 0);
+            var hw = el('gameHint'), rk2 = RULE[round.gid]; hw.textContent = t('gamesWatch') + (rk2 ? ' ' + t(rk2) : ''); hw.style.color = '#37474F'; hw.style.fontWeight = '800'; speak(hw.textContent);
+            next.onclick = function() { setSeen(round.gid); round.watching = false; round.cur = null; el('gameHint').textContent = ''; host.innerHTML = ''; templates.sort(host, round, api); var f = host.querySelector('.sort-bucket'); if (f) f.focus(); };
+        }
+        clearTimeout(round.ht);
+        if (!round.watching && !api.isDone(c.image) && msiGames.hintMs[api.level()]) {
+            var lv = api.level();
+            round.ht = setTimeout(function() { // help only, nothing is lost or counted if the child waits
+                if (currentPage !== 'gamePlay' || api.isDone(c.image) || round.cur !== c.image) return;
+                if (lv === 'help') { btns[c.answer].classList.add('g-pulse'); btns[c.answer].style.boxShadow = '0 0 0 4px #2E7D32'; }
+                else { var hh = el('gameHint'); hh.textContent = t(RULE[round.gid]); hh.style.color = '#37474F'; hh.style.fontWeight = '800'; }
+            }, msiGames.hintMs[lv]);
+        }
         host.classList.add('g-pickhost'); host.appendChild(card); host.appendChild(list); host.appendChild(next);
         if (api.isDone(c.image) && round.cards.some(function(x) { return !api.isDone(x.image); })) next.style.display = 'block';
         if (api.isDone(c.image)) { card.classList.add('done'); var rb0 = btns[c.answer]; rb0.style.boxShadow = '0 0 0 4px #2E7D32'; rb0.textContent = '✓ ' + rb0.textContent; }
@@ -241,7 +368,7 @@
         build: function() {
             // the same boy shows every feeling, so only the face differs; ambiguous faces are left out
             var SETS = { happy: ['3.1 happy 4.jpg', '3.1 happy 5.jpg', '3.1 happy 6.jpg'], sad: ['3.1 sad 3.jpg', '3.1 sad 4.jpg', '3.1 sad 5.jpg'], angry: ['3.1 angry 4.jpg', '3.1 angry 5.jpg'], scared: ['3.1 scared 3.jpg', '3.1 scared 5.jpg'] };
-            var cards = Object.keys(SETS).map(function(k) { return { image: shuffle(SETS[k].slice())[0], answer: k }; });
+            var cards = draw('3-1-face', SETS, 2);
             return { promptKey: 'facePrompt', items: cards.map(function(c) { return c.image; }), cards: shuffle(cards), buckets: ['happy', 'sad', 'angry', 'scared'] };
         }
     });
@@ -250,14 +377,17 @@
         build: function() {
             // one clear picture per feeling; frightening, ambiguous or watermarked pictures are left out on purpose
             var SETS = { happy: ['3.2 light.jpg', '3.2 relaxed.jpg', '3.2 yeah.jpg'], sad: ['3.2 cry.jpg'], angry: ['3.2 shout.jpg'], scared: ['3.2 hide.jpg', '3.2 spider.jpg'] };
-            var cards = Object.keys(SETS).map(function(k) { return { image: shuffle(SETS[k].slice())[0], answer: k }; });
+            var cards = draw('3-2-body', SETS, 2);
             return { promptKey: 'bodyPrompt', items: cards.map(function(c) { return c.image; }), cards: shuffle(cards), buckets: ['happy', 'sad', 'angry', 'scared'] };
         }
     });
     register({
         id: '1-2-place', module: 1, type: 'sort', titleKey: 'game12Title', icon: '🏠',
         build: function() {
-            var cards = [['1.2 classtoom.jpg', 'public'], ['1.2 shower public.jpg', 'public'], ['1.2 bedroom.jpg', 'private'], ['1.2 shower private.jpg', 'private']].map(function(c) { return { image: c[0], answer: c[1] }; });
+            // a bigger pool, but each round stays 2 public + 2 private so it is short and balanced
+            var pool = { public: ['1.2 classtoom.jpg', '1.2 shower public.jpg', '1.2 park photo.jpg', '1.2 playground photo.jpg', '1.2 supermarket photo.jpg'], private: ['1.2 bedroom.jpg', '1.2 shower private.jpg', '1.2 bathroom photo.jpg', '1.2 toilet photo.jpg', '1.2 fitting room photo.jpg'] };
+            var cards = [];
+            ['public', 'private'].forEach(function(k) { shuffle(pool[k].slice()).slice(0, 2).forEach(function(img) { cards.push({ image: img, answer: k }); }); });
             return { promptKey: 'placePrompt', items: cards.map(function(c) { return c.image; }), cards: shuffle(cards), buckets: ['public', 'private'] };
         }
     });
@@ -294,7 +424,7 @@
             if (!due) return;
             var step = api.answer(due, id === due);
             tray.querySelectorAll('.order-card').forEach(function(x) { x.style.outline = ''; x.classList.remove('g-wrong'); });
-            if (step === 'hint') { b.classList.remove('g-shake'); void b.offsetWidth; b.classList.add('g-shake', 'g-wrong'); }
+            if (step === 'hint') { b.classList.add('g-wrong'); }
             else if (step === 'correct') place(id, b);
             else if (step === 'reveal') { var r = tray.querySelector('[data-id="' + due + '"]'); if (r) { place(due, r); r.classList.add('g-pulse'); } }
         }
@@ -343,7 +473,7 @@
             b.onclick = function() {
                 if (!selected) return;
                 var cur = selected, step = api.answer(cur.id, cur.id === id);
-                if (step === 'hint') { b.classList.remove('g-shake'); void b.offsetWidth; b.classList.add('g-shake', 'g-wrong'); pics[cur.id].classList.add('g-wrong'); return; }
+                if (step === 'hint') { b.classList.add('g-wrong'); pics[cur.id].classList.add('g-wrong'); return; }
                 if (!step) return;
                 pics[cur.id].classList.remove('g-wrong'); labels[cur.id].classList.remove('g-wrong');
                 pics[cur.id].classList.add('done'); pics[cur.id].style.outline = '';
@@ -423,8 +553,8 @@
             b.onclick = function() {
                 if (api.isDone(sc.id)) return;
                 var step = api.answer(sc.id, !!c.right);
-                if (step === 'hint' || step === 'reveal') { b.style.borderColor = '#EF6C00'; b.style.background = '#FFF3E0'; if (c.right !== true && b.textContent.indexOf('✗') < 0) b.textContent = '✗ ' + b.textContent; }
-                if (step === 'hint') { b.classList.remove('g-shake'); void b.offsetWidth; b.classList.add('g-shake'); return; }
+                if (step === 'hint' || step === 'reveal') { b.style.borderColor = '#7986CB'; b.style.background = '#E8EAF6'; }
+                if (step === 'hint') { return; }
                 if (!step) return;
                 var rb = els[sc.choices.filter(function(x) { return x.right; })[0].key];
                 rb.style.borderColor = '#43A047'; rb.style.background = '#E8F5E9'; if (rb.textContent.indexOf('✓') < 0) rb.textContent = '✓ ' + rb.textContent;
