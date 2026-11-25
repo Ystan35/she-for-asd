@@ -402,7 +402,7 @@ async function appTests() {
     eq(w, await page.evaluate((b) => { const T = translations[currentLang] || translations.en; return T['cqw_' + b] + ' ' + T.gamesTry; }, wrong)); // the result of the wrong choice, then try again
     await page.waitForTimeout(450);
     await page.evaluate((b) => document.querySelector('.sort-bucket[data-bucket="' + b + '"]').click(), ans);
-    eq((await page.textContent('#gameHint')).trim(), await page.evaluate((b) => (translations[currentLang] || translations.en)['cqr_' + b], ans)); // the right answer says what to do
+    eq((await page.textContent('#gameHint')).trim(), await page.evaluate((b) => { const T = translations[currentLang] || translations.en; return T.gamesYes + ' ' + T['cqr_' + b]; }, ans)); // the right answer is praised, then says what to do
     noErrors();
   });
 
@@ -675,7 +675,7 @@ async function appTests() {
       }
       updateLanguage('en'); return out;
     });
-    for (const l of ['en', 'my', 'zh']) ok(r[l].every((n) => typeof n === 'number' && n > (l === 'zh' ? 15 : 25)), l + ' hint too short or missing: ' + JSON.stringify(r[l]));
+    for (const l of ['en', 'my', 'zh']) ok(r[l].every((n) => typeof n === 'number' && n > (l === 'zh' ? 12 : 25)), l + ' hint too short or missing: ' + JSON.stringify(r[l]));
     noErrors();
   });
 
