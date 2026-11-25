@@ -531,3 +531,6 @@ svg circle[data-part] { stroke: transparent; stroke-width: 16px; pointer-events:
 
 /* One scrollbar: pages that were given their own scroll box use the window instead */
 main > div[id][style*="height: calc("][style*="overflow-y: auto"]:not([style*="position: fixed"]):not([style*="position: absolute"]) { height: auto !important; max-height: none !important; overflow: visible !important; }
+
+/* leave room under every page so the floating Calm button never covers the last buttons */
+#main-content { padding-bottom: 80px; }
