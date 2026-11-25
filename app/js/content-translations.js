@@ -446,9 +446,9 @@ var translations = {
         backFromPicture: 'Back',
         videoQuestion: 'Which behaviour is correct during a video call?',
         videoFeedbackCorrect: 'Correct!', videoFeedbackWrong: 'Try again!',
-        videoFeedbackExp: "Choosing 'wearing a T-shirt and pants, sitting at a clean desk' is correct. On a video call, others can see you and your room. Wearing proper clothes and having a tidy background shows respect for others and protects your privacy.",
-        videoWrongExp: 'Wearing only underwear during a video call is not appropriate. Others can see you and your messy room, which is not respectful. Always dress properly and choose a tidy background for video calls.',
-        messyRoom: 'Wearing underwear only, in a messy room', tidyRoom: 'Wearing a T-shirt and pants, sitting at a clean desk',
+        videoFeedbackExp: "Choosing 'dressed properly, at a clean desk in a tidy room' is correct. On a video call, others can see you and your room. Wearing proper clothes and having a tidy background shows respect for others and protects your privacy.",
+        videoWrongExp: 'A messy room is not a good background for a video call. Others can see it, which is not respectful. Always dress properly and choose a tidy background for video calls.',
+        messyRoom: 'In a messy room', tidyRoom: 'Dressed properly, at a clean desk in a tidy room',
         backFromVideo: 'Back',
         completeVideo: 'Complete this Module'
     },
@@ -854,9 +854,9 @@ var translations = {
         backFromPicture: 'Kembali',
         videoQuestion: 'Tingkah laku mana yang betul semasa panggilan video?',
         videoFeedbackCorrect: 'Betul!', videoFeedbackWrong: 'Cuba lagi!',
-        videoFeedbackExp: "Memilih 'memakai kemeja-T dan seluar, duduk di meja yang kemas' adalah betul. Semasa panggilan video, orang lain boleh melihat anda dan bilik anda. Memakai pakaian yang sesuai dan mempunyai latar belakang yang kemas menunjukkan rasa hormat kepada orang lain dan melindungi privasi anda.",
-        videoWrongExp: 'Memakai seluar dalam sahaja semasa panggilan video tidak sesuai. Orang lain boleh melihat anda dan bilik yang tidak kemas, yang tidak menunjukkan rasa hormat. Sentiasa berpakaian dengan betul dan pilih latar belakang yang kemas untuk panggilan video.',
-        messyRoom: 'Memakai seluar dalam sahaja, di bilik yang tidak kemas', tidyRoom: 'Memakai kemeja-T dan seluar, duduk di meja yang kemas',
+        videoFeedbackExp: "Memilih 'berpakaian dengan betul, di meja yang kemas dalam bilik yang kemas' adalah betul. Semasa panggilan video, orang lain boleh melihat anda dan bilik anda. Memakai pakaian yang sesuai dan mempunyai latar belakang yang kemas menunjukkan rasa hormat kepada orang lain dan melindungi privasi anda.",
+        videoWrongExp: 'Bilik yang tidak kemas bukan latar belakang yang baik untuk panggilan video. Orang lain boleh melihatnya, yang tidak menunjukkan rasa hormat. Sentiasa berpakaian dengan betul dan pilih latar belakang yang kemas untuk panggilan video.',
+        messyRoom: 'Di bilik yang tidak kemas', tidyRoom: 'Berpakaian dengan betul, di meja yang kemas dalam bilik yang kemas',
         backFromVideo: 'Kembali',
         completeVideo: 'Lengkapkan Modul Ini'
     },
@@ -1265,9 +1265,9 @@ var translations = {
         backFromPicture: '返回',
         videoQuestion: '视频通话中哪种行为是正确的？',
         videoFeedbackCorrect: '正确！', videoFeedbackWrong: '再试试！',
-        videoFeedbackExp: "选择'穿着T恤和裤子，坐在干净的桌子前'是正确的。在视频通话中，其他人可以看到你和你的房间。穿着得体的衣服和保持整洁的背景是对他人的尊重，也能保护你的隐私。",
-        videoWrongExp: '在视频通话中只穿内衣是不合适的。其他人可以看到你和你的杂乱房间，这是不尊重人的行为。视频通话时请务必穿着得体并选择整洁的背景。',
-        messyRoom: '只穿内衣，在杂乱的房间里', tidyRoom: '穿着T恤和裤子，坐在干净的桌子前',
+        videoFeedbackExp: "选择'穿着得体，坐在整洁房间的干净桌子前'是正确的。在视频通话中，其他人可以看到你和你的房间。穿着得体的衣服和保持整洁的背景是对他人的尊重，也能保护你的隐私。",
+        videoWrongExp: '杂乱的房间不适合作为视频通话的背景。其他人可以看到，这是不尊重人的行为。视频通话时请务必穿着得体并选择整洁的背景。',
+        messyRoom: '在杂乱的房间里', tidyRoom: '穿着得体，坐在整洁房间的干净桌子前',
         backFromVideo: '返回',
         completeVideo: '完成此模块'
     }
