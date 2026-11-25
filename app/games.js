@@ -385,7 +385,7 @@
         id: '1-2-place', module: 1, type: 'sort', titleKey: 'game12Title', icon: '🏠',
         build: function() {
             // a bigger pool, but each round stays 2 public + 2 private so it is short and balanced
-            var pool = { public: ['1.2 classtoom.jpg', '1.2 shower public.jpg', '1.2 park photo.jpg', '1.2 playground photo.jpg', '1.2 supermarket photo.jpg'], private: ['1.2 bedroom.jpg', '1.2 shower private.jpg', '1.2 bathroom photo.jpg', '1.2 toilet photo.jpg', '1.2 fitting room photo.jpg'] };
+            var pool = { public: ['1.2 classtoom.jpg', '1.2 shower public.jpg', '1.2 park photo.jpg', '1.2 playground photo.jpg', '1.2 supermarket photo.jpg', '1.2 library photo.jpg', '1.2 bus photo.jpg', '1.2 school hallway photo.jpg'], private: ['1.2 bedroom.jpg', '1.2 shower private.jpg', '1.2 bathroom photo.jpg', '1.2 toilet photo.jpg', '1.2 fitting room photo.jpg', '1.2 home door photo.jpg'] };
             var cards = [];
             ['public', 'private'].forEach(function(k) { shuffle(pool[k].slice()).slice(0, 2).forEach(function(img) { cards.push({ image: img, answer: k }); }); });
             return { promptKey: 'placePrompt', items: cards.map(function(c) { return c.image; }), cards: shuffle(cards), buckets: ['public', 'private'] };
