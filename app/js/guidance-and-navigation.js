@@ -34,7 +34,7 @@
     }
     function findTarget(page) {
         var all = [].slice.call(page.querySelectorAll('button, [onclick], .menu-card, .submenu-card, .situation-card')).filter(usable).filter(function(el) { return !el.closest('.howto'); });
-        var isBack = function(el) { return /back|←/i.test((el.id || '') + ' ' + (el.getAttribute('onclick') || '') + ' ' + el.textContent.slice(0, 20)); };
+        var isBack = function(el) { return /back|←/i.test((el.id || '').replace(/feedback/gi, '') + ' ' + (el.getAttribute('onclick') || '') + ' ' + el.textContent.slice(0, 20)); };
         var fm = page.querySelector('.fm-next:not([disabled])');
         if (usable(fm)) return fm;
         var isExercise = /^(scenario|socialScenario\d?|emotion\w*Match|relationshipPractice|boundariesRules|situations|toilet|shower|underwear|discuss|picture|video|\w+QuizPage|showeringQuiz)/.test(page.id) && !/^showerSteps/.test(page.id);
@@ -201,7 +201,7 @@
         if (page.id === 'contents') { showPage('welcome'); return true; }
         var btn = [].find.call(page.querySelectorAll('button, [onclick]'), function(b) {
             if (b.offsetParent === null || b.disabled || b.closest('.fm-bar')) return false;
-            return /back|←/i.test((b.id || '') + ' ' + (b.getAttribute('onclick') || '') + ' ' + b.textContent.trim().slice(0, 3));
+            return /back|←/i.test((b.id || '').replace(/feedback/gi, '') /* speakFeedbackBtn is not a Back button */ + ' ' + (b.getAttribute('onclick') || '') + ' ' + b.textContent.trim().slice(0, 3));
         });
         if (btn) btn.click(); else showPage('contents');
         return true;

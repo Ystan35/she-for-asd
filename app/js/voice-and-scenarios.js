@@ -1,6 +1,7 @@
 function msiAfterSpeech(fn, minMs) {
-    var start = Date.now();
+    var start = Date.now(), page = window.currentPage;
     (function check() {
+        if (window.currentPage !== page) return; // the child left the page: no late pop-up or voice there
         var busy = ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending)) || (window.msiVoicePlaying && msiVoicePlaying());
         if (Date.now() - start < (minMs || 0) || (busy && Date.now() - start < 15000)) { setTimeout(check, 200); return; }
         fn();

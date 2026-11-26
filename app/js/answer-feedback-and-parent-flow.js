@@ -428,6 +428,7 @@
     }
     var origLoadSc = window.loadCurrentScenario;
     window.loadCurrentScenario = function() {
+        solved = -1; // the scenario is shown fresh (also after a language switch), so it can be answered again
         var r = origLoadSc.apply(this, arguments);
         // the last question also gets Next, which leads to the round-finished message
         document.getElementById('nextScenarioBtn').style.display = 'inline-flex';

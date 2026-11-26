@@ -87,7 +87,10 @@
             var r = orig.apply(this, arguments);
             if (!done && correct.length && found() >= correct.length) {
                 done = true;
-                setTimeout(function() {
+                setTimeout(function settle() {
+                    // an extra tap in the wait: an un-picked right face reopens the round; a wrong face clears itself, so check again shortly
+                    if (found() < correct.length) { done = false; paint(); return; }
+                    if ((window[LIST] || []).length !== correct.length) { setTimeout(settle, 300); return; }
                     window[c[2]](); // records the result and plays the correct chime/badge
                     paint();
                     var next = document.getElementById(c[3]);

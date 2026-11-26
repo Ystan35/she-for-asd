@@ -889,6 +889,47 @@ async function appTests() {
     ok((await vp.evaluate(() => window.__ev)).some((e) => e.startsWith('speak:')), 'new page did not speak');
   });
 
+  await test('Back: the phone Back button leaves Situations even after an answer shows its 🔊 feedback button', async () => {
+    await vp.evaluate(() => { showPage('contents'); showPage('situations'); }); await vp.waitForTimeout(300);
+    await vp.evaluate(() => document.getElementById('bedroomCard').click()); await vp.waitForTimeout(300);
+    ok(await vp.evaluate(() => document.getElementById('speakFeedbackBtn').offsetParent !== null), 'feedback 🔊 button visible');
+    await vp.evaluate(() => msiBack()); await vp.waitForTimeout(300);
+    eq(await vp.evaluate(() => document.getElementById('situationsPage').style.display), 'none', 'still on Situations');
+  });
+
+  await test('Voice: a "when the speech ends" action never runs on the page the child moved to', async () => {
+    await vp.evaluate(() => { showPage('contents'); showPage('situations'); speechSynthesis.cancel(); window.__late = 0; msiAfterSpeech(() => { window.__late++; }, 300); showPage('contents'); });
+    await vp.evaluate(() => { speechSynthesis.cancel(); msiAfterSpeech(() => { window.__late += 10; }, 300); }); // control: set on the page that stays open
+    await vp.waitForTimeout(800);
+    eq(await vp.evaluate(() => window.__late), 10, 'only the action of the page still open ran');
+  });
+
+  await test('Traffic light: after a correct answer and a language switch, the question can be answered again', async () => {
+    await openTopic(1, 'Green, Yellow or Red?');
+    const shown = await vp.evaluate(() => {
+      const a = shuffledScenarios[currentScenarioIndex].answer;
+      selectAnswer(a); updateLanguage('zh'); selectAnswer(shuffledScenarios[currentScenarioIndex].answer);
+      const d = document.getElementById('feedbackContainer').style.display; updateLanguage('en'); return d;
+    });
+    eq(shown, 'block', 'answer and Next shown again after the language switch');
+  });
+
+  await test('Emotion match: an extra wrong tap right after the last right face does not turn the result wrong', async () => {
+    await vp.evaluate(() => { showPage('contents'); showPage('emotionMatch'); }); await vp.waitForTimeout(300);
+    const before = await vp.evaluate(() => JSON.parse(localStorage.getItem('msiProgress') || '{}').miss || {});
+    await vp.evaluate(() => {
+      const right = ['3.1 happy 1.jpg', '3.1 happy 2.jpg', '3.1 happy 4.jpg', '3.1 happy 5.jpg', '3.1 happy 6.jpg'];
+      const cards = [].slice.call(document.querySelectorAll('#emotionMatchGrid [data-image]'));
+      cards.filter((c) => right.includes(c.dataset.image)).forEach((c) => c.click());
+      const wrong = cards.find((c) => !right.includes(c.dataset.image));
+      setTimeout(() => wrong.click(), 300); // the extra wrong tap inside the 0.9 s wait, still selected when the check runs
+    });
+    await vp.waitForTimeout(2500);
+    const after = await vp.evaluate(() => JSON.parse(localStorage.getItem('msiProgress') || '{}'));
+    eq((after.miss || {})['3-1'], before['3-1'], 'a wrong result was recorded');
+    ok(after.quiz && after.quiz['3-1'] && after.quiz['3-1'].c >= 1, 'the correct result was recorded');
+  });
+
   // ----- Roles: who may open the Parent Portal without a password -----
   const withProfile = async (profile, pw) => {
     await vp.evaluate(([pr, pass]) => { localStorage.setItem('msiProfile', JSON.stringify(pr)); if (pass) localStorage.setItem('parentPortalPassword', pass); else localStorage.removeItem('parentPortalPassword'); }, [profile, pw]);
