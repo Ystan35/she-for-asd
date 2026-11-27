@@ -132,6 +132,7 @@
     .sw-row { display: flex; gap: 10px; }
     .sw-opt { flex: 1; min-height: 72px; border: 3px solid #E3F2FD; background: #F8FBFF; border-radius: 16px; font-size: 16px; font-weight: 700; color: #455A64; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
     .sw-opt span { font-size: 28px; }
+    .sw-opt svg { flex-shrink: 0; }
     .sw-opt.on { border-color: #7E57C2; background: #EDE7F6; color: #4527A0; }
     .sw-check { display: flex; gap: 12px; align-items: flex-start; margin-top: 20px; padding: 14px; background: #FFF8E1; border-radius: 14px; font-size: 14px; color: #37474F; line-height: 1.4; cursor: pointer; }
     .sw-check input { width: 24px; height: 24px; flex-shrink: 0; accent-color: #7E57C2; margin: 0; }

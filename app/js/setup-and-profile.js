@@ -84,9 +84,15 @@
 
     // ---------- Setup wizard ----------
     var draft = { role: null, child: null, voice: null, hideOpp: true };
-    function seg(name, val, label, icon) {
+    // Role and person choices use the illustrated circle icons (generated artwork, cropped per icon).
+    function iconImg(name, size) {
+        return '<img src="icon-role-' + name + '.png" width="' + size + '" height="' + size + '" alt="" style="flex-shrink:0;">';
+    }
+    function roleArt(r) { return iconImg(r, 56); }
+    function personArt(kind) { return iconImg(kind === 'boy' ? 'male' : kind === 'girl' ? 'female' : kind, 40); }
+    function seg(name, val, label, art) {
         var on = draft[name] === val;
-        return '<button type="button" class="sw-opt' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="msiSetupPick(\'' + name + '\',\'' + val + '\')"><span>' + icon + '</span>' + label + '</button>';
+        return '<button type="button" class="sw-opt' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="msiSetupPick(\'' + name + '\',\'' + val + '\')">' + art + label + '</button>';
     }
     function langChips() {
         return '<div class="sw-langs">' + [['en', 'English'], ['my', 'Bahasa Melayu'], ['zh', '中文']].map(function(l) {
@@ -94,13 +100,14 @@
         }).join('') + '</div>';
     }
     // Step 1: who is setting this up? Picking a role goes straight on to the form.
+    // Role icons: illustrated circles (teal parent + child, orange hug, blue book, purple boy with tablet).
     function renderRoleStep() {
-        var x = T(), icons = { parent: '👨‍👩‍👧', guardian: '🤝', teacher: '🧑‍🏫', user: '🙋' };
+        var x = T();
         document.getElementById('setupWizard').innerHTML =
             '<div class="sw-card"><div style="font-size:56px;text-align:center;">🏝️</div>' + langChips() +
             '<h1 class="sw-h1" id="swTitle">' + x.roleTitle + '</h1><p class="sw-desc">' + x.roleDesc + '</p>' +
             '<div class="sw-grid">' + ['parent', 'guardian', 'teacher', 'user'].map(function(r) {
-                return '<button type="button" class="sw-opt" onclick="msiSetRole(\'' + r + '\')"><span>' + icons[r] + '</span>' + x.roles[r] + '</button>';
+                return '<button type="button" class="sw-opt" onclick="msiSetRole(\'' + r + '\')">' + roleArt(r) + x.roles[r] + '</button>';
             }).join('') + '</div><p class="sw-desc" style="margin-top:14px">' + x.userNote + '</p></div>';
     }
     window.msiSetRole = function(r) {
@@ -123,8 +130,8 @@
             '<h1 class="sw-h1" id="swTitle">' + (R.title || x.title) + '</h1><p class="sw-desc">' + ((selfUser && (msiPwHas() ? '1' : '') ? R.descPw : R.desc) || x.desc) + '</p>' +
             (needPass ? '<label class="sw-lbl">🔒 ' + (R.pass || x.pass) + '<input type="password" id="swPass" autocomplete="new-password"></label>' +
                         '<label class="sw-lbl">' + x.confirm + '<input type="password" id="swPass2" autocomplete="new-password"></label>' : '') +
-            '<div class="sw-lbl">' + (R.child || x.child) + '</div><div class="sw-row">' + seg('child', 'boy', x.boy, '👦') + seg('child', 'girl', x.girl, '👧') + '</div>' +
-            '<div class="sw-lbl">🔊 ' + x.voice + '</div><div class="sw-row">' + seg('voice', 'male', x.male, '👨') + seg('voice', 'female', x.female, '👩') + '</div>' +
+            '<div class="sw-lbl">' + (R.child || x.child) + '</div><div class="sw-row">' + seg('child', 'boy', x.boy, personArt('boy')) + seg('child', 'girl', x.girl, personArt('girl')) + '</div>' +
+            '<div class="sw-lbl">🔊 ' + x.voice + '</div><div class="sw-row">' + seg('voice', 'male', x.male, personArt('male')) + seg('voice', 'female', x.female, personArt('female')) + '</div>' +
             '<label class="sw-check"><input type="checkbox" id="swHide"' + (draft.hideOpp ? ' checked' : '') + '><span><b>' + x.hideOpp + '</b><br><small>' + (R.note || x.hideOppNote) + '</small></span></label>' +
             '<p class="error-msg" id="swErr"></p><button class="sw-start" id="swStart">' + x.start + ' →</button></div>';
         if (needPass) { document.getElementById('swPass').value = p1; document.getElementById('swPass2').value = p2; }
@@ -184,14 +191,14 @@
         var R = (x.r || {})[profile.role] || {};
         var b = function(v, label, icon) { var on = profile.child === v; return '<button class="seg-btn' + (on ? ' on show' : '') + '" onclick="msiEditProfile(\'child\',\'' + v + '\')">' + icon + ' ' + label + '</button>'; };
         el.innerHTML = '<div class="pr-card"><h2 class="pr-h2">🧒 ' + x.profile + '</h2><div class="pr-name">' + (R.child || x.child) + '</div>' +
-            '<div class="seg">' + b('boy', x.boy, '👦') + b('girl', x.girl, '👧') + '</div>' +
+            '<div class="seg">' + b('boy', x.boy, personArt('boy')) + b('girl', x.girl, personArt('girl')) + '</div>' +
             '<label class="v-row" style="margin-top:12px;"><span>' + x.hideOpp + '<br><small style="font-weight:400;color:#78909C;">' + (R.note || x.hideOppNote) + '</small></span>' +
             '<input type="checkbox"' + (profile.hideOpp ? ' checked' : '') + ' onchange="msiEditProfile(\'hideOpp\', this.checked)"></label></div>';
     }
     function renderVoiceGenderCard() {
         var x = T(), el = slot('parentVoiceBody', 'voiceGenderCard'), g = msiVoiceCfg().gender;
         var b = function(v, label, icon) { var on = g === v; return '<button class="seg-btn' + (on ? ' on show' : '') + '" onclick="msiEditProfile(\'voice\',\'' + v + '\')">' + icon + ' ' + label + '</button>'; };
-        el.innerHTML = '<div class="pr-card" style="margin-top:14px;"><h2 class="pr-h2">' + x.voice + '</h2><div class="seg">' + b('male', x.male, '👨') + b('female', x.female, '👩') + '</div></div>';
+        el.innerHTML = '<div class="pr-card" style="margin-top:14px;"><h2 class="pr-h2">' + x.voice + '</h2><div class="seg">' + b('male', x.male, personArt('male')) + b('female', x.female, personArt('female')) + '</div></div>';
     }
     window.msiEditProfile = function(field, val) {
         if (!profile) profile = { child: 'boy', voice: 'female', hideOpp: true };

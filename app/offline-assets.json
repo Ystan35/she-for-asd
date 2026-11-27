@@ -1,6 +1,16 @@
 {
   "version": "msi-v1",
   "core": [
+    "icon-nav-parent.png",
+    "icon-nav-help.png",
+    "icon-nav-contents.png",
+    "icon-nav-home.png",
+    "icon-role-female.png",
+    "icon-role-male.png",
+    "icon-role-user.png",
+    "icon-role-teacher.png",
+    "icon-role-guardian.png",
+    "icon-role-parent.png",
     "crumbs.js",
     "css/app.css",
     "fonts/dmsans-400.ttf",
