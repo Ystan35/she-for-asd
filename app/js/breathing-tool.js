@@ -75,7 +75,7 @@ function goToGroundingPage() {
     breathingActive = false;
     showPage('grounding');
     // Auto-play subtitle
-    setTimeout(function() { speak(translations[currentLang].groundingSubtitle); }, 500);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang].groundingSubtitle); }, 500);
 }
 
 function updateGroundingPage() {
@@ -103,13 +103,13 @@ function updateGroundingPage() {
     });
     
     // Auto-play subtitle when language changes
-    setTimeout(function() { speak(t.groundingSubtitle); }, 300);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(t.groundingSubtitle); }, 300);
 }
 
 function goToHairChanges() {
     showPage('commonChangesHairChanges');
     updateCommonChangesHairChangesPage();
-    setTimeout(function() { speak(translations[currentLang].commonChangesHairChangesSubtitle); }, 800);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang].commonChangesHairChangesSubtitle); }, 800);
 }
 
 function backFromCommonChangesHairChanges() {
@@ -153,13 +153,13 @@ function speakLegArmHair() {
 function goToSkinChanges() {
     showPage('commonChangesSkinChanges');
     updateCommonChangesSkinChangesPage();
-    setTimeout(function() { speak(translations[currentLang].commonChangesSkinChangesSubtitle); }, 800);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang].commonChangesSkinChangesSubtitle); }, 800);
 }
 
 function backFromCommonChangesSkinChanges() {
     showPage('commonChangesHairChanges');
     updateCommonChangesHairChangesPage();
-    setTimeout(function() { speak(translations[currentLang].commonChangesHairChangesSubtitle); }, 300);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang].commonChangesHairChangesSubtitle); }, 300);
 }
 
 function speakSweating() {
@@ -319,43 +319,69 @@ function initHandWashingQuiz() {
     }
     
     // Clear feedback
-    document.getElementById('quizFeedback').textContent = '';
-    document.getElementById('quizFeedback').style.fontSize = '18px';
+    var fb = document.getElementById('quizFeedback');
+    fb.textContent = '';
+    fb.dataset.result = '';
+    fb.style.fontSize = '18px';
     
     // Reset all drop zones with numbers
     document.querySelectorAll('.drop-zone').forEach(function(zone) {
         var slotNum = parseInt(zone.getAttribute('data-slot')) + 1;
         zone.innerHTML = '<span style="color: #276a2b; font-weight: bold; font-size: 14px;">' + slotNum + '</span>';
-        zone.classList.remove('filled');
+        zone.classList.remove('filled', 'quiz-correct', 'drag-over');
+        zone.removeAttribute('aria-disabled');
     });
     
     // Setup drag and drop
     setupDragAndDrop();
 }
 
+var activeHandItem = null, activeToothItem = null, activeShowerItem = null;
+var QUIZ_FB = {
+    en: { step: '✓ Step {n} placed', wrong: 'Not box {n} — try another box', done: '🎉 Well done! All steps are in order.' },
+    my: { step: '✓ Langkah {n} diletakkan', wrong: 'Bukan kotak {n} — cuba kotak lain', done: '🎉 Syabas! Semua langkah sudah tersusun.' },
+    zh: { step: '✓ 第 {n} 步放对了', wrong: '不是第 {n} 格 — 试试另一格', done: '🎉 做得好！所有步骤都排好了。' }
+};
+var QUIZ_ZONES = { quizFeedback: '.drop-zone', toothQuizFeedback: '.tooth-drop-zone', showerQuizFeedback: '.shower-drop-zone' };
+function quizMsg(id, kind, n) {
+    var el = document.getElementById(id), qf = QUIZ_FB[currentLang] || QUIZ_FB.en;
+    if (!el) return;
+    el.dataset.result = kind === 'wrong' ? 'wrong' : 'ok';
+    el.style.color = kind === 'wrong' ? '#a86400' : '#276a2b';
+    var msg = (qf[kind] || '').replace('{n}', n);
+    if (kind === 'step' && QUIZ_ZONES[id]) {
+        var zones = document.querySelectorAll(QUIZ_ZONES[id]);
+        var filled = document.querySelectorAll(QUIZ_ZONES[id] + '.filled').length;
+        if (zones.length) msg += ' (' + filled + ' / ' + zones.length + ')';
+    }
+    el.textContent = msg;
+}
+
 function setupDragAndDrop() {
     var draggables = document.querySelectorAll('.draggable-img');
     var dropZones = document.querySelectorAll('.drop-zone');
-    var draggedItem = null;
     
     draggables.forEach(function(img) {
+        if (img.dataset.dndInit) return;
+        img.dataset.dndInit = '1';
         img.addEventListener('dragstart', function(e) {
-            draggedItem = this;
+            activeHandItem = this;
             this.classList.add('dragging');
             document.body.classList.add('dragging');
             e.dataTransfer.effectAllowed = 'move';
-            // Set custom drag image to only show the dragged element
             e.dataTransfer.setDragImage(this, this.offsetWidth / 2, this.offsetHeight / 2);
         });
         
         img.addEventListener('dragend', function() {
             this.classList.remove('dragging');
             document.body.classList.remove('dragging');
-            draggedItem = null;
+            activeHandItem = null;
         });
     });
     
     dropZones.forEach(function(zone) {
+        if (zone.dataset.dndInit) return;
+        zone.dataset.dndInit = '1';
         zone.addEventListener('dragover', function(e) {
             e.preventDefault();
             e.dataTransfer.dropEffect = 'move';
@@ -369,17 +395,18 @@ function setupDragAndDrop() {
         zone.addEventListener('drop', function(e) {
             e.preventDefault();
             this.classList.remove('drag-over');
+            if (this.classList.contains('filled')) return;
             
-            if (draggedItem) {
-                var correctSlot = parseInt(draggedItem.getAttribute('data-correct'));
+            if (activeHandItem) {
+                var item = activeHandItem;
+                activeHandItem = null;
+                var correctSlot = parseInt(item.getAttribute('data-correct'));
                 var targetSlot = parseInt(this.getAttribute('data-slot'));
                 
-                // Check if this is the correct slot for this image
                 if (correctSlot === targetSlot) {
-                    // Correct! Place the image in the slot
                     var slotNum = targetSlot + 1;
                     this.innerHTML = '<span style="color: #276a2b; font-weight: bold; font-size: 14px;">' + slotNum + '</span>';
-                    var newImg = draggedItem.cloneNode(true);
+                    var newImg = item.cloneNode(true);
                     newImg.classList.remove('dragging');
                     newImg.draggable = false;
                     newImg.style.cursor = 'default';
@@ -387,19 +414,12 @@ function setupDragAndDrop() {
                     this.appendChild(newImg);
                     this.classList.add('filled', 'quiz-correct');
                     
-                    // Remove from container
-                    draggedItem.remove();
-                    
-                    // Play correct feedback (voice only, no text)
-                    var t = translations[currentLang];
-                    speak(t.handWashingQuizCorrect || 'Correct!');
-                    
-                    // Check if quiz is complete
+                    item.remove();
+                    quizMsg('quizFeedback', 'step', slotNum);
                     checkQuizComplete();
                 } else {
-                    // Wrong! Return image to original position
                     var t = translations[currentLang];
-                    // Play wrong feedback (voice only, no text)
+                    quizMsg('quizFeedback', 'wrong', targetSlot + 1);
                     speak(t.handWashingQuizTryAgain || 'Try again!');
                 }
             }
@@ -412,9 +432,8 @@ function checkQuizComplete() {
     var remainingImages = container.querySelectorAll('.draggable-img');
     
     if (remainingImages.length === 0) {
-        // Quiz complete! Play feedback (voice only)
-        var t = translations[currentLang];
-        speak(t.handWashingQuizCorrect || 'Correct!');
+        quizMsg('quizFeedback', 'done');
+        if (window.msiHygieneQuizDone) msiHygieneQuizDone('hand');
     }
 }
 
@@ -424,10 +443,8 @@ function initToothBrushingQuiz() {
     // Restore original images if needed
     var container = document.getElementById('toothDraggableContainer');
     if (originalToothDraggableImages === null) {
-        // Save original images HTML on first load
         originalToothDraggableImages = container.innerHTML;
     } else {
-        // Restore original images on subsequent visits
         container.innerHTML = originalToothDraggableImages;
     }
     
@@ -441,14 +458,17 @@ function initToothBrushingQuiz() {
     }
     
     // Clear feedback
-    document.getElementById('toothQuizFeedback').textContent = '';
-    document.getElementById('toothQuizFeedback').style.fontSize = '18px';
+    var fb = document.getElementById('toothQuizFeedback');
+    fb.textContent = '';
+    fb.dataset.result = '';
+    fb.style.fontSize = '18px';
     
     // Reset all drop zones with numbers
     document.querySelectorAll('.tooth-drop-zone').forEach(function(zone) {
         var slotNum = parseInt(zone.getAttribute('data-slot')) + 1;
         zone.innerHTML = '<span style="color: #1565C0; font-weight: bold; font-size: 14px;">' + slotNum + '</span>';
-        zone.classList.remove('filled');
+        zone.classList.remove('filled', 'quiz-correct', 'drag-over');
+        zone.removeAttribute('aria-disabled');
     });
     
     // Setup drag and drop
@@ -458,11 +478,12 @@ function initToothBrushingQuiz() {
 function setupToothDragAndDrop() {
     var draggables = document.querySelectorAll('.tooth-draggable-img');
     var dropZones = document.querySelectorAll('.tooth-drop-zone');
-    var draggedItem = null;
     
     draggables.forEach(function(img) {
+        if (img.dataset.dndInit) return;
+        img.dataset.dndInit = '1';
         img.addEventListener('dragstart', function(e) {
-            draggedItem = this;
+            activeToothItem = this;
             this.classList.add('dragging');
             document.body.classList.add('dragging');
             e.dataTransfer.effectAllowed = 'move';
@@ -472,11 +493,13 @@ function setupToothDragAndDrop() {
         img.addEventListener('dragend', function() {
             this.classList.remove('dragging');
             document.body.classList.remove('dragging');
-            draggedItem = null;
+            activeToothItem = null;
         });
     });
     
     dropZones.forEach(function(zone) {
+        if (zone.dataset.dndInit) return;
+        zone.dataset.dndInit = '1';
         zone.addEventListener('dragover', function(e) {
             e.preventDefault();
             e.dataTransfer.dropEffect = 'move';
@@ -490,17 +513,18 @@ function setupToothDragAndDrop() {
         zone.addEventListener('drop', function(e) {
             e.preventDefault();
             this.classList.remove('drag-over');
+            if (this.classList.contains('filled')) return;
             
-            if (draggedItem) {
-                var correctSlot = parseInt(draggedItem.getAttribute('data-correct'));
+            if (activeToothItem) {
+                var item = activeToothItem;
+                activeToothItem = null;
+                var correctSlot = parseInt(item.getAttribute('data-correct'));
                 var targetSlot = parseInt(this.getAttribute('data-slot'));
                 
-                // Check if this is the correct slot for this image
                 if (correctSlot === targetSlot) {
-                    // Correct! Place the image in the slot
                     var slotNum = targetSlot + 1;
                     this.innerHTML = '<span style="color: #1565C0; font-weight: bold; font-size: 14px;">' + slotNum + '</span>';
-                    var newImg = draggedItem.cloneNode(true);
+                    var newImg = item.cloneNode(true);
                     newImg.classList.remove('dragging');
                     newImg.draggable = false;
                     newImg.style.cursor = 'default';
@@ -508,20 +532,12 @@ function setupToothDragAndDrop() {
                     this.appendChild(newImg);
                     this.classList.add('filled', 'quiz-correct');
                     
-                    // Remove from container
-                    draggedItem.remove();
-                    
-                    // Play correct feedback (voice only, no text display)
-                    var t = translations[currentLang];
-                    speak(t.toothBrushingCorrect || 'Correct!');
-                    
-                    // Check if quiz is complete
+                    item.remove();
+                    quizMsg('toothQuizFeedback', 'step', slotNum);
                     checkToothQuizComplete();
                 } else {
-                    // Wrong! Return image to original position
-                    // Image stays in container, just go back
                     var t = translations[currentLang];
-                    // Play wrong feedback (voice only)
+                    quizMsg('toothQuizFeedback', 'wrong', targetSlot + 1);
                     speak(t.handWashingQuizTryAgain || 'Try again!');
                 }
             }
@@ -534,10 +550,8 @@ function checkToothQuizComplete() {
     var remainingImages = container.querySelectorAll('.tooth-draggable-img');
     
     if (remainingImages.length === 0) {
-        // Quiz complete!
-        var t = translations[currentLang];
-        // Play completion feedback (voice only)
-        speak(t.toothBrushingCorrect || 'Correct!');
+        quizMsg('toothQuizFeedback', 'done');
+        if (window.msiHygieneQuizDone) msiHygieneQuizDone('tooth');
     }
 }
 
@@ -547,10 +561,8 @@ function initShowerQuiz() {
     // Restore original images if needed
     var container = document.getElementById('showerDraggableContainer');
     if (originalShowerDraggableImages === null) {
-        // Save original images HTML on first load
         originalShowerDraggableImages = container.innerHTML;
     } else {
-        // Restore original images on subsequent visits
         container.innerHTML = originalShowerDraggableImages;
     }
     
@@ -564,14 +576,17 @@ function initShowerQuiz() {
     }
     
     // Clear feedback
-    document.getElementById('showerQuizFeedback').textContent = '';
-    document.getElementById('showerQuizFeedback').style.fontSize = '18px';
+    var fb = document.getElementById('showerQuizFeedback');
+    fb.textContent = '';
+    fb.dataset.result = '';
+    fb.style.fontSize = '18px';
     
     // Reset all drop zones with numbers
     document.querySelectorAll('.shower-drop-zone').forEach(function(zone) {
         var slotNum = parseInt(zone.getAttribute('data-slot')) + 1;
         zone.innerHTML = '<span style="color: #1565C0; font-weight: bold; font-size: 14px;">' + slotNum + '</span>';
-        zone.classList.remove('filled');
+        zone.classList.remove('filled', 'quiz-correct', 'drag-over');
+        zone.removeAttribute('aria-disabled');
     });
     
     // Setup drag and drop
@@ -581,11 +596,12 @@ function initShowerQuiz() {
 function setupShowerDragAndDrop() {
     var draggables = document.querySelectorAll('.shower-draggable-img');
     var dropZones = document.querySelectorAll('.shower-drop-zone');
-    var draggedItem = null;
     
     draggables.forEach(function(img) {
+        if (img.dataset.dndInit) return;
+        img.dataset.dndInit = '1';
         img.addEventListener('dragstart', function(e) {
-            draggedItem = this;
+            activeShowerItem = this;
             this.classList.add('dragging');
             document.body.classList.add('dragging');
             e.dataTransfer.effectAllowed = 'move';
@@ -595,11 +611,13 @@ function setupShowerDragAndDrop() {
         img.addEventListener('dragend', function() {
             this.classList.remove('dragging');
             document.body.classList.remove('dragging');
-            draggedItem = null;
+            activeShowerItem = null;
         });
     });
     
     dropZones.forEach(function(zone) {
+        if (zone.dataset.dndInit) return;
+        zone.dataset.dndInit = '1';
         zone.addEventListener('dragover', function(e) {
             e.preventDefault();
             e.dataTransfer.dropEffect = 'move';
@@ -613,17 +631,18 @@ function setupShowerDragAndDrop() {
         zone.addEventListener('drop', function(e) {
             e.preventDefault();
             this.classList.remove('drag-over');
+            if (this.classList.contains('filled')) return;
             
-            if (draggedItem) {
-                var correctSlot = parseInt(draggedItem.getAttribute('data-correct'));
+            if (activeShowerItem) {
+                var item = activeShowerItem;
+                activeShowerItem = null;
+                var correctSlot = parseInt(item.getAttribute('data-correct'));
                 var targetSlot = parseInt(this.getAttribute('data-slot'));
                 
-                // Check if this is the correct slot for this image
                 if (correctSlot === targetSlot) {
-                    // Correct! Place the image in the slot
                     var slotNum = targetSlot + 1;
                     this.innerHTML = '<span style="color: #1565C0; font-weight: bold; font-size: 14px;">' + slotNum + '</span>';
-                    var newImg = draggedItem.cloneNode(true);
+                    var newImg = item.cloneNode(true);
                     newImg.classList.remove('dragging');
                     newImg.draggable = false;
                     newImg.style.cursor = 'default';
@@ -631,19 +650,12 @@ function setupShowerDragAndDrop() {
                     this.appendChild(newImg);
                     this.classList.add('filled', 'quiz-correct');
                     
-                    // Remove from container
-                    draggedItem.remove();
-                    
-                    // Play correct feedback (voice only, no text display)
-                    var t = translations[currentLang];
-                    speak(t.showeringQuizCorrect || 'Correct!');
-                    
-                    // Check if quiz is complete
+                    item.remove();
+                    quizMsg('showerQuizFeedback', 'step', slotNum);
                     checkShowerQuizComplete();
                 } else {
-                    // Wrong! Return image to original position
                     var t = translations[currentLang];
-                    // Play wrong feedback (voice only)
+                    quizMsg('showerQuizFeedback', 'wrong', targetSlot + 1);
                     speak(t.handWashingQuizTryAgain || 'Try again!');
                 }
             }
@@ -656,10 +668,8 @@ function checkShowerQuizComplete() {
     var remainingImages = container.querySelectorAll('.shower-draggable-img');
     
     if (remainingImages.length === 0) {
-        // Quiz complete!
-        var t = translations[currentLang];
-        // Play completion feedback (voice only)
-        speak(t.showeringQuizCorrect || 'Correct!');
+        quizMsg('showerQuizFeedback', 'done');
+        if (window.msiHygieneQuizDone) msiHygieneQuizDone('shower');
     }
 }
 
@@ -908,7 +918,6 @@ function updateBreastDevelopmentPage() {
 }
 
 function goToNextBreast() {
-    document.getElementById('breastDevelopmentPage').style.display = 'none';
     showPage('menstruation');
 }
 

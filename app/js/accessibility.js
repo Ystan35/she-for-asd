@@ -1,7 +1,7 @@
 // Accessibility layer: roles/keys for clickable non-buttons, live regions, dialog roles + focus, labels, alt text.
 (function() {
     var NATIVE = { BUTTON: 1, A: 1, INPUT: 1, SELECT: 1, TEXTAREA: 1, SUMMARY: 1 };
-    var CLICK_SEL = '[onclick], .menu-card, .portal-card, .gender-tab, .lang-option, .situation-card, #emotionMatchGrid > div, [data-slot], img[data-correct][draggable="true"], svg circle[data-part], svg circle[id$="Sparkle"]';
+    var CLICK_SEL = '[onclick], .menu-card, .submenu-card, .portal-card, .gender-tab, .lang-option, .situation-card, #emotionMatchGrid > div, #emotionSadMatchGrid > div, #emotionAngryMatchGrid > div, #emotionScaredMatchGrid > div, #rcSvg [data-ring], [data-slot], img[data-correct][draggable="true"], svg circle[data-part], svg circle[id$="Sparkle"]';
     var LIVE_SEL = '[id$="Feedback"], #feedbackContainer, #feedbackPopup, #quizFeedback, #toothQuizFeedback, #showerQuizFeedback';
     var DLG_SEL = '.modal-overlay, #setupWizard, body > div[id*="Modal"], main > div[id*="Modal"]';
     var FOCUSABLE = 'input:not([type="hidden"]):not([disabled]), button:not([disabled]), select, textarea, [tabindex="0"]';
@@ -26,27 +26,54 @@
     function enhanceClickable(el) {
         if (NATIVE[el.tagName] || el.matches('.modal-overlay') || String(el.tagName).toLowerCase() === 'svg') return;
         if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
-        if (el.namespaceURI === 'http://www.w3.org/2000/svg' && !el.hasAttribute('aria-label') && !el.getAttribute('data-part')) el.setAttribute('aria-label', el.id.replace(/Sparkle$/, '').replace(/^(girl|boy)/i, '').replace(/([A-Z])/g, ' $1').trim().toLowerCase() || 'part');
+        if (el.namespaceURI === 'http://www.w3.org/2000/svg' && !el.getAttribute('data-part') && /Sparkle$/.test(el.id || '')) {
+            var rawKey = el.id.replace(/Sparkle$/, '').replace(/^(girl|boy)/i, '').toLowerCase();
+            var st = window.sparklesTrans && (sparklesTrans[window.currentLang] || sparklesTrans.en);
+            var lbl = (st && st[rawKey]) || rawKey || 'part';
+            el.setAttribute('aria-label', lbl);
+            el.setAttribute('data-msi-spot', '1');
+        }
         if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
         el.setAttribute('data-msi-btn', '1');
         if (el.namespaceURI === 'http://www.w3.org/2000/svg') labelSpot(el);
+        if (el.hasAttribute('data-slot')) labelSlot(el);
     }
     // a picture already placed in a box is not a control any more
     function unbtn(el) { el.removeAttribute('role'); el.removeAttribute('data-msi-btn'); if (el.getAttribute('tabindex') === '0') el.removeAttribute('tabindex'); }
     var SPOT = { en: 'Spot', my: 'Tempat', zh: '\u4f4d\u7f6e' };
+    var BOX = { en: 'Box', my: 'Kotak', zh: '\u683c\u5b50' };
+    function labelSlot(zone) {
+        var n = (parseInt(zone.getAttribute('data-slot'), 10) || 0) + 1;
+        var lbl = (BOX[window.currentLang] || BOX.en) + ' ' + n;
+        var im = zone.querySelector('img[alt]');
+        if (zone.classList.contains('filled') && im && im.getAttribute('alt')) {
+            lbl += ': ' + im.getAttribute('alt').trim();
+            zone.setAttribute('aria-disabled', 'true');
+        } else {
+            zone.removeAttribute('aria-disabled');
+        }
+        zone.setAttribute('aria-label', lbl);
+        zone.setAttribute('data-msi-slot', '1');
+    }
     function labelSpot(el) {
         var part = el.getAttribute('data-part');
-        if (part) { var sibs = [].filter.call(el.ownerSVGElement.querySelectorAll('[data-part]'), function(c) { return c.getClientRects().length || true; }); el.setAttribute('aria-label', (SPOT[window.currentLang] || SPOT.en) + ' ' + (sibs.indexOf(el) + 1)); el.setAttribute('data-msi-spot', '1'); }
+        if (part) { var sibs = [].filter.call(el.ownerSVGElement.querySelectorAll('[data-part]'), function(c) { return c.getClientRects().length || true; }); el.setAttribute('aria-label', (SPOT[window.currentLang] || SPOT.en) + ' ' + (sibs.indexOf(el) + 1)); el.setAttribute('data-msi-spot', '1'); return; }
+        if (/Sparkle$/.test(el.id || '')) {
+            var rawKey = el.id.replace(/Sparkle$/, '').replace(/^(girl|boy)/i, '').toLowerCase();
+            var st = window.sparklesTrans && (sparklesTrans[window.currentLang] || sparklesTrans.en);
+            if (st && st[rawKey]) { el.setAttribute('aria-label', st[rawKey]); el.setAttribute('data-msi-spot', '1'); }
+        }
     }
     document.addEventListener('keydown', function(e) {
         var el = e.target;
         if (!el || !el.hasAttribute || !el.hasAttribute('data-msi-btn')) return;
         if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); if (el.click) el.click(); else el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-            setTimeout(function() { if (!el.isConnected) { var nx = document.querySelector('img[data-correct][data-msi-btn]') || document.querySelector('main [data-msi-btn]'); if (nx) nx.focus(); } }, 0); }
+            setTimeout(function() { if (!el.isConnected && (!document.activeElement || document.activeElement === document.body)) { var nx = [].filter.call(document.querySelectorAll('img[data-correct][data-msi-btn], main [data-msi-btn]'), visible)[0]; if (nx) nx.focus(); } }, 0); }
     });
 
     // (e) names for buttons, inputs and images
     function labelButton(b) {
+        if (b.hasAttribute('data-slot')) { labelSlot(b); return; }
         if (b.tagName === 'IMG' && (b.getAttribute('alt') || '').trim()) { b.setAttribute('aria-label', b.getAttribute('alt').trim()); b.setAttribute('data-msi-lbl', '1'); return; }
         if (b.hasAttribute('data-msi-lbl')) { b.removeAttribute('aria-label'); }
         else if (nameOf(b)) return;
@@ -126,6 +153,7 @@
         each(root, 'button, [role="button"]', labelButton);
         each(root, 'input, select, textarea', labelInput);
         each(root, 'img', labelImg);
+        each(root, '[data-slot]', labelSlot);
         each(root, '[data-slot] img[data-msi-btn], img[data-msi-btn][draggable="false"]', unbtn);
     }
     function refreshTexts() {
@@ -136,6 +164,7 @@
         each(document.body, '[data-msi-lbl]', labelButton);
         each(document.body, 'img[data-msi-alt]', labelImg);
         each(document.body, '[data-msi-spot]', labelSpot);
+        each(document.body, '[data-msi-slot]', labelSlot);
         each(document.body, 'input[type="file"]', function(i) { if (t.msiChoosePhoto) i.setAttribute('aria-label', t.msiChoosePhoto); });
     }
     document.getElementById('msiSkip').addEventListener('click', function(e) {
@@ -151,8 +180,14 @@
     }
     new MutationObserver(function(recs) {
         recs.forEach(function(r) {
-            if (r.type === 'childList') [].forEach.call(r.addedNodes, function(n) { if (n.nodeType === 1) queue.push(n); });
-            else if (r.target.matches && r.target.matches(DLG_SEL)) checkDialog(r.target);
+            if (r.type === 'childList') {
+                [].forEach.call(r.addedNodes, function(n) { if (n.nodeType === 1) queue.push(n); });
+                var slot = r.target.closest && r.target.closest('[data-slot]');
+                if (slot) queue.push(slot);
+            } else if (r.target.matches) {
+                if (r.target.matches(DLG_SEL)) checkDialog(r.target);
+                if (r.target.hasAttribute('data-slot')) labelSlot(r.target);
+            }
         });
         if (queue.length && !scheduled) { scheduled = true; requestAnimationFrame(flush); }
     }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });

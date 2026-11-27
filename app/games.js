@@ -258,8 +258,8 @@
         '.match-pic.done img{opacity:.35}.sort-card.g-wrong,.match-label.g-wrong{outline:5px solid #7986CB}.sort-card,.match-pic,.match-label,.order-card{position:relative}.order-card.g-wrong{outline:5px solid #7986CB}.sort-card.done::after,.match-pic.done::after{content:"✓";position:absolute;top:4px;right:10px;font-size:34px;font-weight:900;color:#2E7D32}';
     // wide screens: bigger pictures, three or more per row
     st.textContent += '@media(min-width:900px){#gamePlayHost{max-width:780px!important}.g-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important}.sort-card img,.match-pic img{height:170px!important}.sort-bucket{max-width:none}}';
-    // the floating Calm button would sit on top of the answers while a game is open
-    st.textContent += 'body.g-playing #calmBtn{display:none!important}';
+    // Dock the Calm button in the top center during games so autistic learners keep their sensory escape route without overlapping answers or buckets
+    st.textContent += 'body.g-playing #calmBtn{top:12px!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;min-height:48px!important;padding:8px 16px!important;font-size:14px!important;}body.g-playing #gamePlayPage{padding-top:68px!important;}';
     var origShow = window.showPage;
     window.showPage = function(id) { var r = origShow.apply(this, arguments); document.body.classList.toggle('g-playing', id === 'gamePlay');
         var lb = document.getElementById('langBtn'); // phone: let the language button scroll away during a game so it never covers the title or prompt
@@ -295,7 +295,7 @@
         card.dataset.id = c.image; card.dataset.answer = c.answer;
         card.style.cssText = 'position:relative;display:block;width:100%;padding:6px;border-radius:12px;background:white;margin-bottom:12px;';
         var img = document.createElement('img');
-        img.src = c.image; img.alt = t('gamesPicture') + ' ' + (idx + 1); // shortcut: numbered only; describe each picture when per-image text exists
+        img.src = c.image; img.alt = c.captionKey ? (t(c.captionKey) + ' — ' + t('gamesPicture') + ' ' + (idx + 1)) : (t('gamesPicture') + ' ' + (idx + 1));
         img.style.cssText = 'display:block;width:100%;max-height:min(38vh,300px);object-fit:contain;';
         card.appendChild(img);
         if (c.captionKey) { var cap = document.createElement('div'); cap.textContent = t(c.captionKey); cap.style.cssText = 'text-align:center;font-size:18px;font-weight:800;color:#33691E;margin-top:4px;'; card.appendChild(cap); }

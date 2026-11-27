@@ -485,13 +485,15 @@
     }, true);
     var dragged = null;
     document.addEventListener('dragstart', function(e) { dragged = e.target.closest && e.target.closest('[data-correct]'); }, true);
+    document.addEventListener('dragend', function() { dragged = null; }, true);
     document.addEventListener('drop', function(e) {
         var z = e.target.closest && e.target.closest('[data-slot]');
-        if (!z || !dragged) return;
-        var ok = dragged.getAttribute('data-correct') === z.getAttribute('data-slot');
+        if (!z || !dragged || z.classList.contains('filled')) return;
+        var item = dragged; dragged = null;
+        var ok = item.getAttribute('data-correct') === z.getAttribute('data-slot');
         msiChime(ok ? 'right' : 'wrong');
-        if (!ok && window.msiWrongBox) window.msiWrongBox(z, dragged);
-        if (ok) narrateStep(z, +dragged.getAttribute('data-correct'));
+        if (!ok && window.msiWrongBox) window.msiWrongBox(z, item);
+        if (ok) narrateStep(z, +item.getAttribute('data-correct'));
     }, true);
     // Read the step aloud when a picture lands in the right box; read the whole routine at the end
     var STEP_FN = { handWashingQuizPage: ['speakHandWashing', 'draggableContainer'], toothBrushingQuizPage: ['speakToothBrushing', 'toothDraggableContainer'], showeringQuizPage: ['speakShowerSteps', 'showerDraggableContainer'] };

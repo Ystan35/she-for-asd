@@ -56,7 +56,7 @@
                 continue;
             }
             var on = i === step;
-            h += '<circle cx="150" cy="150" r="' + R[i + 1] + '" fill="' + COL[i].f + '" stroke="' + COL[i].s + '" stroke-width="' + (on ? 3 : 1) + '" opacity="' + (on ? 1 : 0.55) + '" data-ring="' + i + '" style="cursor: pointer;"/>';
+            h += '<circle cx="150" cy="150" r="' + R[i + 1] + '" fill="' + COL[i].f + '" stroke="' + COL[i].s + '" stroke-width="' + (on ? 3 : 1) + '" opacity="' + (on ? 1 : 0.55) + '" data-ring="' + i + '" role="button" tabindex="0" aria-label="' + name(i) + '" style="cursor: pointer;"/>';
         }
         h += '<circle cx="150" cy="150" r="' + R[0] + '" fill="#FFF59D" stroke="#F9A825" stroke-width="2"/>' +
              '<text x="150" y="' + (150 + R[0] + 10) + '" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#5D4037">' + X().me + '</text>';
@@ -103,7 +103,7 @@
     window.showPage = function(pageId) {
         var fresh = pageId === 'relationshipCategorisation' && currentPage !== 'relationshipCategorisation';
         var r = origShow.apply(this, arguments);
-        if (fresh) { step = 0; show(0, false); setTimeout(function() { speak(document.getElementById('relationshipCategorisationSubtitle').textContent + ' ' + line(0)); }, 500); }
+        if (fresh) { step = 0; show(0, false); setTimeout(function() { (window.msiAutoSpeak || speak)(document.getElementById('relationshipCategorisationSubtitle').textContent + ' ' + line(0)); }, 500); }
         return r;
     };
     show(0, false);

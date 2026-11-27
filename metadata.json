@@ -1,0 +1,7 @@
+{
+  "name": "SHE for ASD - My Safety Island",
+  "description": "My Safety Island: body safety, emotions, puberty and relationships learning for autistic children, in English, Bahasa Melayu and Chinese.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}

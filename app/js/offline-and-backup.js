@@ -1,0 +1,606 @@
+// Offline PWA (Service Worker + Install UI + Offline Cache + Connectivity Indicator)
+// + Caregiver Backup/Restore (localStorage + IndexedDB photos & voice recordings) & Printable Summary
+(function() {
+    var BACKUP_KEYS = [
+        'msiProfile', 'msiTopics', 'msiVoice', 'msiUseRec', 'msiProgress',
+        'msiFocus', 'msiUx', 'msiHelpPeople', 'msiIdle', 'msiFx',
+        'msi_games', 'msi_reward', 'msi_watched', 'msi_recent'
+    ];
+
+    var STR = {
+        en: {
+            offlinePill: 'Offline mode — saved data active',
+            installBtn: 'Install App',
+            iosBtn: 'Install on iPhone / iPad',
+            iosTitle: 'Install on iPhone or iPad',
+            iosStep1: '1. Tap the Share button in Safari at the bottom or top of your screen.',
+            iosStep2: '2. Scroll down and tap "Add to Home Screen".',
+            close: 'Close',
+            cardTitle: 'Offline & Backup',
+            cardDesc: 'Save all lessons for offline use without Wi-Fi, install as an app, or back up progress, custom photos, and voice recordings.',
+            saveOffline: 'Save all lessons offline',
+            savingOffline: 'Saving files...',
+            offlineReady: 'Ready offline ({n} of {t} files saved)',
+            offlineUnsupported: 'Offline caching runs when opened from a web address (http/https).',
+            offlineFail: 'Could not save every file right now. Check your connection and try again.',
+            exportBtn: 'Export Backup (.json)',
+            exporting: 'Preparing backup...',
+            exportDone: 'Backup file downloaded ({p} photos, {r} recordings).',
+            restoreBtn: 'Restore Backup',
+            restoreConfirm: 'Restore this backup? Current progress, settings, photos, and recordings on this device will be replaced.',
+            restoreInvalid: 'This file is not a valid My Safety Island backup.',
+            restoreDone: 'Backup restored! Reloading app...',
+            printBtn: 'Print / Save PDF Report',
+            backupNote: 'Backups keep progress, settings, custom photos, and voice recordings. Parent passwords stay separate per device.'
+        },
+        my: {
+            offlinePill: 'Mod luar talian — data tersimpan aktif',
+            installBtn: 'Pasang Aplikasi',
+            iosBtn: 'Pasang pada iPhone / iPad',
+            iosTitle: 'Pasang pada iPhone atau iPad',
+            iosStep1: '1. Ketik butang Kongsi (Share) di bar Safari.',
+            iosStep2: '2. Tatal ke bawah dan ketik "Add to Home Screen".',
+            close: 'Tutup',
+            cardTitle: 'Luar Talian & Sandaran',
+            cardDesc: 'Simpan semua pelajaran untuk kegunaan tanpa Wi-Fi, pasang sebagai aplikasi, atau sandarkan kemajuan, foto dan rakaman suara.',
+            saveOffline: 'Simpan semua pelajaran luar talian',
+            savingOffline: 'Menyimpan fail...',
+            offlineReady: 'Sedia luar talian ({n} daripada {t} fail disimpan)',
+            offlineUnsupported: 'Simpanan luar talian berfungsi apabila dibuka melalui alamat web (http/https).',
+            offlineFail: 'Tidak dapat menyimpan semua fail buat masa ini. Semak sambungan dan cuba lagi.',
+            exportBtn: 'Eksport Sandaran (.json)',
+            exporting: 'Menyediakan sandaran...',
+            exportDone: 'Fail sandaran dimuat turun ({p} foto, {r} rakaman).',
+            restoreBtn: 'Pulihkan Sandaran',
+            restoreConfirm: 'Pulihkan sandaran ini? Kemajuan, tetapan, foto dan rakaman semasa pada peranti ini akan digantikan.',
+            restoreInvalid: 'Fail ini bukan sandaran My Safety Island yang sah.',
+            restoreDone: 'Sandaran dipulihkan! Memuat semula aplikasi...',
+            printBtn: 'Cetak / Simpan Laporan PDF',
+            backupNote: 'Sandaran menyimpan kemajuan, tetapan, foto tersuai dan rakaman suara. Kata laluan ibu bapa kekal berasingan bagi setiap peranti.'
+        },
+        zh: {
+            offlinePill: '离线模式 — 正在使用本地缓存',
+            installBtn: '安装应用',
+            iosBtn: '在 iPhone / iPad 上安装',
+            iosTitle: '在 iPhone 或 iPad 上安装',
+            iosStep1: '1. 点击 Safari 工具栏中的“分享”按钮。',
+            iosStep2: '2. 向下滚动并轻点“添加到主屏幕”。',
+            close: '关闭',
+            cardTitle: '离线使用与数据备份',
+            cardDesc: '无需网络即可缓存全部课程图片、安装到桌面，或备份/恢复学习进度、自定义照片和家长录音。',
+            saveOffline: '缓存全部课程供离线使用',
+            savingOffline: '正在保存离线文件...',
+            offlineReady: '已支持离线使用（已缓存 {n} / {t} 个文件）',
+            offlineUnsupported: '离线缓存需通过网址（http/https）打开时启用。',
+            offlineFail: '部分文件未能保存，请检查网络后再试。',
+            exportBtn: '导出完整备份 (.json)',
+            exporting: '正在打包备份...',
+            exportDone: '备份已下载（包含 {p} 张照片、{r} 条录音）。',
+            restoreBtn: '恢复备份',
+            restoreConfirm: '确定要恢复此备份吗？当前设备上的学习进度、设置、自定义照片和录音将被替换。',
+            restoreInvalid: '该文件不是有效的 My Safety Island 备份文件。',
+            restoreDone: '备份已恢复！正在重新加载应用...',
+            printBtn: '打印 / 保存 PDF 报告',
+            backupNote: '备份包含学习进度、设置、自定义照片与家长录音；家长密码按设备独立保留。'
+        }
+    };
+
+    function lang() { return (typeof currentLang !== 'undefined' && STR[currentLang]) ? currentLang : 'en'; }
+    function L() { return STR[lang()] || STR.en; }
+    function isHttp() { return location.protocol === 'http:' || location.protocol === 'https:'; }
+
+    // ---------- 1. Service Worker registration ----------
+    if ('serviceWorker' in navigator && isHttp()) {
+        window.addEventListener('load', function() {
+            navigator.serviceWorker.register('sw.js').then(function(reg) {
+                if (reg && reg.update) reg.update();
+            }).catch(function() {});
+        });
+    }
+
+    // ---------- 2. Install & Connectivity state ----------
+    var deferredPrompt = null;
+    var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        window.navigator.standalone === true;
+    var isIOS = /iphone|ipad|ipod/.test((window.navigator.userAgent || '').toLowerCase());
+    var isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
+
+    window.addEventListener('beforeinstallprompt', function(e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        renderInstallUi();
+    });
+    window.addEventListener('appinstalled', function() {
+        isStandalone = true;
+        deferredPrompt = null;
+        renderInstallUi();
+    });
+    window.addEventListener('online', function() { isOnline = true; syncOfflinePill(); });
+    window.addEventListener('offline', function() { isOnline = false; syncOfflinePill(); });
+
+    function triggerInstall() {
+        if (deferredPrompt) {
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then(function(res) {
+                if (res && res.outcome === 'accepted') {
+                    isStandalone = true;
+                    deferredPrompt = null;
+                }
+                renderInstallUi();
+            }).catch(function() {});
+            return;
+        }
+        if (isIOS) openIosGuide();
+    }
+
+    var iosModal = null;
+    function openIosGuide() {
+        if (!iosModal) {
+            iosModal = document.createElement('div');
+            iosModal.id = 'msiIosInstallModal';
+            iosModal.className = 'ux-dlg';
+            iosModal.setAttribute('role', 'dialog');
+            iosModal.setAttribute('aria-modal', 'true');
+            iosModal.style.display = 'none';
+            iosModal.addEventListener('click', function(e) { if (e.target === iosModal) closeIosGuide(); });
+            document.body.appendChild(iosModal);
+        }
+        var w = L();
+        iosModal.innerHTML = '<div class="ux-card">' +
+            '<h2 id="msiIosTitle">' + w.iosTitle + '</h2>' +
+            '<p style="text-align:left">' + w.iosStep1 + '<br>' + w.iosStep2 + '</p>' +
+            '<div class="ux-row"><button type="button" id="msiIosClose" class="ux-primary">' + w.close + '</button></div>' +
+            '</div>';
+        iosModal.setAttribute('aria-labelledby', 'msiIosTitle');
+        iosModal.style.display = 'flex';
+        iosModal.setAttribute('data-msi-open', '1');
+        var cb = document.getElementById('msiIosClose');
+        if (cb) {
+            cb.onclick = closeIosGuide;
+            setTimeout(function() { cb.focus(); }, 30);
+        }
+    }
+    function closeIosGuide() {
+        if (!iosModal) return;
+        iosModal.style.display = 'none';
+        iosModal.removeAttribute('data-msi-open');
+    }
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && iosModal && iosModal.style.display !== 'none') {
+            e.preventDefault();
+            closeIosGuide();
+        }
+    });
+
+    // Calm offline pill + optional install button inside #msiAssistBar (zero overlap on mobile/desktop)
+    function syncOfflinePill() {
+        var bar = document.getElementById('msiAssistBar');
+        if (!bar) return;
+        var pill = document.getElementById('msiOfflinePill');
+        if (!isOnline) {
+            if (!pill) {
+                pill = document.createElement('span');
+                pill.id = 'msiOfflinePill';
+                pill.className = 'msi-offline-pill';
+                pill.setAttribute('role', 'status');
+                bar.appendChild(pill);
+            }
+            pill.textContent = '📡 ' + L().offlinePill;
+            pill.style.display = 'inline-flex';
+        } else if (pill) {
+            pill.style.display = 'none';
+        }
+    }
+
+    function canShowInstall() {
+        return !isStandalone && (!!deferredPrompt || isIOS);
+    }
+
+    function renderInstallUi() {
+        var portalBtn = document.getElementById('msiPortalInstallBtn');
+        if (portalBtn) {
+            portalBtn.style.display = canShowInstall() ? 'inline-flex' : 'none';
+            portalBtn.textContent = '📲 ' + (deferredPrompt ? L().installBtn : L().iosBtn);
+        }
+        var bar = document.getElementById('msiAssistBar');
+        if (!bar) return;
+        var ab = document.getElementById('msiAssistInstallBtn');
+        if (canShowInstall() && deferredPrompt) {
+            if (!ab) {
+                ab = document.createElement('button');
+                ab.id = 'msiAssistInstallBtn';
+                ab.type = 'button';
+                ab.className = 'msi-assist-btn msi-assist-install';
+                ab.onclick = triggerInstall;
+                bar.appendChild(ab);
+            }
+            ab.textContent = '📲 ' + L().installBtn;
+            ab.style.display = 'inline-flex';
+        } else if (ab) {
+            ab.style.display = 'none';
+        }
+    }
+
+    // ---------- 3. Full Offline Media Pre-cache ----------
+    var offlineStatusText = '';
+    var cachingBusy = false;
+
+    function countCachedAssets(cb) {
+        if (!('caches' in window) || !isHttp()) { cb(null); return; }
+        Promise.all([
+            fetch('offline-assets.json').then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }),
+            caches.open('msi-offline-v1')
+        ]).then(function(res) {
+            var manifest = res[0], cache = res[1];
+            if (!manifest) { cb(null); return; }
+            var all = (manifest.core || []).concat(manifest.media || []);
+            cache.keys().then(function(keys) {
+                var cachedPaths = {};
+                keys.forEach(function(req) {
+                    try { cachedPaths[decodeURIComponent(new URL(req.url).pathname)] = 1; } catch (e) {}
+                });
+                var hits = 0;
+                all.forEach(function(rel) {
+                    var p = '/' + rel;
+                    if (cachedPaths[p] || cachedPaths['/app' + p]) hits++;
+                });
+                cb({ cached: hits, total: all.length, files: all });
+            });
+        }).catch(function() { cb(null); });
+    }
+
+    function cacheAllLessonsOffline() {
+        if (cachingBusy) return;
+        var st = document.getElementById('msiOfflineStatus');
+        if (!('caches' in window) || !isHttp()) {
+            if (st) st.textContent = L().offlineUnsupported;
+            return;
+        }
+        cachingBusy = true;
+        if (st) st.textContent = L().savingOffline;
+        fetch('offline-assets.json')
+            .then(function(r) { return r.json(); })
+            .then(function(manifest) {
+                var files = ['./'].concat(manifest.core || [], manifest.media || []);
+                return caches.open('msi-offline-v1').then(function(cache) {
+                    var idx = 0, okCount = 0;
+                    function worker() {
+                        if (idx >= files.length) return Promise.resolve();
+                        var rel = files[idx++];
+                        var u = encodeURI(rel);
+                        return cache.match(u).then(function(hit) {
+                            if (hit) { okCount++; return; }
+                            return cache.add(u).then(function() { okCount++; }).catch(function() {});
+                        }).then(function() {
+                            if (st && (idx % 12 === 0 || idx === files.length)) {
+                                st.textContent = L().offlineReady.replace('{n}', okCount).replace('{t}', files.length);
+                            }
+                            return worker();
+                        });
+                    }
+                    var workers = [];
+                    for (var w = 0; w < 6; w++) workers.push(worker());
+                    return Promise.all(workers).then(function() {
+                        offlineStatusText = L().offlineReady.replace('{n}', okCount).replace('{t}', files.length);
+                        if (st) st.textContent = offlineStatusText;
+                    });
+                });
+            })
+            .catch(function() {
+                if (st) st.textContent = L().offlineFail;
+            })
+            .finally(function() { cachingBusy = false; });
+    }
+
+    // ---------- 4. IndexedDB + localStorage Backup & Restore ----------
+    function idbDump(dbName, storeName) {
+        return new Promise(function(resolve) {
+            if (!('indexedDB' in window)) { resolve({}); return; }
+            try {
+                var req = indexedDB.open(dbName, 1);
+                req.onupgradeneeded = function() {
+                    if (!req.result.objectStoreNames.contains(storeName)) req.result.createObjectStore(storeName);
+                };
+                req.onerror = function() { resolve({}); };
+                req.onsuccess = function() {
+                    var db = req.result;
+                    if (!db.objectStoreNames.contains(storeName)) { db.close(); resolve({}); return; }
+                    var out = {}, tx = db.transaction(storeName, 'readonly'), st = tx.objectStore(storeName);
+                    var jobs = [];
+                    var curReq = st.openCursor();
+                    curReq.onerror = function() { db.close(); resolve({}); };
+                    curReq.onsuccess = function() {
+                        var c = curReq.result;
+                        if (!c) {
+                            Promise.all(jobs).then(function() { db.close(); resolve(out); });
+                            return;
+                        }
+                        var k = String(c.key), v = c.value;
+                        var blob = (v instanceof Blob) ? v : (v && v.blob instanceof Blob ? v.blob : null);
+                        if (blob) {
+                            jobs.push(new Promise(function(resJob) {
+                                var fr = new FileReader();
+                                fr.onload = function() {
+                                    out[k] = v instanceof Blob
+                                        ? { kind: 'blob', dataUrl: fr.result }
+                                        : { kind: 'rec', t: v.t || Date.now(), dataUrl: fr.result };
+                                    resJob();
+                                };
+                                fr.onerror = function() { resJob(); };
+                                fr.readAsDataURL(blob);
+                            }));
+                        }
+                        c.continue();
+                    };
+                };
+            } catch (e) { resolve({}); }
+        });
+    }
+
+    function dataUrlToBlob(dataUrl) {
+        if (typeof dataUrl !== 'string' || dataUrl.indexOf('data:') !== 0) return null;
+        var parts = dataUrl.split(',');
+        if (parts.length !== 2) return null;
+        var m = parts[0].match(/^data:([^;]+);base64$/i);
+        if (!m) return null;
+        var mime = m[1];
+        if (!/^(image|audio)\//i.test(mime)) return null;
+        var bin = atob(parts[1]), arr = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return new Blob([arr], { type: mime });
+    }
+
+    function idbRestore(dbName, storeName, entries) {
+        return new Promise(function(resolve) {
+            if (!('indexedDB' in window) || !entries || typeof entries !== 'object') { resolve(); return; }
+            try {
+                var req = indexedDB.open(dbName, 1);
+                req.onupgradeneeded = function() {
+                    if (!req.result.objectStoreNames.contains(storeName)) req.result.createObjectStore(storeName);
+                };
+                req.onerror = function() { resolve(); };
+                req.onsuccess = function() {
+                    var db = req.result;
+                    if (!db.objectStoreNames.contains(storeName)) { db.close(); resolve(); return; }
+                    var tx = db.transaction(storeName, 'readwrite'), st = tx.objectStore(storeName);
+                    st.clear();
+                    Object.keys(entries).forEach(function(k) {
+                        var item = entries[k];
+                        if (!item || typeof item !== 'object') return;
+                        var blob = dataUrlToBlob(item.dataUrl);
+                        if (!blob) return;
+                        if (item.kind === 'rec') st.put({ blob: blob, t: Number(item.t) || Date.now() }, k);
+                        else st.put(blob, k);
+                    });
+                    tx.oncomplete = function() { db.close(); resolve(); };
+                    tx.onerror = function() { db.close(); resolve(); };
+                };
+            } catch (e) { resolve(); }
+        });
+    }
+
+    function exportBackup(statusEl) {
+        var st = statusEl || document.getElementById('msiBackupStatus');
+        if (st) st.textContent = L().exporting;
+        var ls = {};
+        BACKUP_KEYS.forEach(function(k) {
+            try {
+                var v = localStorage.getItem(k);
+                if (v !== null) ls[k] = v;
+            } catch (e) {}
+        });
+        Promise.all([idbDump('msiPhotos', 'p'), idbDump('msiVoice', 'rec')]).then(function(res) {
+            var photos = res[0] || {}, recordings = res[1] || {};
+            var payload = {
+                app: 'MySafetyIsland',
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                localStorage: ls,
+                photos: photos,
+                recordings: recordings
+            };
+            var blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            var day = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = 'my-safety-island-backup-' + day + '.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+            if (st) {
+                st.textContent = L().exportDone
+                    .replace('{p}', Object.keys(photos).length)
+                    .replace('{r}', Object.keys(recordings).length);
+            }
+        });
+    }
+
+    function restoreBackupFromFile(file, statusEl) {
+        var st = statusEl || document.getElementById('msiBackupStatus');
+        if (!file) return;
+        var fr = new FileReader();
+        fr.onload = function() {
+            var data = null;
+            try { data = JSON.parse(String(fr.result || '')); } catch (e) { data = null; }
+            if (!data || data.app !== 'MySafetyIsland' || data.version !== 1 || typeof data.localStorage !== 'object') {
+                if (window.msiNotice) msiNotice(L().restoreInvalid);
+                else if (st) st.textContent = L().restoreInvalid;
+                return;
+            }
+            var applyRestore = function() {
+                BACKUP_KEYS.forEach(function(k) {
+                    try {
+                        if (Object.prototype.hasOwnProperty.call(data.localStorage, k) && typeof data.localStorage[k] === 'string') {
+                            localStorage.setItem(k, data.localStorage[k]);
+                        }
+                    } catch (e) {}
+                });
+                Promise.all([
+                    idbRestore('msiPhotos', 'p', data.photos),
+                    idbRestore('msiVoice', 'rec', data.recordings)
+                ]).then(function() {
+                    if (st) st.textContent = L().restoreDone;
+                    setTimeout(function() { location.reload(); }, 700);
+                });
+            };
+            if (window.msiConfirm) msiConfirm(L().restoreConfirm, applyRestore);
+            else applyRestore();
+        };
+        fr.readAsText(file);
+    }
+
+    function openRestorePicker(statusEl) {
+        var inp = document.createElement('input');
+        inp.type = 'file';
+        inp.accept = '.json,application/json';
+        inp.onchange = function() {
+            if (inp.files && inp.files[0]) restoreBackupFromFile(inp.files[0], statusEl);
+        };
+        inp.click();
+    }
+
+    // ---------- 5. Parent Portal card + Report Print/Backup bar ----------
+    function renderPortalCard() {
+        var portal = document.getElementById('parentPortal');
+        if (!portal) return;
+        var w = L();
+        var card = document.getElementById('offlineBackupCard');
+        if (!card) {
+            card = document.createElement('div');
+            card.id = 'offlineBackupCard';
+            card.className = 'msi-ob-card';
+            portal.appendChild(card);
+        }
+        card.innerHTML =
+            '<div class="msi-ob-head"><span class="msi-ob-ico" aria-hidden="true">💾</span>' +
+            '<div><h3>' + w.cardTitle + '</h3><p>' + w.cardDesc + '</p></div></div>' +
+            '<div class="msi-ob-actions">' +
+            '<button type="button" id="msiPortalInstallBtn" class="msi-ob-btn msi-ob-primary" style="display:none;"></button>' +
+            '<button type="button" id="msiCacheAllBtn" class="msi-ob-btn">📡 ' + w.saveOffline + '</button>' +
+            '<button type="button" id="msiExportBackupBtn" class="msi-ob-btn">⬇️ ' + w.exportBtn + '</button>' +
+            '<button type="button" id="msiRestoreBackupBtn" class="msi-ob-btn">📂 ' + w.restoreBtn + '</button>' +
+            '</div>' +
+            '<div id="msiOfflineStatus" class="msi-ob-status" role="status">' + (offlineStatusText || (isHttp() ? '' : w.offlineUnsupported)) + '</div>' +
+            '<div id="msiBackupStatus" class="msi-ob-status" role="status"></div>' +
+            '<p class="msi-ob-note">' + w.backupNote + '</p>';
+
+        document.getElementById('msiPortalInstallBtn').onclick = triggerInstall;
+        document.getElementById('msiCacheAllBtn').onclick = cacheAllLessonsOffline;
+        document.getElementById('msiExportBackupBtn').onclick = function() {
+            exportBackup(document.getElementById('msiBackupStatus'));
+        };
+        document.getElementById('msiRestoreBackupBtn').onclick = function() {
+            openRestorePicker(document.getElementById('msiBackupStatus'));
+        };
+
+        renderInstallUi();
+        if (!offlineStatusText && isHttp()) {
+            countCachedAssets(function(info) {
+                var el = document.getElementById('msiOfflineStatus');
+                if (el && info) {
+                    el.textContent = L().offlineReady.replace('{n}', info.cached).replace('{t}', info.total);
+                }
+            });
+        }
+    }
+
+    function enhanceReportPage() {
+        var body = document.getElementById('progressReportBody');
+        if (!body || body.querySelector('.msi-report-tools')) return;
+        var w = L();
+        var tools = document.createElement('div');
+        tools.className = 'msi-report-tools';
+        var printBtn = document.createElement('button');
+        printBtn.type = 'button';
+        printBtn.className = 'msi-ob-btn msi-ob-primary';
+        printBtn.textContent = '🖨️ ' + w.printBtn;
+        printBtn.onclick = function() { window.print(); };
+
+        var expBtn = document.createElement('button');
+        expBtn.type = 'button';
+        expBtn.className = 'msi-ob-btn';
+        expBtn.textContent = '⬇️ ' + w.exportBtn;
+        expBtn.onclick = function() { exportBackup(document.getElementById('msiReportBackupStatus')); };
+
+        var resBtn = document.createElement('button');
+        resBtn.type = 'button';
+        resBtn.className = 'msi-ob-btn';
+        resBtn.textContent = '📂 ' + w.restoreBtn;
+        resBtn.onclick = function() { openRestorePicker(document.getElementById('msiReportBackupStatus')); };
+
+        var st = document.createElement('div');
+        st.id = 'msiReportBackupStatus';
+        st.className = 'msi-ob-status';
+        st.setAttribute('role', 'status');
+
+        tools.appendChild(printBtn);
+        tools.appendChild(expBtn);
+        tools.appendChild(resBtn);
+        var resetBtn = body.querySelector('.pr-reset');
+        if (resetBtn) {
+            body.insertBefore(tools, resetBtn);
+            body.insertBefore(st, resetBtn);
+        } else {
+            body.appendChild(tools);
+            body.appendChild(st);
+        }
+    }
+
+    // Expose safe helper for testing/portal
+    window.msiOfflineBackup = {
+        keys: BACKUP_KEYS,
+        exportBackup: exportBackup,
+        restoreFromObject: function(data) {
+            if (!data || data.app !== 'MySafetyIsland' || data.version !== 1 || typeof data.localStorage !== 'object') return false;
+            BACKUP_KEYS.forEach(function(k) {
+                if (Object.prototype.hasOwnProperty.call(data.localStorage, k) && typeof data.localStorage[k] === 'string') {
+                    localStorage.setItem(k, data.localStorage[k]);
+                }
+            });
+            return true;
+        }
+    };
+
+    var origRenderReport = window.renderProgressReport;
+    if (typeof origRenderReport === 'function') {
+        window.renderProgressReport = function() {
+            var r = origRenderReport.apply(this, arguments);
+            enhanceReportPage();
+            return r;
+        };
+    }
+
+    var origShow = window.showPage;
+    if (typeof origShow === 'function') {
+        window.showPage = function(id) {
+            var r = origShow.apply(this, arguments);
+            if (id === 'parentPortal') renderPortalCard();
+            if (id === 'progressReport') enhanceReportPage();
+            syncOfflinePill();
+            renderInstallUi();
+            return r;
+        };
+    }
+
+    var origLang = window.updateLanguage;
+    if (typeof origLang === 'function') {
+        window.updateLanguage = function() {
+            var r = origLang.apply(this, arguments);
+            renderPortalCard();
+            if (window.currentPage === 'progressReport') enhanceReportPage();
+            syncOfflinePill();
+            renderInstallUi();
+            return r;
+        };
+    }
+
+    function init() {
+        renderPortalCard();
+        syncOfflinePill();
+        renderInstallUi();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+})();

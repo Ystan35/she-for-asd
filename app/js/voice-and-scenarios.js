@@ -8,14 +8,75 @@ function msiAfterSpeech(fn, minMs) {
     })();
 }
 
-function speak(text, onEnd) {
-    if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        if (currentLang === 'zh') {
-            text = text.replace(/\//g, '和');
-            text = text.replace(/"/g, '').replace(/"/g, '').replace(/'/g, '').replace(/'/g, '');
+var __msiActiveUtterance = null;
+var __msiSpeakSeq = 0;
+var __msiVoices = [];
+
+function __msiRefreshVoices() {
+    if (!('speechSynthesis' in window) || typeof window.speechSynthesis.getVoices !== 'function') return [];
+    try {
+        __msiVoices = window.speechSynthesis.getVoices() || [];
+    } catch (e) {
+        __msiVoices = [];
+    }
+    return __msiVoices;
+}
+if ('speechSynthesis' in window) {
+    __msiRefreshVoices();
+    if (typeof window.speechSynthesis.addEventListener === 'function') {
+        try { window.speechSynthesis.addEventListener('voiceschanged', __msiRefreshVoices); } catch (e) {}
+    }
+}
+
+function msiNotifySpeech() {
+    if (typeof window.__msiOnSpeechChange === 'function') {
+        try { window.__msiOnSpeechChange(); } catch (e) {}
+    }
+}
+
+window.msiIsSpeaking = function() {
+    var synthBusy = false;
+    try {
+        synthBusy = ('speechSynthesis' in window) && !!(window.speechSynthesis.speaking || window.speechSynthesis.pending);
+    } catch (e) {}
+    var recBusy = !!(window.msiVoicePlaying && window.msiVoicePlaying());
+    return synthBusy || recBusy;
+};
+
+window.msiStopSpeech = function() {
+    __msiSpeakSeq++;
+    __msiActiveUtterance = null;
+    try {
+        if ('speechSynthesis' in window && typeof window.speechSynthesis.cancel === 'function') {
+            window.speechSynthesis.cancel();
         }
-        var utterance = new SpeechSynthesisUtterance(text);
+    } catch (e) {}
+    msiNotifySpeech();
+};
+
+function __msiCleanSpeech(text) {
+    var s = String(text == null ? '' : text);
+    // Strip invisible variation selectors and decorative symbols so TTS reads smoothly
+    s = s.replace(/[\uFE0E\uFE0F\u200D]/g, '');
+    if (currentLang === 'zh') {
+        s = s.replace(/\//g, '和');
+        s = s.replace(/[""'']/g, '');
+    }
+    return s.replace(/\s+/g, ' ').trim();
+}
+
+function speak(text, onEnd) {
+    var cleaned = __msiCleanSpeech(text);
+    if (!cleaned) {
+        if (typeof onEnd === 'function') onEnd();
+        return;
+    }
+    if ('speechSynthesis' in window) {
+        __msiSpeakSeq++;
+        var seq = __msiSpeakSeq;
+        __msiActiveUtterance = null;
+        window.speechSynthesis.cancel();
+        var utterance = new SpeechSynthesisUtterance(cleaned);
         utterance.lang = currentLang === 'zh' ? 'zh-CN' : currentLang === 'my' ? 'ms-MY' : 'en-US';
         var cfg = window.msiVoiceCfg ? msiVoiceCfg() : { pitch: 1, rate: 0.9 };
         utterance.rate = cfg.rate;
@@ -24,28 +85,42 @@ function speak(text, onEnd) {
         if (chosen) {
             utterance.voice = chosen;
         } else if (currentLang === 'zh') {
-            var chineseVoice = window.speechSynthesis.getVoices().find(v => v.lang.includes('zh') && v.lang.includes('CN'));
+            var voices = __msiVoices.length ? __msiVoices : __msiRefreshVoices();
+            var chineseVoice = voices.find(function(v) { return v.lang && v.lang.indexOf('zh') !== -1 && v.lang.indexOf('CN') !== -1; });
             if (chineseVoice) utterance.voice = chineseVoice;
         }
-        if (onEnd) {
-            utterance.onend = onEnd;
+        var finished = false;
+        function done() {
+            if (finished) return;
+            finished = true;
+            if (seq === __msiSpeakSeq) __msiActiveUtterance = null;
+            msiNotifySpeech();
+            if (seq === __msiSpeakSeq && typeof onEnd === 'function') onEnd();
         }
+        utterance.onend = done;
+        utterance.onerror = done;
+        __msiActiveUtterance = utterance;
         window.speechSynthesis.speak(utterance);
+        msiNotifySpeech();
     }
+}
+
+function msiAutoSpeak(text, onEnd) {
+    if (!window.msiAutoRead || msiAutoRead()) speak(text, onEnd);
 }
 
 function speakText(elementId) {
-    var text = document.getElementById(elementId).textContent;
-    speak(text);
+    var el = document.getElementById(elementId);
+    if (el) speak(el.textContent);
 }
 
 function speakCard(titleId, textId) {
-    var title = document.getElementById(titleId).textContent;
-    var text = document.getElementById(textId).textContent;
-    var combined = title + '. ' + text;
-    if (currentLang === 'zh') {
-        combined = combined.replace(/\//g, '和');
-    }
+    var tEl = document.getElementById(titleId);
+    var bEl = document.getElementById(textId);
+    if (!tEl && !bEl) return;
+    var title = tEl ? tEl.textContent : '';
+    var text = bEl ? bEl.textContent : '';
+    var combined = (title && text) ? (title + '. ' + text) : (title || text);
     speak(combined);
 }
 
@@ -203,7 +278,7 @@ var scenarioFeedbacks = {
         '2.1 hug.jpg': 'Anda mahu pelukan ini sendiri. Ia rasa hangat dan gembira. Ini adalah Lampu Hijau.',
         '2.2 suncream.jpg': 'Sebelum berenang, Emak sapu losyen matahari di muka anda. Ini untuk kesihatan anda. Ia adalah Lampu Hijau.',
         '2.2 highfive.jpg': 'Anda dan rakan anda kedua-duanya dapat keputusan baik. Anda tersenyum dan tepuk tangan tinggi. Ia rasa gembira. Ia adalah Lampu Hijau.',
-        '2.2 standup.jpg': 'Anda jatuh di padang permainan. Rakan anda伸出 tangan untuk membantu anda bangun. Ini adalah bantuan. Ia adalah Lampu Hijau.',
+        '2.2 standup.jpg': 'Anda jatuh di padang permainan. Rakan anda menghulurkan tangan untuk membantu anda bangun. Ini adalah bantuan. Ia adalah Lampu Hijau.',
         '2.2 teacher.jpg': 'Anda tidak fokus di kelas. Guru dengan lembut menepuk bahu anda dan berkata, "Lihat papan hitam." Ini adalah peringatan yang baik. Ia adalah Lampu Hijau.',
         '2.2 haircut.jpg': 'Anda duduk di kerusi jurugunting. Jurugunting menyentuh rambut dan leher anda. Ini adalah kerja mereka, dan anda bersetuju. Ia adalah Lampu Hijau.',
         '2.1 dentist.jpg': 'Doktor sedang memeriksa anda untuk kesihatan anda. Emak atau Ayah ada di sana. Ini adalah Lampu Hijau.',
@@ -213,15 +288,15 @@ var scenarioFeedbacks = {
         '2.2 hug too long.jpg': 'Anda bermain-main, dan rakan anda memeluk anda tetapi tidak melepaskan. Anda rasa terperangkap dan sedikit takut. walaupun bermain, ini adalah Lampu Kuning.',
         '2.2 bump.jpg': 'Seorang rakan mencapai merentasi meja anda dan mengambil pemadam anda tanpa bertanya. Anda tidak pasti sama ada ia dibenarkan. Anda boleh kata "Sila tanya dahulu." Jika ia berterusan, beritahu orang dewasa yang selamat, seperti guru anda. Ini adalah Lampu Kuning.',
         '2.2 teach.jpg': 'Guru sedang berbual dengan anda dan meletakkan tangan mereka di bahu anda tanpa melepaskannya. Anda rasa sedikit pelik. Ini adalah Lampu Kuning.',
-        '2.2 stretch.jpg': 'Selepas sukan, jurulatih membantu anda meregangkan kaki anda, tetapi mereka menolak terlalu kuat dan ia menyakitkan. Anda boleh berkata "Lembut, please." Ini adalah Lampu Kuning.',
+        '2.2 stretch.jpg': 'Selepas sukan, jurulatih membantu anda meregangkan kaki anda, tetapi mereka menolak terlalu kuat dan ia menyakitkan. Anda boleh berkata "Lembut, tolong." Ini adalah Lampu Kuning.',
         '2.2 market.jpg': 'Di pasar raya, seseorang yang anda tidak kenal secara tiba-tiba menyentuh rambut anda dan berkata, "Cantiknya!" Anda tidak tahu kenapa dan rasa pelik. Ini adalah Lampu Kuning.',
         '2.1 harm.jpg': 'Sesiapa yang marah dan memukul lengan anda dengan tinju. Ini adalah Lampu Merah. Katakan "Berhenti! Jangan pukul saya!" dengan kuat, kemudian beritahu guru.',
         '2.2 push.jpg': 'Rakan menolak anda. Anda kata "Berhenti! Saya betul-betul maksudkan berhenti!" tetapi mereka teruskan. Ini adalah Lampu Merah. Katakan "Saya kata berhenti!" dengan serius, kemudian berjalan pergi.',
         '2.2 lap.jpg': 'Orang dewasa yang anda tidak kenali dengan baik mengarahkan anda duduk di pangkuannya. Anda rasa takut. Ini adalah Lampu Merah. Katakan "Tidak!" dengan segera, kemudian berjalan pergi.',
-        '2.2 touch private.jpg': 'Seseorang menyentuh bahagian yang ditutupi pakaian dalam atau swimsuit anda. Ini adalah Lampu Merah. Katakan "Tidak!" dengan kuat, berjalan pergi dengan segera, dan beritahu Emak atau Ayah.',
-        '2.2 touch him.jpg': 'Sesiapa agarr tangan anda dan memaksa anda menyentuh bahagian swimsuit mereka. Ini adalah Lampu Merah. Katakan "Tidak!" dengan kuat, pergi dengan segera, dan beritahu ibu bapa anda.',
+        '2.2 touch private.jpg': 'Seseorang menyentuh bahagian yang ditutupi pakaian dalam atau pakaian renang anda. Ini adalah Lampu Merah. Katakan "Tidak!" dengan kuat, berjalan pergi dengan segera, dan beritahu Emak atau Ayah.',
+        '2.2 touch him.jpg': 'Sesiapa memegang tangan anda dan memaksa anda menyentuh bahagian pakaian renang mereka. Ini adalah Lampu Merah. Katakan "Tidak!" dengan kuat, pergi dengan segera, dan beritahu ibu bapa anda.',
         '2.2 show himself.jpg': 'Sesiapa menunjukkan kepada anda foto di telefon mereka tentang orang tanpa pakaian, dan berkata "Jangan beritahu sesiapa." Ini adalah Lampu Merah. Jangan lihat, berjalan pergi dengan segera, dan beritahu guru.',
-        '2.2 look.jpg': 'Anda bertukar di bilik locak. Seseorang melihat anda melalui celah pintu. Ini adalah Lampu Merah. Katakan "Keluar!" dengan kuat, kemudian beritahu orang dewasa.',
+        '2.2 look.jpg': 'Anda bertukar di bilik persalinan. Seseorang melihat anda melalui celah pintu. Ini adalah Lampu Merah. Katakan "Keluar!" dengan kuat, kemudian beritahu orang dewasa.',
         '2.2 hush.jpg': 'Seseorang berkata "Jika anda beritahu sesiapa yang saya sentuh anda, saya akan buat benda jadi buruk untuk anda." Ini adalah Lampu Merah. Sebarang sentuhan yang datang dengan rahsia harus diberitahu kepada Emak atau Ayah dengan segera.'
     },
     zh: {
@@ -1022,7 +1097,7 @@ function showPage(pageId) {
         document.getElementById('bodyPartsPage').style.display = 'block';
         // Auto-play the instruction
         var t = translations[currentLang];
-        speak(t.bpInstruction.replace(/<[^>]*>/g, ''));
+        msiAutoSpeak(t.bpInstruction.replace(/<[^>]*>/g, ''));
     }
     else if (pageId === 'situations') { 
         document.getElementById('situationsPage').style.display = 'block';
@@ -1035,7 +1110,7 @@ function showPage(pageId) {
         document.getElementById('videoPage').style.display = 'none';
         // Auto-play the question
         var t = translations[currentLang];
-        speak(t.situationsQuestion);
+        msiAutoSpeak(t.situationsQuestion);
     }
     else if (pageId === 'toilet') { 
         document.getElementById('situationsPage').style.display = 'none';
@@ -1047,7 +1122,7 @@ function showPage(pageId) {
         document.getElementById('videoPage').style.display = 'none';
         // Auto-play the question
         var t = translations[currentLang];
-        speak(t.toiletQuestion);
+        msiAutoSpeak(t.toiletQuestion);
     }
     else if (pageId === 'shower') { 
         document.getElementById('situationsPage').style.display = 'none';
@@ -1059,7 +1134,7 @@ function showPage(pageId) {
         document.getElementById('videoPage').style.display = 'none';
         // Auto-play the question
         var t = translations[currentLang];
-        speak(t.showerQuestion);
+        msiAutoSpeak(t.showerQuestion);
     }
     else if (pageId === 'underwear') { 
         document.getElementById('situationsPage').style.display = 'none';
@@ -1071,68 +1146,66 @@ function showPage(pageId) {
         document.getElementById('videoPage').style.display = 'none';
         // Auto-play the question
         var t = translations[currentLang];
-        speak(t.underwearQuestion);
+        msiAutoSpeak(t.underwearQuestion);
     }
     else if (pageId === 'showerSteps') { 
         document.getElementById('showerStepsPage').style.display = 'block';
         updateShowerStepsPage();
         // Auto-play subtitle
-        setTimeout(function() { speak(translations[currentLang].showerStepsSubtitle); }, 500);
+        setTimeout(function() { msiAutoSpeak(translations[currentLang].showerStepsSubtitle); }, 500);
     }
     else if (pageId === 'showeringQuiz') { 
         document.getElementById('showeringQuizPage').style.display = 'block';
         updateShoweringQuizPage();
         initShowerQuiz();
         // Auto-play subtitle
-        setTimeout(function() { speak(translations[currentLang].showeringQuizSubtitle); }, 500);
+        setTimeout(function() { msiAutoSpeak(translations[currentLang].showeringQuizSubtitle); }, 500);
     }
     else if (pageId === 'voiceChanges') {
         document.getElementById('voiceChangesPage').style.display = 'block';
         updateVoiceChangesPage();
         // Auto-play subtitle
-        setTimeout(function() { speak(translations[currentLang].voiceChangesSubtitle); }, 500);
+        setTimeout(function() { msiAutoSpeak(translations[currentLang].voiceChangesSubtitle); }, 500);
     }
     else if (pageId === 'wetDream') {
         document.getElementById('wetDreamPage').style.display = 'block';
         updateWetDreamPage();
         // Auto-play subtitle
-        setTimeout(function() { speak(translations[currentLang].wetDreamSubtitle); }, 500);
+        setTimeout(function() { msiAutoSpeak(translations[currentLang].wetDreamSubtitle); }, 500);
     }
     else if (pageId === 'masturbationRules') {
         document.getElementById('masturbationRulesPage').style.display = 'block';
         updateMasturbationRulesPage();
         // Auto-play subtitle
-        setTimeout(function() { speak(translations[currentLang].masturbationRulesSubtitle); }, 500);
+        setTimeout(function() { msiAutoSpeak(translations[currentLang].masturbationRulesSubtitle); }, 500);
     }
     else if (pageId === 'masturbationHygiene') {
         document.getElementById('masturbationHygienePage').style.display = 'block';
         updateMasturbationHygienePage();
         // Auto-play subtitle
-        setTimeout(function() { speak(translations[currentLang].masturbationHygieneSubtitle); }, 500);
+        setTimeout(function() { msiAutoSpeak(translations[currentLang].masturbationHygieneSubtitle); }, 500);
     }
     else if (pageId === 'masturbationPrivacy') {
         document.getElementById('masturbationPrivacyPage').style.display = 'block';
         updateMasturbationPrivacyPage();
         // Auto-play subtitle
-        setTimeout(function() { speak(translations[currentLang].masturbationPrivacySubtitle); }, 500);
+        setTimeout(function() { msiAutoSpeak(translations[currentLang].masturbationPrivacySubtitle); }, 500);
     }
     else if (pageId === 'breastDevelopment') {
         document.getElementById('breastDevelopmentPage').style.display = 'block';
         updateBreastDevelopmentPage();
         // Auto-play subtitle
-        setTimeout(function() { speak(translations[currentLang].breastDevelopmentSubtitle); }, 500);
+        setTimeout(function() { msiAutoSpeak(translations[currentLang].breastDevelopmentSubtitle); }, 500);
     }
     else if (pageId === 'menstruation') {
         document.getElementById('menstruationPage').style.display = 'block';
         updateMenstruationPage();
         // Auto-play subtitle
-        setTimeout(function() { speak(translations[currentLang].menstruationSubtitle); }, 500);
+        setTimeout(function() { msiAutoSpeak(translations[currentLang].menstruationSubtitle); }, 500);
     }
     else if (pageId === 'relationshipCategorisation') {
         document.getElementById('relationshipCategorisationPage').style.display = 'block';
         updateRelationshipCategorisationPage();
-        // Auto-play subtitle
-        setTimeout(function() { speak(translations[currentLang].relationshipCategorisationSubtitle); }, 800);
     }
     else if (pageId === 'relationshipPractice') {
         document.getElementById('relationshipPracticePage').style.display = 'block';
@@ -1274,6 +1347,18 @@ function showPage(pageId) {
         document.getElementById('socialScenarioPage').style.display = 'block';
         updateSocialScenarioPage();
     }
+    else if (pageId === 'socialScenario2') {
+        document.getElementById('socialScenario2Page').style.display = 'block';
+        updateSocialScenario2Page();
+    }
+    else if (pageId === 'socialScenario3') {
+        document.getElementById('socialScenario3Page').style.display = 'block';
+        updateSocialScenario3Page();
+    }
+    else if (pageId === 'socialScenario4') {
+        document.getElementById('socialScenario4Page').style.display = 'block';
+        updateSocialScenario4Page();
+    }
     else if (pageId === 'deepBreathing') { 
         document.getElementById('deepBreathingPage').style.display = 'block';
         updateDeepBreathingPage();
@@ -1340,39 +1425,39 @@ function showPage(pageId) {
         document.getElementById('morningHygienePage2').style.display = 'block';
         updateMorningHygienePage2();
         // Auto-play subtitle
-        setTimeout(function() { speak(translations[currentLang].eveningHygieneSubtitle); }, 500);
+        setTimeout(function() { msiAutoSpeak(translations[currentLang].eveningHygieneSubtitle); }, 500);
     }
     else if (pageId === 'toiletRoutinePage') { 
         document.getElementById('toiletRoutinePage').style.display = 'block';
         updateToiletRoutinePage();
         // Auto-play subtitle
-        setTimeout(function() { speak(translations[currentLang].toiletHygieneSubtitle); }, 500);
+        setTimeout(function() { msiAutoSpeak(translations[currentLang].toiletHygieneSubtitle); }, 500);
     }
     else if (pageId === 'handWashingPage') { 
         document.getElementById('handWashingPage').style.display = 'block';
         updateHandWashingPage();
         // Auto-play subtitle
-        setTimeout(function() { speak(translations[currentLang].handWashingSubtitle); }, 500);
+        setTimeout(function() { msiAutoSpeak(translations[currentLang].handWashingSubtitle); }, 500);
     }
     else if (pageId === 'handWashingQuizPage') { 
         document.getElementById('handWashingQuizPage').style.display = 'block';
         updateHandWashingQuizPage();
         initHandWashingQuiz();
         // Auto-play subtitle
-        setTimeout(function() { speak(translations[currentLang].handWashingQuizSubtitle); }, 500);
+        setTimeout(function() { msiAutoSpeak(translations[currentLang].handWashingQuizSubtitle); }, 500);
     }
     else if (pageId === 'toothBrushingPage') {
         document.getElementById('toothBrushingPage').style.display = 'block';
         updateToothBrushingPage();
         // Auto-play subtitle
-        setTimeout(function() { speak(translations[currentLang].toothBrushingSubtitle); }, 500);
+        setTimeout(function() { msiAutoSpeak(translations[currentLang].toothBrushingSubtitle); }, 500);
     }
     else if (pageId === 'toothBrushingQuizPage') {
         document.getElementById('toothBrushingQuizPage').style.display = 'block';
         updateToothBrushingQuizPage();
         initToothBrushingQuiz();
         // Auto-play subtitle
-        setTimeout(function() { speak(translations[currentLang].toothBrushingQuizSubtitle); }, 500);
+        setTimeout(function() { msiAutoSpeak(translations[currentLang].toothBrushingQuizSubtitle); }, 500);
     }
 }
 
@@ -1533,7 +1618,7 @@ function updateSkillTrainerPage() {
     document.getElementById('backToModuleSkillTrainerText').textContent = t.skillTrainerBackText || 'Back to Module';
     
     // Auto-play subtitle
-    setTimeout(function() { speak(t.skillTrainerSubtitle); }, 500);
+    setTimeout(function() { msiAutoSpeak(t.skillTrainerSubtitle); }, 500);
 }
 
 function updateEmotionHappyPage() {
@@ -1554,7 +1639,7 @@ function updateEmotionHappyPage() {
     
     // Auto-play subtitle
     setTimeout(function() { 
-        speak(t.emotionHappySubtitle || "When we feel happy, we will......"); 
+        msiAutoSpeak(t.emotionHappySubtitle || "When we feel happy, we will......"); 
     }, 500);
 }
 
@@ -1585,7 +1670,7 @@ function updateEmotionSadPage() {
     
     // Auto-play subtitle
     setTimeout(function() { 
-        speak(t.emotionSadSubtitle || "When we feel sad, we will......"); 
+        msiAutoSpeak(t.emotionSadSubtitle || "When we feel sad, we will......"); 
     }, 500);
 }
 
@@ -1597,7 +1682,7 @@ function updateBodyEmotionHappyPage() {
     document.getElementById('bodyEmotionHappyNextText').textContent = t.next || 'Next';
     
     // Auto-play subtitle
-    setTimeout(function() { speak(t.bodyEmotionHappySubtitle); }, 500);
+    setTimeout(function() { msiAutoSpeak(t.bodyEmotionHappySubtitle); }, 500);
 }
 
 function updateBodyEmotionSadPage() {
@@ -1608,7 +1693,7 @@ function updateBodyEmotionSadPage() {
     document.getElementById('bodyEmotionSadNextText').textContent = t.next || 'Next';
     
     // Auto-play subtitle
-    setTimeout(function() { speak(t.bodyEmotionSadSubtitle); }, 500);
+    setTimeout(function() { msiAutoSpeak(t.bodyEmotionSadSubtitle); }, 500);
 }
 
 function updateBodyEmotionAngryPage() {
@@ -1619,7 +1704,7 @@ function updateBodyEmotionAngryPage() {
     document.getElementById('bodyEmotionAngryNextText').textContent = t.next || 'Next';
     
     // Auto-play subtitle
-    setTimeout(function() { speak(t.bodyEmotionAngrySubtitle); }, 500);
+    setTimeout(function() { msiAutoSpeak(t.bodyEmotionAngrySubtitle); }, 500);
 }
 
 function updateBodyEmotionScaredPage() {
@@ -1630,7 +1715,7 @@ function updateBodyEmotionScaredPage() {
     document.getElementById('bodyEmotionScaredBackToModuleText').textContent = t.backToModule || 'Back to Module';
     
     // Auto-play subtitle
-    setTimeout(function() { speak(t.bodyEmotionScaredSubtitle); }, 500);
+    setTimeout(function() { msiAutoSpeak(t.bodyEmotionScaredSubtitle); }, 500);
 }
 
 function updateSocialScenarioPage() {
@@ -1654,7 +1739,7 @@ function updateSocialScenarioPage() {
     document.getElementById('socialScenarioOptionB').style.border = 'none';
     
     // Auto-play question
-    setTimeout(function() { speak(t.socialScenarioQuestion); }, 500);
+    setTimeout(function() { msiAutoSpeak(t.socialScenarioQuestion); }, 500);
 }
 
 function selectSocialScenarioAnswer(answer) {
@@ -1698,10 +1783,7 @@ function selectSocialScenarioAnswer(answer) {
 }
 
 function goToNextSocialScenario() {
-    // Navigate to social scenario 2
-    document.getElementById('socialScenarioPage').style.display = 'none';
-    document.getElementById('socialScenario2Page').style.display = 'block';
-    updateSocialScenario2Page();
+    showPage('socialScenario2');
 }
 
 function updateSocialScenario2Page() {
@@ -1725,7 +1807,7 @@ function updateSocialScenario2Page() {
     document.getElementById('socialScenario2OptionB').style.border = 'none';
     
     // Auto-play question
-    setTimeout(function() { speak(t.socialScenario2Question); }, 500);
+    setTimeout(function() { msiAutoSpeak(t.socialScenario2Question); }, 500);
 }
 
 function selectSocialScenario2Answer(answer) {
@@ -1769,10 +1851,7 @@ function selectSocialScenario2Answer(answer) {
 }
 
 function goToNextSocialScenario2() {
-    // Navigate to social scenario 3
-    document.getElementById('socialScenario2Page').style.display = 'none';
-    document.getElementById('socialScenario3Page').style.display = 'block';
-    updateSocialScenario3Page();
+    showPage('socialScenario3');
 }
 
 function updateSocialScenario3Page() {
@@ -1796,7 +1875,7 @@ function updateSocialScenario3Page() {
     document.getElementById('socialScenario3OptionB').style.border = 'none';
     
     // Auto-play question
-    setTimeout(function() { speak(t.socialScenario3Question); }, 500);
+    setTimeout(function() { msiAutoSpeak(t.socialScenario3Question); }, 500);
 }
 
 function selectSocialScenario3Answer(answer) {
@@ -1840,10 +1919,7 @@ function selectSocialScenario3Answer(answer) {
 }
 
 function goToNextSocialScenario3() {
-    // Navigate to social scenario 4
-    document.getElementById('socialScenario3Page').style.display = 'none';
-    document.getElementById('socialScenario4Page').style.display = 'block';
-    updateSocialScenario4Page();
+    showPage('socialScenario4');
 }
 
 function updateSocialScenario4Page() {
@@ -1867,7 +1943,7 @@ function updateSocialScenario4Page() {
     document.getElementById('socialScenario4OptionB').style.border = 'none';
     
     // Auto-play question
-    setTimeout(function() { speak(t.socialScenario4Question); }, 500);
+    setTimeout(function() { msiAutoSpeak(t.socialScenario4Question); }, 500);
 }
 
 function selectSocialScenario4Answer(answer) {
@@ -1911,7 +1987,6 @@ function selectSocialScenario4Answer(answer) {
 }
 
 function goBackFromSocialScenario4() {
-    document.getElementById('socialScenario4Page').style.display = 'none';
     renderSubModules(3);
 }
 

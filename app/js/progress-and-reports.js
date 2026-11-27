@@ -119,19 +119,35 @@
     document.addEventListener('click', function(e) {
         var card = e.target.closest && e.target.closest('.situation-card, [id$="Card"]');
         if (!card) return;
-        if (SITUATION_RIGHT.indexOf(card.id) !== -1) record('1-2', card.id, true);
+        if (SITUATION_RIGHT.indexOf(card.id) !== -1) {
+            record('1-2', card.id, true);
+            var s12 = sub('1-2'); s12.right = s12.right || {}; s12.right[card.id] = 1;
+            if (SITUATION_RIGHT.every(function(id) { return s12.right[id]; })) s12.task = 1;
+            save();
+        }
         else if (SITUATION_WRONG.indexOf(card.id) !== -1) record('1-2', card.id, false);
     }, true);
     var dragged = null;
     document.addEventListener('dragstart', function(e) { dragged = e.target.closest && e.target.closest('[data-correct]'); }, true);
+    document.addEventListener('dragend', function() { dragged = null; }, true);
     document.addEventListener('drop', function(e) {
-        var zone = e.target.closest && e.target.closest('[data-slot]');
-        if (zone && dragged) record('4-1a', dragged.dataset.orig || dragged.getAttribute('src'), dragged.getAttribute('data-correct') === zone.getAttribute('data-slot'));
+        var z = e.target.closest && e.target.closest('[data-slot]');
+        if (z && dragged && !z.classList.contains('filled')) { var item = dragged; dragged = null; record('4-1a', item.dataset.orig || item.getAttribute('src'), item.getAttribute('data-correct') === z.getAttribute('data-slot')); }
     }, true);
 
     // Topics with a practice task are done only when the task is finished, not just opened
-    var TASKS = { '1-1': 1, '2-3': 1, '5-2': 1 };
+    var TASKS = { '1-1': 1, '1-2': 1, '2-3': 1, '3-1': 1, '4-1a': 1, '5-1': 1, '5-2': 1 };
     window.msiTaskDone = function(id) { var s = sub(id); if (!s.task) { s.task = 1; save(); } };
+    window.msiEmotionMatchDone = function(key) {
+        var s = sub('3-1'); s.matches = s.matches || {}; s.matches[key] = 1;
+        if (['emotionMatch', 'emotionSadMatch', 'emotionAngryMatch', 'emotionScaredMatch'].every(function(k) { return s.matches[k]; })) s.task = 1;
+        save();
+    };
+    window.msiHygieneQuizDone = function(key) {
+        var s = sub('4-1a'); s.quizzes = s.quizzes || {}; s.quizzes[key] = 1;
+        if (['hand', 'tooth', 'shower'].every(function(k) { return s.quizzes[k]; })) s.task = 1;
+        save();
+    };
     function subDone(id) {
         var s = P.subs[id];
         return !!s && SUB_PAGES[id].every(function(p) { return s.pages[p]; }) && (!TASKS[id] || !!s.task);
@@ -219,7 +235,10 @@
         origRender.apply(this, arguments);
         var cards = document.querySelectorAll('#subModuleList .submenu-card');
         subModulesData[moduleId].items.forEach(function(it, i) {
-            if (cards[i] && subDone(it.id)) cards[i].insertAdjacentHTML('beforeend', '<div style="margin-left:auto;font-size:24px;" aria-label="Completed">⭐</div>');
+            if (!cards[i] || !subDone(it.id)) return;
+            var box = cards[i].querySelector('.submenu-badges');
+            if (!box) { box = document.createElement('div'); box.className = 'submenu-badges'; box.style.cssText = 'margin-left:auto;display:flex;align-items:center;gap:8px;flex-shrink:0;'; cards[i].appendChild(box); }
+            box.insertAdjacentHTML('beforeend', '<span style="font-size:24px;" aria-label="Completed">⭐</span>');
         });
     };
 

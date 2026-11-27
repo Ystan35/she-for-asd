@@ -12,12 +12,12 @@
     var nav = document.createElement('nav');
     nav.id = 'msiCrumbs'; nav.setAttribute('aria-label', 'Breadcrumb');
     var st = document.createElement('style');
-    st.textContent = '#msiCrumbs{display:flex;align-items:center;gap:6px;padding:14px 16px 0;max-width:1040px;margin:0 auto;font-size:15px;color:#4A5568;min-height:34px}' +
+    st.textContent = '#msiCrumbs{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:10px 20px;max-width:1080px;margin:0 auto;background:var(--nu-surface,#fff);border-bottom:1px solid var(--nu-line,#e3e7df);min-height:52px;box-sizing:border-box}' +
         '#msiCrumbs ol{display:flex;align-items:center;gap:6px;list-style:none;margin:0;padding:0;min-width:0;flex-wrap:nowrap}#msiCrumbs li{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}' +
         '#msiCrumbs li+li::before{content:"\\203A";color:#718096;font-weight:700}#msiCrumbs li:last-child{overflow:hidden;text-overflow:ellipsis;font-weight:800;color:#1A202C}' +
-        '#msiCrumbs button{border:none;background:none;padding:6px 4px;min-height:32px;font:inherit;color:#1565C0;text-decoration:underline;cursor:pointer;border-radius:6px}' +
-        '#main-content>div[id]:not(#feedbackPopup):not(#recBar):not(#setupWizard):not([id*="Modal"]):not([id*="opup"]){min-height:calc(100vh - 48px)!important}' + // pages are one screen tall; the bar above them must not push them past it
-        '@media(max-width:600px){#msiCrumbs{padding-right:150px;font-size:13px}#msiCrumbs ol{flex-wrap:wrap;row-gap:0}#msiCrumbs li{white-space:normal}#msiCrumbs li:last-child{white-space:normal;overflow:visible}}';
+        '#msiCrumbs button{border:none;background:none;padding:4px 6px;min-height:32px;font:inherit;color:#1565C0;text-decoration:underline;cursor:pointer;border-radius:6px}' +
+        '#main-content>div[id]:not(#feedbackPopup):not(#recBar):not(#setupWizard):not([id*="Modal"]):not([id*="opup"]){min-height:calc(100vh - 52px)!important}' +
+        '@media(max-width:600px){#msiCrumbs{padding:8px 12px;font-size:13px}#msiCrumbs ol{flex-wrap:wrap;row-gap:0}#msiCrumbs li{white-space:normal}#msiCrumbs li:last-child{white-space:normal;overflow:visible}}';
     document.head.appendChild(st);
     main.insertBefore(nav, main.firstChild);
 
@@ -54,7 +54,15 @@
             else { li.textContent = c.label; if (last) li.setAttribute('aria-current', 'page'); }
             ol.appendChild(li);
         });
-        nav.innerHTML = ''; nav.appendChild(ol); nav.setAttribute('aria-label', W().label);
+        var existingBar = nav.querySelector('#msiAssistBar');
+        if (existingBar) {
+            var stales = existingBar.querySelectorAll('#msiPrevStep, #msiNextStep, .msi-assist-steps, .msi-step-btns');
+            for (var s = 0; s < stales.length; s++) stales[s].remove();
+        }
+        nav.innerHTML = '';
+        nav.appendChild(ol);
+        if (existingBar) nav.appendChild(existingBar);
+        nav.setAttribute('aria-label', W().label);
     }
     var origShow = window.showPage;
     window.showPage = function(id) { var r = origShow.apply(this, arguments); render(id); return r; };

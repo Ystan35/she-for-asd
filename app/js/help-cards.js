@@ -84,8 +84,8 @@
         window.showPage = function(id) {
             var show = id === 'helpBoard';
             page.style.display = 'none';
-            var r = osp.apply(this, show ? ['contents'] : arguments);
-            if (show) { document.getElementById('contents').style.display = 'none'; page.style.display = 'block'; window.scrollTo(0, 0); }
+            var r = osp.apply(this, arguments);
+            if (show) { render(); page.style.display = 'block'; window.scrollTo(0, 0); }
             if (id === 'parentPortal') portalCard();
             if (show) ['homeBtn', 'contentsBtn', 'parentBtn'].forEach(function(b) { var e = document.getElementById(b); if (e) e.style.background = 'transparent'; });
             btn.style.background = show ? '#E3F2FD' : 'transparent';

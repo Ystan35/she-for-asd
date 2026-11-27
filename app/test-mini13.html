@@ -6,7 +6,14 @@
     <title>SHE for ASD - My Safety Island</title>
     <meta name="description" content="My Safety Island: body safety, emotions, puberty and relationships learning for autistic children, in English, Bahasa Melayu and Chinese.">
     <meta name="theme-color" content="#285d4f">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏝️</text></svg>">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="SafetyIsland">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/pwa-192x192.png">
     <link rel="stylesheet" href="css/app.css">
     <link rel="stylesheet" href="new-ui.css">
 </head>
@@ -1708,7 +1715,7 @@
         <!-- Row 1: Sweating -->
         <div style="background: white; border-radius: 16px; padding: 20px; margin-bottom: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
             <img id="sweatingImage" src="4.1 sweat.jpg" alt="Sweating" style="width: 100%; max-width: 300px; display: block; margin: 0 auto 15px auto; border-radius: 12px; cursor: pointer;" onclick="speakSweating()">
-            <h3 id="sweatingTitle" style="color: #FFA726; font-size: 16px; text-align: center; margin-bottom: 8px;"></h3>
+            <h3 id="sweatingTitle" style="color: #a43a00; font-size: 16px; text-align: center; margin-bottom: 8px;"></h3>
             <div style="display: flex; align-items: flex-start; justify-content: center; gap: 10px;">
                 <p id="sweatingText" style="color: #555; font-size: 14px; text-align: center; line-height: 1.4; margin: 0;"></p>
                 <button aria-label="Listen" onclick="speakSweating()" style="background: none; border: none; cursor: pointer; font-size: 24px; padding: 0; flex-shrink: 0;">🔊</button>
@@ -1718,7 +1725,7 @@
         <!-- Row 2: Acne -->
         <div style="background: white; border-radius: 16px; padding: 20px; margin-bottom: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
             <img id="acneImage" src="4.1 acne.jpg" alt="Acne" style="width: 100%; max-width: 300px; display: block; margin: 0 auto 15px auto; border-radius: 12px; cursor: pointer;" onclick="speakAcne()">
-            <h3 id="acneTitle" style="color: #FFB74D; font-size: 16px; text-align: center; margin-bottom: 8px;"></h3>
+            <h3 id="acneTitle" style="color: #a43a00; font-size: 16px; text-align: center; margin-bottom: 8px;"></h3>
             <div style="display: flex; align-items: flex-start; justify-content: center; gap: 10px;">
                 <p id="acneText" style="color: #555; font-size: 14px; text-align: center; line-height: 1.4; margin: 0;"></p>
                 <button aria-label="Listen" onclick="speakAcne()" style="background: none; border: none; cursor: pointer; font-size: 24px; padding: 0; flex-shrink: 0;">🔊</button>
@@ -1748,7 +1755,7 @@
         <!-- Row 1: Mood Swings -->
         <div style="background: white; border-radius: 16px; padding: 20px; margin-bottom: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
             <img id="moodSwingImage" src="4.1 mood.jpg" alt="Mood Swings" style="width: 100%; max-width: 300px; display: block; margin: 0 auto 15px auto; border-radius: 12px; cursor: pointer;" onclick="speakMoodSwing()">
-            <h3 id="moodSwingTitle" style="color: #FFA726; font-size: 16px; text-align: center; margin-bottom: 8px;"></h3>
+            <h3 id="moodSwingTitle" style="color: #a43a00; font-size: 16px; text-align: center; margin-bottom: 8px;"></h3>
             <div style="display: flex; align-items: flex-start; justify-content: center; gap: 10px;">
                 <p id="moodSwingText" style="color: #555; font-size: 14px; text-align: center; line-height: 1.4; margin: 0;"></p>
                 <button aria-label="Listen" onclick="speakMoodSwing()" style="background: none; border: none; cursor: pointer; font-size: 24px; padding: 0; flex-shrink: 0;">🔊</button>
@@ -1758,7 +1765,7 @@
         <!-- Row 2: Irritated -->
         <div style="background: white; border-radius: 16px; padding: 20px; margin-bottom: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
             <img id="irritatedImage" src="4.1 irritated.jpg" alt="Irritated" style="width: 100%; max-width: 300px; display: block; margin: 0 auto 15px auto; border-radius: 12px; cursor: pointer;" onclick="speakIrritated()">
-            <h3 id="irritatedTitle" style="color: #FFB74D; font-size: 16px; text-align: center; margin-bottom: 8px;"></h3>
+            <h3 id="irritatedTitle" style="color: #a43a00; font-size: 16px; text-align: center; margin-bottom: 8px;"></h3>
             <div style="display: flex; align-items: flex-start; justify-content: center; gap: 10px;">
                 <p id="irritatedText" style="color: #555; font-size: 14px; text-align: center; line-height: 1.4; margin: 0;"></p>
                 <button aria-label="Listen" onclick="speakIrritated()" style="background: none; border: none; cursor: pointer; font-size: 24px; padding: 0; flex-shrink: 0;">🔊</button>
@@ -1788,7 +1795,7 @@
         <!-- Row 1: Sleep -->
         <div style="background: white; border-radius: 16px; padding: 20px; margin-bottom: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
             <img id="sleepNeedImage" src="4.1 sleep.jpg" alt="Sleep" style="width: 100%; max-width: 300px; display: block; margin: 0 auto 15px auto; border-radius: 12px; cursor: pointer;" onclick="speakSleepNeed()">
-            <h3 id="sleepNeedTitle" style="color: #FFA726; font-size: 16px; text-align: center; margin-bottom: 8px;"></h3>
+            <h3 id="sleepNeedTitle" style="color: #a43a00; font-size: 16px; text-align: center; margin-bottom: 8px;"></h3>
             <div style="display: flex; align-items: flex-start; justify-content: center; gap: 10px;">
                 <p id="sleepNeedText" style="color: #555; font-size: 14px; text-align: center; line-height: 1.4; margin: 0;"></p>
                 <button aria-label="Listen" onclick="speakSleepNeed()" style="background: none; border: none; cursor: pointer; font-size: 24px; padding: 0; flex-shrink: 0;">🔊</button>
@@ -1798,7 +1805,7 @@
         <!-- Row 2: Appetite -->
         <div style="background: white; border-radius: 16px; padding: 20px; margin-bottom: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
             <img id="appetiteImage" src="4.1 eat.jpg" alt="Appetite" style="width: 100%; max-width: 300px; display: block; margin: 0 auto 15px auto; border-radius: 12px; cursor: pointer;" onclick="speakAppetite()">
-            <h3 id="appetiteTitle" style="color: #FFB74D; font-size: 16px; text-align: center; margin-bottom: 8px;"></h3>
+            <h3 id="appetiteTitle" style="color: #a43a00; font-size: 16px; text-align: center; margin-bottom: 8px;"></h3>
             <div style="display: flex; align-items: flex-start; justify-content: center; gap: 10px;">
                 <p id="appetiteText" style="color: #555; font-size: 14px; text-align: center; line-height: 1.4; margin: 0;"></p>
                 <button aria-label="Listen" onclick="speakAppetite()" style="background: none; border: none; cursor: pointer; font-size: 24px; padding: 0; flex-shrink: 0;">🔊</button>
@@ -1820,7 +1827,7 @@
         <span>←</span><span data-key="back">Back</span>
     </button>
     
-    <div id="completeLearningContent" style="max-width: 500px; margin: 50px auto; text-align: center;">
+    <div id="completeLearningContent" style="max-width: 500px; margin: 50px auto; text-align: center; background: rgba(255, 255, 255, 0.92); padding: 28px 24px; border-radius: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.12);">
         <div id="completeLearningText" style="font-size: 22px; line-height: 1.8; color: #1565C0; margin-bottom: 30px;"></div>
         <button aria-label="Listen" id="replayCompleteLearningBtn" onclick="replayCompleteLearning()" style="background: none; border: none; cursor: pointer; font-size: 32px; padding: 10px;">🔊</button>
     </div>
@@ -3022,65 +3029,65 @@
     
     <div style="max-width: 500px; margin: 0 auto;">
         <!-- Intro text -->
-        <div style="background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 15px; cursor: pointer;" onclick="speakWetDreamIntro()">
+        <div style="background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 15px;">
             <div style="display: flex; align-items: center; gap: 15px;">
-                <img src="4.3 wet 1.jpg" alt="Wet dream" style="width: 140px; height: 140px; object-fit: cover; border-radius: 12px;">
+                <img src="4.3 wet 1.jpg" alt="Wet dream" style="width: 140px; height: 140px; object-fit: cover; border-radius: 12px; cursor: pointer;" onclick="speakWetDreamIntro()">
                 <p id="wetDreamIntroText" style="color: #1565C0; font-size: 14px; margin: 0; flex: 1; line-height: 1.5;"></p>
-                <button aria-label="Listen" style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(145deg, #64B5F6, #1976D2); border: none; cursor: pointer; font-size: 20px; box-shadow: 0 4px 12px rgba(25,118,210,0.3); flex-shrink: 0;">🔊</button>
+                <button aria-label="Listen" onclick="speakWetDreamIntro()" style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(145deg, #64B5F6, #1976D2); border: none; cursor: pointer; font-size: 20px; box-shadow: 0 4px 12px rgba(25,118,210,0.3); flex-shrink: 0;">🔊</button>
             </div>
         </div>
         
         <!-- Step 1 -->
-        <div style="background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 15px; cursor: pointer;" onclick="speakWetDreamStep(1)">
+        <div style="background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 15px;">
             <div style="display: flex; align-items: center; gap: 15px;">
-                <img src="4.3 wet 2.jpg" alt="Step 1" style="width: 140px; height: 140px; object-fit: cover; border-radius: 12px;">
+                <img src="4.3 wet 2.jpg" alt="Step 1" style="width: 140px; height: 140px; object-fit: cover; border-radius: 12px; cursor: pointer;" onclick="speakWetDreamStep(1)">
                 <p id="wetDreamStep1Text" style="color: #1565C0; font-size: 14px; margin: 0; flex: 1; line-height: 1.5;"></p>
-                <button aria-label="Listen" style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(145deg, #64B5F6, #1976D2); border: none; cursor: pointer; font-size: 20px; box-shadow: 0 4px 12px rgba(25,118,210,0.3); flex-shrink: 0;">🔊</button>
+                <button aria-label="Listen" onclick="speakWetDreamStep(1)" style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(145deg, #64B5F6, #1976D2); border: none; cursor: pointer; font-size: 20px; box-shadow: 0 4px 12px rgba(25,118,210,0.3); flex-shrink: 0;">🔊</button>
             </div>
         </div>
         
         <!-- Step 2 -->
-        <div style="background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 15px; cursor: pointer;" onclick="speakWetDreamStep(2)">
+        <div style="background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 15px;">
             <div style="display: flex; align-items: center; gap: 15px;">
-                <img src="4.3 wet step2.jpg" alt="Step 2" style="width: 140px; height: 140px; object-fit: cover; border-radius: 12px;">
+                <img src="4.3 wet step2.jpg" alt="Step 2" style="width: 140px; height: 140px; object-fit: cover; border-radius: 12px; cursor: pointer;" onclick="speakWetDreamStep(2)">
                 <p id="wetDreamStep2Text" style="color: #1565C0; font-size: 14px; margin: 0; flex: 1; line-height: 1.5;"></p>
-                <button aria-label="Listen" style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(145deg, #64B5F6, #1976D2); border: none; cursor: pointer; font-size: 20px; box-shadow: 0 4px 12px rgba(25,118,210,0.3); flex-shrink: 0;">🔊</button>
+                <button aria-label="Listen" onclick="speakWetDreamStep(2)" style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(145deg, #64B5F6, #1976D2); border: none; cursor: pointer; font-size: 20px; box-shadow: 0 4px 12px rgba(25,118,210,0.3); flex-shrink: 0;">🔊</button>
             </div>
         </div>
         
         <!-- Step 3 -->
-        <div style="background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 15px; cursor: pointer;" onclick="speakWetDreamStep(3)">
+        <div style="background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 15px;">
             <div style="display: flex; align-items: center; gap: 15px;">
-                <img src="4.3 wet 3.jpg" alt="Step 3" style="width: 140px; height: 140px; object-fit: cover; border-radius: 12px;">
+                <img src="4.3 wet 3.jpg" alt="Step 3" style="width: 140px; height: 140px; object-fit: cover; border-radius: 12px; cursor: pointer;" onclick="speakWetDreamStep(3)">
                 <p id="wetDreamStep3Text" style="color: #1565C0; font-size: 14px; margin: 0; flex: 1; line-height: 1.5;"></p>
-                <button aria-label="Listen" style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(145deg, #64B5F6, #1976D2); border: none; cursor: pointer; font-size: 20px; box-shadow: 0 4px 12px rgba(25,118,210,0.3); flex-shrink: 0;">🔊</button>
+                <button aria-label="Listen" onclick="speakWetDreamStep(3)" style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(145deg, #64B5F6, #1976D2); border: none; cursor: pointer; font-size: 20px; box-shadow: 0 4px 12px rgba(25,118,210,0.3); flex-shrink: 0;">🔊</button>
             </div>
         </div>
         
         <!-- Step 4 -->
-        <div style="background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 15px; cursor: pointer;" onclick="speakWetDreamStep(4)">
+        <div style="background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 15px;">
             <div style="display: flex; align-items: center; gap: 15px;">
-                <img src="4.3 wet 4.jpg" alt="Step 4" style="width: 140px; height: 140px; object-fit: cover; border-radius: 12px;">
+                <img src="4.3 wet 4.jpg" alt="Step 4" style="width: 140px; height: 140px; object-fit: cover; border-radius: 12px; cursor: pointer;" onclick="speakWetDreamStep(4)">
                 <p id="wetDreamStep4Text" style="color: #1565C0; font-size: 14px; margin: 0; flex: 1; line-height: 1.5;"></p>
-                <button aria-label="Listen" style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(145deg, #64B5F6, #1976D2); border: none; cursor: pointer; font-size: 20px; box-shadow: 0 4px 12px rgba(25,118,210,0.3); flex-shrink: 0;">🔊</button>
+                <button aria-label="Listen" onclick="speakWetDreamStep(4)" style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(145deg, #64B5F6, #1976D2); border: none; cursor: pointer; font-size: 20px; box-shadow: 0 4px 12px rgba(25,118,210,0.3); flex-shrink: 0;">🔊</button>
             </div>
         </div>
         
         <!-- Step 5 -->
-        <div style="background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 15px; cursor: pointer;" onclick="speakWetDreamStep(5)">
+        <div style="background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 15px;">
             <div style="display: flex; align-items: center; gap: 15px;">
-                <img src="4.3 wet 5.jpg" alt="Step 5" style="width: 140px; height: 140px; object-fit: cover; border-radius: 12px;">
+                <img src="4.3 wet 5.jpg" alt="Step 5" style="width: 140px; height: 140px; object-fit: cover; border-radius: 12px; cursor: pointer;" onclick="speakWetDreamStep(5)">
                 <p id="wetDreamStep5Text" style="color: #1565C0; font-size: 14px; margin: 0; flex: 1; line-height: 1.5;"></p>
-                <button aria-label="Listen" style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(145deg, #64B5F6, #1976D2); border: none; cursor: pointer; font-size: 20px; box-shadow: 0 4px 12px rgba(25,118,210,0.3); flex-shrink: 0;">🔊</button>
+                <button aria-label="Listen" onclick="speakWetDreamStep(5)" style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(145deg, #64B5F6, #1976D2); border: none; cursor: pointer; font-size: 20px; box-shadow: 0 4px 12px rgba(25,118,210,0.3); flex-shrink: 0;">🔊</button>
             </div>
         </div>
         
         <!-- Step 6 -->
-        <div style="background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 15px; cursor: pointer;" onclick="speakWetDreamStep(6)">
+        <div style="background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 15px;">
             <div style="display: flex; align-items: center; gap: 15px;">
-                <img src="4.3 wet 6.jpg" alt="Step 6" style="width: 140px; height: 140px; object-fit: cover; border-radius: 12px;">
+                <img src="4.3 wet 6.jpg" alt="Step 6" style="width: 140px; height: 140px; object-fit: cover; border-radius: 12px; cursor: pointer;" onclick="speakWetDreamStep(6)">
                 <p id="wetDreamStep6Text" style="color: #1565C0; font-size: 14px; margin: 0; flex: 1; line-height: 1.5;"></p>
-                <button aria-label="Listen" style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(145deg, #64B5F6, #1976D2); border: none; cursor: pointer; font-size: 20px; box-shadow: 0 4px 12px rgba(25,118,210,0.3); flex-shrink: 0;">🔊</button>
+                <button aria-label="Listen" onclick="speakWetDreamStep(6)" style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(145deg, #64B5F6, #1976D2); border: none; cursor: pointer; font-size: 20px; box-shadow: 0 4px 12px rgba(25,118,210,0.3); flex-shrink: 0;">🔊</button>
             </div>
         </div>
         
@@ -3106,13 +3113,13 @@
     
     <div style="max-width: 500px; margin: 0 auto;">
         <!-- Location Rule Card -->
-        <div style="background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 15px; cursor: pointer;" onclick="speakMasturbationRules()">
-            <img src="1.2 bedroom.jpg" alt="Private Bedroom" style="width: 100%; height: auto; border-radius: 12px; margin-bottom: 15px;">
+        <div style="background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 15px;">
+            <img src="1.2 bedroom.jpg" alt="Private Bedroom" style="width: 100%; height: auto; border-radius: 12px; margin-bottom: 15px; cursor: pointer;" onclick="speakMasturbationRules()">
             <p style="color: #1565C0; font-size: 14px; margin: 0; line-height: 1.6; text-align: center;">
                 <span id="masturbationRulesIntroText" style="display: block; margin-bottom: 10px;"></span>
                 <span id="masturbationRulesLocationText" style="display: block; font-weight: bold; color: #b32626;"></span>
             </p>
-            <button aria-label="Listen" style="display: block; margin: 15px auto 0; width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(145deg, #64B5F6, #1976D2); border: none; cursor: pointer; font-size: 20px; box-shadow: 0 4px 12px rgba(25,118,210,0.3);">🔊</button>
+            <button aria-label="Listen" onclick="speakMasturbationRules()" style="display: block; margin: 15px auto 0; width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(145deg, #64B5F6, #1976D2); border: none; cursor: pointer; font-size: 20px; box-shadow: 0 4px 12px rgba(25,118,210,0.3);">🔊</button>
         </div>
         
         <button onclick="goToNextMasturbation()" style="display: block; margin: 30px auto; padding: 12px 40px; background: linear-gradient(145deg, #095fa5, #1976D2); color: white; border: none; border-radius: 30px; font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(25,118,210,0.3);">
@@ -3132,17 +3139,17 @@
     
     <div style="max-width: 500px; margin: 0 auto;">
         <!-- Tissue Step -->
-        <div style="background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 15px; cursor: pointer;" onclick="speakMasturbationTissue()">
-            <img src="4.3 tissue.jpg" alt="Tissue" style="width: 100%; height: auto; border-radius: 12px; margin-bottom: 15px;">
+        <div style="background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 15px;">
+            <img src="4.3 tissue.jpg" alt="Tissue" style="width: 100%; height: auto; border-radius: 12px; margin-bottom: 15px; cursor: pointer;" onclick="speakMasturbationTissue()">
             <p id="masturbationHygieneTissueText" style="color: #1565C0; font-size: 14px; margin: 0; line-height: 1.6; text-align: center;"></p>
-            <button aria-label="Listen" style="display: block; margin: 15px auto 0; width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(145deg, #64B5F6, #1976D2); border: none; cursor: pointer; font-size: 20px; box-shadow: 0 4px 12px rgba(25,118,210,0.3);">🔊</button>
+            <button aria-label="Listen" onclick="speakMasturbationTissue()" style="display: block; margin: 15px auto 0; width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(145deg, #64B5F6, #1976D2); border: none; cursor: pointer; font-size: 20px; box-shadow: 0 4px 12px rgba(25,118,210,0.3);">🔊</button>
         </div>
         
         <!-- Hand Washing Step -->
-        <div style="background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 15px; cursor: pointer;" onclick="speakMasturbationWash()">
-            <img src="4.2 h1.2.jpg" alt="Hand Washing" style="width: 100%; height: auto; border-radius: 12px; margin-bottom: 15px;">
+        <div style="background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 15px;">
+            <img src="4.2 h1.2.jpg" alt="Hand Washing" style="width: 100%; height: auto; border-radius: 12px; margin-bottom: 15px; cursor: pointer;" onclick="speakMasturbationWash()">
             <p id="masturbationHygieneWashText" style="color: #1565C0; font-size: 14px; margin: 0; line-height: 1.6; text-align: center;"></p>
-            <button aria-label="Listen" style="display: block; margin: 15px auto 0; width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(145deg, #64B5F6, #1976D2); border: none; cursor: pointer; font-size: 20px; box-shadow: 0 4px 12px rgba(25,118,210,0.3);">🔊</button>
+            <button aria-label="Listen" onclick="speakMasturbationWash()" style="display: block; margin: 15px auto 0; width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(145deg, #64B5F6, #1976D2); border: none; cursor: pointer; font-size: 20px; box-shadow: 0 4px 12px rgba(25,118,210,0.3);">🔊</button>
         </div>
         
         <button onclick="goToNextMasturbationHygiene()" style="display: block; margin: 30px auto; padding: 12px 40px; background: linear-gradient(145deg, #095fa5, #1976D2); color: white; border: none; border-radius: 30px; font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(25,118,210,0.3);">
@@ -3162,30 +3169,30 @@
     
     <div style="max-width: 500px; margin: 0 auto;">
         <!-- Rule 1 -->
-        <div style="background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 15px; cursor: pointer;" onclick="speakMasturbationPrivacy1()">
+        <div style="background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 15px;">
             <div style="display: flex; align-items: center; gap: 15px;">
-                <span style="font-size: 32px;">👥</span>
+                <span style="font-size: 32px;" aria-hidden="true">👥</span>
                 <p id="masturbationPrivacyRule1" style="color: #1565C0; font-size: 16px; margin: 0; line-height: 1.6;"></p>
             </div>
-            <button aria-label="Listen" style="display: block; margin: 15px auto 0; width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(145deg, #64B5F6, #1976D2); border: none; cursor: pointer; font-size: 20px; box-shadow: 0 4px 12px rgba(25,118,210,0.3);">🔊</button>
+            <button aria-label="Listen" onclick="speakMasturbationPrivacy1()" style="display: block; margin: 15px auto 0; width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(145deg, #64B5F6, #1976D2); border: none; cursor: pointer; font-size: 20px; box-shadow: 0 4px 12px rgba(25,118,210,0.3);">🔊</button>
         </div>
         
         <!-- Rule 2 -->
-        <div style="background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 15px; cursor: pointer;" onclick="speakMasturbationPrivacy2()">
+        <div style="background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 15px;">
             <div style="display: flex; align-items: center; gap: 15px;">
-                <span style="font-size: 32px;">👀</span>
+                <span style="font-size: 32px;" aria-hidden="true">👀</span>
                 <p id="masturbationPrivacyRule2" style="color: #1565C0; font-size: 16px; margin: 0; line-height: 1.6;"></p>
             </div>
-            <button aria-label="Listen" style="display: block; margin: 15px auto 0; width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(145deg, #64B5F6, #1976D2); border: none; cursor: pointer; font-size: 20px; box-shadow: 0 4px 12px rgba(25,118,210,0.3);">🔊</button>
+            <button aria-label="Listen" onclick="speakMasturbationPrivacy2()" style="display: block; margin: 15px auto 0; width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(145deg, #64B5F6, #1976D2); border: none; cursor: pointer; font-size: 20px; box-shadow: 0 4px 12px rgba(25,118,210,0.3);">🔊</button>
         </div>
         
         <!-- Rule 3 -->
-        <div style="background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 15px; cursor: pointer;" onclick="speakMasturbationPrivacy3()">
+        <div style="background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 15px;">
             <div style="display: flex; align-items: center; gap: 15px;">
-                <span style="font-size: 32px;">📱</span>
+                <span style="font-size: 32px;" aria-hidden="true">📱</span>
                 <p id="masturbationPrivacyRule3" style="color: #1565C0; font-size: 16px; margin: 0; line-height: 1.6;"></p>
             </div>
-            <button aria-label="Listen" style="display: block; margin: 15px auto 0; width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(145deg, #64B5F6, #1976D2); border: none; cursor: pointer; font-size: 20px; box-shadow: 0 4px 12px rgba(25,118,210,0.3);">🔊</button>
+            <button aria-label="Listen" onclick="speakMasturbationPrivacy3()" style="display: block; margin: 15px auto 0; width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(145deg, #64B5F6, #1976D2); border: none; cursor: pointer; font-size: 20px; box-shadow: 0 4px 12px rgba(25,118,210,0.3);">🔊</button>
         </div>
         
         <button onclick="backToSubModule()" style="display: block; margin: 30px auto; padding: 12px 40px; background: linear-gradient(145deg, #095fa5, #1976D2); color: white; border: none; border-radius: 30px; font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(25,118,210,0.3);">
@@ -3242,7 +3249,7 @@
 
 <!-- Menstruation (Periods) Page -->
 <div id="menstruationPage" style="display: none; position: absolute; top: 0; left: 0; right: 0; min-height: 100vh; padding: 20px 20px 100px 20px; background: linear-gradient(180deg, #FCE4EC 0%, #F8BBD9 100%); overflow-y: auto; z-index: 1;">
-    <button onclick="backToSubModule()" style="display: flex; align-items: center; gap: 8px; padding: 10px 20px; background: white; border: none; border-radius: 30px; cursor: pointer; font-weight: 600; font-size: 14px; color: #718096; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px;">
+    <button onclick="showPage('breastDevelopment')" style="display: flex; align-items: center; gap: 8px; padding: 10px 20px; background: white; border: none; border-radius: 30px; cursor: pointer; font-weight: 600; font-size: 14px; color: #718096; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px;">
         <span>←</span><span data-key="back">Back</span>
     </button>
     
@@ -3303,7 +3310,7 @@
 
 <!-- Relationship Categorisation Page -->
 <div id="relationshipCategorisationPage" style="display: none; position: absolute; top: 0; left: 0; right: 0; min-height: 100vh; padding: 20px 20px 100px 20px; background: linear-gradient(180deg, #E8EAF6 0%, #C5CAE9 100%); overflow-y: auto; z-index: 1;">
-    <button onclick="backToSubModule()" style="display: flex; align-items: center; gap: 8px; padding: 10px 20px; background: white; border: none; border-radius: 30px; cursor: pointer; font-weight: 600; font-size: 14px; color: #718096; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 15px;">
+    <button onclick="backToRelationshipModule()" style="display: flex; align-items: center; gap: 8px; padding: 10px 20px; background: white; border: none; border-radius: 30px; cursor: pointer; font-weight: 600; font-size: 14px; color: #718096; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 15px;">
         <span>←</span><span data-key="back">Back</span>
     </button>
     
@@ -3427,7 +3434,7 @@
     
     <!-- Back to Module Button - Always visible at bottom -->
     <div style="position: fixed; bottom: 20px; left: 0; right: 0; display: flex; justify-content: center; padding: 0 20px; z-index: 10;">
-        <button onclick="showPage('contents')" style="padding: 12px 30px; background: linear-gradient(145deg, #e2175b, #C2185B); color: white; border: none; border-radius: 30px; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(194,24,91,0.3);">
+        <button onclick="backToBoundariesModule()" style="padding: 12px 30px; background: linear-gradient(145deg, #e2175b, #C2185B); color: white; border: none; border-radius: 30px; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(194,24,91,0.3);">
             <span data-key="backToModule">Back to Module</span>
         </button>
     </div>
@@ -3501,6 +3508,8 @@
 <script src="js/help-cards.js"></script>
 <script src="games.js"></script>
 <script src="crumbs.js"></script>
+<script src="js/audio-descriptions.js"></script>
+<script src="js/offline-and-backup.js"></script>
 <script src="icons.js"></script>
 </body>
 </html>

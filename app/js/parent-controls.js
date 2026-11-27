@@ -50,7 +50,11 @@
             var m = msiTopicMode(it.id);
             if (!cards[i]) return;
             if (m === 'hide') cards[i].style.display = 'none';
-            if (m === 'guided') cards[i].insertAdjacentHTML('beforeend', '<div style="margin-left:auto;font-size:22px;" aria-label="' + T().guided + '">👨‍👩‍👧</div>');
+            if (m === 'guided') {
+                var box = cards[i].querySelector('.submenu-badges');
+                if (!box) { box = document.createElement('div'); box.className = 'submenu-badges'; box.style.cssText = 'margin-left:auto;display:flex;align-items:center;gap:8px;flex-shrink:0;'; cards[i].appendChild(box); }
+                box.insertAdjacentHTML('beforeend', '<span style="font-size:22px;" aria-label="' + T().guided + '">👨‍👩‍👧</span>');
+            }
         });
     };
     var guidedTarget = null;

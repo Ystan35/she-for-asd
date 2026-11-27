@@ -1,0 +1,31 @@
+{
+  "id": "/",
+  "name": "My Safety Island",
+  "short_name": "SafetyIsland",
+  "description": "My Safety Island: body safety, emotions, puberty and relationships learning for autistic children, in English, Bahasa Melayu and Chinese.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#285d4f",
+  "background_color": "#fafbf7",
+  "icons": [
+    {
+      "src": "/icons/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

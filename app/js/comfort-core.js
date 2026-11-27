@@ -7,28 +7,29 @@
         moodT: 'How do I feel right now?', moodSkip: 'Skip', moodBig: 'That is a big feeling. Do you want a calm break first?', moodGo: 'Keep going', endT: 'How do I feel now?',
         faces: ['Very good', 'Good', 'Okay', 'Worried', 'Upset'], confirm: '✓ This one?',
         cT: 'Comfort and routine', cD: 'Settings that make the app predictable and calm. Changes apply at once.', cPlan: 'Activities before a break', off: 'Off', cMood: 'Ask how I feel when I start', cConf: 'Ask me to confirm my answer', cSoft: 'Softer colours', cBig: 'Larger text and pictures',
-        cHint: 'Show hints after mistakes (the right picture gets an outline)', cLevel: 'Help level', cLevelD: 'Adjusts by itself: 1 = most help, 3 = none.', cReset: 'Start with most help', cFelt: 'How I felt (latest)' },
+        cHint: 'Show hints after mistakes (the right picture gets an outline)', cLevel: 'Help level', cLevelD: 'Adjusts by itself: 1 = most help, 3 = none.', cReset: 'Start with most help', cFelt: 'How I felt (latest)', cAuto: 'Read new pages aloud by themselves' },
     my: {
         calm: '🌿 Tenang', calmT: 'Berehat sebentar', calmD: 'Tiada apa yang hilang. Bernafas bersama bulatan.', inh: 'Tarik nafas', exh: 'Hembus nafas', ready: 'Saya sudah bersedia', quiet: 'Skrin lebih lembut', loud: 'Warna biasa',
         plan: 'Aktiviti {n} daripada {t} · kemudian rehat', lesson: 'Pelajaran {n} daripada {t} dalam topik ini', lessonShort: 'Pelajaran {n} daripada {t}', extra: 'Aktiviti tambahan', brT: 'Bagus!', brD: 'Anda telah buat {n} aktiviti. Masa untuk berehat.', brCalm: 'Rehat tenang', brMore: 'Satu lagi aktiviti', brMore3: 'Tiga aktiviti lagi', brDone: 'Saya sudah selesai',
         moodT: 'Bagaimana perasaan saya sekarang?', moodSkip: 'Langkau', moodBig: 'Perasaan itu kuat. Mahu rehat tenang dahulu?', moodGo: 'Teruskan', endT: 'Bagaimana perasaan saya sekarang?',
         faces: ['Sangat baik', 'Baik', 'Biasa', 'Risau', 'Kecewa'], confirm: '✓ Yang ini?',
         cT: 'Keselesaan dan rutin', cD: 'Tetapan yang menjadikan aplikasi tenang dan boleh dijangka. Perubahan berlaku serta-merta.', cPlan: 'Aktiviti sebelum rehat', off: 'Mati', cMood: 'Tanya perasaan saya semasa bermula', cConf: 'Minta saya sahkan jawapan', cSoft: 'Warna lebih lembut', cBig: 'Teks dan gambar lebih besar',
-        cHint: 'Tunjuk petunjuk selepas kesilapan (gambar yang betul diberi garis)', cLevel: 'Tahap bantuan', cLevelD: 'Melaras sendiri: 1 = paling banyak bantuan, 3 = tiada.', cReset: 'Mula dengan bantuan paling banyak', cFelt: 'Perasaan saya (terkini)' },
+        cHint: 'Tunjuk petunjuk selepas kesilapan (gambar yang betul diberi garis)', cLevel: 'Tahap bantuan', cLevelD: 'Melaras sendiri: 1 = paling banyak bantuan, 3 = tiada.', cReset: 'Mula dengan bantuan paling banyak', cFelt: 'Perasaan saya (terkini)', cAuto: 'Baca halaman baharu dengan kuat secara automatik' },
     zh: {
         calm: '🌿 平静', calmT: '休息一下', calmD: '什么都不会丢失。跟着圆圈一起呼吸。', inh: '吸气', exh: '呼气', ready: '我准备好了', quiet: '柔和画面', loud: '正常颜色',
         plan: '第 {n} 个活动，共 {t} 个 · 然后休息', lesson: '本主题第 {n} 课，共 {t} 课', lessonShort: '第 {n} 课，共 {t} 课', extra: '额外活动', brT: '做得好！', brD: '你完成了 {n} 个活动。该休息了。', brCalm: '平静休息', brMore: '再做一个', brMore3: '再做三个', brDone: '我完成了',
         moodT: '我现在感觉怎么样？', moodSkip: '跳过', moodBig: '这是很强烈的感觉。要先平静地休息一下吗？', moodGo: '继续', endT: '我现在感觉怎么样？',
         faces: ['很好', '好', '一般', '担心', '难过'], confirm: '✓ 是这个吗？',
         cT: '舒适与日常安排', cD: '让应用更可预测、更平静的设置。更改立即生效。', cPlan: '休息前的活动数', off: '关闭', cMood: '开始时询问我的感受', cConf: '让我确认答案', cSoft: '柔和颜色', cBig: '更大的文字和图片',
-        cHint: '答错后显示提示（正确的图片会加边框）', cLevel: '帮助级别', cLevelD: '会自动调整：1 = 帮助最多，3 = 无帮助。', cReset: '从最多帮助开始', cFelt: '我的感受（最近）' } };
+        cHint: '答错后显示提示（正确的图片会加边框）', cLevel: '帮助级别', cLevelD: '会自动调整：1 = 帮助最多，3 = 无帮助。', cReset: '从最多帮助开始', cFelt: '我的感受（最近）', cAuto: '进入新页面时自动朗读' } };
     function L() { return S[window.currentLang] || S.en; }
     var FACES = ['😀', '🙂', '😐', '😟', '😣'];
     function get() {
-        var d = { hints: false, plan: 3, mood: false, confirm: false, soft: false, big: false, level: 3, streak: 0, moods: [] };
+        var d = { hints: false, plan: 3, mood: false, confirm: false, soft: false, big: false, autoRead: true, level: 3, streak: 0, moods: [] };
         try { var v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v) for (var k in v) d[k] = v[k]; } catch (e) {}
         return d;
     }
+    window.msiAutoRead = function() { return get().autoRead !== false; };
     function put(u) { try { localStorage.setItem(KEY, JSON.stringify(u)); } catch (e) {} }
     function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) {} return null; }
     function el(tag, attrs, html) { var e = document.createElement(tag); for (var k in (attrs || {})) e.setAttribute(k, attrs[k]); if (html != null) e.innerHTML = html; return e; }
@@ -51,9 +52,20 @@
     }
 
     // ---------- dialogs we build ourselves ----------
-    var opener = null;
-    function openDlg(d) { opener = document.activeElement; d.style.display = 'flex'; d.setAttribute('data-msi-open', '1'); try { speechSynthesis.cancel(); } catch (e) {} var f = d.querySelector('button'); if (f) setTimeout(function() { f.focus(); }, 30); }
-    function closeDlg(d) { d.style.display = 'none'; d.removeAttribute('data-msi-open'); if (opener && opener.isConnected) { try { opener.focus(); } catch (e) {} } }
+    var openers = typeof WeakMap === 'function' ? new WeakMap() : null, lastOpener = null;
+    function openDlg(d) {
+        var op = document.activeElement;
+        if (openers) openers.set(d, op); else lastOpener = op;
+        d.style.display = 'flex'; d.setAttribute('data-msi-open', '1');
+        try { speechSynthesis.cancel(); } catch (e) {}
+        var f = d.querySelector('button'); if (f) setTimeout(function() { f.focus(); }, 30);
+    }
+    function closeDlg(d) {
+        d.style.display = 'none'; d.removeAttribute('data-msi-open');
+        var op = openers ? openers.get(d) : lastOpener;
+        if (openers) openers.delete(d);
+        if (op && op.isConnected && op.offsetParent !== null) { try { op.focus(); } catch (e) {} }
+    }
     function shell(id, label) { var d = el('div', { id: id, role: 'dialog', 'aria-modal': 'true', 'aria-label': label, class: 'ux-dlg' }); d.style.display = 'none'; document.body.appendChild(d); return d; }
 
     // ---------- Calm button and overlay ----------
@@ -75,9 +87,19 @@
         say(); tick = setInterval(say, 500);
         if (!calmMotion()) anim = ring.animate([{ transform: 'scale(0.7)' }, { transform: 'scale(1.2)', offset: 0.4 }, { transform: 'scale(0.7)' }], { duration: 10000, iterations: Infinity, easing: 'ease-in-out' });
     }
-    function openCalm() { var d = document.querySelector('.ld-stop'); if (d) d.click(); paintCalm(); openDlg(calm); startRing(); }
-    function closeCalm() { clearInterval(tick); if (anim) { try { anim.cancel(); } catch (e) {} anim = null; } closeDlg(calm); }
-    calmBtn.onclick = openCalm;
+    var onCalmDone = null;
+    function openCalm(onDone) {
+        onCalmDone = typeof onDone === 'function' ? onDone : null;
+        var d = document.querySelector('.ld-stop'); if (d) d.click();
+        paintCalm(); openDlg(calm); startRing();
+    }
+    function closeCalm() {
+        var fn = onCalmDone; onCalmDone = null;
+        clearInterval(tick); if (anim) { try { anim.cancel(); } catch (e) {} anim = null; }
+        closeDlg(calm);
+        if (fn) fn();
+    }
+    calmBtn.onclick = function() { openCalm(); };
     function paintBtn() { calmBtn.textContent = L().calm; calmBtn.setAttribute('aria-label', L().calmT); }
     paintBtn();
 
@@ -89,18 +111,14 @@
         return null;
     }
     function paintStrip() {
-        var u = get(), lp = lessonPage(), tp = topicPos();
+        var lp = lessonPage(), tp = topicPos();
         calmBtn.style.display = lp ? 'block' : 'none';
         if (!lp || !tp) { strip.style.display = 'none'; return; }
-        var txt = '';
         strip.innerHTML = '';
-        if (txt) strip.appendChild(document.createTextNode(txt));
-        if (tp) {
-            var d = el('span', { class: 'ux-dots', role: 'img', 'aria-label': fmt(L().lesson, { n: tp.i + 1, t: tp.t }) });
-            for (var k = 0; k < tp.t; k++) d.appendChild(el('i', k <= tp.i ? { class: 'on' } : {}));
-            var lab = el('span', { class: 'ux-lab', 'aria-hidden': 'true' }, (txt ? ' · ' : '') + fmt(L().lessonShort, { n: tp.i + 1, t: tp.t }));
-            strip.appendChild(lab); strip.appendChild(d);
-        }
+        var d = el('span', { class: 'ux-dots', role: 'img', 'aria-label': fmt(L().lesson, { n: tp.i + 1, t: tp.t }) });
+        for (var k = 0; k < tp.t; k++) d.appendChild(el('i', k <= tp.i ? { class: 'on' } : {}));
+        var lab = el('span', { class: 'ux-lab', 'aria-hidden': 'true' }, fmt(L().lessonShort, { n: tp.i + 1, t: tp.t }));
+        strip.appendChild(lab); strip.appendChild(d);
         strip.style.display = 'block';
     }
     function faceRow(id, onPick) {
@@ -125,7 +143,11 @@
             if (v >= 4) {
                 document.getElementById('mdFaces').style.display = 'none'; document.getElementById('mdSkip').style.display = 'none';
                 var m = document.getElementById('mdMsg'); m.innerHTML = '<p>' + t.moodBig + '</p><div class="ux-row"><button type="button" id="mdCalm" class="ux-primary">' + t.brCalm + '</button><button type="button" id="mdGo">' + t.moodGo + '</button></div>';
-                document.getElementById('mdCalm').onclick = function() { ss('msiMoodAsked', '1'); closeDlg(mood); openCalm(); };
+                document.getElementById('mdCalm').onclick = function() {
+                    ss('msiMoodAsked', '1');
+                    closeDlg(mood);
+                    openCalm(function() { var b = document.getElementById('startBtn'); if (b) b.click(); });
+                };
                 document.getElementById('mdGo').onclick = go; document.getElementById('mdCalm').focus();
             } else go();
         }));
@@ -176,13 +198,14 @@
         function chk(id, on, label) { return '<label class="ux-set"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '><span>' + label + '</span></label>'; }
         var felt = (u.moods || []).slice(-7).map(function(m) { return '<span title="' + new Date(m.t).toLocaleDateString() + '">' + FACES[m.v - 1] + '</span>'; }).join(' ') || '—';
         c.innerHTML = '<h2 class="pr-h2">🌿 ' + t.cT + '</h2><p style="margin:6px 0 12px;">' + t.cD + '</p>' +
-            chk('uxMood', u.mood, t.cMood) + chk('uxConf', u.confirm, t.cConf) + chk('uxSoft', u.soft, t.cSoft) + chk('uxBig', u.big, t.cBig) + chk('uxHints', u.hints, t.cHint) +
+            chk('uxMood', u.mood, t.cMood) + chk('uxConf', u.confirm, t.cConf) + chk('uxSoft', u.soft, t.cSoft) + chk('uxBig', u.big, t.cBig) + chk('uxAuto', u.autoRead !== false, t.cAuto) + chk('uxHints', u.hints, t.cHint) +
             '<p class="ux-lvl"><b>' + t.cLevel + ': ' + u.level + '</b> <small>' + t.cLevelD + '</small> <button type="button" id="uxReset">' + t.cReset + '</button></p>' +
             '<p class="ux-felt"><b>' + t.cFelt + ':</b> ' + felt + '</p>';
         function save(fn) { var v = get(); fn(v); put(v); applyComfort(); help(); paintStrip(); }
         document.getElementById('uxMood').onchange = function() { var b = this.checked; save(function(v) { v.mood = b; }); };
         document.getElementById('uxConf').onchange = function() { var b = this.checked; save(function(v) { v.confirm = b; }); };
         document.getElementById('uxSoft').onchange = function() { var b = this.checked; save(function(v) { v.soft = b; }); };
+        document.getElementById('uxAuto').onchange = function() { var b = this.checked; save(function(v) { v.autoRead = b; }); };
         document.getElementById('uxHints').onchange = function() { var b = this.checked; save(function(v) { v.hints = b; }); };
         document.getElementById('uxBig').onchange = function() { var b = this.checked; save(function(v) { v.big = b; }); };
         document.getElementById('uxReset').onclick = function() { save(function(v) { v.level = 1; v.streak = 0; }); renderPortal(); };

@@ -92,6 +92,7 @@
                     if (found() < correct.length) { done = false; paint(); return; }
                     if ((window[LIST] || []).length !== correct.length) { setTimeout(settle, 300); return; }
                     window[c[2]](); // records the result and plays the correct chime/badge
+                    if (window.msiEmotionMatchDone) msiEmotionMatchDone(k);
                     paint();
                     var next = document.getElementById(c[3]);
                     if (next) setTimeout(function() { next.scrollIntoView({ behavior: 'smooth', block: 'center' }); speak(x()[1]); }, 1600);

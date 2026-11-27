@@ -127,30 +127,14 @@ document.getElementById('backToHomeBtn').addEventListener('click', function() {
     document.getElementById('practiceMode').style.display = 'none';
     document.getElementById('learningMode').style.display = 'none';
     document.getElementById('nextPageContainer').style.display = 'none';
-    if (previousPageParams && previousPageParams.moduleId) {
-        renderSubModules(previousPageParams.moduleId);
-    } else {
-        showPage('contents');
-    }
+    renderSubModules((previousPageParams && previousPageParams.moduleId) || currentModuleId || 1);
 });
 
 // Back to SubModule button (situations page)
 document.getElementById('backToSubModuleBtn').addEventListener('click', function() {
-    // Hide all situation sub-pages first
-    document.getElementById('situationsPage').style.display = 'none';
-    document.getElementById('toiletPage').style.display = 'none';
-    document.getElementById('showerPage').style.display = 'none';
-    document.getElementById('underwearPage').style.display = 'none';
-    document.getElementById('discussPage').style.display = 'none';
-    document.getElementById('picturePage').style.display = 'none';
-    document.getElementById('videoPage').style.display = 'none';
     document.getElementById('situationsFeedback').style.display = 'none';
     document.getElementById('situationsWrongFeedback').style.display = 'none';
-    if (currentModuleId) {
-        renderSubModules(currentModuleId);
-    } else {
-        showPage('contents');
-    }
+    renderSubModules(currentModuleId || 1);
 });
 
 // Situations page card click handlers
@@ -160,6 +144,7 @@ document.getElementById('livingRoomCard').addEventListener('click', function() {
     
     document.getElementById('situationsFeedback').style.display = 'none';
     document.getElementById('situationsWrongFeedback').style.display = 'block';
+    scrollFeedbackIntoView('situations');
     
     var t = translations[currentLang];
     speak(t.feedbackWrongExp);
@@ -171,6 +156,7 @@ document.getElementById('bedroomCard').addEventListener('click', function() {
     
     document.getElementById('situationsWrongFeedback').style.display = 'none';
     document.getElementById('situationsFeedback').style.display = 'block';
+    scrollFeedbackIntoView('situations');
     
     var t = translations[currentLang];
     speak(t.feedbackExplanation);

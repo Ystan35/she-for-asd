@@ -171,7 +171,7 @@ function backToRelationshipCategorisation() {
 }
 
 function backToRelationshipModule() {
-    backToSubModule();
+    renderSubModules(currentModuleId || 5);
 }
 
 // Boundaries Rules Page Functions
@@ -296,7 +296,7 @@ function showBoundariesComplete() {
 }
 
 function backToBoundariesModule() {
-    backToSubModule();
+    renderSubModules(currentModuleId || 5);
 }
 
 function updateWetDreamPage() {
@@ -411,12 +411,10 @@ function goToNextMasturbation() {
 }
 
 function goToNextMasturbationHygiene() {
-    document.getElementById('masturbationHygienePage').style.display = 'none';
     showPage('masturbationPrivacy');
 }
 
 function backToMasturbationHygiene() {
-    document.getElementById('masturbationPrivacyPage').style.display = 'none';
     showPage('masturbationHygiene');
 }
 
@@ -451,17 +449,14 @@ function speakMasturbationPrivacy3() {
 }
 
 function backToSubModule() {
-    showPage('subModule');
-    renderSubModules(currentModuleId);
+    renderSubModules(currentModuleId || 4);
 }
 
 function backToSubModuleFromHygiene() {
-    showPage('subModule');
     renderSubModules('4');
 }
 
 function backToPubertyChanges() {
-    showPage('subModule');
     renderSubModules('4');
 }
 
@@ -473,44 +468,44 @@ function backToHygienePage1() {
 function backToHygienePage2() {
     showPage('morningHygienePage2');
     updateMorningHygienePage2();
-    setTimeout(function() { speak(translations[currentLang].eveningHygieneSubtitle); }, 500);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang].eveningHygieneSubtitle); }, 500);
 }
 
 function backToEveningRoutine() {
     showPage('morningHygienePage2');
     updateMorningHygienePage2();
-    setTimeout(function() { speak(translations[currentLang].eveningHygieneSubtitle); }, 500);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang].eveningHygieneSubtitle); }, 500);
 }
 
 function backToToiletRoutine() {
     showPage('toiletRoutinePage');
     updateToiletRoutinePage();
-    setTimeout(function() { speak(translations[currentLang].toiletHygieneSubtitle); }, 500);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang].toiletHygieneSubtitle); }, 500);
 }
 
 function backToHandWashing() {
     showPage('handWashingPage');
     updateHandWashingPage();
-    setTimeout(function() { speak(translations[currentLang].handWashingSubtitle); }, 500);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang].handWashingSubtitle); }, 500);
 }
 
 function backToHandWashingQuiz() {
     showPage('handWashingQuizPage');
     updateHandWashingQuizPage();
     initHandWashingQuiz();
-    setTimeout(function() { speak(translations[currentLang].handWashingQuizSubtitle); }, 500);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang].handWashingQuizSubtitle); }, 500);
 }
 
 function backToToothBrushing() {
     showPage('toothBrushingPage');
     updateToothBrushingPage();
-    setTimeout(function() { speak(translations[currentLang].toothBrushingSubtitle); }, 500);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang].toothBrushingSubtitle); }, 500);
 }
 
 function backToShowerSteps() {
     showPage('showerSteps');
     updateShowerStepsPage();
-    setTimeout(function() { speak(translations[currentLang].showerStepsSubtitle); }, 500);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang].showerStepsSubtitle); }, 500);
 }
 
 function backToShoweringQuiz() {
@@ -528,13 +523,13 @@ function backToToothBrushingQuiz() {
 function goToEmotionalChanges() {
     showPage('commonChangesEmotionalChanges');
     updateCommonChangesEmotionalChangesPage();
-    setTimeout(function() { speak(translations[currentLang].commonChangesEmotionalChangesSubtitle); }, 800);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang].commonChangesEmotionalChangesSubtitle); }, 800);
 }
 
 function backFromCommonChangesEmotionalChanges() {
     showPage('commonChangesSkinChanges');
     updateCommonChangesSkinChangesPage();
-    setTimeout(function() { speak(translations[currentLang].commonChangesSkinChangesSubtitle); }, 300);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang].commonChangesSkinChangesSubtitle); }, 300);
 }
 
 function speakMoodSwing() {
@@ -570,18 +565,17 @@ function updateCommonChangesEmotionalChangesPage() {
 function goToNextPage() {
     showPage('commonChangesOtherChanges');
     updateCommonChangesOtherChangesPage();
-    setTimeout(function() { speak(translations[currentLang].commonChangesOtherChangesSubtitle); }, 800);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang].commonChangesOtherChangesSubtitle); }, 800);
 }
 
 function backFromCommonChangesOtherChanges() {
     showPage('commonChangesEmotionalChanges');
     updateCommonChangesEmotionalChangesPage();
-    setTimeout(function() { speak(translations[currentLang].commonChangesEmotionalChangesSubtitle); }, 300);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang].commonChangesEmotionalChangesSubtitle); }, 300);
 }
 
 function backFromDailyHygiene() {
-    showPage('subModule');
-    renderSubModules(currentModuleId);
+    renderSubModules(currentModuleId || 4);
 }
 
 function backFromHandbook() {
@@ -715,7 +709,7 @@ function updateCommonChangesOtherChangesPage() {
 
 function finishCommonChanges() {
     showPage('contents');
-    speak(translations[currentLang].contentsTitle);
+    (window.msiAutoSpeak || speak)(translations[currentLang].contentsTitle);
 }
 
 function goToCompleteLearning() {
@@ -726,7 +720,7 @@ function goToCompleteLearning() {
 function backFromCompleteLearning() {
     showPage('commonChangesOtherChanges');
     updateCommonChangesOtherChangesPage();
-    setTimeout(function() { speak(translations[currentLang].commonChangesOtherChangesSubtitle); }, 300);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang].commonChangesOtherChangesSubtitle); }, 300);
 }
 
 function updateCompleteLearningPage() {
@@ -749,7 +743,7 @@ function updateCompleteLearningPage() {
     
     // Auto-play the full text after page loads
     var fullText = text1 + ' ' + text2 + ' ' + text3 + ' ' + text4;
-    setTimeout(function() { speak(fullText); }, 500);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(fullText); }, 500);
 }
 
 function replayCompleteLearning() {
@@ -763,14 +757,13 @@ function replayCompleteLearning() {
 }
 
 function goToModulePage() {
-    showPage('subModule');
     renderSubModules('4');
 }
 
 function goToHygienePage() {
     showPage('commonChangesBodyGrowth');
     updateCommonChangesBodyGrowthPage();
-    setTimeout(function() { speak(translations[currentLang].commonChangesBodyGrowthSubtitle); }, 300);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang].commonChangesBodyGrowthSubtitle); }, 300);
 }
 
 function updateCommonChangesSkinChangesPage() {
@@ -813,7 +806,7 @@ function updateCommonChangesBodyGrowthPage() {
     if (nextBtn) nextBtn.textContent = t.nextToHairChanges || 'Next';
     
     // Auto-play subtitle when language changes
-    setTimeout(function() { speak(t.commonChangesBodyGrowthSubtitle); }, 300);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(t.commonChangesBodyGrowthSubtitle); }, 300);
 }
 
 function speakHeightIncrease() {
@@ -829,15 +822,14 @@ function speakWeightGain() {
 function goToHygiene() {
     showPage('commonChangesEmotionalChanges');
     updateCommonChangesEmotionalChangesPage();
-    setTimeout(function() { speak(translations[currentLang].commonChangesEmotionalChangesSubtitle); }, 800);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang].commonChangesEmotionalChangesSubtitle); }, 800);
 }
 
 function backFromCommonChangesBodyGrowth() {
-    showPage('subModule');
+    renderSubModules(currentModuleId || 4);
 }
 
 function goBackToModule() {
-    showPage('subModule');
     renderSubModules(3);
 }
 
@@ -850,7 +842,7 @@ function updateEmotionSadMatchPage() {
     document.getElementById('nextEmotionSadMatchText').textContent = t.next || 'Next';
     
     // Auto-play subtitle
-    setTimeout(function() { speak(t.emotionSadMatchSubtitle); }, 500);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(t.emotionSadMatchSubtitle); }, 500);
     
     // Generate emotion sad match grid
     var emotionImages = [
@@ -869,7 +861,9 @@ function updateEmotionSadMatchPage() {
     emotionImages.forEach(function(img, index) {
         var card = document.createElement('div');
         card.style.cssText = 'background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); cursor: pointer; transition: all 0.3s; position: relative;';
-        card.innerHTML = '<img src="' + img + '" style="width: 100%; display: block;" alt="Emotion"/>';
+        card.innerHTML = '<img src="' + img + '" style="width: 100%; display: block;" alt=""/>';
+        card.setAttribute('aria-label', ({ en: 'Picture ', my: 'Gambar ', zh: '\u56fe\u7247 ' }[currentLang] || 'Picture ') + (index + 1));
+        card.setAttribute('aria-pressed', 'false');
         card.dataset.image = img;
         card.dataset.selected = 'false';
         
@@ -882,6 +876,7 @@ function updateEmotionSadMatchPage() {
     
     // Reset selected images
     window.selectedEmotionSadImages = [];
+    if (window.MutationObserver && !gridContainer._ap) { gridContainer._ap = 1; new MutationObserver(function(ms) { ms.forEach(function(m) { m.target.setAttribute('aria-pressed', m.target.dataset.selected === 'true' ? 'true' : 'false'); }); }).observe(gridContainer, { subtree: true, attributes: true, attributeFilter: ['data-selected'] }); }
 }
 
 function updateEmotionAngryPage() {
@@ -945,7 +940,7 @@ function updateEmotionScaredMatchPage() {
     document.getElementById('nextEmotionScaredMatchText').textContent = t.backToModule || 'Back to Module';
     
     // Auto-play subtitle
-    setTimeout(function() { speak(t.emotionScaredMatchSubtitle); }, 500);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(t.emotionScaredMatchSubtitle); }, 500);
     
     // Generate emotion scared match grid
     var emotionImages = [
@@ -964,7 +959,9 @@ function updateEmotionScaredMatchPage() {
     emotionImages.forEach(function(img, index) {
         var card = document.createElement('div');
         card.style.cssText = 'background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); cursor: pointer; transition: all 0.3s; position: relative;';
-        card.innerHTML = '<img src="' + img + '" style="width: 100%; display: block;" alt="Emotion"/>';
+        card.innerHTML = '<img src="' + img + '" style="width: 100%; display: block;" alt=""/>';
+        card.setAttribute('aria-label', ({ en: 'Picture ', my: 'Gambar ', zh: '\u56fe\u7247 ' }[currentLang] || 'Picture ') + (index + 1));
+        card.setAttribute('aria-pressed', 'false');
         card.dataset.image = img;
         card.dataset.selected = 'false';
         
@@ -977,6 +974,7 @@ function updateEmotionScaredMatchPage() {
     
     // Reset selected images
     window.selectedEmotionScaredImages = [];
+    if (window.MutationObserver && !gridContainer._ap) { gridContainer._ap = 1; new MutationObserver(function(ms) { ms.forEach(function(m) { m.target.setAttribute('aria-pressed', m.target.dataset.selected === 'true' ? 'true' : 'false'); }); }).observe(gridContainer, { subtree: true, attributes: true, attributeFilter: ['data-selected'] }); }
 }
 
 function toggleEmotionScaredSelection(card, img) {
@@ -1000,7 +998,7 @@ function toggleEmotionScaredSelection(card, img) {
             card.style.border = '4px solid #357a38';
             playCorrectSound();
         } else {
-            card.style.border = '4px solid #e51b0d';
+            card.style.border = '4px solid #7986CB';
             playWrongSound();
             // Auto deselect after feedback
             setTimeout(function() {
@@ -1035,7 +1033,7 @@ function updateEmotionAngryMatchPage() {
     document.getElementById('nextEmotionAngryMatchText').textContent = t.next || 'Next';
     
     // Auto-play subtitle
-    setTimeout(function() { speak(t.emotionAngryMatchSubtitle); }, 500);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(t.emotionAngryMatchSubtitle); }, 500);
     
     // Generate emotion angry match grid
     var emotionImages = [
@@ -1054,7 +1052,9 @@ function updateEmotionAngryMatchPage() {
     emotionImages.forEach(function(img, index) {
         var card = document.createElement('div');
         card.style.cssText = 'background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); cursor: pointer; transition: all 0.3s; position: relative;';
-        card.innerHTML = '<img src="' + img + '" style="width: 100%; display: block;" alt="Emotion"/>';
+        card.innerHTML = '<img src="' + img + '" style="width: 100%; display: block;" alt=""/>';
+        card.setAttribute('aria-label', ({ en: 'Picture ', my: 'Gambar ', zh: '\u56fe\u7247 ' }[currentLang] || 'Picture ') + (index + 1));
+        card.setAttribute('aria-pressed', 'false');
         card.dataset.image = img;
         card.dataset.selected = 'false';
         
@@ -1067,6 +1067,7 @@ function updateEmotionAngryMatchPage() {
     
     // Reset selected images
     window.selectedEmotionAngryImages = [];
+    if (window.MutationObserver && !gridContainer._ap) { gridContainer._ap = 1; new MutationObserver(function(ms) { ms.forEach(function(m) { m.target.setAttribute('aria-pressed', m.target.dataset.selected === 'true' ? 'true' : 'false'); }); }).observe(gridContainer, { subtree: true, attributes: true, attributeFilter: ['data-selected'] }); }
 }
 
 function toggleEmotionAngrySelection(card, img) {
@@ -1090,7 +1091,7 @@ function toggleEmotionAngrySelection(card, img) {
             card.style.border = '4px solid #357a38';
             playCorrectSound();
         } else {
-            card.style.border = '4px solid #e51b0d';
+            card.style.border = '4px solid #7986CB';
             playWrongSound();
             // Auto deselect after feedback
             setTimeout(function() {
@@ -1137,7 +1138,7 @@ function toggleEmotionSadSelection(card, img) {
             card.style.border = '4px solid #357a38';
             playCorrectSound();
         } else {
-            card.style.border = '4px solid #e51b0d';
+            card.style.border = '4px solid #7986CB';
             playWrongSound();
             // Auto deselect after feedback
             setTimeout(function() {
@@ -1172,7 +1173,7 @@ function updateEmotionMatchPage() {
     document.getElementById('nextEmotionMatchPageText').textContent = t.next || 'Next';
     
     // Auto-play subtitle
-    setTimeout(function() { speak(t.emotionMatchSubtitle); }, 500);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(t.emotionMatchSubtitle); }, 500);
     
     // Generate emotion match grid
     var emotionImages = [
@@ -1230,7 +1231,7 @@ function toggleEmotionSelection(card, img) {
             card.style.border = '4px solid #357a38';
             playCorrectSound();
         } else {
-            card.style.border = '4px solid #e51b0d';
+            card.style.border = '4px solid #7986CB';
             playWrongSound();
             // Auto deselect after feedback
             setTimeout(function() {
@@ -1291,20 +1292,20 @@ function openSubModule(subId) {
         showPage('typesOfTouch');
         updateTypesOfTouchPage();
         // Auto-play subtitle
-        setTimeout(function() { speak(translations[currentLang].typesOfTouchSubtitle); }, 500);
+        setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang].typesOfTouchSubtitle); }, 500);
     } else if (subId === '2-2') {
         // Show Green Light Touch page
         showPage('greenLight');
         updateGreenLightPage();
         // Auto-play subtitle
-        setTimeout(function() { speak(translations[currentLang].greenLightSubtitle); }, 500);
+        setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang].greenLightSubtitle); }, 500);
     } else if (subId === '2-3') {
         // Show Scenario Judgment Practice page
         showPage('scenario');
         resetScenarioState();
         updateScenarioPage();
         // Auto-play subtitle
-        setTimeout(function() { speak(translations[currentLang].scenarioSubtitle); }, 500);
+        setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang].scenarioSubtitle); }, 500);
     } else if (subId === '2-4') {
         // Show Skill Trainer page
         showPage('skillTrainer');
@@ -1326,7 +1327,7 @@ function openSubModule(subId) {
         showPage('deepBreathing');
         updateDeepBreathingPage();
         // Auto-play subtitle
-        setTimeout(function() { speak(translations[currentLang].deepBreathingSubtitle); }, 500);
+        setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang].deepBreathingSubtitle); }, 500);
     } else if (subId === '4-1') {
         // Show Common Changes - Body Growth page
         showPage('commonChangesBodyGrowth');
@@ -1336,15 +1337,15 @@ function openSubModule(subId) {
         showPage('morningHygiene');
         updateMorningHygienePage();
         // Auto-play subtitle
-        setTimeout(function() { speak(translations[currentLang].morningHygieneSubtitle); }, 500);
+        setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang].morningHygieneSubtitle); }, 500);
     } else if (subId === '4-2') {
         // Show Voice Changes page
         showPage('voiceChanges');
         updateVoiceChangesPage();
         // Auto-play subtitle
-        setTimeout(function() { speak(translations[currentLang].voiceChangesSubtitle); }, 500);
+        setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang].voiceChangesSubtitle); }, 500);
     } else if (subId === '4-3') {
-        // Show Girl-Specific Changes password modal
+        // Show Girl-Specific Changes page (guided mode handles parent confirmation cleanly)
         showPage('breastDevelopment');
     } else if (subId === '5-1') {
         // Show Relationship Categorisation page
@@ -1634,25 +1635,22 @@ document.getElementById('homeBtn').addEventListener('click', function() { showPa
 document.getElementById('contentsBtn').addEventListener('click', function() { showPage('contents'); });
 document.getElementById('backBtn').addEventListener('click', function() { showPage('contents'); });
 document.getElementById('backToSubBtn').addEventListener('click', function() { 
-    showPage('subModule'); 
-    renderSubModules(currentModuleId); 
+    renderSubModules(currentModuleId || 1); 
 });
 
 // Back from Types of Touch page
 document.getElementById('backFromTypesBtn').addEventListener('click', function() { 
-    showPage('subModule'); 
-    renderSubModules(currentModuleId); 
+    renderSubModules(currentModuleId || 2); 
 });
 
 document.getElementById('backFromGreenLightBtn').addEventListener('click', function() { 
-    showPage('subModule'); 
-    renderSubModules(currentModuleId); 
+    renderSubModules(currentModuleId || 2); 
 });
 
 document.getElementById('nextGreenLightBtn').addEventListener('click', function() { 
     showPage('greenLight2'); 
     updateGreenLightPage2();
-    setTimeout(function() { speak(translations[currentLang].green2Subtitle); }, 500);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang].green2Subtitle); }, 500);
 });
 
 document.getElementById('backFromGreenLight2Btn').addEventListener('click', function() { 
@@ -1663,7 +1661,7 @@ document.getElementById('backFromGreenLight2Btn').addEventListener('click', func
 document.getElementById('nextGreenLight2Btn').addEventListener('click', function() { 
     showPage('yellowLight'); 
     updateYellowLightPage();
-    setTimeout(function() { speak(translations[currentLang].yellowLightSubtitle); }, 500);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang].yellowLightSubtitle); }, 500);
 });
 
 document.getElementById('backFromYellowLightBtn').addEventListener('click', function() { 
@@ -1674,7 +1672,7 @@ document.getElementById('backFromYellowLightBtn').addEventListener('click', func
 document.getElementById('nextYellowLightBtn').addEventListener('click', function() { 
     showPage('yellowLight2'); 
     updateYellowLightPage2();
-    setTimeout(function() { speak(translations[currentLang].yellow2Subtitle); }, 500);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang].yellow2Subtitle); }, 500);
 });
 
 document.getElementById('backFromYellowLight2Btn').addEventListener('click', function() { 
@@ -1685,7 +1683,7 @@ document.getElementById('backFromYellowLight2Btn').addEventListener('click', fun
 document.getElementById('nextYellowLight2Btn').addEventListener('click', function() { 
     showPage('redLight'); 
     updateRedLightPage();
-    setTimeout(function() { speak(translations[currentLang].redLightSubtitle); }, 500);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang].redLightSubtitle); }, 500);
 });
 
 document.getElementById('backFromRedLightBtn').addEventListener('click', function() { 
@@ -1696,7 +1694,7 @@ document.getElementById('backFromRedLightBtn').addEventListener('click', functio
 document.getElementById('nextRedLightBtn').addEventListener('click', function() { 
     showPage('redLight2'); 
     updateRedLightPage2();
-    setTimeout(function() { speak(translations[currentLang].redLight2Subtitle); }, 500);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang].redLight2Subtitle); }, 500);
 });
 
 document.getElementById('backFromRedLight2Btn').addEventListener('click', function() { 
@@ -1706,25 +1704,21 @@ document.getElementById('backFromRedLight2Btn').addEventListener('click', functi
 
 document.getElementById('backToModuleRedLightBtn').addEventListener('click', function() { 
     currentModuleId = 2;
-    showPage('subModule');
     renderSubModules(2);
 });
 
 document.getElementById('backFromScenarioBtn').addEventListener('click', function() { 
     currentModuleId = 2;
-    showPage('subModule');
     renderSubModules(2);
 });
 
 document.getElementById('backFromSkillTrainerBtn').addEventListener('click', function() { 
     currentModuleId = 2;
-    showPage('subModule');
     renderSubModules(2);
 });
 
 document.getElementById('backFromEmotionHappyBtn').addEventListener('click', function() { 
     currentModuleId = 3;
-    showPage('subModule');
     renderSubModules(3);
 });
 
@@ -1758,7 +1752,6 @@ document.getElementById('backFromEmotionScaredMatchBtn').addEventListener('click
 
 document.getElementById('backFromBodyEmotionHappyBtn').addEventListener('click', function() { 
     currentModuleId = 3;
-    showPage('subModule');
     renderSubModules(3);
 });
 
@@ -1779,31 +1772,25 @@ document.getElementById('backFromSocialScenarioBtn').addEventListener('click', f
 });
 
 document.getElementById('backFromSocialScenario2Btn').addEventListener('click', function() {
-    document.getElementById('socialScenario2Page').style.display = 'none';
-    document.getElementById('socialScenarioPage').style.display = 'block';
+    showPage('socialScenario');
 });
 
 document.getElementById('backFromSocialScenario3Btn').addEventListener('click', function() {
-    document.getElementById('socialScenario3Page').style.display = 'none';
-    document.getElementById('socialScenario2Page').style.display = 'block';
-    updateSocialScenario2Page();
+    showPage('socialScenario2');
 });
 
 document.getElementById('backFromSocialScenario4Btn').addEventListener('click', function() {
-    document.getElementById('socialScenario4Page').style.display = 'none';
-    document.getElementById('socialScenario3Page').style.display = 'block';
-    updateSocialScenario3Page();
+    showPage('socialScenario3');
 });
 
 document.getElementById('backFromDeepBreathingBtn').addEventListener('click', function() {
-    document.getElementById('deepBreathingPage').style.display = 'none';
+    stopBreathingCycle();
+    breathingActive = false;
     renderSubModules(3);
 });
 
 document.getElementById('backFromGroundingBtn').addEventListener('click', function() {
-    document.getElementById('groundingPage').style.display = 'none';
-    document.getElementById('deepBreathingPage').style.display = 'block';
-    updateDeepBreathingPage();
+    showPage('deepBreathing');
 });
 
 document.getElementById('backToModuleBtn').addEventListener('click', function() {

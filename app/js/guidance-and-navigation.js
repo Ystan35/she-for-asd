@@ -19,7 +19,8 @@
     }
     function blocked() {
         if (!enabled() || document.hidden) return true;
-        if (document.querySelector('.modal-overlay.active')) return true;
+        if (document.querySelector('.modal-overlay.active, [data-msi-open]')) return true;
+        if (document.getElementById('liveDemo')) return true;
         var anyModal = [].some.call(document.querySelectorAll('body > div[id*="Modal"], main > div[id*="Modal"]'), function(m) { return m.style.display && m.style.display !== 'none'; });
         if (anyModal) return true;
         if (document.getElementById('setupWizard').style.display !== 'none') return true;
@@ -174,6 +175,15 @@
 
     // Close the top-most open pop-up; returns true if one was closed
     function closeOverlay() {
+        var ld = document.querySelector('#liveDemo .ld-stop');
+        if (ld) { ld.click(); return true; }
+        var ux = document.querySelectorAll('[data-msi-open]');
+        if (ux.length) {
+            var top = ux[ux.length - 1];
+            if (top.id === 'calmNow') { var cr = document.getElementById('calmReady'); if (cr) { cr.click(); return true; } }
+            if (top.id === 'moodStart') { var ms = document.getElementById('mdSkip'); if (ms) { ms.click(); return true; } }
+            top.style.display = 'none'; top.removeAttribute('data-msi-open'); return true;
+        }
         var open = document.querySelector('.modal-overlay.active');
         if (open) { open.classList.remove('active'); return true; }
         var inline = [].filter.call(document.querySelectorAll('body > div[id*="Modal"], main > div[id*="Modal"]'), function(m) { return m.style.display && m.style.display !== 'none'; });
@@ -247,30 +257,64 @@
         Object.defineProperty(ev, 'dataTransfer', { value: dt });
         el.dispatchEvent(ev);
     }
-    function unpick() { if (picked) picked.classList.remove('tap-picked'); picked = null; }
+    function unpick() {
+        if (picked) {
+            picked.classList.remove('tap-picked');
+            picked.setAttribute('aria-pressed', 'false');
+        }
+        picked = null;
+    }
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && picked) {
+            var p = picked;
+            unpick();
+            if (p.isConnected) p.focus();
+            e.preventDefault();
+            e.stopImmediatePropagation();
+        }
+    }, true);
     document.addEventListener('click', function(e) {
         if (!e.target.closest) return;
         var img = e.target.closest('img[data-correct][draggable="true"]');
         if (img && !img.closest('[data-slot]')) {
             var same = picked === img;
             unpick();
-            if (!same) { picked = img; img.classList.add('tap-picked'); }
+            if (!same) {
+                picked = img;
+                img.classList.add('tap-picked');
+                img.setAttribute('aria-pressed', 'true');
+            }
             return;
         }
         var zone = e.target.closest('[data-slot]');
-        if (zone && picked) {
+        if (zone && picked && !zone.classList.contains('filled')) {
+            var page = zone.closest('body > div[id], main > div[id]');
             var img2 = picked, wrong = img2.getAttribute('data-correct') !== zone.getAttribute('data-slot');
             unpick();
             fire(img2, 'dragstart');
             fire(zone, 'drop');
             fire(img2, 'dragend');
-            if (wrong && img2.isConnected) { picked = img2; img2.classList.add('tap-picked'); }
+            if (wrong && img2.isConnected) {
+                picked = img2;
+                img2.classList.add('tap-picked');
+                img2.setAttribute('aria-pressed', 'true');
+            } else if (!wrong && page) {
+                var nextImg = [].find.call(page.querySelectorAll('img[data-correct][draggable="true"]'), function(im) { return !im.closest('[data-slot]'); });
+                if (nextImg) nextImg.focus();
+                else {
+                    var nextBtn = page.querySelector('button[onclick*="showPage"], button[onclick*="backToSubModule"]');
+                    if (nextBtn) nextBtn.focus();
+                }
+            }
         }
     });
     function addHints() {
         QUIZ_PAGES.forEach(function(id) {
             var page = document.getElementById(id);
             if (!page) return;
+            page.querySelectorAll('img[data-correct][draggable="true"]').forEach(function(im) {
+                if (!im.closest('[data-slot]') && !im.hasAttribute('aria-pressed')) im.setAttribute('aria-pressed', 'false');
+            });
             var h = page.querySelector('.tap-hint');
             if (!h) {
                 var zone = page.querySelector('[data-slot]');
