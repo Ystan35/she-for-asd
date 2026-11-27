@@ -628,6 +628,10 @@ main > div[id][style*="height: calc("][style*="overflow-y: auto"]:not([style*="p
 @media (min-width: 600px) { .msi-map-mods { grid-template-columns: 1fr 1fr; } }
 .msi-map-row { display: flex; align-items: center; gap: 8px; background: var(--nu-surface); border: 1.5px solid var(--nu-line); border-radius: 14px; padding: 6px; }
 .msi-map-row.on { border-color: var(--nu-green); background: var(--nu-soft); }
+/* "here": where the child actually is right now — stronger than the expanded/selected state */
+.msi-map-row.here { border-color: #8a4f12; background: #f7e8d4; box-shadow: 0 0 0 2px rgba(138, 79, 18, .25); }
+.msi-map-row.here .msi-map-lbl { color: #6b3e0d; }
+.msi-map-row.here.on { border-color: #8a4f12; }
 .msi-map-go { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 10px !important; border: none !important; background: transparent !important; color: var(--nu-ink) !important; text-align: left !important; font-weight: 700; font-size: 15px !important; cursor: pointer; }
 .msi-map-ico { font-size: 24px; flex: none; }
 .msi-map-lbl { flex: 1; min-width: 0; line-height: 1.3; }

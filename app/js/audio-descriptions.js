@@ -562,30 +562,16 @@
             bar.appendChild(readBtn);
             bar.appendChild(stepInfo);
             crumbs.appendChild(bar);
-            attachCrumbsHover();
         } else {
             readBtn = bar.querySelector('#msiReadPageBtn') || readBtn;
             stepInfo = bar.querySelector('#msiStepInfo') || stepInfo;
             if (bar.parentNode !== crumbs) {
                 crumbs.appendChild(bar);
             }
-            attachCrumbsHover();
         }
         cleanupRedundantButtons();
         return bar;
     }
-
-    // Hovering the breadcrumbs opens the visual map layer (350ms delay; leaving cancels).
-    // No on-screen button: the breadcrumb trail itself is the affordance.
-    // openMap() already returns early on the home screen and Contents, so those pages stay quiet.
-    function attachCrumbsHover() {
-        var crumbs = document.getElementById('msiCrumbs');
-        if (!crumbs || crumbs.dataset.mapBound) return;
-        crumbs.dataset.mapBound = '1';
-        crumbs.addEventListener('mouseenter', function() { crumbsHoverTimer = setTimeout(openMap, 350); });
-        crumbs.addEventListener('mouseleave', function() { clearTimeout(crumbsHoverTimer); });
-    }
-    var crumbsHoverTimer = null;
 
     function findTopicInfo(pageId) {
         var sp = window.msiSubPages || {};
@@ -739,6 +725,11 @@
         if (mods.indexOf(selectedMod) < 0) selectedMod = mods[0] || 1;
         var modEmojis = { 1: '🔒', 2: '✋', 3: '😊', 4: '🌱', 5: '🤝' };
         var topicInfo = findTopicInfo(window.currentPage);
+        // the module the child is actually in right now (not just the one expanded in the map)
+        var curMod = (window.currentModuleId && Number(currentModuleId)) ||
+            (topicInfo ? Number(topicInfo.sub.split('-')[0]) : 0) || 0;
+        // the submodule (topic) the child is on, when inside one
+        var curSub = topicInfo ? topicInfo.sub : '';
 
         var card = document.createElement('div');
         card.className = 'ux-card msi-map-card';
@@ -821,7 +812,7 @@
             var mTitle = stripEmoji(T('module' + mid, (subModulesData[mid] && subModulesData[mid].title) || ('Module ' + mid)));
             var mDesc = (MOD_DESC[l] && MOD_DESC[l][mid]) || '';
             var row = document.createElement('div');
-            row.className = 'msi-map-row' + (mid === selectedMod ? ' on' : '');
+            row.className = 'msi-map-row' + (mid === selectedMod ? ' on' : '') + (mid === curMod ? ' here' : '');
             var go = document.createElement('button');
             go.type = 'button';
             go.className = 'msi-map-go';
@@ -856,10 +847,11 @@
                 var title = stripEmoji(T(item.titleKey, item.title));
                 var desc = (TOPIC_DESC[l] && TOPIC_DESC[l][item.id]) || '';
                 var row = document.createElement('div');
-                row.className = 'msi-map-row';
+                row.className = 'msi-map-row' + (item.id === curSub ? ' here' : '');
                 var go = document.createElement('button');
                 go.type = 'button';
                 go.className = 'msi-map-go';
+                if (item.id === curSub) go.setAttribute('aria-current', 'page');
                 go.innerHTML = '<span class="msi-map-ico" aria-hidden="true">' + item.icon + '</span><span class="msi-map-lbl">' + title + (mode === 'guided' ? ' <small class="msi-map-guided">👨‍👩‍👧 ' + w.guidedTag + '</small>' : '') + '</span>';
                 go.onclick = function() {
                     closeMap();
