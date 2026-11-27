@@ -561,16 +561,15 @@
             mapBtn = document.createElement('button');
             mapBtn.id = 'msiMapBtn';
             mapBtn.type = 'button';
-            mapBtn.className = 'msi-assist-btn msi-assist-map';
             mapBtn.addEventListener('click', openMap);
 
             stepInfo = document.createElement('span');
             stepInfo.id = 'msiStepInfo';
             stepInfo.className = 'msi-step-info';
 
-            // Map sits fixed in the top-right corner beside the language selector;
+            // Map is the fifth button in the bottom nav bar;
             // the crumbs bar keeps step info and the (hidden) stop button.
-            document.body.appendChild(mapBtn);
+            appendMapToNav();
             bar.appendChild(readBtn);
             bar.appendChild(stepInfo);
             crumbs.appendChild(bar);
@@ -581,12 +580,21 @@
             if (bar.parentNode !== crumbs) {
                 crumbs.appendChild(bar);
             }
-            if (mapBtn.parentNode !== document.body) {
-                document.body.appendChild(mapBtn);
-            }
+            appendMapToNav();
         }
         cleanupRedundantButtons();
         return bar;
+    }
+
+    // Bottom-nav placement: same column layout (icon over label) as Home/Contents/Help/Parent Portal.
+    function appendMapToNav() {
+        if (!mapBtn) return;
+        var nav = document.querySelector('body > nav');
+        if (!nav) return;
+        mapBtn.className = '';
+        mapBtn.style.cssText = 'display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; flex: 1 1 0; max-width: 140px; min-height: 48px; padding: 6px 10px; border: none; background: transparent; cursor: pointer;';
+        mapBtn.innerHTML = '<span style="font-size: 26px; line-height: 1;" aria-hidden="true">🗺️</span><span style="font-size: 13px; font-weight: 700; color: #5d6e67;">' + (L().mapBtn || '🗺️ Map').replace(/^\S+\s/, '') + '</span>';
+        if (mapBtn.parentNode !== nav) nav.appendChild(mapBtn);
     }
 
     function findTopicInfo(pageId) {
@@ -688,8 +696,14 @@
         bar.style.display = wizardOpen ? 'none' : 'flex';
         bar.setAttribute('aria-label', w.assistLabel);
 
-        mapBtn.textContent = w.mapBtn;
-        mapBtn.style.display = wizardOpen ? 'none' : 'inline-flex';
+        // Map lives in the bottom nav now: keep its icon-over-label markup, refresh the label on language change
+        var mapLabel = (w.mapBtn || '🗺️ Map').replace(/^\S+\s/, '');
+        if (mapBtn) {
+            mapBtn.setAttribute('aria-label', w.mapBtn);
+            var labelSpan = mapBtn.querySelector('span:last-child');
+            if (labelSpan) labelSpan.textContent = mapLabel;
+            mapBtn.style.display = wizardOpen ? 'none' : 'flex';
+        }
 
         var info = findTopicInfo(pid);
         if (info && info.total > 1) {
