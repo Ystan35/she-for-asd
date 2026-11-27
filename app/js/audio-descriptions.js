@@ -567,9 +567,9 @@
             stepInfo.id = 'msiStepInfo';
             stepInfo.className = 'msi-step-info';
 
-            // Map is the fifth button in the bottom nav bar;
-            // the crumbs bar keeps step info and the (hidden) stop button.
-            appendMapToNav();
+            // Map is folded into the breadcrumbs: a small chip at the right end,
+            // and hovering/focusing the crumbs bar reveals the map layer.
+            attachMapToCrumbs();
             bar.appendChild(readBtn);
             bar.appendChild(stepInfo);
             crumbs.appendChild(bar);
@@ -580,22 +580,30 @@
             if (bar.parentNode !== crumbs) {
                 crumbs.appendChild(bar);
             }
-            appendMapToNav();
+            attachMapToCrumbs();
         }
         cleanupRedundantButtons();
         return bar;
     }
 
-    // Bottom-nav placement: same column layout (icon over label) as Home/Contents/Help/Parent Portal.
-    function appendMapToNav() {
-        if (!mapBtn) return;
-        var nav = document.querySelector('body > nav');
-        if (!nav) return;
-        mapBtn.className = '';
-        mapBtn.style.cssText = 'display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; flex: 1 1 0; max-width: 140px; min-height: 48px; padding: 6px 10px; border: none; background: transparent; cursor: pointer;';
-        mapBtn.innerHTML = '<span style="font-size: 26px; line-height: 1;" aria-hidden="true">🗺️</span><span style="font-size: 13px; font-weight: 700; color: #5d6e67;">' + (L().mapBtn || '🗺️ Map').replace(/^\S+\s/, '') + '</span>';
-        if (mapBtn.parentNode !== nav) nav.appendChild(mapBtn);
+    // Crumbs placement: a small chip on the crumbs bar; hovering or focusing the bar
+    // opens the visual map layer, so the breadcrumb itself becomes the "where can I go" control.
+    function attachMapToCrumbs() {
+        var crumbs = document.getElementById('msiCrumbs');
+        if (!mapBtn || !crumbs) return;
+        mapBtn.className = 'msi-crumbs-map';
+        mapBtn.innerHTML = '<span aria-hidden="true">🗺️</span>' + (L().mapBtn || '🗺️ Map').replace(/^\S+\s/, '');
+        mapBtn.setAttribute('aria-label', L().mapBtn || '🗺️ Map');
+        if (mapBtn.parentNode !== crumbs) crumbs.appendChild(mapBtn);
+        if (!crumbs.dataset.mapBound) {
+            crumbs.dataset.mapBound = '1';
+            crumbs.addEventListener('mouseenter', function() { crumbsHoverTimer = setTimeout(openMap, 350); });
+            crumbs.addEventListener('mouseleave', function() { clearTimeout(crumbsHoverTimer); });
+            mapBtn.addEventListener('focus', openMap);
+            mapBtn.addEventListener('click', openMap);
+        }
     }
+    var crumbsHoverTimer = null;
 
     function findTopicInfo(pageId) {
         var sp = window.msiSubPages || {};
@@ -696,13 +704,13 @@
         bar.style.display = wizardOpen ? 'none' : 'flex';
         bar.setAttribute('aria-label', w.assistLabel);
 
-        // Map lives in the bottom nav now: keep its icon-over-label markup, refresh the label on language change
+        // Map lives in the crumbs bar: refresh its label on language change
         var mapLabel = (w.mapBtn || '🗺️ Map').replace(/^\S+\s/, '');
         if (mapBtn) {
             mapBtn.setAttribute('aria-label', w.mapBtn);
-            var labelSpan = mapBtn.querySelector('span:last-child');
-            if (labelSpan) labelSpan.textContent = mapLabel;
-            mapBtn.style.display = wizardOpen ? 'none' : 'flex';
+            var labelNode = mapBtn.lastChild;
+            if (labelNode && labelNode.nodeType === 3) labelNode.textContent = mapLabel;
+            mapBtn.style.display = wizardOpen ? 'none' : '';
         }
 
         var info = findTopicInfo(pid);

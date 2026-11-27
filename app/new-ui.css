@@ -587,14 +587,23 @@ main > div[id][style*="height: calc("][style*="overflow-y: auto"]:not([style*="p
 .msi-assist-btn:hover { background: var(--nu-soft); border-color: var(--nu-green); }
 .msi-assist-btn:focus-visible { outline: 3px solid #8a4f12 !important; outline-offset: 2px; }
 .msi-assist-read { background: var(--nu-soft); border-color: #a9c3a5; color: var(--nu-green-dark); }
-/* Map is a fifth bottom-nav button, built by audio-descriptions.js */
-#msiMapBtn {
-  position: static !important;
-  min-height: 48px !important; height: auto; padding: 6px 10px !important;
-  font: inherit; font-size: 13px !important; font-weight: 700;
-  border: none !important; background: transparent !important; border-radius: 12px;
+/* Map chip on the breadcrumbs bar: subtle until hovered, click/focus opens the map layer */
+.msi-crumbs-map {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 32px; padding: 4px 12px; margin-left: auto;
+  border: 1px solid var(--nu-line) !important; border-radius: 999px;
+  background: var(--nu-surface) !important; color: var(--nu-muted);
+  font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
 }
-#msiMapBtn:hover { background: var(--nu-soft) !important; }
+.msi-crumbs-map span { font-size: 16px; line-height: 1; }
+.msi-crumbs-map:hover, .msi-crumbs-map:focus-visible {
+  background: var(--nu-soft) !important; color: var(--nu-green) !important; border-color: var(--nu-green) !important;
+  outline: none;
+}
+.msi-crumbs-map:focus-visible { outline: 3px solid #8a4f12 !important; outline-offset: 2px; }
+/* hovering the crumbs bar hints that the breadcrumb is the wayfinder */
+#msiCrumbs:hover .msi-crumbs-map { background: var(--nu-soft) !important; color: var(--nu-green) !important; border-color: var(--nu-green) !important; }
 #msiPrevStep, #msiNextStep, .msi-assist-steps, .msi-step-btns { display: none !important; }
 .msi-step-info { font-size: 13px; font-weight: 700; color: var(--nu-muted); padding: 0 4px; white-space: nowrap; margin-left: auto; }
 
