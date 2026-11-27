@@ -1,19 +1,11 @@
-"""Draws one interface-flow diagram per user task (docs/flow-T1.svg/png ... flow-T7, flow-legend).
-Each screen is a landscape screenshot slot. Drop a screenshot at docs/fig/flows/<code>.png (e.g. T2-07.png)
-and run again: the slot shows the picture instead of the placeholder.
-Run: python -X utf8 docs/make_flows.py   (PNG step needs playwright + Chrome; set NOPNG=1 to skip)"""
-import os, sys, base64, html
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from make_sitemap import S, INK, LINE, MUTED, OUT
+"""Draws one interface-flow diagram per user task: docs/flow-legend.png and docs/flow-T1.png ... flow-T7.png.
+Screens come from docs/fig/flows/<code>.png (e.g. T2-07.png); a missing one shows a placeholder.
+Style follows the app: cream paper, deep green, Manrope + DM Sans from app/fonts.
+Run: python -X utf8 docs/make_flows.py   (needs playwright + Chrome)"""
+import os, html, json, pathlib, tempfile
 
+OUT = os.path.dirname(os.path.abspath(__file__))
 SHOTS = os.path.join(OUT, 'fig', 'flows')
-SW, SH, GAP, PER_ROW, LM = 220, 124, 110, 5, 70   # screen w/h, gap between screens, screens per row, left margin
-ALT_H, STATE_H = 96, 120                           # space above (other ways in) / below (states) each screen
-TYPE_C = {'Data-driven': '#1E6FD9', 'Event-driven': '#E8590C', 'Both': '#7B3FC4'}
-DEFS = ('<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">'
-        f'<path d="M0,0 L10,5 L0,10 z" fill="{INK}"/></marker>'
-        '<marker id="ahd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">'
-        '<path d="M0,0 L10,5 L0,10 z" fill="#2F9E44"/></marker></defs>')
 
 # Each task: rows of steps. step = (code, screen name, action to the next step or None).
 # alts = other ways into a screen (drawn dashed, green, above it). states = pop-ups / in-between states (orange, below it).
@@ -30,16 +22,16 @@ TASKS = [
    'T1-02': ['Passwords do not match → error (T1-02b)', 'Child or voice not picked → error'],
    'T1-04': ['Toast: "All set! You can hand the device to your child."']}, None),
  ('T2', 'Traffic Light lesson + "Green, Yellow or Red?" game', 'Child', 'Both',
-  'Taps, 🔊 and the idle hint are events; game results are saved and the help fades as the child gets rounds right.',
+  'Taps, the speaker button and the idle hint are events; game results are saved and the help fades as the child gets rounds right.',
   [[('T2-01', 'Home', 'tap Start'),
     ('T2-02', 'Contents', 'tap Module 2'),
     ('T2-03', 'Module 2: OK and Not OK Touch', 'tap 2-2 Traffic Light'),
     ('T2-04', 'Green Light 1 (page 1 of 6)', 'Next × 5'),
-    ('T2-05', 'Red Light 2 (page 6 of 6)', 'Back, tap 🎮 Games')],
+    ('T2-05', 'Red Light 2 (page 6 of 6)', 'Back, tap Games')],
    [('T2-06', 'Games list: Module 2', 'tap the game'),
     ('T2-07', 'Game: scenario + 3 lights', 'tap a light'),
-    ('T2-08', 'Feedback: correct ✓', 'Next … last round'),
-    ('T2-10', 'Finish + reward ⭐', None)]],
+    ('T2-08', 'Feedback: correct', 'Next … last round'),
+    ('T2-10', 'Finish + reward', None)]],
   {'T2-02': ['Sidebar / bottom bar: Contents'],
    'T2-03': ['Home topic card (skips Contents)', 'Breadcrumb: Module 2']},
   {'T2-03': ['Topic 2-3 opens its own scenario practice page (not this game)'],
@@ -61,7 +53,7 @@ TASKS = [
     ('T4-03', 'Practice: Level 1', 'tap person, tap circle'),
     ('T4-04', 'Wrong circle: "Try again!"', 'tap the right circle × 4'),
     ('T4-05', 'Level 1 complete → Next level', None)]],
-  {'T4-01': ['Home topic card', 'Contents → Module 5'], 'T4-03': ['🎮 Games card on Module 5 (skips lesson)']},
+  {'T4-01': ['Home topic card', 'Contents → Module 5'], 'T4-03': ['Games card on Module 5 (skips the lesson)']},
   {'T4-05': ['Levels 2 and 3 follow the same steps']}, None),
  ('T5', 'Lock a topic "With parent" → child meets the password gate', 'Parent + Child', 'Both',
   'The stored topic setting changes what the child\'s tap does: it opens a password gate instead of the lesson.',
@@ -74,7 +66,7 @@ TASKS = [
   {'T5-01': ['Sidebar / bottom bar: Parent Portal (any screen)'], 'T5-04': ['Contents → Module 4', 'Home topic card']},
   {'T5-01': ['Wrong password → error'], 'T5-03': ['Set to Hide → topic not shown (T5-06)'],
    'T5-05': ['Cancel / tap outside → back to Module 4', 'Wrong password → error']},
-  'PARENT ABOVE · CHILD BELOW: the saved setting is read every time Module 4 opens'),
+  'The saved setting is read every time Module 4 opens'),
  ('T6', 'Find the weak topic in the Learning Report', 'Parent', 'Data-driven',
   'Every number and picture on this page is built from the child\'s saved progress.',
   [[('T6-01', 'Parent Portal', 'tap Learning Report'),
@@ -86,137 +78,234 @@ TASKS = [
   'Record / Stop are microphone events; the recording is saved and replaces the computer voice for that line.',
   [[('T7-01', 'Voice settings', 'turn on Recording Mode'),
     ('T7-02', 'Recording Mode on', 'open any lesson'),
-    ('T7-03', 'Lesson: tapped line appears in the bar', 'tap ● Record'),
-    ('T7-04', 'Recording…', 'tap ■ Stop'),
+    ('T7-03', 'Lesson: tapped line appears in the bar', 'tap Record'),
+    ('T7-04', 'Recording…', 'tap Stop'),
     ('T7-05', 'Saved: Listen / Delete / re-record', None)]],
   {'T7-01': ['Sidebar / bottom bar: Parent Portal → password → Voice'], 'T7-03': ['Contents → any module → lesson']},
-  {'T7-01': ['Delete all recordings → confirm pop-up'], 'T7-03': ['Tap 🔊 on another line to bring it into the bar', 'Microphone blocked → explanation message'],
-   'T7-05': ['✓ Finish → Recording Mode off, 🔊 plays parent voice']}, None),
+  {'T7-01': ['Delete all recordings → confirm pop-up'], 'T7-03': ['Tap the speaker on another line to bring it into the bar', 'Microphone blocked → explanation message'],
+   'T7-05': ['Finish → Recording Mode off, lessons play the parent voice']}, None),
 ]
 
 
-def img(code):
-    p = os.path.join(SHOTS, code + '.png')
-    return 'data:image/png;base64,' + base64.b64encode(open(p, 'rb').read()).decode() if os.path.exists(p) else None
+
+# ---------------------------------------------------------------- rendering
+# Each diagram is laid out as HTML (the app's own fonts and colours), the path is drawn after layout,
+# and Chrome saves it as a PNG at 2x for slides and the report.
+
+ICONS = {  # authored 24px stroke icons, one weight
+    'tap': '<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v4.5A6.5 6.5 0 0 1 11.5 21h-.6a6 6 0 0 1-5-2.7L3.6 14.8a1.6 1.6 0 0 1 2.6-1.9L9 15.5"/>',
+    'enter': '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M3 12h11m-4-4 4 4-4 4"/>',
+    'note': '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5m0 3.5v.01"/>',
+    'data': '<ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>',
+    'event': '<path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12z"/>',
+    'person': '<circle cx="12" cy="7.5" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    'camera': '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
+    'home': '<path d="M3.5 10.5 12 4l8.5 6.5V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>',
+    'list': '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
+    'users': '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/>',
+    'crumbs': '<path d="m4 7 5 5-5 5M11 7l5 5-5 5"/><path d="M19 7v10"/>',
+    'back': '<path d="M20 12H4m6-6-6 6 6 6"/>',
+    'phone': '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',
+    'close': '<path d="M6 6l12 12M18 6 6 18"/>',
+    'globe': '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
+    'flower': '<circle cx="12" cy="12" r="2.5"/><path d="M12 9.5C9 7 9.5 3 12 3s3 4 0 6.5zM12 14.5c3 2.5 2.5 6.5 0 6.5s-3-4 0-6.5zM9.5 12C7 15 3 14.5 3 12s4-3 6.5 0zM14.5 12c2.5-3 6.5-2.5 6.5 0s-4 3-6.5 0z"/>',
+    'hint': '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
+}
+TYPES = {'Data-driven': ('#dbe8e6', '#1d5559', ['data']), 'Event-driven': ('#f6e3d6', '#8a4f12', ['event']),
+         'Both': ('#ece3ef', '#5a3a6b', ['event', 'data'])}
+FONTS = pathlib.Path(OUT).parent / 'app' / 'fonts'
 
 
-def screen(s, x, y, code, name):
-    src = img(code)
-    if src:
-        s.p.append(f'<clipPath id="c{code}"><rect x="{x}" y="{y}" width="{SW}" height="{SH}" rx="8"/></clipPath>'
-                   f'<image href="{src}" x="{x}" y="{y}" width="{SW}" height="{SH}" preserveAspectRatio="xMidYMin slice" clip-path="url(#c{code})"/>'
-                   f'<rect x="{x}" y="{y}" width="{SW}" height="{SH}" rx="8" fill="none" stroke="{INK}" stroke-width="1.5"/>')
-    else:
-        s.p.append(f'<rect x="{x}" y="{y}" width="{SW}" height="{SH}" rx="8" fill="#F1F3F7" stroke="#9AA3B5" stroke-width="1.5" stroke-dasharray="6 4"/>')
-        s.text(x + SW / 2, y + SH / 2 - 6, '📷 Screenshot', 13, 'middle', fill=MUTED)
-        s.text(x + SW / 2, y + SH / 2 + 16, code, 16, 'middle', bold=True, fill=INK)
-    s.p.append(f'<rect x="{x}" y="{y - 1}" width="58" height="22" rx="6" fill="{INK}"/>')
-    s.text(x + 29, y + 15, code, 12, 'middle', bold=True, fill='#FFFFFF')
-    s.box(x, y + SH + 6, SW, [name], '#FFFFFF', stroke='#FFFFFF', fs=13, bold=True, sw=0)
+def ic(name, size=18):
+    return (f'<svg class="ic" width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+            f'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[name]}</svg>')
 
 
-def label(s, cx, y, t, w=GAP - 8, fill=INK, fs=12, up=True):
-    import textwrap
-    ls = textwrap.wrap(t, max(8, int(w / (fs * 0.55))))
-    if up: y -= (len(ls) - 1) * (fs + 3)   # grow upward so the last line stays just above the arrow
-    for i, l in enumerate(ls):
-        s.text(cx, y + i * (fs + 3), l, fs, 'middle', fill=fill)
+def esc(t): return html.escape(t)
 
 
-def arrow(s, x1, y1, x2, y2, dashed=False):
-    c = '#2F9E44' if dashed else INK
-    s.p.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{c}" stroke-width="2"'
-               + (' stroke-dasharray="6 4" marker-end="url(#ahd)"' if dashed else ' marker-end="url(#ah)"') + '/>')
+CSS = """
+@font-face{font-family:Manrope;font-weight:700;src:url(%(f)s/manrope-700.ttf)}
+@font-face{font-family:Manrope;font-weight:800;src:url(%(f)s/manrope-800.ttf)}
+@font-face{font-family:'DM Sans';font-weight:400;src:url(%(f)s/dmsans-400.ttf)}
+@font-face{font-family:'DM Sans';font-weight:700;src:url(%(f)s/dmsans-700.ttf)}
+:root{--ink:#293e38;--muted:#5d6e67;--green:#285d4f;--bg:#fafbf7;--line:#e3e7df;--soft:#edf3e9;--sage:#b9c9b4;
+ --peach:#fbeee4;--peach-line:#ecc9ad;--peach-ink:#7a4413;--W:300px;--G:156px;--side:175px}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--ink)}
+#c{position:relative;--N:5;width:max(1500px,calc(var(--side)*2 + var(--W)*var(--N) + var(--G)*(var(--N) - 1)));padding:56px var(--side) 40px;background:var(--bg)}
+.ic{flex:none;display:block}
+header{display:flex;gap:28px;align-items:center;margin-bottom:34px}
+.tid{width:104px;height:104px;border-radius:28px;background:var(--green);color:#fff;font:800 44px/1 Manrope;display:grid;place-items:center;letter-spacing:-1px;flex:none}
+h1{font:800 40px/1.15 Manrope;letter-spacing:-.8px;text-wrap:balance;max-width:1500px}
+.meta{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.chip{display:inline-flex;gap:8px;align-items:center;padding:7px 14px 7px 11px;border-radius:999px;font:700 16px/1 'DM Sans'}
+.who{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.why{font-size:18px;color:var(--muted);margin-left:8px;max-width:75ch;line-height:1.4}
+.row{display:grid;grid-template-columns:repeat(var(--N),var(--W));grid-template-rows:repeat(5,auto);column-gap:var(--G);position:relative;margin-top:26px}
+.lane{display:flex;gap:8px;align-items:center;position:absolute;left:calc(var(--side)*-1 + 18px);top:var(--alt);
+ font:800 18px/1 Manrope;color:var(--green);writing-mode:vertical-rl;transform:rotate(180deg);height:150px;justify-content:center}
+.step{display:grid;grid-template-rows:subgrid;grid-row:1 / span 5}
+.alts{display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding-bottom:16px;position:relative}
+.alt{display:flex;gap:8px;align-items:flex-start;background:var(--soft);border:1.5px solid var(--sage);color:var(--green);
+ border-radius:12px;padding:8px 11px;font:700 14px/1.3 'DM Sans'}
+.alt .ic{margin-top:1px}
+.alts.has::after{content:"";position:absolute;left:50%;bottom:0;height:16px;border-left:2px dashed var(--sage)}
+.frame{position:relative;background:var(--ink);border-radius:14px;padding:7px;box-shadow:0 14px 28px -10px rgba(41,62,56,.35),0 2px 4px rgba(41,62,56,.12)}
+.screen{border-radius:8px;overflow:hidden;aspect-ratio:1366/768;background:#fff}
+.screen img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.ph{height:100%;display:grid;place-content:center;justify-items:center;gap:6px;color:var(--muted);font:700 15px 'DM Sans';background:#f1f4ee}
+.base{height:10px;margin:0 -14px;background:#d3dccf;border-radius:0 0 12px 12px;position:relative}
+.base::after{content:"";position:absolute;left:50%;top:0;width:54px;height:4px;margin-left:-27px;background:#bfcab9;border-radius:0 0 4px 4px}
+.stone{position:absolute;left:-20px;top:-20px;width:46px;height:46px;border-radius:50%;background:var(--green);color:#fff;
+ font:800 20px/1 Manrope;display:grid;place-items:center;border:4px solid var(--bg);z-index:2}
+figcaption{margin-top:16px;font:800 17px/1.3 Manrope;text-wrap:balance}
+figcaption small{display:block;font:700 13px/1 'DM Sans';color:var(--muted);margin-top:6px;letter-spacing:.3px}
+.states{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.state{display:flex;gap:8px;align-items:flex-start;background:var(--peach);border:1.5px solid var(--peach-line);color:var(--peach-ink);
+ border-radius:12px;padding:8px 11px;font:400 14px/1.35 'DM Sans'}
+.state .ic{margin-top:1px}
+#paths{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.act{position:absolute;transform:translate(-50%,-50%);display:flex;gap:7px;align-items:center;max-width:150px;
+ background:var(--bg);color:var(--green);font:700 15px/1.25 'DM Sans';padding:6px 8px;border-radius:10px;text-align:left}
+.act.turn{max-width:150px}
+.bridge{display:flex;gap:10px;align-items:center;margin:30px 0 0;padding:12px 18px;border-radius:14px;background:#dbe8e6;color:#1d5559;font:700 16px 'DM Sans';width:max-content}
+footer{display:flex;gap:34px;align-items:center;margin-top:44px;padding-top:22px;border-top:1.5px solid var(--line);font-size:15px;color:var(--muted)}
+footer{flex-wrap:wrap;row-gap:14px}footer .k{display:flex;gap:10px;align-items:center;white-space:nowrap}
+footer .alt,footer .state{padding:5px 10px}
+footer .stone{position:static;width:34px;height:34px;font-size:15px;border-width:0}
+footer .src{margin-left:auto}
+/* global navigation sheet */
+.nav{display:grid;grid-template-columns:720px 1fr;gap:70px;align-items:start}
+.routes{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+.route{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:16px 18px}
+.route .ib{width:42px;height:42px;border-radius:12px;background:var(--soft);color:var(--green);display:grid;place-items:center;flex:none}
+.route b{font:800 17px/1.25 Manrope;display:block}
+.route span{font-size:15px;color:var(--muted);line-height:1.4;display:block;margin-top:4px}
+"""
+
+JS = """
+async () => {
+  await document.fonts.ready;
+  const c = document.getElementById('c'), svg = document.getElementById('paths'), cr = c.getBoundingClientRect();
+  svg.setAttribute('width', cr.width); svg.setAttribute('height', cr.height);
+  const R = el => { const r = el.getBoundingClientRect(); return {l:r.left-cr.left, r:r.right-cr.left, t:r.top-cr.top, b:r.bottom-cr.top, cy:(r.top+r.bottom)/2-cr.top, cx:(r.left+r.right)/2-cr.left}; };
+  const NS = 'http://www.w3.org/2000/svg';
+  for (const [a, b, label, turn] of window.LINKS) {
+    const A = R(document.querySelector(`[data-code="${a}"] .frame`)), B = R(document.querySelector(`[data-code="${b}"] .frame`));
+    let d;
+    if (turn) {                       // U-turn down to the next row, on the side the row ends
+      const right = turn === 'right', x = right ? A.r + 6 : A.l - 6, bulge = right ? 104 : -104;
+      d = `M${x},${A.cy} C${x+bulge},${A.cy} ${x+bulge},${B.cy} ${x},${B.cy}`;
+    } else {
+      const fwd = B.l > A.l, x1 = fwd ? A.r + 8 : A.l - 8, x2 = fwd ? B.l - 10 : B.r + 10, m = (x1 + x2) / 2;
+      d = `M${x1},${A.cy} C${m},${A.cy-34} ${m},${A.cy+34} ${x2},${B.cy}`;
+    }
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', '#285d4f'); p.setAttribute('stroke-width', '4.5');
+    p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-dasharray', '0 11'); svg.appendChild(p);
+    const L = p.getTotalLength(), e = p.getPointAtLength(L), e0 = p.getPointAtLength(L - 12);
+    const ang = Math.atan2(e.y - e0.y, e.x - e0.x) * 180 / Math.PI, h = document.createElementNS(NS, 'path');
+    h.setAttribute('d', 'M-9,-8 L3,0 L-9,8'); h.setAttribute('fill', 'none'); h.setAttribute('stroke', '#285d4f'); h.setAttribute('stroke-width', '4');
+    h.setAttribute('stroke-linecap', 'round'); h.setAttribute('stroke-linejoin', 'round');
+    h.setAttribute('transform', `translate(${e.x},${e.y}) rotate(${ang})`); svg.appendChild(h);
+    if (label) {
+      const mid = p.getPointAtLength(L / 2), t = document.createElement('div');
+      t.className = 'act' + (turn ? ' turn' : ''); t.innerHTML = window.TAP + '<span>' + label + '</span>';
+      t.style.left = mid.x + 'px'; t.style.top = (turn ? mid.y : mid.y - 34) + 'px'; c.appendChild(t);
+    }
+  }
+}
+"""
 
 
-def pill_h(t, w, fs=11):
-    import textwrap
-    return max(24, 14 + fs * 1.3 * len(textwrap.wrap(t, max(8, int((w - 16) / (fs * 0.55))))))
+def shot_html(code):
+    p = pathlib.Path(SHOTS) / (code + '.png')
+    if p.exists():
+        return f'<img src="{p.as_uri()}" alt="">'
+    return f'<div class="ph">{ic("camera", 26)}<span>Screenshot {esc(code)}</span></div>'
 
 
-def pill(s, x, y, w, t, fill, stroke, fs=11):
-    return s.box(x, y, w, [t], fill, stroke=stroke, fs=fs, minh=24)
+def step_html(code, name, n, alts, states, col, alt_h):
+    a = ''.join(f'<div class="alt">{ic("enter", 16)}<span>{esc(x)}</span></div>' for x in alts)
+    s = ''.join(f'<div class="state">{ic("note", 16)}<span>{esc(x)}</span></div>' for x in states)
+    return (f'<figure class="step" data-code="{code}" style="grid-column:{col}">'
+            f'<div class="alts{" has" if alts else ""}" style="--alt:{alt_h}px">{a}</div>'
+            f'<div class="frame"><span class="stone">{n}</span><div class="screen">{shot_html(code)}</div></div><div class="base"></div>'
+            f'<figcaption>{esc(name)}<small>{esc(code)}</small></figcaption><div class="states">{s}</div></figure>')
+
+
+def legend_html():
+    return (f'<footer><div class="k"><span class="stone">1</span>Step order</div>'
+            f'<div class="k"><svg width="70" height="14"><path d="M4,7 H58" stroke="#285d4f" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="0 11"/>'
+            f'<path d="M55,1 L64,7 L55,13" fill="none" stroke="#285d4f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>What the user does next</div>'
+            f'<div class="k"><span class="alt">{ic("enter", 16)}Another way in</span></div>'
+            f'<div class="k"><span class="state">{ic("note", 16)}In-between state or pop-up</span></div>'
+            f'<div class="src">My Safety Island · screens captured at 1366 × 768</div></footer>')
+
+
+def page(body, links=(), N=5):
+    return (f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS.replace("%(f)s", FONTS.as_uri())}</style></head><body>'
+            f'<div id="c" style="--N:{N}">{body}<svg id="paths"></svg></div>'
+            f'<script>window.LINKS={json.dumps(list(links))};window.TAP={json.dumps(ic("tap", 17))}</script></body></html>')
 
 
 def task(tid, title, user, kind, why, rows, alts, states, note):
-    s = S(); s.p.append(DEFS)
-    W = LM * 2 + PER_ROW * SW + (PER_ROW - 1) * GAP + 50  # room for the row-end connector label
-    s.text(24, 38, f'{tid}  {title}', 24, bold=True)
-    x = 24
-    for t, c in ((user, '#495057'), (kind, TYPE_C[kind])):
-        w = len(t) * 8 + 24
-        s.p.append(f'<rect x="{x}" y="52" width="{w}" height="26" rx="13" fill="{c}"/>'); s.text(x + w / 2, 70, t, 13, 'middle', True, '#FFFFFF'); x += w + 8
-    s.text(x + 6, 70, why, 13, fill=MUTED)
-    y = 100
+    bg, fg, icons = TYPES[kind]
+    head = (f'<header><div class="tid">{tid}</div><div><h1>{esc(title)}</h1><div class="meta">'
+            f'<span class="chip who">{ic("person", 17)}{esc(user)}</span>'
+            f'<span class="chip" style="background:{bg};color:{fg}">{"".join(ic(i, 17) for i in icons)}{esc(kind)}</span>'
+            f'<p class="why">{esc(why)}</p></div></div></header>')
+    lanes = user.split(' + ') if note else None
+    body, links, n = head, [], 0
+    N = max(len(r) for r in rows)
     for ri, row in enumerate(rows):
-        sy = y + ALT_H
+        rev = ri % 2 == 1 and not lanes             # snake: every second row runs right to left
+        alt_h = max([0] + [len(alts.get(c, [])) for c, _, _ in row]) * 50 + 12
+        cells = ''
         for i, (code, name, act) in enumerate(row):
-            sx = LM + i * (SW + GAP)
-            screen(s, sx, sy, code, name)
-            cur = sy - 10                                           # other ways in, stacked upward
-            for j, a in enumerate(reversed(alts.get(code, []))):
-                cur -= pill_h(a, SW - 20) + (6 if j else 0)
-                ph = pill(s, sx + 10, cur, SW - 20, a, '#EBFBEE', '#2F9E44')
-                if j == 0: arrow(s, sx + SW / 2, cur + ph, sx + SW / 2, sy - 2, True)
-            cur = sy + SH + 56                                      # states / pop-ups below the name
-            for st in states.get(code, []):
-                cur += pill(s, sx + 6, cur, SW - 12, st, '#FFF4E6', '#E8590C') + 6
-            if act:
-                my = sy + SH / 2
-                if i < len(row) - 1:
-                    arrow(s, sx + SW + 4, my, sx + SW + GAP - 4, my); label(s, sx + SW + GAP / 2, my - 10, act)
-        if ri < len(rows) - 1 and rows[ri][-1][2]:   # row continues: connector circle at the end and start
-            last = LM + (len(row) - 1) * (SW + GAP) + SW
-            arrow(s, last + 4, sy + SH / 2, last + 40, sy + SH / 2); label(s, last + 52, sy + SH / 2 + 32, rows[ri][-1][2], 96, up=False)
-            for cx, cy in ((last + 52, sy + SH / 2), (LM - 40, y + ALT_H + ALT_H + STATE_H + SH + 40 + SH / 2)):
-                s.p.append(f'<circle cx="{cx}" cy="{cy}" r="12" fill="#FFFFFF" stroke="{INK}" stroke-width="2"/>'); s.text(cx, cy + 5, 'A', 13, 'middle', True)
-            arrow(s, LM - 28, y + ALT_H * 2 + STATE_H + SH + 40 + SH / 2, LM - 4, y + ALT_H * 2 + STATE_H + SH + 40 + SH / 2)
-        y = sy + SH + STATE_H + 40
-        if note and ri == 0:
-            s.p.append(f'<line x1="{LM}" y1="{y - 8}" x2="{W - LM}" y2="{y - 8}" stroke="{LINE}" stroke-dasharray="3 5"/>')
-            s.text(W / 2, y + 12, note, 13, 'middle', True, MUTED)
-    legend(s, 24, y + 10)
-    h = y + 50
-    return s.out(f'flow-{tid}.svg', W, h), W, h
+            n += 1
+            cells += step_html(code, name, n, alts.get(code, []), states.get(code, []), N - i if rev else i + 1, alt_h)
+            if act and i < len(row) - 1:
+                links.append((code, row[i + 1][0], esc(act), None))
+        lane = f'<div class="lane" style="--alt:{alt_h}px">{ic("person", 16)}{esc(lanes[ri])}</div>' if lanes else ''
+        body += f'<section class="row" style="--alt:{alt_h}px">{lane}{cells}</section>'
+        if ri < len(rows) - 1:
+            if lanes:
+                body += f'<div class="bridge">{ic("data", 20)}{esc(note)}</div>'
+            elif row[-1][2]:
+                links.append((row[-1][0], rows[ri + 1][0][0], esc(row[-1][2]), 'left' if rev else 'right'))
+    return page(body + legend_html(), links, N)
 
 
-def legend(s, x, y):
-    arrow(s, x, y + 10, x + 44, y + 10); s.text(x + 52, y + 15, 'Main path (label = what the user does)', 13)
-    arrow(s, x + 330, y + 10, x + 374, y + 10, True); s.text(x + 382, y + 15, 'Other way in', 13)
-    pill(s, x + 500, y, 150, 'State / pop-up', '#FFF4E6', '#E8590C', 12)
-    s.p.append(f'<rect x="{x + 670}" y="{y}" width="40" height="24" rx="4" fill="#F1F3F7" stroke="#9AA3B5" stroke-dasharray="4 3"/>')
-    s.text(x + 718, y + 17, 'Screenshot slot (file: docs/fig/flows/<code>.png)', 13)
+NAV = [('home', 'Home', 'Back to the Home screen from anywhere'), ('list', 'Contents', 'The five modules'),
+       ('users', 'Parent Portal', 'Asks for the parent password, then opens the portal'),
+       ('crumbs', 'Breadcrumb', 'Home › Module › Topic › Page 2 of 5. Tap any level to jump back'),
+       ('back', 'Back button', 'One step back, on every page'), ('phone', 'Phone or browser Back', 'One step back inside the app, never leaves it'),
+       ('close', 'Cancel or tap outside', 'Closes any pop-up'), ('globe', 'Language', 'English, Bahasa Melayu or 中文 on any screen'),
+       ('flower', 'Calm button', 'Floats on lesson pages and opens a breathing screen'),
+       ('hint', 'Gentle hint', 'After a quiet spell the screen softens and the next step says "Tap here"')]
 
 
 def global_nav():
-    """One-page legend of the routes that work from almost every screen."""
-    s = S(); s.p.append(DEFS); W = 1300
-    s.text(24, 38, 'Global navigation: works from almost every screen', 24, bold=True)
-    s.text(24, 62, 'Drawn once here instead of on every flow. Each task flow shows only its own extra ways in.', 13, fill=MUTED)
-    screen(s, 24, 90, 'G-01', 'Sidebar (desktop) / bottom bar (phone) + breadcrumb')
-    rows = [('Home', 'Back to the Home screen'), ('Contents', 'List of the 5 modules'),
-            ('Parent Portal', 'Asks for the parent password, then opens the portal'),
-            ('Breadcrumb', 'Home › Module › Topic › Page 2 of 5: tap any level to jump back'),
-            ('← Back button', 'One step back, on every page'), ('Phone / browser Back', 'One step back inside the app, never exits'),
-            ('Cancel / tap outside', 'Closes any pop-up'), ('🌐 Language', 'EN / BM / 中文 on any screen'),
-            ('Calm button', 'Floats on lesson pages, opens a breathing screen'),
-            ('Gentle hint', 'No tap for a while → screen blurs, next step highlighted, says "Tap here"')]
-    for i, (k, v) in enumerate(rows):
-        yy = 90 + i * 38
-        s.box(320, yy, 220, [k], '#E3E7F5', stroke='#3F51B5', fs=13, bold=True, minh=30)
-        s.text(556, yy + 20, v, 14)
-    h = 90 + len(rows) * 38 + 20
-    return s.out('flow-legend.svg', W, h), W, h
+    head = ('<header><div class="tid">' + ic('crumbs', 46).replace('class="ic"', 'class="ic" style="color:#fff"') + '</div><div><h1>Getting around: works from almost every screen</h1>'
+            '<div class="meta"><p class="why" style="margin:0">Drawn once here, so each task flow only shows its own extra ways in.</p></div></div></header>')
+    routes = ''.join(f'<div class="route"><div class="ib">{ic(i, 22)}</div><div><b>{esc(k)}</b><span>{esc(v)}</span></div></div>' for i, k, v in NAV)
+    shot = (f'<figure class="navshot" data-code="G-01"><div class="frame"><div class="screen">{shot_html("G-01")}</div></div><div class="base"></div>'
+            f'<figcaption>Sidebar on a laptop, bottom bar on a phone, breadcrumb on top<small>G-01</small></figcaption></figure>')
+    return page(head + f'<div class="nav">{shot}<div class="routes">{routes}</div></div>')
 
 
 if __name__ == '__main__':
-    outs = [(global_nav(), 'flow-legend')] + [(task(*t), f'flow-{t[0]}') for t in TASKS]
-    if not os.environ.get('NOPNG'):
-        from playwright.sync_api import sync_playwright
-        with sync_playwright() as p:
-            br = p.chromium.launch(executable_path='C:/Program Files/Google/Chrome/Application/chrome.exe')
-            for (svg, w, h), name in outs:
-                pg = br.new_page(viewport={'width': int(w), 'height': int(h)}, device_scale_factor=2)
-                pg.set_content(f'<body style="margin:0">{svg}</body>'); pg.screenshot(path=os.path.join(OUT, name + '.png')); pg.close()
-            br.close()
-    print('done', len(outs))
+    from playwright.sync_api import sync_playwright
+    jobs = [('flow-legend', global_nav())] + [(f'flow-{t[0]}', task(*t)) for t in TASKS]
+    tmp = pathlib.Path(tempfile.mkdtemp())
+    with sync_playwright() as p:
+        br = p.chromium.launch(executable_path='C:/Program Files/Google/Chrome/Application/chrome.exe')
+        for name, doc in jobs:
+            f = tmp / (name + '.html'); f.write_text(doc, encoding='utf-8')
+            pg = br.new_page(viewport={'width': 2400, 'height': 1200}, device_scale_factor=2)
+            pg.goto(f.as_uri()); pg.evaluate(JS)
+            pg.locator('#c').screenshot(path=os.path.join(OUT, name + '.png')); pg.close()
+        br.close()
+    print('done', len(jobs))
