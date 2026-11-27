@@ -9,7 +9,6 @@
         en: {
             hearPage: '🔊 Hear page',
             stopAudio: '⏹ Stop',
-            mapBtn: '🗺️ Map',
             hearCard: 'Hear description',
             mapTitle: 'Visual Map — Choose where to go',
             mapDesc: 'Tap a speaker icon to hear first, or tap a picture card to open.',
@@ -40,7 +39,6 @@
         my: {
             hearPage: '🔊 Dengar halaman',
             stopAudio: '⏹ Henti',
-            mapBtn: '🗺️ Peta',
             hearCard: 'Dengar penerangan',
             mapTitle: 'Peta Visual — Pilih tempat untuk pergi',
             mapDesc: 'Ketik ikon pembesar suara untuk mendengar dahulu, atau ketik kad gambar untuk membuka.',
@@ -71,7 +69,6 @@
         zh: {
             hearPage: '🔊 听本页介绍',
             stopAudio: '⏹ 停止',
-            mapBtn: '🗺️ 地图',
             hearCard: '听取说明',
             mapTitle: '视觉导航图 — 选择要去的地方',
             mapDesc: '点喇叭按钮可以先听语音介绍，点卡片可以直接进入。',
@@ -530,7 +527,7 @@
     }
 
     // ---- Assist Bar (#msiAssistBar): Hear Page + Visual Map + Step info ----
-    var bar = null, readBtn = null, mapBtn = null, stepInfo = null;
+    var bar = null, readBtn = null, stepInfo = null;
 
     function cleanupRedundantButtons() {
         var stale = document.querySelectorAll('#msiPrevStep, #msiNextStep, .msi-assist-steps, .msi-step-btns, #msiAssistPrev, #msiAssistNext');
@@ -558,52 +555,23 @@
             // "Hear page" was removed from the bar: the button only appears to stop ongoing speech
             readBtn.style.display = 'none';
 
-            mapBtn = document.createElement('button');
-            mapBtn.id = 'msiMapBtn';
-            mapBtn.type = 'button';
-            mapBtn.addEventListener('click', openMap);
-
             stepInfo = document.createElement('span');
             stepInfo.id = 'msiStepInfo';
             stepInfo.className = 'msi-step-info';
 
-            // Map is folded into the breadcrumbs: a small chip at the right end,
-            // and hovering/focusing the crumbs bar reveals the map layer.
-            attachMapToCrumbs();
             bar.appendChild(readBtn);
             bar.appendChild(stepInfo);
             crumbs.appendChild(bar);
         } else {
             readBtn = bar.querySelector('#msiReadPageBtn') || readBtn;
-            mapBtn = bar.querySelector('#msiMapBtn') || document.getElementById('msiMapBtn');
             stepInfo = bar.querySelector('#msiStepInfo') || stepInfo;
             if (bar.parentNode !== crumbs) {
                 crumbs.appendChild(bar);
             }
-            attachMapToCrumbs();
         }
         cleanupRedundantButtons();
         return bar;
     }
-
-    // Crumbs placement: a small chip on the crumbs bar; hovering or focusing the bar
-    // opens the visual map layer, so the breadcrumb itself becomes the "where can I go" control.
-    function attachMapToCrumbs() {
-        var crumbs = document.getElementById('msiCrumbs');
-        if (!mapBtn || !crumbs) return;
-        mapBtn.className = 'msi-crumbs-map';
-        mapBtn.innerHTML = '<span aria-hidden="true">🗺️</span>' + (L().mapBtn || '🗺️ Map').replace(/^\S+\s/, '');
-        mapBtn.setAttribute('aria-label', L().mapBtn || '🗺️ Map');
-        if (mapBtn.parentNode !== crumbs) crumbs.appendChild(mapBtn);
-        if (!crumbs.dataset.mapBound) {
-            crumbs.dataset.mapBound = '1';
-            crumbs.addEventListener('mouseenter', function() { crumbsHoverTimer = setTimeout(openMap, 350); });
-            crumbs.addEventListener('mouseleave', function() { clearTimeout(crumbsHoverTimer); });
-            mapBtn.addEventListener('focus', openMap);
-            mapBtn.addEventListener('click', openMap);
-        }
-    }
-    var crumbsHoverTimer = null;
 
     function findTopicInfo(pageId) {
         var sp = window.msiSubPages || {};
@@ -703,18 +671,6 @@
         var wizardOpen = wiz && isShown(wiz);
         bar.style.display = wizardOpen ? 'none' : 'flex';
         bar.setAttribute('aria-label', w.assistLabel);
-
-        // Map lives in the crumbs bar: refresh its label on language change.
-        // No chip on the home screen, the contents list, or during first-run setup —
-        // those pages already show every destination.
-        var homeLike = pid === 'welcome' || pid === 'contents';
-        var mapLabel = (w.mapBtn || '🗺️ Map').replace(/^\S+\s/, '');
-        if (mapBtn) {
-            mapBtn.setAttribute('aria-label', w.mapBtn);
-            var labelNode = mapBtn.lastChild;
-            if (labelNode && labelNode.nodeType === 3) labelNode.textContent = mapLabel;
-            mapBtn.style.display = (wizardOpen || homeLike) ? 'none' : '';
-        }
 
         var info = findTopicInfo(pid);
         if (info && info.total > 1) {
