@@ -60,7 +60,9 @@ body { font-family: 'DM Sans', 'Segoe UI', sans-serif !important; background: va
 
 /* Bottom navigation */
 body > nav { background: var(--nu-surface) !important; border-top: 1px solid var(--nu-line); box-shadow: none !important; gap: 12px !important; }
-body > nav button { border-radius: 12px !important; background: transparent !important; }
+body > nav button { border-radius: 12px !important; background: transparent !important; -webkit-appearance: none; appearance: none; }
+body > nav button:hover { background: transparent !important; }
+body > nav button img { display: block; }
 body > nav button span:last-child { color: var(--nu-muted) !important; }
 body > nav button[style*="E3F2FD"], body > nav button[style*="227, 242, 253"] { background: var(--nu-accent) !important; }
 body > nav button[style*="E3F2FD"] span:last-child, body > nav button[style*="227, 242, 253"] span:last-child { color: var(--nu-green) !important; font-weight: 700 !important; }

@@ -70,7 +70,7 @@
         live.style.cssText = 'position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;'; document.body.appendChild(live);
         btn = document.createElement('button'); btn.id = 'helpBtn'; btn.type = 'button';
         btn.style.cssText = 'display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 20px; border: none; background: transparent; cursor: pointer;';
-        btn.innerHTML = '<span style="font-size: 28px;" aria-hidden="true">🆘</span><span id="helpText" style="font-size: 14px; font-weight: 600; color: #718096;">' + esc(X().nav) + '</span>';
+        btn.innerHTML = '<img src="icon-nav-help.png" width="28" height="28" alt="" aria-hidden="true" style="flex-shrink:0;"><span id="helpText" style="font-size: 14px; font-weight: 600; color: #718096;">' + esc(X().nav) + '</span>';
         nav.insertBefore(btn, parentBtn);
         btn.addEventListener('click', open);
         page.addEventListener('click', function(e) {
