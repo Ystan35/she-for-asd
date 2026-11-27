@@ -704,13 +704,16 @@
         bar.style.display = wizardOpen ? 'none' : 'flex';
         bar.setAttribute('aria-label', w.assistLabel);
 
-        // Map lives in the crumbs bar: refresh its label on language change
+        // Map lives in the crumbs bar: refresh its label on language change.
+        // No chip on the home screen, the contents list, or during first-run setup —
+        // those pages already show every destination.
+        var homeLike = pid === 'welcome' || pid === 'contents';
         var mapLabel = (w.mapBtn || '🗺️ Map').replace(/^\S+\s/, '');
         if (mapBtn) {
             mapBtn.setAttribute('aria-label', w.mapBtn);
             var labelNode = mapBtn.lastChild;
             if (labelNode && labelNode.nodeType === 3) labelNode.textContent = mapLabel;
-            mapBtn.style.display = wizardOpen ? 'none' : '';
+            mapBtn.style.display = (wizardOpen || homeLike) ? 'none' : '';
         }
 
         var info = findTopicInfo(pid);
@@ -927,6 +930,8 @@
 
     var mapOpener = null;
     function openMap() {
+        // no map on the home screen or during first-run setup: the home page IS the map
+        if (typeof currentPage === 'string' && (currentPage === 'welcome' || currentPage === 'contents')) return;
         if (window.currentModuleId && Number(currentModuleId)) {
             selectedMod = Number(currentModuleId);
         } else {

@@ -59,8 +59,10 @@
             var stales = existingBar.querySelectorAll('#msiPrevStep, #msiNextStep, .msi-assist-steps, .msi-step-btns');
             for (var s = 0; s < stales.length; s++) stales[s].remove();
         }
+        var mapChip = nav.querySelector('#msiMapBtn');   // the Map chip survives page renders
         nav.innerHTML = '';
         nav.appendChild(ol);
+        if (mapChip) nav.appendChild(mapChip);
         if (existingBar) nav.appendChild(existingBar);
         nav.setAttribute('aria-label', W().label);
     }
