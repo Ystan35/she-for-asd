@@ -1465,80 +1465,80 @@ function renderBody(gender) {
         svg.innerHTML = `
             <!-- Top sparkle - Mouth (head area, center) -->
             <circle id="mouthSparkle" cx="155" cy="120" r="12" fill="#FF4444" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
-            <circle cx="155" cy="120" r="6" fill="#FF8888"/>
+            <circle cx="155" cy="120" r="6" pointer-events="none" fill="#FF8888"/>
             
             <!-- Bottom sparkle - Shorts area -->
             <circle id="shortsSparkle" cx="155" cy="280" r="12" fill="#FF4444" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
-            <circle cx="155" cy="280" r="6" fill="#FF8888"/>
+            <circle cx="155" cy="280" r="6" pointer-events="none" fill="#FF8888"/>
         `;
         
         // Add green sparkle points for public body parts on right image (right side only)
         svgPublic.innerHTML = `
             <!-- Head sparkle -->
             <circle id="headSparkle" cx="155" cy="50" r="12" fill="#357a38" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
-            <circle cx="155" cy="50" r="6" fill="#81C784"/>
+            <circle cx="155" cy="50" r="6" pointer-events="none" fill="#81C784"/>
             
             <!-- Right Shoulder sparkle -->
             <circle id="shoulderSparkle" cx="195" cy="155" r="12" fill="#357a38" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
-            <circle cx="195" cy="155" r="6" fill="#81C784"/>
+            <circle cx="195" cy="155" r="6" pointer-events="none" fill="#81C784"/>
             
             <!-- Right Arm sparkle -->
             <circle id="armSparkle" cx="205" cy="200" r="12" fill="#357a38" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
-            <circle cx="205" cy="200" r="6" fill="#81C784"/>
+            <circle cx="205" cy="200" r="6" pointer-events="none" fill="#81C784"/>
             
             <!-- Right Hand sparkle -->
             <circle id="handSparkle" cx="205" cy="260" r="12" fill="#357a38" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
-            <circle cx="205" cy="260" r="6" fill="#81C784"/>
+            <circle cx="205" cy="260" r="6" pointer-events="none" fill="#81C784"/>
             
             <!-- Right Calf sparkle -->
             <circle id="calfSparkle" cx="190" cy="320" r="12" fill="#357a38" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
-            <circle cx="190" cy="320" r="6" fill="#81C784"/>
+            <circle cx="190" cy="320" r="6" pointer-events="none" fill="#81C784"/>
             
             <!-- Right Foot sparkle -->
             <circle id="footSparkle" cx="195" cy="380" r="12" fill="#357a38" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
-            <circle cx="195" cy="380" r="6" fill="#81C784"/>
+            <circle cx="195" cy="380" r="6" pointer-events="none" fill="#81C784"/>
         `;
     } else {
         // Girl sparkle points
         svg.innerHTML = `
             <!-- Top sparkle - Mouth (head area, center) -->
             <circle id="girlMouthSparkle" cx="155" cy="130" r="12" fill="#FF4444" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
-            <circle cx="155" cy="130" r="6" fill="#FF8888"/>
+            <circle cx="155" cy="130" r="6" pointer-events="none" fill="#FF8888"/>
             
             <!-- Middle sparkle - Breasts area -->
             <circle id="breastSparkle" cx="155" cy="180" r="12" fill="#FF4444" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
-            <circle cx="155" cy="180" r="6" fill="#FF8888"/>
+            <circle cx="155" cy="180" r="6" pointer-events="none" fill="#FF8888"/>
             
             <!-- Bottom sparkle - Shorts area -->
             <circle id="girlShortsSparkle" cx="155" cy="280" r="12" fill="#FF4444" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
-            <circle cx="155" cy="280" r="6" fill="#FF8888"/>
+            <circle cx="155" cy="280" r="6" pointer-events="none" fill="#FF8888"/>
         `;
         
         // Add green sparkle points for public body parts on right image (girl)
         svgPublic.innerHTML = `
             <!-- Head sparkle -->
             <circle id="girlHeadSparkle" cx="155" cy="50" r="12" fill="#357a38" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
-            <circle cx="155" cy="50" r="6" fill="#81C784"/>
+            <circle cx="155" cy="50" r="6" pointer-events="none" fill="#81C784"/>
             
             <!-- Right Shoulder sparkle -->
             <circle id="girlShoulderSparkle" cx="195" cy="155" r="12" fill="#357a38" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
-            <circle cx="195" cy="155" r="6" fill="#81C784"/>
+            <circle cx="195" cy="155" r="6" pointer-events="none" fill="#81C784"/>
             
             <!-- Right Arm sparkle -->
             <circle id="girlArmSparkle" cx="205" cy="200" r="12" fill="#357a38" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
-            <circle cx="205" cy="200" r="6" fill="#81C784"/>
+            <circle cx="205" cy="200" r="6" pointer-events="none" fill="#81C784"/>
             
             <!-- Right Hand sparkle -->
             <circle id="girlHandSparkle" cx="205" cy="260" r="12" fill="#357a38" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
-            <circle cx="205" cy="260" r="6" fill="#81C784"/>
+            <circle cx="205" cy="260" r="6" pointer-events="none" fill="#81C784"/>
             
             <!-- Right Calf sparkle -->
             <circle id="girlCalfSparkle" cx="190" cy="320" r="12" fill="#357a38" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
-            <circle cx="190" cy="320" r="6" fill="#81C784"/>
+            <circle cx="190" cy="320" r="6" pointer-events="none" fill="#81C784"/>
             
             <!-- Right Foot sparkle -->
             <circle id="girlFootSparkle" cx="195" cy="380" r="12" fill="#357a38" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
-            <circle cx="195" cy="380" r="6" fill="#81C784"/>
+            <circle cx="195" cy="380" r="6" pointer-events="none" fill="#81C784"/>
         `;
     }
     

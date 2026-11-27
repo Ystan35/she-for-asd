@@ -406,7 +406,7 @@ html.msi-large body { zoom: 1.15; }
 
 /* Body parts: bigger figure and bigger tap areas on the sparkles */
 #bodyPartsPage #bodyContainer { max-width: clamp(320px, 62vh, 900px) !important; }
-svg circle[id$="Sparkle"] { r: 16px; stroke: transparent; stroke-width: 22px; pointer-events: all; }
+svg circle[id$="Sparkle"] { r: 16px; stroke: transparent; stroke-width: 28px; pointer-events: all; }
 svg circle[data-part] { stroke: transparent; stroke-width: 16px; pointer-events: all; }
 @media (max-width: 560px) { #bodyPartsPage #imageWrapper { flex-direction: column; } }
 .ux-lvl button { background: #fff; border: 2px solid #90A4AE; border-radius: 10px; padding: 8px 14px; font-size: 14px; font-weight: 600; color: #263238; cursor: pointer; }

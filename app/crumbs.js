@@ -16,7 +16,7 @@
         '#msiCrumbs ol{display:flex;align-items:center;gap:6px;list-style:none;margin:0;padding:0;min-width:0;flex-wrap:nowrap}#msiCrumbs li{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}' +
         '#msiCrumbs li+li::before{content:"\\203A";color:#718096;font-weight:700}#msiCrumbs li:last-child{overflow:hidden;text-overflow:ellipsis;font-weight:800;color:#1A202C}' +
         '#msiCrumbs button{border:none;background:none;padding:6px 4px;min-height:32px;font:inherit;color:#1565C0;text-decoration:underline;cursor:pointer;border-radius:6px}' +
-        '#main-content>div[id]{min-height:calc(100vh - 48px)!important}' + // pages are one screen tall; the bar above them must not push them past it
+        '#main-content>div[id]:not(#feedbackPopup):not(#recBar):not(#setupWizard):not([id*="Modal"]):not([id*="opup"]){min-height:calc(100vh - 48px)!important}' + // pages are one screen tall; the bar above them must not push them past it
         '@media(max-width:600px){#msiCrumbs{padding-right:150px;font-size:13px}#msiCrumbs ol{flex-wrap:wrap;row-gap:0}#msiCrumbs li{white-space:normal}#msiCrumbs li:last-child{white-space:normal;overflow:visible}}';
     document.head.appendChild(st);
     main.insertBefore(nav, main.firstChild);
