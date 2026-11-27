@@ -555,6 +555,8 @@
             readBtn.type = 'button';
             readBtn.className = 'msi-assist-btn msi-assist-read';
             readBtn.addEventListener('click', toggleReadPage);
+            // "Hear page" was removed from the bar: the button only appears to stop ongoing speech
+            readBtn.style.display = 'none';
 
             mapBtn = document.createElement('button');
             mapBtn.id = 'msiMapBtn';
@@ -566,16 +568,21 @@
             stepInfo.id = 'msiStepInfo';
             stepInfo.className = 'msi-step-info';
 
+            // Map sits fixed in the top-right corner beside the language selector;
+            // the crumbs bar keeps step info and the (hidden) stop button.
+            document.body.appendChild(mapBtn);
             bar.appendChild(readBtn);
-            bar.appendChild(mapBtn);
             bar.appendChild(stepInfo);
             crumbs.appendChild(bar);
         } else {
             readBtn = bar.querySelector('#msiReadPageBtn') || readBtn;
-            mapBtn = bar.querySelector('#msiMapBtn') || mapBtn;
+            mapBtn = bar.querySelector('#msiMapBtn') || document.getElementById('msiMapBtn');
             stepInfo = bar.querySelector('#msiStepInfo') || stepInfo;
             if (bar.parentNode !== crumbs) {
                 crumbs.appendChild(bar);
+            }
+            if (mapBtn.parentNode !== document.body) {
+                document.body.appendChild(mapBtn);
             }
         }
         cleanupRedundantButtons();
@@ -642,9 +649,11 @@
         if (!readBtn) return;
         var w = L();
         var speaking = !!(window.msiIsSpeaking && msiIsSpeaking());
-        readBtn.textContent = speaking ? w.stopAudio : w.hearPage;
+        // the hidden read button doubles as the visible Stop control while speech plays
+        readBtn.textContent = w.stopAudio;
         readBtn.setAttribute('aria-pressed', speaking ? 'true' : 'false');
         readBtn.classList.toggle('speaking', speaking);
+        readBtn.style.display = speaking ? '' : 'none';
         if (speaking && !pollTimer) {
             pollTimer = setInterval(function() {
                 if (!(window.msiIsSpeaking && msiIsSpeaking())) {
@@ -680,6 +689,7 @@
         bar.setAttribute('aria-label', w.assistLabel);
 
         mapBtn.textContent = w.mapBtn;
+        mapBtn.style.display = wizardOpen ? 'none' : 'inline-flex';
 
         var info = findTopicInfo(pid);
         if (info && info.total > 1) {

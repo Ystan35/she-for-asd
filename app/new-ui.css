@@ -587,6 +587,9 @@ main > div[id][style*="height: calc("][style*="overflow-y: auto"]:not([style*="p
 .msi-assist-btn:hover { background: var(--nu-soft); border-color: var(--nu-green); }
 .msi-assist-btn:focus-visible { outline: 3px solid #8a4f12 !important; outline-offset: 2px; }
 .msi-assist-read { background: var(--nu-soft); border-color: #a9c3a5; color: var(--nu-green-dark); }
+/* Map lives in the top-right corner beside the language selector, not in the crumbs bar */
+#msiMapBtn { position: fixed !important; top: 22px; right: 212px; z-index: 1000; min-height: 40px !important; height: 40px; padding: 0 12px !important; font-size: 13px; }
+@media (max-width: 600px) { #msiMapBtn { right: 170px; top: 18px; min-height: 36px !important; height: 36px; padding: 0 10px !important; font-size: 12px; } }
 #msiPrevStep, #msiNextStep, .msi-assist-steps, .msi-step-btns { display: none !important; }
 .msi-step-info { font-size: 13px; font-weight: 700; color: var(--nu-muted); padding: 0 4px; white-space: nowrap; margin-left: auto; }
 
@@ -676,7 +679,7 @@ main > div[id][style*="height: calc("][style*="overflow-y: auto"]:not([style*="p
 /* Printable progress report layout */
 @media print {
   body { padding-left: 0 !important; background: #fff !important; }
-  body > nav, #langBtn, #langDropdown, #calmBtn, #planStrip, #msiCrumbs, #msiAssistBar,
+  body > nav, #langBtn, #langDropdown, #calmBtn, #planStrip, #msiCrumbs, #msiAssistBar, #msiMapBtn,
   .pr-back, .pr-reset, .msi-report-tools, #msiReportBackupStatus { display: none !important; }
   #main-content { padding-bottom: 0 !important; }
   #progressReportPage { padding: 0 !important; background: #fff !important; }
