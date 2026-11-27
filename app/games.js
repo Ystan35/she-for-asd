@@ -81,7 +81,7 @@
             var b = document.createElement('button');
             b.className = 'game-card'; b.setAttribute('aria-label', t(g.titleKey));
             b.style.cssText = 'display:flex;align-items:center;gap:12px;min-height:64px;padding:14px 18px;border:none;border-radius:14px;background:white;font-size:16px;font-weight:700;color:#1565C0;text-align:left;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.1);';
-            var i = document.createElement('span'); i.style.fontSize = '30px'; i.textContent = g.icon;
+            var i = document.createElement('span'); i.style.fontSize = '30px'; i.innerHTML = gameIcon(g, 34);
             var s = document.createElement('span'); s.textContent = t(g.titleKey); s.style.flex = '1';
             var st = stat(g.id), chip = document.createElement('span'); // a status to see where you have been, never a rank
             chip.className = 'game-status'; chip.textContent = st.clean >= 2 ? '✓ ' + t('gamesMastered') : st.plays ? t('gamesPlayed') : t('gamesNew');
@@ -199,7 +199,7 @@
         el('gamePlayBackText').textContent = t('gamesBack');
         el('gameHint').textContent = ''; el('gameResult').innerHTML = '';
         if (!p) { el('gamePlayTitle').textContent = '🎮 ' + t('gamesListTitle'); el('gameDots').textContent = ''; el('gamePrompt').innerHTML = ''; return; }
-        el('gamePlayTitle').textContent = p.g.icon + ' ' + t(p.g.titleKey);
+        el('gamePlayTitle').innerHTML = gameIcon(p.g, 30) + ' ' + t(p.g.titleKey);
         var pr = el('gamePrompt'); pr.innerHTML = '';
         var txt = document.createElement('span'); txt.textContent = t(p.round.promptKey);
         pr.appendChild(txt); pr.appendChild(speakBtn(t(p.round.promptKey)));
@@ -235,7 +235,7 @@
         games: games, templates: templates, nextStep: nextStep, register: register, listFor: listFor, open: open,
         current: function() { return play && play.g; },
         stat: stat, setStat: setStat, level: level, forget: function() { mem = {}; ['msi_games', 'msi_recent', 'msi_reward'].forEach(function(k) { try { localStorage.removeItem(k); } catch (e) {} }); },  hintMs: { help: 3000, rule: 6000 }, // hint delays in ms: a gentle help after a pause, never a countdown
-        title: function(id) { var g = find(id); return g ? g.icon + ' ' + t(g.titleKey) : id; },
+        title: function(id, plain) { var g = find(id); if (!g) return id; var t0 = t(g.titleKey); return plain ? t0 : ((IMG[g.id] ? '<img src="' + IMG[g.id] + '" width="24" height="24" alt="" aria-hidden="true" style="vertical-align:-4px;"> ' : (g.icon + ' ')) + t0); },
         showList: function(m) { listModule = Number(m); showPage('gamesList'); },
         renderList: renderList, renderPlay: renderPlay,
         backFromList: function() { renderSubModules(listModule); },
@@ -344,6 +344,23 @@
         host.classList.add('g-pickhost'); host.appendChild(card); host.appendChild(list); host.appendChild(next);
         if (api.isDone(c.image) && round.cards.some(function(x) { return !api.isDone(x.image); })) next.style.display = 'block';
         if (api.isDone(c.image)) { card.classList.add('done'); var rb0 = btns[c.answer]; rb0.style.boxShadow = '0 0 0 4px #2E7D32'; rb0.textContent = '✓ ' + rb0.textContent; }
+    };
+    // Illustrated circle icon per game (same set as the wizard/nav icons); emoji kept as fallback text.
+    function gameIcon(g, size) {
+        return IMG[g.id] ? '<img src="' + IMG[g.id] + '" width="' + (size || 30) + '" height="' + (size || 30) + '" alt="" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;">' : (g.icon || '');
+    }
+    var IMG = {
+        '2-1-sort': 'icon-game-gyr.png',
+        '2-1-types': 'icon-game-types.png',
+        '2-3-match': 'icon-game-helps.png',
+        '2-2-order': 'icon-game-sayno.png',
+        '2-4-pick': 'icon-game-whatdo.png',
+        '3-3-pick': 'icon-game-whatdo.png',
+        '3-1-face': 'icon-game-feelname.png',
+        '3-2-body': 'icon-game-bodyclues.png',
+        '1-2-place': 'icon-game-place.png',
+        '5-1-touch': 'icon-game-bounds.png',
+        '5-2-pick': 'icon-game-bounds.png'
     };
     register({
         id: '2-1-sort', module: 2, type: 'sort', titleKey: 'game21Title', icon: '🚦',

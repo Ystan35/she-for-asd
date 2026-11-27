@@ -11,7 +11,13 @@
             if (!c) return;
             var lab = c.querySelector('.menu-label'), ico = c.firstElementChild;
             b.querySelector('.ht-label').textContent = lab ? lab.textContent : '';
-            b.querySelector('.ht-ico').textContent = ico ? ico.textContent : '';
+            var slot = b.querySelector('.ht-ico');
+            slot.textContent = '';
+            if (ico) {
+                // mirror the Contents icon: an <img> for the illustrated set, or text for emoji
+                if (ico.tagName === 'IMG') { if (!slot.querySelector('img')) { var im = document.createElement('img'); im.src = ico.src; im.alt = ''; im.width = 44; im.height = 44; im.setAttribute('aria-hidden', 'true'); im.style.flexShrink = '0'; slot.appendChild(im); } }
+                else slot.textContent = ico.textContent;
+            }
             var n = b.dataset.module, items = (typeof subModulesData !== 'undefined' && subModulesData[n]) ? subModulesData[n].items : null;
             b.hidden = items ? !items.some(function(it) { return typeof msiTopicMode !== 'function' || msiTopicMode(it.id) !== 'hide'; }) : c.style.display === 'none';
         });

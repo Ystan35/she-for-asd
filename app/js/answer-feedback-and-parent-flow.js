@@ -35,9 +35,9 @@
     function fmt(s, o) { return s.replace(/\{(\w+)\}/g, function(m, k) { return o[k]; }); }
     function prof() { return window.msiProfile ? msiProfile() : null; }
     function saveProf(p) { try { localStorage.setItem('msiProfile', JSON.stringify(p)); } catch (e) {} }
-    function subTitle(id) {
+    function subTitle(id, plain) {
         var t = translations[currentLang];
-        if (String(id).indexOf('g:') === 0 && window.msiGames) return msiGames.title(id.slice(2));
+        if (String(id).indexOf('g:') === 0 && window.msiGames) return msiGames.title(id.slice(2), plain);
         for (var m in subModulesData) { var it = subModulesData[m].items.find(function(i) { return i.id === id; }); if (it) return t[it.titleKey] || it.title; }
         return id;
     }
@@ -78,7 +78,7 @@
         var prev = msiTopicMode(id);
         var fromUser = !quiet && window.event && window.event.type === 'click' && window.event.target && window.event.target.closest && window.event.target.closest('#parentTopicsBody');
         var r = origSetTopic.apply(this, arguments);
-        if (fromUser && prev !== mode) msiToast(subTitle(id) + ': ' + X()[mode], function() { quiet = true; origSetTopic(id, prev); quiet = false; });
+        if (fromUser && prev !== mode) msiToast(subTitle(id, true) + ': ' + X()[mode], function() { quiet = true; origSetTopic(id, prev); quiet = false; });
         return r;
     };
     // Child profile and voice gender
@@ -192,7 +192,7 @@
     var bypass = false;
     var cg = document.createElement('div'); cg.id = 'congratsModal'; cg.className = 'modal-overlay'; document.body.appendChild(cg);
     function showCongrats(subId, btn, after) {
-        var x = X(), title = subTitle(subId);
+        var x = X(), title = subTitle(subId, true);
         cg.innerHTML = '<div class="modal cg"><div class="cg-burst">🎉⭐🎉</div><h2>' + x.cgTitle + '</h2><p></p>' +
             '<button id="cgBack">' + x.cgBack + '</button><button id="cgStay" class="cg-stay">' + x.cgStay + '</button></div>';
         cg.querySelector('p').textContent = fmt(x.cgText, { t: title });
