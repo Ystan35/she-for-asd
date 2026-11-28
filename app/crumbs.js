@@ -243,6 +243,12 @@
         nav.appendChild(ol);
         if (existingBar) nav.appendChild(existingBar);
         nav.setAttribute('aria-label', W().label);
+        syncCrumbsHeight();
+    }
+
+    function syncCrumbsHeight() {
+        var h = nav.offsetHeight || 56;
+        document.documentElement.style.setProperty('--crumbs-h', h + 'px');
     }
 
     // Alternative navigation menu for a module: clean list of visible topics + module Games entry.
@@ -304,5 +310,7 @@
     window.showPage = function(id) { var r = origShow.apply(this, arguments); render(id); return r; };
     var origLang = window.updateLanguage;
     window.updateLanguage = function() { var r = origLang.apply(this, arguments); render(currentPage); return r; };
+    window.addEventListener('resize', syncCrumbsHeight);
+    if (window.ResizeObserver) { try { new ResizeObserver(syncCrumbsHeight).observe(nav); } catch (e) {} }
     render(currentPage);
 })();

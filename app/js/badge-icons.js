@@ -238,40 +238,46 @@
                 '<path d="M28 28.5c0-1.6 1.2-2.6 2.7-2.6 1.3 0 2.3.8 2.3 2 0 1.4-1.8 1.9-1.8 3.2" fill="none" stroke="#b5532c" stroke-width="2" stroke-linecap="round"/>' +
                 '<circle cx="31.2" cy="34.2" r="1.2" fill="#b5532c"/>'
         },
-        // Parent Portal extra cards & settings
+        // Parent Portal extra cards & settings (distinct accent rings for clear contrast)
         'portal-photos': {
-            bg: '#fce9c9',
+            bg: '#e0f2fe', ring: '#0284c7', ring2: '#7dd3fc',
             svg:
-                '<rect x="19" y="24" width="26" height="18" rx="4" fill="#fcf5eb" ' + STROKE + '/>' +
-                '<path d="M26 24l2.2-3.5h7.6L38 24" fill="#f4a384" ' + STROKE + '/>' +
-                '<circle cx="32" cy="33" r="5.5" fill="#f7df88" ' + STROKE + '/>' +
-                '<circle cx="40.5" cy="28" r="1.4" fill="#f4a384"/>'
+                '<rect x="19" y="24" width="26" height="18" rx="4" fill="#ffffff" ' + STROKE + '/>' +
+                '<path d="M26 24l2.2-3.5h7.6L38 24" fill="#38bdf8" ' + STROKE + '/>' +
+                '<circle cx="32" cy="33" r="5.5" fill="#0284c7" ' + STROKE + '/>' +
+                '<circle cx="32" cy="33" r="2.2" fill="#e0f2fe"/>' +
+                '<circle cx="40.5" cy="28" r="1.6" fill="#f59e0b"/>'
         },
         'portal-feedback': {
-            bg: '#fae3d4',
+            bg: '#e8f5e9', ring: '#2e7d32', ring2: '#81c784',
             svg:
-                '<path d="M20 24a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H29l-6 4.5V40h-1a2 2 0 0 1-2-2z" fill="#fcf5eb" ' + STROKE + '/>' +
-                '<path d="M32 27.5c-1.2-1.4-3.3-1.4-4.3 0-.9 1.4-.2 3.2 4.3 6 4.5-2.8 5.2-4.6 4.3-6-1-1.4-3.1-1.4-4.3 0z" fill="#f4a384" stroke="#4a3b35" stroke-width="1.6"/>'
+                '<path d="M20 24a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H29l-6 4.5V40h-1a2 2 0 0 1-2-2z" fill="#ffffff" ' + STROKE + '/>' +
+                '<path d="M32 27.5c-1.2-1.4-3.3-1.4-4.3 0-.9 1.4-.2 3.2 4.3 6 4.5-2.8 5.2-4.6 4.3-6-1-1.4-3.1-1.4-4.3 0z" fill="#e11d48" stroke="#4a3b35" stroke-width="1.5"/>'
         },
         'setting-focus': {
-            bg: '#fce9c9',
+            bg: '#e0e7ff', ring: '#4338ca', ring2: '#a5b4fc',
             svg:
-                '<circle cx="32" cy="32" r="12" fill="#fcf5eb" ' + STROKE + '/>' +
-                '<circle cx="32" cy="32" r="7.5" fill="#f4a384" ' + STROKE + '/>' +
-                '<circle cx="32" cy="32" r="3" fill="#fdf1c2" ' + STROKE + '/>'
+                '<circle cx="32" cy="32" r="12" fill="#ffffff" ' + STROKE + '/>' +
+                '<circle cx="32" cy="32" r="7.5" fill="#6366f1" ' + STROKE + '/>' +
+                '<circle cx="32" cy="32" r="3.2" fill="#fbbf24" ' + STROKE + '/>'
         },
         'setting-idle': {
-            bg: '#fdf1c2',
+            bg: '#ccfbf1', ring: '#0f766e', ring2: '#5eead4',
             svg:
-                '<path d="M27 36V23a2.4 2.4 0 1 1 4.8 0v8.5h1.5a2 2 0 0 1 2 2v1h1.2a2 2 0 0 1 2 2v3.5c0 4-2.8 6.5-6.8 6.5h-2.2c-3.5 0-6-2.5-6-6v-4.5z" fill="#fcf5eb" ' + STROKE + '/>' +
-                '<circle cx="29.4" cy="18" r="1.5" fill="#f4a384"/>'
+                '<circle cx="32" cy="33" r="13.5" fill="#ffffff" stroke="#0f3d3e" stroke-width="2"/>' +
+                '<circle cx="32" cy="33" r="9.8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>' +
+                '<path d="M32 21.5v2.2M32 42.3v2.2M20.5 33h2.2M41.3 33h2.2" stroke="#0f3d3e" stroke-width="1.6" stroke-linecap="round"/>' +
+                '<polygon points="32,23.5 35.8,33 32,31.2 28.2,33" fill="#d97706" stroke="#1e293b" stroke-width="1.5" stroke-linejoin="round"/>' +
+                '<polygon points="32,42.5 35.8,33 32,34.8 28.2,33" fill="#1e293b" stroke="#1e293b" stroke-width="1.5" stroke-linejoin="round"/>' +
+                '<circle cx="32" cy="33" r="2.2" fill="#fbbf24" stroke="#1e293b" stroke-width="1.4"/>' +
+                '<path d="M27.5 17.5a6.5 6.5 0 0 1 9 0" fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round"/>'
         },
         'setting-fx': {
-            bg: '#fae3d4',
+            bg: '#fef3c7', ring: '#d97706', ring2: '#fcd34d',
             svg:
-                '<path d="M24 37c0-6 3-11 8-11s8 5 8 11l2.5 3h-21z" fill="#f7df88" ' + STROKE + '/>' +
+                '<path d="M24 37c0-6 3-11 8-11s8 5 8 11l2.5 3h-21z" fill="#fbbf24" ' + STROKE + '/>' +
                 '<path d="M29.5 41.5a2.8 2.8 0 0 0 5 0" fill="none" ' + STROKE + '/>' +
-                '<circle cx="32" cy="23.5" r="2" fill="#f4a384" stroke="#4a3b35" stroke-width="1.6"/>'
+                '<circle cx="32" cy="23.5" r="2.2" fill="#d97706" stroke="#4a3b35" stroke-width="1.6"/>'
         },
         'guided': {
             bg: '#fce9c9',
@@ -287,8 +293,11 @@
         var s = size || 52;
         var item = ART[key];
         if (!item) return '';
+        var ring = RING.replace('__BG__', item.bg);
+        if (item.ring) ring = ring.replace('#b5532c', item.ring);
+        if (item.ring2) ring = ring.replace('#e2a572', item.ring2);
         return '<svg class="msi-badge-svg" width="' + s + '" height="' + s + '" viewBox="0 0 64 64" aria-hidden="true">' +
-            RING.replace('__BG__', item.bg) + item.svg + '</svg>';
+            ring + item.svg + '</svg>';
     }
 
     function imgHtml(src, size) {
@@ -296,8 +305,31 @@
         return '<img class="msi-badge-img" src="' + src + '" width="' + s + '" height="' + s + '" alt="" aria-hidden="true">';
     }
 
+    function compassSvg(size) {
+        var s = size || 24;
+        return '<svg class="msi-compass-ico" width="' + s + '" height="' + s + '" viewBox="0 0 32 32" aria-hidden="true">' +
+            '<circle cx="16" cy="16" r="14" fill="#ccfbf1" stroke="#0f766e" stroke-width="2.2"/>' +
+            '<circle cx="16" cy="16" r="10.2" fill="#ffffff" stroke="#14b8a6" stroke-width="1.3"/>' +
+            '<path d="M16 4.5v2M16 25.5v2M4.5 16h2M25.5 16h2" stroke="#0f3d3e" stroke-width="1.5" stroke-linecap="round"/>' +
+            '<polygon points="16,6.8 19.6,16 16,14.2 12.4,16" fill="#f59e0b" stroke="#1e293b" stroke-width="1.2" stroke-linejoin="round"/>' +
+            '<polygon points="16,25.2 19.6,16 16,17.8 12.4,16" fill="#1e293b" stroke="#1e293b" stroke-width="1.2" stroke-linejoin="round"/>' +
+            '<circle cx="16" cy="16" r="2" fill="#fde047" stroke="#1e293b" stroke-width="1.2"/>' +
+            '</svg>';
+    }
+
+    function setCompassHint(el, text, size) {
+        if (!el) return;
+        el.innerHTML = compassSvg(size || 22);
+        var span = document.createElement('span');
+        span.className = 'msi-hint-text';
+        span.textContent = text || '';
+        el.appendChild(span);
+    }
+
     window.msiBadgeIcon = svgHtml;
     window.msiBadgeImg = imgHtml;
+    window.msiCompassIcon = compassSvg;
+    window.msiSetCompassHint = setCompassHint;
 
     // Enhance static Portal & Settings cards once DOM is ready, and photos/feedback cards if appended dynamically
     function enhanceStaticBadges() {

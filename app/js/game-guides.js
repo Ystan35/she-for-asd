@@ -200,7 +200,13 @@
     clearTimeout(timer);
     timer = setTimeout(function() {
       zone.classList.remove('tap-wrong');
-      if (hint) { hint.classList.remove('tap-hint-wrong'); var h = { en: 'Tap a picture, then tap its box.', my: 'Tekan gambar, kemudian tekan kotaknya.', zh: '先点图片，再点它的格子。' }; hint.textContent = '👆 ' + (h[window.currentLang] || h.en); }
+      if (hint) {
+        hint.classList.remove('tap-hint-wrong');
+        var h = { en: 'Tap a picture, then tap its box.', my: 'Tekan gambar, kemudian tekan kotaknya.', zh: '先点图片，再点它的格子。' };
+        var txt = h[window.currentLang] || h.en;
+        if (window.msiSetCompassHint) window.msiSetCompassHint(hint, txt, 22);
+        else hint.textContent = txt;
+      }
     }, 2600);
     var key = page.id + '|' + (pic ? pic.getAttribute('data-correct') : '');
     tries[key] = (tries[key] || 0) + 1;

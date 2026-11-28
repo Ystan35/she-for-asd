@@ -18,6 +18,7 @@
   function bgOf(el) {
     var layers = [];
     for (var e = el; e; e = e.parentElement) {
+      if (e.classList && e.classList.contains('ic')) continue;
       var cs = getComputedStyle(e), img = cs.backgroundImage;
       if (img && img !== 'none') { if (img.indexOf('gradient') < 0) return null; var g = stops(img); if (g.length) return { base: g, cols: g.map(function(c) { return comp(c, layers); }), src: e, grad: true }; }
       var bg = parse(cs.backgroundColor);
@@ -32,9 +33,10 @@
     var els = [root].concat([].slice.call(root.querySelectorAll('*')));
     els.forEach(function(el) {
       if (!el.getClientRects().length) return;
+      if (el.classList && el.classList.contains('ic')) return;
       var own = ''; for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3) own += n.textContent;
       if (/^[\p{Extended_Pictographic}\s️]+$/u.test(own)) return;   // emoji carry their own colour
-      var cs = getComputedStyle(el); if (cs.visibility === 'hidden') return;
+      var cs = getComputedStyle(el); if (cs.visibility === 'hidden' || parseFloat(cs.textIndent) < -50) return;
       var fg = parse(cs.color), bgi = fg && bgOf(el); if (!bgi) return;
       var size = parseFloat(cs.fontSize), need = (size >= 24 || (size >= 18.66 && parseInt(cs.fontWeight) >= 700)) ? 3 : 4.5;
       if (worst(fg, bgi.cols) >= need) return;

@@ -29,7 +29,7 @@
         return false;
     }
     function usable(el) {
-        if (!el || el.disabled || el.offsetParent === null) return false;
+        if (!el || el.disabled || !el.getClientRects().length) return false;
         var r = el.getBoundingClientRect();
         return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
     }
@@ -98,11 +98,17 @@
             document.body.appendChild(ring); layer.push(ring);
             var tip = document.createElement('div');
             tip.className = 'idle-tip';
-            tip.textContent = '👆 ' + T().tap;
+            if (window.msiSetCompassHint) window.msiSetCompassHint(tip, T().tap, 24);
+            else tip.textContent = T().tap;
             document.body.appendChild(tip); layer.push(tip);
-            var below = y2 + 56 < innerHeight - 100;
-            tip.style.top = (below ? y2 + 12 : Math.max(8, y1 - 56)) + 'px';
-            tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, (x1 + x2) / 2 - tip.offsetWidth / 2)) + 'px';
+            var tipW = tip.offsetWidth, tipH = tip.offsetHeight;
+            var below = y2 + tipH + 22 < innerHeight - 96;
+            tip.setAttribute('data-pos', below ? 'below' : 'above');
+            tip.style.top = (below ? y2 + 14 : Math.max(12, y1 - tipH - 14)) + 'px';
+            var left = Math.max(12, Math.min(innerWidth - tipW - 12, (x1 + x2) / 2 - tipW / 2));
+            tip.style.left = left + 'px';
+            var beakX = Math.max(20, Math.min(tipW - 20, (x1 + x2) / 2 - left));
+            tip.style.setProperty('--beak-x', Math.round(beakX) + 'px');
             speak(T().tap); spokenAt = Date.now(); repeats = 0;
         }, 350);
     }
@@ -185,11 +191,19 @@
             top.style.display = 'none'; top.removeAttribute('data-msi-open'); return true;
         }
         var open = document.querySelector('.modal-overlay.active');
-        if (open) { open.classList.remove('active'); return true; }
+        if (open) {
+            if (open.id === 'photoPreviewModal' && window.msiClosePhotoPreview) window.msiClosePhotoPreview();
+            else open.classList.remove('active');
+            return true;
+        }
         var inline = [].filter.call(document.querySelectorAll('body > div[id*="Modal"], main > div[id*="Modal"]'), function(m) { return m.style.display && m.style.display !== 'none'; });
         if (inline.length) { inline[inline.length - 1].style.display = 'none'; return true; }
         var rec = document.getElementById('recBar');
-        if (rec.style.display === 'block') { rec.style.display = 'none'; return true; }
+        if (rec.style.display === 'block') {
+            if (window.msiCloseRecBar) window.msiCloseRecBar(true);
+            else rec.style.display = 'none';
+            return true;
+        }
         var pop = document.getElementById('feedbackPopup');
         if (pop && pop.style.display && pop.style.display !== 'none') { pop.style.display = 'none'; return true; }
         return false;
@@ -210,7 +224,7 @@
         if (!page || page.id === 'welcome') return false;
         if (page.id === 'contents') { showPage('welcome'); return true; }
         var btn = [].find.call(page.querySelectorAll('button, [onclick]'), function(b) {
-            if (b.offsetParent === null || b.disabled || b.closest('.fm-bar')) return false;
+            if (!b.getClientRects().length || b.disabled || b.closest('.fm-bar')) return false;
             return /back|←/i.test((b.id || '').replace(/feedback/gi, '') /* speakFeedbackBtn is not a Back button */ + ' ' + (b.getAttribute('onclick') || '') + ' ' + b.textContent.trim().slice(0, 3));
         });
         if (btn) btn.click(); else showPage('contents');
@@ -325,7 +339,9 @@
                 var box = zone.parentNode;
                 box.parentNode.insertBefore(h, box);
             }
-            h.textContent = '👆 ' + (HINT[currentLang] || HINT.en);
+            var txt = HINT[currentLang] || HINT.en;
+            if (window.msiSetCompassHint) window.msiSetCompassHint(h, txt, 22);
+            else h.textContent = txt;
         });
     }
     var origShow = window.showPage;

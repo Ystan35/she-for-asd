@@ -202,6 +202,19 @@
 
     function t(k) { var T = translations[currentLang] || translations.en; return T[k] || translations.en[k] || k; }
     function el(id) { return document.getElementById(id); }
+    function setHint(text, state) {
+        var h = el('gameHint');
+        if (!h) return;
+        h.textContent = text || '';
+        if (!text) {
+            h.removeAttribute('data-state');
+            h.style.color = '';
+            return;
+        }
+        h.dataset.state = state || 'hint';
+        h.style.fontWeight = '800';
+        h.style.color = state === 'ok' ? '#1b5e20' : state === 'guide' ? '#8a3c19' : '#5b3716';
+    }
     function imgSrc(id) { return window.msiGenderSrc ? window.msiGenderSrc(id) : id; }
     function isGirl() { try { return window.msiProfile && msiProfile() && msiProfile().child === 'girl'; } catch (e) { return false; } }
     function fmt(s, o) { return String(s).replace(/\{(\w+)\}/g, function(m, k) { return o[k] != null ? o[k] : m; }); }
@@ -214,7 +227,7 @@
         }
         document.querySelectorAll('#gamePlayHost .g-confirm').forEach(function(x) { x.classList.remove('g-confirm'); x.dataset.uxOk = ''; });
         btn.dataset.uxOk = '1'; btn.classList.add('g-confirm');
-        var h = el('gameHint'); if (h) { h.textContent = t('gamesConfirm'); h.style.color = '#b5532c'; h.style.fontWeight = '800'; }
+        setHint(t('gamesConfirm'), 'guide');
         speak(t('gamesConfirm'));
     }
 
@@ -243,11 +256,10 @@
             var i = document.createElement('span'); i.className = 'msi-badge-slot msi-badge-slot-sm'; i.innerHTML = gameIcon(g, 46);
             var textWrap = document.createElement('span'); textWrap.style.cssText = 'flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;';
             var s = document.createElement('span'); s.className = 'game-title'; s.textContent = t(g.titleKey); s.style.cssText = 'font-weight:700;color:#3c2a1e;';
-            var st = stat(g.id), tiersDone = [1, 2, 3].filter(function(lv) { return st.tiers && st.tiers[lv]; }).length;
+            var st = stat(g.id);
             var meta = document.createElement('span');
             meta.className = 'game-meta' + (st.clean >= 2 ? ' done' : '');
-            var statusWord = st.clean >= 2 ? ('✓ ' + t('gamesMastered')) : st.plays ? t('gamesPlayed') : t('gamesNew');
-            meta.textContent = tiersDone ? (statusWord + ' · ' + fmt(t('tierSummary'), { n: tiersDone })) : statusWord;
+            meta.textContent = st.clean >= 2 ? ('✓ ' + t('gamesMastered')) : st.plays ? t('gamesPlayed') : t('gamesNew');
             textWrap.appendChild(s); textWrap.appendChild(meta);
             b.appendChild(i); b.appendChild(textWrap);
             b.onclick = function() { open(g.id); };
@@ -380,13 +392,8 @@
             return b;
         }
         var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:12px;flex-wrap:wrap;justify-content:center;';
-        if (play.tier < 3) {
-            row.appendChild(btn('gameNextTier', fmt(t('tierNext'), { n: play.tier + 1 }) + ' ›', true, function() { open(g.id, play.tier + 1); }));
-            row.appendChild(btn('gameToModule', t('gamesToModule'), false, function() { renderSubModules(g.module); }));
-        } else {
-            row.appendChild(btn('gameToModule', t('gamesToModule'), true, function() { renderSubModules(g.module); }));
-        }
-        row.appendChild(btn('gameAgain', t('gamesAgain'), false, function() { open(g.id, play.tier); }));
+        row.appendChild(btn('gameAgain', t('gamesAgain'), true, function() { open(g.id, play.tier); }));
+        row.appendChild(btn('gameToModule', t('gamesToModule'), false, function() { renderSubModules(g.module); }));
         r.appendChild(row); r.appendChild(practiceCard(g));
         speak(t('gamesDone') + ' ' + t('gamesCongrats'));
     }
@@ -410,14 +417,14 @@
                 var step = nextStep(w, correct);
                 if (!correct) { p.wrong[id] = w + 1; p.last[id] = now; }
                 if (window.msiRecord) msiRecord('g:' + p.g.id, id, correct);
-                var hintEl = el('gameHint'), rk = RULE[p.g.id], rule = rk ? ' ' + t(rk) : '';
+                var rk = RULE[p.g.id], rule = rk ? ' ' + t(rk) : '';
                 var say = step === 'hint' ? (rk ? t('gamesTry') + rule : t('gamesHint')) : step === 'correct' ? t('gamesYes') : t('gamesReveal') + rule;
                 var msg = (step === 'hint' ? '' : '✓ ') + say;
-                hintEl.textContent = msg; hintEl.style.color = step === 'hint' ? '#4d3829' : '#2E7D32'; hintEl.style.fontWeight = '800';
+                setHint(msg, step === 'hint' ? 'hint' : 'ok');
                 if (!(step === 'correct' && Object.keys(p.done).length + 1 >= p.round.items.length)) speak(say);
                 if (step !== 'hint') {
                     p.done[id] = 1;
-                    if (p.g.type !== 'pick' && p.g.type !== 'sort' && p.g.type !== 'meter') updateDots();
+                    if (p.g.type !== 'pick' && p.g.type !== 'sort' && p.g.type !== 'meter' && p.g.type !== 'match') updateDots();
                     if (Object.keys(p.done).length >= p.round.items.length) finish();
                 }
                 return step;
@@ -426,28 +433,8 @@
     }
 
     function paintTierBar() {
-        var bar = el('gameTierBar'), host = el('gamePlayHost');
-        if (!play) { if (bar) bar.remove(); return; }
-        if (!bar) {
-            bar = document.createElement('div');
-            bar.id = 'gameTierBar';
-            bar.setAttribute('role', 'group');
-            host.parentNode.insertBefore(bar, host);
-        }
-        bar.setAttribute('aria-label', t('tierBarLabel'));
-        bar.innerHTML = '';
-        var st = stat(play.g.id);
-        [1, 2, 3].forEach(function(lv) {
-            var b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'game-tier-btn';
-            b.dataset.tier = String(lv);
-            b.setAttribute('aria-pressed', play.tier === lv ? 'true' : 'false');
-            var doneMark = st.tiers && st.tiers[lv] ? '✓ ' : '';
-            b.textContent = doneMark + t('tier' + lv);
-            b.onclick = function() { open(play.g.id, lv); };
-            bar.appendChild(b);
-        });
+        var bar = el('gameTierBar');
+        if (bar) bar.remove();
     }
 
     function showExample(host, round) {
@@ -464,19 +451,19 @@
             var due = round.steps.filter(function(s) { return !play.done[s]; })[0];
             var card = due && host.querySelector('.order-card[data-id="' + due + '"]');
             if (card) card.classList.add('g-example-pulse');
-            hintEl.textContent = t('gamesExOrder'); hintEl.style.color = '#b5532c'; hintEl.style.fontWeight = '800';
+            setHint(t('gamesExOrder'), 'guide');
             speak(t('gamesExOrder'));
         } else if (g.type === 'match') {
             var pic = host.querySelector('.match-pic:not(.done)');
             var lbl = pic && host.querySelector('.match-label[data-id="' + pic.dataset.id + '"]');
             if (pic) pic.classList.add('g-example-pulse');
             if (lbl) lbl.classList.add('g-example-pulse');
-            hintEl.textContent = t('gamesExMatch'); hintEl.style.color = '#b5532c'; hintEl.style.fontWeight = '800';
+            setHint(t('gamesExMatch'), 'guide');
             speak(t('gamesExMatch'));
         } else if (g.type === 'pick') {
             var rc = host.querySelector('.pick-choice[data-right="1"]');
             if (rc) rc.classList.add('g-example-pulse');
-            hintEl.textContent = t('gamesExPick'); hintEl.style.color = '#b5532c'; hintEl.style.fontWeight = '800';
+            setHint(t('gamesExPick'), 'guide');
             speak(t('gamesExPick'));
         } else if (g.type === 'meter') {
             var sc = round.scenes.filter(function(s) { return !play.done[s.id]; })[0];
@@ -484,7 +471,7 @@
             var tl = sc && host.querySelector('.meter-tool[data-right="1"]');
             if (sz) sz.classList.add('g-example-pulse');
             if (tl) tl.classList.add('g-example-pulse');
-            hintEl.textContent = t('gamesExMeter'); hintEl.style.color = '#b5532c'; hintEl.style.fontWeight = '800';
+            setHint(t('gamesExMeter'), 'guide');
             speak(t('gamesExMeter'));
         }
     }
@@ -493,7 +480,7 @@
         var p = play, host = el('gamePlayHost');
         host.innerHTML = ''; host.className = '';
         el('gamePlayBackText').textContent = t('gamesBack');
-        el('gameHint').textContent = ''; el('gameResult').innerHTML = '';
+        setHint('', ''); el('gameResult').innerHTML = '';
         if (!p) {
             paintTierBar();
             el('gamePlayTitle').innerHTML = '<img class="msi-badge-img" src="icon-sub-games.jpg" width="36" height="36" alt="" aria-hidden="true" style="vertical-align:middle;margin-right:8px;">' + t('gamesListTitle');
@@ -508,7 +495,7 @@
         var rk = RULE[p.g.id];
         if (rk) {
             var rb = document.createElement('button'); rb.id = 'gameRuleBtn'; rb.type = 'button'; rb.textContent = '? ' + t('gamesRule');
-            rb.onclick = function() { var h = el('gameHint'); h.textContent = t(rk); h.style.color = '#4d3829'; h.style.fontWeight = '800'; speak(t(rk)); };
+            rb.onclick = function() { setHint(t(rk), 'hint'); speak(t(rk)); };
             pr.appendChild(rb);
         }
         var eb = document.createElement('button'); eb.id = 'gameExampleBtn'; eb.type = 'button'; eb.textContent = '👀 ' + t('gamesExample');
@@ -569,22 +556,18 @@
     function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
     var st = document.createElement('style');
     st.textContent = '@keyframes gshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}' +
-        '@keyframes gpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}.g-shake{animation:gshake .35s}.g-pulse{animation:gpulse .8s 2}' +
-        '.match-pic.done img{opacity:.35}.sort-card.g-wrong,.match-label.g-wrong{outline:5px solid #b08d6a}.sort-card,.match-pic,.match-label,.order-card{position:relative}.order-card.g-wrong{outline:5px solid #b08d6a}.sort-card.done::after,.match-pic.done::after{content:"✓";position:absolute;top:4px;right:10px;font-size:34px;font-weight:900;color:#2E7D32}';
+        '.g-shake{animation:gshake .35s}.g-pulse{box-shadow:0 0 0 4px rgba(46,125,50,.28)}' +
+        '.match-pic.done img{opacity:.68}.sort-card.g-wrong,.match-label.g-wrong{border-color:#b08d6a}.sort-card,.match-pic,.match-label,.order-card{position:relative}.order-card.g-wrong{border-color:#b08d6a}.sort-card.done::after{content:"✓";position:absolute;top:4px;right:10px;font-size:34px;font-weight:900;color:#2E7D32}';
     st.textContent += '@media(min-width:900px){#gamePlayHost{max-width:780px!important}.g-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important}.sort-card img,.match-pic img{height:170px!important}.sort-bucket{max-width:none}}';
-    st.textContent += 'body.g-playing #calmBtn{top:12px!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;min-height:48px!important;padding:8px 16px!important;font-size:14px!important;}body.g-playing #gamePlayPage{padding-top:68px!important;}';
     var origShow = window.showPage;
     window.showPage = function(id) {
         var r = origShow.apply(this, arguments);
         document.body.classList.toggle('g-playing', id === 'gamePlay');
-        var lb = document.getElementById('langBtn');
-        if (lb && lb.parentElement) lb.parentElement.style.position = (id === 'gamePlay' && window.matchMedia('(max-width:600px)').matches) ? 'absolute' : 'fixed';
         return r;
     };
-    st.textContent += '@media(min-width:900px) and (min-height:640px){#gamePlayPage{padding-top:2px!important;padding-bottom:12px!important}.g-pickhost>.sort-card img{max-height:min(32vh,250px)!important}#gamePlayHost{max-width:1040px!important}' +
-        '.g-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important;gap:8px!important;margin-bottom:96px!important}.sort-card img{height:min(28vh,210px)!important}.match-pic img{height:min(16vh,130px)!important}.sort-card{min-height:0!important}' +
-        '.g-pickhost{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 24px;align-items:start}.g-pickhost>img{grid-column:1;grid-row:1/span 5;max-height:min(48vh,400px)!important;margin:0!important}.g-pickhost>.sort-card{grid-column:1;grid-row:1/span 5;margin:0!important}.g-pickhost>*:not(img):not(.sort-card){grid-column:2}' +
-        '.g-matchhost{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.g-matchhost .g-grid{grid-template-columns:1fr 1fr!important;margin-bottom:0!important}}';
+    st.textContent += '@media(min-width:900px) and (min-height:640px){#gamePlayPage{padding-bottom:108px!important}.g-pickhost>.sort-card img{max-height:min(32vh,250px)!important}#gamePlayHost{max-width:1040px!important}' +
+        '.g-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important;gap:8px!important;margin-bottom:96px!important}.sort-card img{height:min(28vh,210px)!important}.match-pic img{height:min(28vh,220px)!important}.sort-card{min-height:0!important}' +
+        '.g-pickhost{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 24px;align-items:start}.g-pickhost>img{grid-column:1;grid-row:1/span 5;max-height:min(48vh,400px)!important;margin:0!important}.g-pickhost>.sort-card{grid-column:1;grid-row:1/span 5;margin:0!important}.g-pickhost>*:not(img):not(.sort-card){grid-column:2}}';
     document.head.appendChild(st);
 
     // ---- Sort: tap a picture's bucket ----
@@ -672,7 +655,7 @@
         var next = document.createElement('button');
         next.type = 'button'; next.textContent = t('pickNext') + ' ›'; next.id = 'sortNext';
         next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:#b5532c;color:white;font-size:16px;font-weight:700;cursor:pointer;';
-        next.onclick = function() { updateDots(); el('gameHint').textContent = ''; round.cur = null; window.scrollTo(0, 0); host.innerHTML = ''; templates.sort(host, round, api); };
+        next.onclick = function() { updateDots(); setHint('', ''); round.cur = null; window.scrollTo(0, 0); host.innerHTML = ''; templates.sort(host, round, api); };
         var btns = {};
         round.buckets.forEach(function(k) {
             var d = BUCKET[k], row = document.createElement('div'), b = document.createElement('button');
@@ -688,7 +671,7 @@
                     if (step && T_CQ[k]) {
                         clearTimeout(round.ht);
                         var cq = step === 'hint' ? t('cqw_' + k) + ' ' + t('gamesTry') : t(step === 'reveal' ? 'gamesReveal' : 'gamesYes') + ' ' + t('cqr_' + c.answer);
-                        el('gameHint').textContent = cq;
+                        setHint((step === 'hint' ? '' : '✓ ') + cq, step === 'hint' ? 'hint' : 'ok');
                         if (step === 'hint' || round.cards.some(function(x) { return !api.isDone(x.image); })) speak(cq);
                     }
                     if (step === 'hint') { b.dataset.out = '1'; b.style.opacity = '.5'; b.style.borderColor = '#b08d6a'; card.classList.add('g-wrong'); return; }
@@ -711,10 +694,10 @@
                 } else btns[k].style.opacity = '.45';
             });
             next.textContent = t('gamesGotIt') + ' ›'; next.style.display = 'block'; setTimeout(function() { next.focus(); }, 0);
-            var hw = el('gameHint'), rk2 = RULE[round.gid];
-            hw.textContent = t('gamesWatch') + (rk2 ? ' ' + t(rk2) : ''); hw.style.color = '#4d3829'; hw.style.fontWeight = '800';
-            speak(hw.textContent);
-            next.onclick = function() { setSeen(round.gid); round.watching = false; round.cur = null; el('gameHint').textContent = ''; host.innerHTML = ''; templates.sort(host, round, api); var f = host.querySelector('.sort-bucket'); if (f) f.focus(); };
+            var rk2 = RULE[round.gid], watchText = t('gamesWatch') + (rk2 ? ' ' + t(rk2) : '');
+            setHint(watchText, 'hint');
+            speak(watchText);
+            next.onclick = function() { setSeen(round.gid); round.watching = false; round.cur = null; setHint('', ''); host.innerHTML = ''; templates.sort(host, round, api); var f = host.querySelector('.sort-bucket'); if (f) f.focus(); };
         }
         clearTimeout(round.ht);
         if (!round.watching && !api.isDone(c.image) && msiGames.hintMs[api.level()]) {
@@ -722,7 +705,7 @@
             round.ht = setTimeout(function() {
                 if (currentPage !== 'gamePlay' || api.isDone(c.image) || round.cur !== c.image) return;
                 if (lv === 'help') { btns[c.answer].classList.add('g-pulse'); btns[c.answer].style.boxShadow = '0 0 0 4px #2E7D32'; }
-                else { var hh = el('gameHint'); hh.textContent = t(RULE[round.gid]); hh.style.color = '#4d3829'; hh.style.fontWeight = '800'; }
+                else { setHint(t(RULE[round.gid]), 'hint'); }
             }, msiGames.hintMs[lv]);
         }
         host.classList.add('g-pickhost'); host.appendChild(card); host.appendChild(list); host.appendChild(next);
@@ -1141,6 +1124,8 @@
             game23Title: 'Who can I tell?',
             game31aTitle: 'Emotion Matching', matchEmotionPrompt: 'Match each facial expression with its feeling name.', feelTired: 'Tired',
             game41bTitle: 'Body Change & What Helps', match41bPrompt: 'Match each body change with what helps you stay healthy.',
+            matchColPics: '1 · Picture', matchColMatch: '2 · What matches?',
+            matchCol41bPics: '1 · Body change', matchCol41bHelps: '2 · What helps you stay healthy',
             m4Sweat: 'Take a shower', m4Acne: 'Wash face gently', m4Sleep: 'Rest in clean pajamas',
             m4Eat: 'Wash hands before eating', m4Toilet: 'Wash hands with soap'
         },
@@ -1150,6 +1135,8 @@
             game23Title: 'Siapa boleh saya beritahu?',
             game31aTitle: 'Padanan Emosi', matchEmotionPrompt: 'Padankan setiap ekspresi wajah dengan nama perasaannya.', feelTired: 'Penat',
             game41bTitle: 'Perubahan Badan & Cara Menjaga', match41bPrompt: 'Padankan perubahan badan dengan cara menjaga kesihatan.',
+            matchColPics: '1 · Gambar', matchColMatch: '2 · Padanan',
+            matchCol41bPics: '1 · Perubahan badan', matchCol41bHelps: '2 · Cara menjaga kesihatan',
             m4Sweat: 'Mandi dengan bersih', m4Acne: 'Cuci muka dengan lembut', m4Sleep: 'Pakai baju tidur dan rehat',
             m4Eat: 'Cuci tangan sebelum makan', m4Toilet: 'Cuci tangan dengan sabun'
         },
@@ -1159,81 +1146,104 @@
             game23Title: '我可以告诉谁？',
             game31aTitle: '情绪配对', matchEmotionPrompt: '把每张表情图片和对应的情绪名字配对起来。', feelTired: '累了',
             game41bTitle: '身体变化与好习惯', match41bPrompt: '把身体变化和对应的照顾方法配对起来。',
+            matchColPics: '1 · 图片', matchColMatch: '2 · 对应哪一项？',
+            matchCol41bPics: '1 · 身体变化', matchCol41bHelps: '2 · 健康的照顾方法',
             m4Sweat: '洗个澡', m4Acne: '轻轻洗脸', m4Sleep: '穿干净睡衣休息',
             m4Eat: '吃饭前先洗手', m4Toilet: '用肥皂洗手'
         }
     });
 
     templates.match = function(host, round, api) {
-        var selectedPic = null, selectedLbl = null, pics = {}, labels = {};
-        var guide = document.createElement('div');
-        guide.className = 'match-guide';
-        guide.textContent = t('matchGuide');
+        var curPair = round.pairs.filter(function(p) { return p.id === round.cur; })[0] ||
+            round.pairs.filter(function(p) { return !api.isDone(p.id); })[0] ||
+            round.pairs[round.pairs.length - 1];
+        round.cur = curPair.id;
+        var idx = round.pairs.indexOf(curPair);
+        var done = api.isDone(curPair.id);
+        var labels = {};
+
         var wrap = document.createElement('div');
-        wrap.className = 'g-matchhost';
-        var picsEl = document.createElement('div'), labEl = document.createElement('div');
-        picsEl.className = 'g-grid'; picsEl.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;';
-        labEl.style.cssText = 'display:flex;flex-direction:column;gap:8px;';
+        wrap.className = 'g-matchhost g-match-single';
+        var colLeft = document.createElement('div'); colLeft.className = 'g-match-col';
+        var colRight = document.createElement('div'); colRight.className = 'g-match-col';
+        var headLeft = document.createElement('div'); headLeft.className = 'g-match-colhead';
+        headLeft.textContent = t(round.colPicsKey || 'matchColPics');
+        var headRight = document.createElement('div'); headRight.className = 'g-match-colhead';
+        headRight.textContent = t(round.colMatchKey || 'matchColMatch');
 
-        function clearMarks() {
-            Object.keys(pics).forEach(function(k) { pics[k].style.outline = ''; pics[k].classList.remove('g-wrong', 'g-example-pulse'); pics[k].setAttribute('aria-pressed', 'false'); });
-            Object.keys(labels).forEach(function(k) { labels[k].style.outline = ''; labels[k].classList.remove('g-wrong', 'g-example-pulse'); labels[k].setAttribute('aria-pressed', 'false'); });
-        }
+        var picEl = document.createElement('div');
+        picEl.className = 'match-pic is-single' + (done ? ' done' : '');
+        picEl.dataset.id = curPair.id;
+        picEl.setAttribute('aria-label', t('gamesPicture') + ' ' + (idx + 1));
+        picEl.innerHTML = '<img src="' + imgSrc(curPair.id) + '" alt="' + t('gamesPicture') + ' ' + (idx + 1) + '">';
 
-        function tryPair(picId, lblId) {
-            var step = api.answer(picId, picId === lblId);
-            if (step === 'hint') {
-                labels[lblId].classList.add('g-wrong'); pics[picId].classList.add('g-wrong');
-                return;
-            }
-            if (!step) return;
-            clearMarks();
-            pics[picId].classList.add('done');
-            labels[picId].classList.add('done'); labels[picId].style.opacity = '.6';
-            selectedPic = null; selectedLbl = null;
-            var txtEl = labels[picId].querySelector('.opt-txt');
-            if (txtEl && txtEl.textContent.indexOf('✓') < 0) txtEl.textContent = '✓ ' + txtEl.textContent;
-            if (step === 'reveal') labels[picId].classList.add('g-pulse', 'revealed');
-        }
+        var labEl = document.createElement('div');
+        labEl.style.cssText = 'display:flex;flex-direction:column;gap:10px;';
 
-        round.pairs.forEach(function(p, i) {
-            var b = document.createElement('button');
-            b.type = 'button'; b.className = 'match-pic' + (api.isDone(p.id) ? ' done' : '');
-            b.dataset.id = p.id; b.setAttribute('aria-label', t('gamesPicture') + ' ' + (i + 1)); b.setAttribute('aria-pressed', 'false');
-            b.style.cssText = 'min-height:120px;padding:6px;border-radius:14px;background:white;cursor:pointer;';
-            b.innerHTML = '<img src="' + imgSrc(p.id) + '" alt="" style="width:100%;height:110px;object-fit:contain;">';
-            b.onclick = function() {
-                if (api.isDone(p.id)) return;
-                if (selectedLbl) { tryPair(p.id, selectedLbl.id); return; }
-                clearMarks();
-                selectedPic = p; b.style.outline = '4px solid #b5532c'; b.setAttribute('aria-pressed', 'true');
-                el('gameHint').textContent = t('matchPickWord'); el('gameHint').style.color = '#b5532c';
-            };
-            pics[p.id] = b; picsEl.appendChild(b);
-        });
+        var next = document.createElement('button');
+        next.type = 'button'; next.id = 'matchNext'; next.textContent = t('pickNext') + ' ›';
+        next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:#b5532c;color:white;font-size:16px;font-weight:700;cursor:pointer;';
+        next.onclick = function() {
+            updateDots();
+            setHint('', '');
+            round.cur = null;
+            window.scrollTo(0, 0);
+            host.innerHTML = '';
+            templates.match(host, round, api);
+        };
 
         round.labelOrder.forEach(function(id) {
-            var p = round.pairs.filter(function(x) { return x.id === id; })[0], row = document.createElement('div');
+            var p = round.pairs.filter(function(x) { return x.id === id; })[0];
+            var row = document.createElement('div');
+            var isRightDone = done && id === curPair.id;
             row.style.cssText = 'display:flex;gap:8px;align-items:center;';
             var b = document.createElement('button');
-            b.type = 'button'; b.className = 'match-label' + (api.isDone(id) ? ' done' : '');
-            b.dataset.id = id; b.setAttribute('aria-label', t(p.labelKey)); b.setAttribute('aria-pressed', 'false');
-            b.style.cssText = 'flex:1;display:flex;align-items:center;gap:12px;min-height:68px;padding:8px 14px;border-radius:14px;background:white;font-size:16px;font-weight:700;color:#3c2a1e;cursor:pointer;text-align:left;';
+            b.type = 'button';
+            b.className = 'match-label' + (isRightDone ? ' done' : '');
+            b.dataset.id = id;
+            b.setAttribute('aria-label', t(p.labelKey));
+            if (done) b.setAttribute('aria-disabled', 'true');
+            b.style.cssText = 'flex:1;display:flex;align-items:center;gap:12px;min-height:72px;padding:8px 14px;border-radius:14px;background:white;font-size:16px;font-weight:700;color:#3c2a1e;cursor:pointer;text-align:left;';
             b.innerHTML = choiceVizHtml(p) + '<span class="opt-txt"></span>';
-            b.querySelector('.opt-txt').textContent = (api.isDone(id) ? '✓ ' : '') + t(p.labelKey);
+            b.querySelector('.opt-txt').textContent = (isRightDone ? '✓ ' : '') + t(p.labelKey);
             b.onclick = function() {
-                if (api.isDone(id)) return;
-                if (selectedPic) { tryPair(selectedPic.id, id); return; }
-                clearMarks();
-                selectedLbl = p; b.style.outline = '4px solid #b5532c'; b.setAttribute('aria-pressed', 'true');
-                speak(t(p.labelKey));
-                el('gameHint').textContent = t('matchPickPic'); el('gameHint').style.color = '#b5532c';
+                if (api.isDone(curPair.id) || b.dataset.out) return;
+                withConfirm(b, function() {
+                    var step = api.answer(curPair.id, id === curPair.id);
+                    if (step === 'hint') {
+                        b.dataset.out = '1';
+                        b.style.opacity = '.55';
+                        b.classList.add('g-wrong');
+                        return;
+                    }
+                    if (!step) return;
+                    Object.keys(labels).forEach(function(k) {
+                        labels[k].classList.remove('g-example-pulse');
+                        labels[k].setAttribute('aria-disabled', 'true');
+                    });
+                    picEl.classList.add('done');
+                    var rb = labels[curPair.id];
+                    rb.classList.remove('g-wrong');
+                    rb.style.opacity = '';
+                    rb.classList.add('done');
+                    var txtEl = rb.querySelector('.opt-txt');
+                    if (txtEl && txtEl.textContent.indexOf('✓') < 0) txtEl.textContent = '✓ ' + txtEl.textContent;
+                    if (step === 'reveal') rb.classList.add('g-pulse', 'revealed');
+                    if (round.pairs.some(function(x) { return !api.isDone(x.id); })) {
+                        next.style.display = 'block';
+                        next.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+                        next.focus();
+                    }
+                });
             };
             labels[id] = b; row.appendChild(b); row.appendChild(speakBtn(t(p.labelKey))); labEl.appendChild(row);
-            if (api.isDone(id)) { b.style.opacity = '.6'; }
         });
-        wrap.appendChild(picsEl); wrap.appendChild(labEl);
-        host.appendChild(guide); host.appendChild(wrap);
+
+        colLeft.appendChild(headLeft); colLeft.appendChild(picEl);
+        colRight.appendChild(headRight); colRight.appendChild(labEl); colRight.appendChild(next);
+        wrap.appendChild(colLeft); wrap.appendChild(colRight);
+        host.appendChild(wrap);
+        if (done && round.pairs.some(function(x) { return !api.isDone(x.id); })) next.style.display = 'block';
     };
 
     register({
@@ -1300,7 +1310,7 @@
             if (lv >= 2) pairs.push({ id: '4.1 eat.jpg', labelKey: 'm4Eat', thumb: '4.2 wash hand.jpg' });
             if (lv >= 3) pairs.push({ id: '4.2 toilet.jpg', labelKey: 'm4Toilet', thumb: '4.2 h3.jpg' });
             var ids = pairs.map(function(p) { return p.id; });
-            return { promptKey: 'match41bPrompt', items: ids, pairs: shuffle(pairs.slice()), labelOrder: shuffle(ids.slice()) };
+            return { promptKey: 'match41bPrompt', colPicsKey: 'matchCol41bPics', colMatchKey: 'matchCol41bHelps', items: ids, pairs: shuffle(pairs.slice()), labelOrder: shuffle(ids.slice()) };
         }
     });
 
@@ -1656,7 +1666,7 @@
         var next = document.createElement('button');
         next.type = 'button'; next.textContent = t('pickNext') + ' ›'; next.id = 'pickNext';
         next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:#b5532c;color:white;font-size:16px;font-weight:700;cursor:pointer;';
-        next.onclick = function() { updateDots(); el('gameHint').textContent = ''; window.scrollTo(0, 0); host.innerHTML = ''; templates.pick(host, round, api); };
+        next.onclick = function() { updateDots(); setHint('', ''); window.scrollTo(0, 0); host.innerHTML = ''; templates.pick(host, round, api); };
         var els = {};
         sc.choices.forEach(function(c) {
             var b = document.createElement('button');
@@ -1885,7 +1895,7 @@
         var next = document.createElement('button');
         next.type = 'button'; next.id = 'meterNext'; next.textContent = t('pickNext') + ' ›';
         next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:#b5532c;color:white;font-size:16px;font-weight:700;cursor:pointer;';
-        next.onclick = function() { updateDots(); el('gameHint').textContent = ''; window.scrollTo(0, 0); host.innerHTML = ''; templates.meter(host, round, api); };
+        next.onclick = function() { updateDots(); setHint('', ''); window.scrollTo(0, 0); host.innerHTML = ''; templates.meter(host, round, api); };
 
         var sizeBtns = {};
         [1, 2, 3].forEach(function(sz) {
@@ -1907,7 +1917,7 @@
                         round.sizeDone[sc.id] = 1;
                         b.classList.add('ok'); b.lastChild.textContent = '✓ ' + t(key);
                         toolsEl.classList.remove('locked');
-                        el('gameHint').textContent = t('gamesYes') + ' ' + t('meterStep2'); el('gameHint').style.color = '#2E7D32'; el('gameHint').style.fontWeight = '800';
+                        setHint('✓ ' + t('gamesYes') + ' ' + t('meterStep2'), 'ok');
                         speak(t('gamesYes') + ' ' + t('meterStep2'));
                     } else {
                         var w = round.sizeWrong[sc.id] || 0;
@@ -1918,10 +1928,10 @@
                             var rb = sizeBtns[sc.size];
                             rb.classList.add('ok', 'g-pulse'); rb.lastChild.textContent = '✓ ' + rb.lastChild.textContent;
                             toolsEl.classList.remove('locked');
-                            el('gameHint').textContent = t('gamesReveal') + ' ' + t('meterStep2'); el('gameHint').style.color = '#2E7D32'; el('gameHint').style.fontWeight = '800';
+                            setHint('✓ ' + t('gamesReveal') + ' ' + t('meterStep2'), 'ok');
                             speak(t('gamesReveal') + ' ' + t('meterStep2'));
                         } else {
-                            el('gameHint').textContent = t('gamesTry') + ' ' + t('r34m'); el('gameHint').style.color = '#4d3829'; el('gameHint').style.fontWeight = '800';
+                            setHint(t('gamesTry') + ' ' + t('r34m'), 'hint');
                             speak(t('gamesTry') + ' ' + t('r34m'));
                         }
                     }
