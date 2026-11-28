@@ -498,9 +498,11 @@
         var host = document.getElementById('gamesList');
         if (!host) return;
         var rules = {
-            '1-2-place': 'r12', '2-1-types': 'r21t', '2-1-sort': 'r21s', '3-1-face': 'r31',
-            '3-2-body': 'r32', '4-1-change': 'r41', '5-1-people': 'r51', '5-1-touch': 'r53',
-            '2-2-order': 'r22', '2-3-match': 'r23', '2-4-pick': 'r24', '3-3-pick': 'r33', '5-2-pick': 'r52'
+            '1-1-privacy': 'r11p', '1-2-place': 'r12', '1-2-order': 'r12o',
+            '2-1-types': 'r21t', '2-1-sort': 'r21s', '2-2-order': 'r22', '2-3-match': 'r23', '2-4-pick': 'r24',
+            '3-1-face': 'r31', '3-1a-match': 'r31m', '3-2-body': 'r32', '3-3-pick': 'r33', '3-4-meter': 'r34m', '3-5-calm': 'r35c',
+            '4-1-change': 'r41', '4-1a-hygiene': 'r41a', '4-1b-care': 'r41b', '4-2-care': 'r42c',
+            '5-1-people': 'r51', '5-1-touch': 'r53', '5-2-pick': 'r52', '5-3-consent': 'r53c'
         };
         var mod = (window.currentModuleId && Number(currentModuleId)) || 2;
         var list = (window.msiGames && msiGames.listFor) ? msiGames.listFor(mod) : [];
@@ -517,7 +519,8 @@
             if (old) old.remove();
             var g = list[idx];
             var spans = card.querySelectorAll('span');
-            var title = stripEmoji(spans[1] ? spans[1].textContent : card.textContent);
+            var titleNode = card.querySelector('.game-title') || spans[1];
+            var title = stripEmoji(titleNode ? titleNode.textContent : card.textContent);
             var ruleText = g && rules[g.id] ? T(rules[g.id]) : '';
             var sp = makeSpeakBtn(title, function() {
                 speak(title + (ruleText ? '. ' + ruleText : ''));

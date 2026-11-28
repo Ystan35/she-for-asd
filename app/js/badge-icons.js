@@ -166,6 +166,76 @@
                 '<path d="M18.5 42c.8-4.5 3.8-7 7.5-7s6.7 2.5 7.5 7z" fill="#a8c7e8" ' + STROKE + '/>' +
                 '<path d="M32.5 42c.6-3.8 2.8-5.8 5.5-5.8s4.9 2 5.5 5.8z" fill="#b9dc9c" ' + STROKE + '/>'
         },
+        'game-1-1-privacy': {
+            bg: '#d7ebe9',
+            svg:
+                '<rect x="23" y="29" width="18" height="15" rx="3" fill="#fcf5eb" ' + STROKE + '/>' +
+                '<path d="M26.5 29v-4a5.5 5.5 0 0 1 11 0v4" fill="none" ' + STROKE + '/>' +
+                '<circle cx="32" cy="36" r="2" fill="#f4a384" stroke="#4a3b35" stroke-width="1.5"/>'
+        },
+        'game-1-2-order': {
+            bg: '#c9e6e7',
+            svg:
+                '<rect x="20" y="21" width="14" height="22" rx="2.5" fill="#fcf5eb" ' + STROKE + '/>' +
+                '<circle cx="30" cy="32" r="1.4" fill="#4a3b35"/>' +
+                '<path d="M38 25h7M38 32h7M38 39h7" ' + STROKE + '/>' +
+                '<circle cx="38" cy="25" r="1.5" fill="#9bd38e"/>' +
+                '<circle cx="38" cy="32" r="1.5" fill="#f7df88"/>' +
+                '<circle cx="38" cy="39" r="1.5" fill="#a8c7e8"/>'
+        },
+        'game-3-1a-match': {
+            bg: '#fdf1c2',
+            svg:
+                '<rect x="19" y="21" width="13" height="15" rx="3" fill="#fcf5eb" ' + STROKE + '/>' +
+                '<circle cx="23.5" cy="27" r="1.2" fill="#4a3b35"/>' +
+                '<circle cx="27.5" cy="27" r="1.2" fill="#4a3b35"/>' +
+                '<path d="M23 30.5c1.3 1.5 3.7 1.5 5 0" fill="none" stroke="#4a3b35" stroke-width="1.6" stroke-linecap="round"/>' +
+                '<rect x="33" y="28" width="13" height="15" rx="3" fill="#f9cfd9" ' + STROKE + '/>' +
+                '<path d="M36 33.5h7M36 37.5h5" stroke="#4a3b35" stroke-width="1.8" stroke-linecap="round"/>' +
+                '<path d="M33 24c3 0 5 1.5 6.5 3.5" fill="none" stroke="#3d7277" stroke-width="2" stroke-linecap="round"/>'
+        },
+        'game-3-4-meter': {
+            bg: '#fdf1c2',
+            svg:
+                '<rect x="28" y="18" width="8" height="20" rx="4" fill="#fcf5eb" ' + STROKE + '/>' +
+                '<circle cx="32" cy="40" r="6" fill="#f4a384" ' + STROKE + '/>' +
+                '<rect x="30.5" y="25" width="3" height="12" rx="1.5" fill="#f4a384"/>' +
+                '<path d="M39 23h4M39 29h3M39 35h4" ' + STROKE + '/>'
+        },
+        'game-3-5-calm': {
+            bg: '#dcebd8',
+            svg:
+                '<path d="M20 35c3.5-3 7.5-3 12 0 4.5 3 8.5 3 12 0" fill="none" stroke="#3d7277" stroke-width="2.4" stroke-linecap="round"/>' +
+                '<path d="M20 27c3.5-3 7.5-3 12 0 4.5 3 8.5 3 12 0" fill="none" stroke="#73a8ad" stroke-width="2.2" stroke-linecap="round"/>' +
+                '<circle cx="32" cy="41.5" r="3" fill="#f7df88" stroke="#4a3b35" stroke-width="1.6"/>'
+        },
+        'game-4-1a-hygiene': {
+            bg: '#d4ece9',
+            svg:
+                '<rect x="21" y="30" width="22" height="12" rx="5.5" fill="#f9cfd9" ' + STROKE + '/>' +
+                '<circle cx="26" cy="23" r="3" fill="#fcf5eb" ' + STROKE + '/>' +
+                '<circle cx="34" cy="20" r="2.3" fill="#a8d8ea" ' + STROKE + '/>' +
+                '<circle cx="40" cy="24.5" r="3.2" fill="#fcf5eb" ' + STROKE + '/>'
+        },
+        'game-4-1b-care': {
+            bg: '#d6e8f5',
+            svg:
+                '<path d="M22 39c0-5.5 4-10 8-13 4 3 8 7.5 8 13a8 8 0 0 1-16 0z" fill="#a8d8ea" ' + STROKE + '/>' +
+                '<path d="M36 22l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.2-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z" fill="#f7df88" stroke="#4a3b35" stroke-width="1.4" stroke-linejoin="round"/>'
+        },
+        'game-4-2-care': {
+            bg: '#f9dfe6',
+            svg:
+                '<path d="M32 43s-11-6.5-11-14.2c0-3.8 3-6.8 6.6-6.8 2.1 0 3.7 1.1 4.4 2.4.7-1.3 2.3-2.4 4.4-2.4 3.6 0 6.6 3 6.6 6.8C43 36.5 32 43 32 43z" fill="#f6b4c6" ' + STROKE + '/>' +
+                '<path d="M32 28v7M28.5 31.5h7" stroke="#fcf5eb" stroke-width="2.4" stroke-linecap="round"/>'
+        },
+        'game-5-3-consent': {
+            bg: '#e8e0f2',
+            svg:
+                '<path d="M21 24a4 4 0 0 1 4-4h14a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-8l-5 4v-4h-1a4 4 0 0 1-4-4z" fill="#fcf5eb" ' + STROKE + '/>' +
+                '<path d="M28 28.5c0-1.6 1.2-2.6 2.7-2.6 1.3 0 2.3.8 2.3 2 0 1.4-1.8 1.9-1.8 3.2" fill="none" stroke="#3d7277" stroke-width="2" stroke-linecap="round"/>' +
+                '<circle cx="31.2" cy="34.2" r="1.2" fill="#3d7277"/>'
+        },
         // Parent Portal extra cards & settings
         'portal-photos': {
             bg: '#fce9c9',

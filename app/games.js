@@ -1,63 +1,222 @@
 // Mini-game engine for My Safety Island. A game is a data entry; a template draws it.
-// Rules: tap only, no time limits (a hint may appear after a pause, never a countdown), no fail state. 1st wrong tap = hint, 2nd wrong tap = reveal the right answer.
+// Rules: tap only, no time limits (a gentle pause hint may appear, never a countdown), no fail state. 1st wrong tap = hint, 2nd wrong tap = reveal the right answer.
 // Design: docs/superpowers/specs/2026-11-23-more-games-design.md
 (function() {
     var games = [], templates = {}, play = null, listModule = 2;
 
     var STR = {
-        en: { changeStrong: 'Getting stronger', gamesTry: 'Try again.', gamesRule: 'Rule', gamesWatch: 'Watch first. The answer is shown for you.', gamesGotIt: 'Got it', r12: 'Private places have a door that closes, like a bathroom or a bedroom. Public places are for everyone.', r21t: 'Friendly and caring touch feels safe. Medical touch is from a doctor with a trusted adult. Harmful touch is never OK.', r21s: 'Green touch is OK. Yellow means check with a trusted adult. Red is not OK: say STOP and tell.', r31: 'Look at the eyes and the mouth. They show the feeling.', r32: 'The body gives clues. Look at the face and the body.', r41: 'Growing up changes our body. This is normal.', r51: 'Family live with you. Friends play with you. Teachers help you learn.', r22: 'First say no. Then move away. Then tell a trusted adult.', r23: 'We can tell Mom or Dad, a teacher, the police or a doctor.', r24: 'Say NO, move away, and tell a trusted adult.', r33: 'Take a deep breath first. Then ask for help.', r52: 'You can say no, thank you, and tell a trusted adult.', gamesCard: 'Games', gamesCardSub: 'Practise with fun games', gamesListTitle: 'Games', gamesBack: 'Back', gamesAgain: 'Play again', gamesContinue: 'Continue', gamesDone: 'Well done!', gamesCongrats: 'Great job! You finished the game.', gamesToModule: 'Back to module', gamesYes: 'Yes!', gamesReveal: 'This is the right answer.', gamesHint: 'Try again. Look at the picture.', gamesOf: 'of' },
-        my: { changeStrong: 'Makin kuat', gamesTry: 'Cuba lagi.', gamesRule: 'Peraturan', gamesWatch: 'Tengok dulu. Jawapan ditunjukkan untuk anda.', gamesGotIt: 'Faham', r12: 'Tempat peribadi ada pintu yang boleh ditutup, seperti bilik air atau bilik tidur. Tempat awam untuk semua orang.', r21t: 'Sentuhan mesra dan penyayang terasa selamat. Sentuhan perubatan datang daripada doktor bersama orang dewasa yang dipercayai. Sentuhan merbahaya tidak pernah OK.', r21s: 'Sentuhan hijau OK. Kuning bermaksud tanya orang dewasa yang dipercayai. Merah tidak OK: kata BERHENTI dan beritahu.', r31: 'Lihat mata dan mulut. Ia menunjukkan perasaan.', r32: 'Badan memberi petunjuk. Lihat muka dan badan.', r41: 'Membesar mengubah badan kita. Ini normal.', r51: 'Keluarga tinggal bersama anda. Kawan bermain dengan anda. Guru membantu anda belajar.', r22: 'Mula-mula kata tidak. Kemudian beredar. Kemudian beritahu orang dewasa yang dipercayai.', r23: 'Kita boleh beritahu Emak atau Ayah, guru, polis atau doktor.', r24: 'Kata TIDAK, beredar, dan beritahu orang dewasa yang dipercayai.', r33: 'Tarik nafas dalam-dalam dahulu. Kemudian minta tolong.', r52: 'Anda boleh kata tidak, terima kasih, dan beritahu orang dewasa yang dipercayai.', gamesCard: 'Permainan', gamesCardSub: 'Berlatih dengan permainan yang menyeronokkan', gamesListTitle: 'Permainan', gamesBack: 'Kembali', gamesAgain: 'Main lagi', gamesContinue: 'Teruskan', gamesDone: 'Bagus!', gamesCongrats: 'Syabas! Anda telah menamatkan permainan ini.', gamesToModule: 'Kembali ke modul', gamesYes: 'Betul!', gamesReveal: 'Ini jawapan yang betul.', gamesHint: 'Cuba lagi. Lihat gambar itu.', gamesOf: 'daripada' },
-        zh: { changeStrong: '变强壮', gamesTry: '再试一次。', gamesRule: '规则', gamesWatch: '先看一看。答案已经为你标出来了。', gamesGotIt: '明白了', r12: '私密的地方有可以关上的门，比如浴室或卧室。公共的地方是给大家用的。', r21t: '友好和关爱的触碰让人感觉安全。医疗触碰来自医生，并且有可信任的大人在场。有害的触碰永远不可以。', r21s: '绿灯的触碰可以。黄灯要问可信任的大人。红灯不可以：说“停”，然后告诉大人。', r31: '看眼睛和嘴巴，它们会显示感觉。', r32: '身体会给出线索。看看脸和身体。', r41: '长大会让身体发生变化。这是正常的。', r51: '家人和你住在一起。朋友和你一起玩。老师帮助你学习。', r22: '先说不。然后走开。再告诉可信任的大人。', r23: '我们可以告诉爸爸或妈妈、老师、警察或医生。', r24: '说不，走开，告诉可信任的大人。', r33: '先深呼吸。然后请人帮忙。', r52: '你可以说“不，谢谢”，并告诉可信任的大人。', gamesCard: '游戏', gamesCardSub: '用有趣的游戏来练习', gamesListTitle: '游戏', gamesBack: '返回', gamesAgain: '再玩一次', gamesContinue: '继续', gamesDone: '做得好！', gamesCongrats: '太棒了！你完成了这个游戏。', gamesToModule: '返回模块', gamesYes: '对！', gamesReveal: '这是正确答案。', gamesHint: '再试一次。看看图片。', gamesOf: '共' }
+        en: {
+            changeStrong: 'Getting stronger', gamesTry: 'Try again.', gamesRule: 'Rule', gamesExample: 'Example',
+            gamesWatch: 'Watch first. The answer is shown for you.', gamesGotIt: 'Got it',
+            gamesExOrder: 'Example: Step 1 goes in box 1 first.', gamesExMatch: 'Example: Tap a picture and its matching word.',
+            gamesExPick: 'Example: Look at the picture, then tap the safe choice.', gamesExMeter: 'Example: First pick how big the feeling is, then pick what helps.',
+            tier1: 'Level 1 · Simple', tier2: 'Level 2 · Medium', tier3: 'Level 3 · Challenge',
+            tierNext: 'Try Level {n}', tierBarLabel: 'Difficulty level', tierSummary: '{n} of 3 levels',
+            gamesConfirm: 'Tap again to confirm.', orderStepCue: 'Step {n} of {t}: Tap what comes next.',
+            matchGuide: 'Tap a picture and its matching word in any order.', matchPickPic: 'Now tap the matching picture.', matchPickWord: 'Now tap the matching word.',
+            r11p: 'Keep private things behind a closed door. Never send private photos, and tell a trusted adult.',
+            r12: 'Private places have a door that closes, like a bathroom or a bedroom. Public places are for everyone.',
+            r12o: 'To get dressed privately: go to a private room, close the door, and put on clean clothes.',
+            r21t: 'Friendly and caring touch feels safe. Medical touch is from a doctor with a trusted adult. Harmful touch is never OK.',
+            r21s: 'Green touch is OK. Yellow means check with a trusted adult. Red is not OK: say STOP and tell.',
+            r22: 'First say NO. Next move away fast. Then tell a trusted adult.',
+            r23: 'Trusted adults keep you safe: Mom or Dad, Teacher, Police, and Doctor with your parent.',
+            r24: 'When a touch feels unsafe, say NO or Stop, move away, and tell a trusted adult.',
+            r31: 'Look at the eyes and the mouth. They show the feeling.',
+            r31m: 'Look at the eyes, eyebrows and mouth to match each face to its feeling name.',
+            r32: 'The body gives clues. Look at the face and the body.',
+            r33: 'Stop, take a deep breath, use calm words, or ask a trusted adult for help.',
+            r34m: 'Notice how big the feeling is first. Big feelings need a safe break or a trusted adult.',
+            r35c: 'When upset: stop, take a deep breath, use calm words or ask for help.',
+            r41: 'Growing up changes our body. This is normal.',
+            r41a: 'Clean routines follow clear steps from start to finish.',
+            r41b: 'Body changes are normal, and clean daily habits help us stay fresh and healthy.',
+            r42c: 'Body changes during growing up are normal. Stay clean and ask a trusted adult if you need help.',
+            r51: 'Family live with you. Friends play with you. Classmates learn with you. Helpers help you.',
+            r52: 'You can say no, thank you, and tell a trusted adult.',
+            r53c: 'Always ask before touching someone. If anyone says no, stop right away.',
+            gamesCard: 'Games', gamesCardSub: 'Practise with fun games', gamesListTitle: 'Games', gamesBack: 'Back',
+            gamesAgain: 'Play again', gamesContinue: 'Continue', gamesDone: 'Well done!',
+            gamesCongrats: 'Great job! You finished the game.', gamesToModule: 'Back to module',
+            gamesYes: 'Yes!', gamesReveal: 'This is the right answer.', gamesHint: 'Try again. Look at the picture.', gamesOf: 'of'
+        },
+        my: {
+            changeStrong: 'Makin kuat', gamesTry: 'Cuba lagi.', gamesRule: 'Peraturan', gamesExample: 'Contoh',
+            gamesWatch: 'Tengok dulu. Jawapan ditunjukkan untuk anda.', gamesGotIt: 'Faham',
+            gamesExOrder: 'Contoh: Langkah 1 masuk ke kotak 1 dahulu.', gamesExMatch: 'Contoh: Sentuh gambar dan perkataan yang sepadan.',
+            gamesExPick: 'Contoh: Lihat gambar, kemudian sentuh pilihan yang selamat.', gamesExMeter: 'Contoh: Pilih saiz perasaan dahulu, kemudian pilih alat tenang.',
+            tier1: 'Tahap 1 · Mudah', tier2: 'Tahap 2 · Sederhana', tier3: 'Tahap 3 · Cabaran',
+            tierNext: 'Cuba Tahap {n}', tierBarLabel: 'Tahap kesukaran', tierSummary: '{n} daripada 3 tahap',
+            gamesConfirm: 'Sentuh sekali lagi untuk sahkan.', orderStepCue: 'Langkah {n} daripada {t}: Sentuh langkah seterusnya.',
+            matchGuide: 'Sentuh gambar dan perkataannya mengikut mana-mana urutan.', matchPickPic: 'Sekarang sentuh gambar yang sepadan.', matchPickWord: 'Sekarang sentuh perkataan yang sepadan.',
+            r11p: 'Buat perkara peribadi di belakang pintu tertutup. Jangan hantar gambar peribadi, dan beritahu orang dewasa yang dipercayai.',
+            r12: 'Tempat peribadi ada pintu yang boleh ditutup, seperti bilik air atau bilik tidur. Tempat awam untuk semua orang.',
+            r12o: 'Untuk berpakaian secara peribadi: masuk bilik peribadi, tutup pintu, dan pakai baju bersih.',
+            r21t: 'Sentuhan mesra dan penyayang terasa selamat. Sentuhan perubatan datang daripada doktor bersama orang dewasa yang dipercayai. Sentuhan merbahaya tidak pernah OK.',
+            r21s: 'Sentuhan hijau OK. Kuning bermaksud tanya orang dewasa yang dipercayai. Merah tidak OK: kata BERHENTI dan beritahu.',
+            r22: 'Mula-mula kata TIDAK. Kemudian lari atau jauhkan diri. Selepas itu beritahu orang dewasa yang dipercayai.',
+            r23: 'Orang dewasa yang dipercayai menjaga keselamatan anda: Emak atau Ayah, Guru, Polis, dan Doktor bersama ibu bapa.',
+            r24: 'Apabila sentuhan rasa tidak selamat, kata TIDAK atau Berhenti, jauhkan diri, dan beritahu orang dewasa yang dipercayai.',
+            r31: 'Lihat mata dan mulut. Ia menunjukkan perasaan.',
+            r31m: 'Lihat mata, kening dan mulut untuk padankan setiap wajah dengan nama perasaannya.',
+            r32: 'Badan memberi petunjuk. Lihat muka dan badan.',
+            r33: 'Berhenti, tarik nafas dalam-dalam, guna kata-kata tenang, atau minta bantuan orang dewasa yang dipercayai.',
+            r34m: 'Perhatikan saiz perasaan dahulu. Perasaan besar perlukan rehat tenang atau orang dewasa yang dipercayai.',
+            r35c: 'Apabila sedih atau marah: berhenti, tarik nafas dalam-dalam, cakap dengan tenang atau minta tolong.',
+            r41: 'Membesar mengubah badan kita. Ini normal.',
+            r41a: 'Rutin kebersihan mengikut langkah yang jelas dari awal hingga akhir.',
+            r41b: 'Perubahan badan adalah normal, dan tabiat bersih harian membantu kita kekal segar dan sihat.',
+            r42c: 'Perubahan semasa membesar adalah normal. Jaga kebersihan dan tanya orang dewasa yang dipercayai jika perlu.',
+            r51: 'Keluarga tinggal bersama anda. Kawan bermain dengan anda. Rakan sekelas belajar bersama. Pembantu menolong anda.',
+            r52: 'Anda boleh kata tidak, terima kasih, dan beritahu orang dewasa yang dipercayai.',
+            r53c: 'Sentiasa tanya sebelum menyentuh seseorang. Jika ada yang kata tidak, berhenti serta-merta.',
+            gamesCard: 'Permainan', gamesCardSub: 'Berlatih dengan permainan yang menyeronokkan', gamesListTitle: 'Permainan', gamesBack: 'Kembali',
+            gamesAgain: 'Main lagi', gamesContinue: 'Teruskan', gamesDone: 'Bagus!',
+            gamesCongrats: 'Syabas! Anda telah menamatkan permainan ini.', gamesToModule: 'Kembali ke modul',
+            gamesYes: 'Betul!', gamesReveal: 'Ini jawapan yang betul.', gamesHint: 'Cuba lagi. Lihat gambar itu.', gamesOf: 'daripada'
+        },
+        zh: {
+            changeStrong: '变强壮', gamesTry: '再试一次。', gamesRule: '规则', gamesExample: '示范',
+            gamesWatch: '先看一看。答案已经为你标出来了。', gamesGotIt: '明白了',
+            gamesExOrder: '示范：第 1 步先放进第 1 个框。', gamesExMatch: '示范：点一张图片和它对应的词。',
+            gamesExPick: '示范：先看图，再点安全的做法。', gamesExMeter: '示范：先选感觉有多大，再选冷静方法。',
+            tier1: '第 1 关 · 简单', tier2: '第 2 关 · 中等', tier3: '第 3 关 · 挑战',
+            tierNext: '试试第 {n} 关', tierBarLabel: '难度关卡', tierSummary: '已完成 {n} / 3 关',
+            gamesConfirm: '再点一次确认选择。', orderStepCue: '第 {n} 步，共 {t} 步：点下一步做什么。',
+            matchGuide: '点一张图片和对应的词，顺序不限。', matchPickPic: '现在点对应的图片。', matchPickWord: '现在点对应的词。',
+            r11p: '私密的事情要在关上门的私密空间做。绝对不要发私密照片，要告诉信任的大人。',
+            r12: '私密的地方有可以关上的门，比如浴室或卧室。公共的地方是给大家用的。',
+            r12o: '私密换衣服：去私密房间，关上门，穿好干净衣服。',
+            r21t: '友好和关爱的触碰让人感觉安全。医疗触碰来自医生，并且有可信任的大人在场。有害的触碰永远不可以。',
+            r21s: '绿灯的触碰可以。黄灯要问可信任的大人。红灯不可以：说“停”，然后告诉大人。',
+            r22: '第一步说“不”，第二步快步离开，第三步告诉信任的大人。',
+            r23: '信任的大人会保护你：爸爸妈妈、老师、警察，以及家长在场时的医生。',
+            r24: '觉得触碰不安全时，说“不”或“停”，走开，并告诉信任的大人。',
+            r31: '看眼睛和嘴巴，它们会显示感觉。',
+            r31m: '看看眼睛、眉毛和嘴巴，把每张脸和对应的情绪名字配对起来。',
+            r32: '身体会给出线索。看看脸和身体。',
+            r33: '先停下来，深呼吸，用平静的话说出来，或找信任的大人帮忙。',
+            r34m: '先看看感觉有多强烈。很强烈的感觉需要休息或找信任的大人帮忙。',
+            r35c: '难过或生气时：停下来，深呼吸，用平静的话说，或请人帮忙。',
+            r41: '长大会让身体发生变化。这是正常的。',
+            r41a: '每天的清洁习惯按清晰的步骤一步一步完成。',
+            r41b: '身体变化很正常，每天做好清洁习惯能让我们干净又健康。',
+            r42c: '成长中的身体变化是正常的。保持清洁，需要时向信任的大人求助。',
+            r51: '家人和你住在一起。朋友和你一起玩。同学和你一起学习。帮助者会帮助你。',
+            r52: '你可以说“不，谢谢”，并告诉可信任的大人。',
+            r53c: '碰别人之前一定要先问。如果别人说不，立刻停下来。',
+            gamesCard: '游戏', gamesCardSub: '用有趣的游戏来练习', gamesListTitle: '游戏', gamesBack: '返回',
+            gamesAgain: '再玩一次', gamesContinue: '继续', gamesDone: '做得好！',
+            gamesCongrats: '太棒了！你完成了这个游戏。', gamesToModule: '返回模块',
+            gamesYes: '对！', gamesReveal: '这是正确答案。', gamesHint: '再试一次。看看图片。', gamesOf: '共'
+        }
     };
     window.msiGamesAddStrings = function(s) { Object.keys(s).forEach(function(l) { Object.assign(translations[l], s[l]); }); };
     msiGamesAddStrings(STR);
     msiGamesAddStrings({
-        en: { gamesNew: 'New', gamesPlayed: 'Played', gamesMastered: 'Mastered', gamesPracticeH: 'For the grown-up: practise it for real', gamesPracticeDone: 'We practised this for real', gamesOptions: 'Grown-up options', gamesRewardLabel: 'Picture after a game', rwStar: 'Star', rwTrain: 'Train', rwDog: 'Dog', rwRocket: 'Rocket', rwFish: 'Fish',
+        en: {
+            gamesNew: 'New', gamesPlayed: 'Played', gamesMastered: 'Mastered',
+            gamesPracticeH: 'For the grown-up: practise it for real', gamesPracticeDone: 'We practised this for real',
+            gamesOptions: 'Grown-up options', gamesRewardLabel: 'Picture after a game',
+            rwStar: 'Star', rwTrain: 'Train', rwDog: 'Dog', rwRocket: 'Rocket', rwFish: 'Fish',
+            p_r11p: 'Practise knocking and closing the door before changing clothes, and remind your child: "No one ever shares private photos online."',
             p_r12: 'Walk around your home together. Point to a private place (a bedroom, or a bathroom with the door closed) and a public place (the living room). Ask: "Where can we change clothes?"',
+            p_r12o: 'Before an online class or leaving the bedroom, practise the checklist: door closed → dressed neatly → tidy desk.',
             p_r21t: 'Practise a handshake and a hug the safe way: ask first, and let the child say yes or no. Then practise saying "No, stop" in a clear voice.',
             p_r21s: 'Pick three touches from daily life (a high five, a tight hug, a push). Ask the child to name the colour for each one and say what they would do.',
             p_r31: 'Make a happy, sad, angry and scared face in a mirror together. Let the child guess each one, then swap.',
+            p_r31m: 'Look at two different expression cards together and ask: "Which face looks happy? Which looks scared?" Point gently to the eyes and mouth.',
             p_r32: 'Ask: "How does your body feel when you are scared, or happy?" Point to the place on the body together.',
+            p_r34m: 'Draw a 1-2-3 feeling thermometer on paper and stick it on the fridge. Ask your child to point to a number and pick their calm tool.',
+            p_r35c: 'Role-play waiting in line or a broken toy. Practise stopping, taking 3 slow breaths, and using a calm sentence.',
             p_r41: 'Talk about one change you can see at home, such as getting taller. Look at old and new photos together.',
-            p_r51: 'Look at a family photo. Name each person and say if they are family, a friend or a helper.',
+            p_r41a: 'Put a visual step chart near the sink or shower and follow steps 1, 2, 3 together without rushing.',
+            p_r41b: 'Check your child\'s daily hygiene basket together (soap, face wash, clean clothes) and match each item to when we use it.',
+            p_r42c: 'Remind your child calmly who they can ask if they notice a body change or stain, and keep extra clean supplies easy to reach.',
+            p_r51: 'Look at a family photo. Name each person and say if they are family, a friend, a classmate or a helper.',
             p_r53: 'Practise the right greeting for each person: a hug for family, a high five for a friend, a wave for a classmate, a handshake for a helper.',
             p_r22: 'Role-play it: you are a stranger who asks the child to come along. Practise saying "No", walking away and telling a trusted adult. Do it a few times in different places.',
             p_r23: 'Make a list of three trusted adults together. Practise how to find each one at home, at school and outside.',
             p_r24: 'Describe a pretend situation. Ask what the child could do, and practise the first step together.',
             p_r33: 'Practise a calm way to ask for something, or to say "I am upset". Role-play it with a toy.',
-            p_r52: 'Practise asking before touching, and accepting "no". Role-play it with a soft toy.' },
-        my: { gamesNew: 'Baru', gamesPlayed: 'Sudah main', gamesMastered: 'Sudah mahir', gamesPracticeH: 'Untuk orang dewasa: latih dalam hidup sebenar', gamesPracticeDone: 'Kami sudah berlatih dalam hidup sebenar', gamesOptions: 'Pilihan orang dewasa', gamesRewardLabel: 'Gambar selepas permainan', rwStar: 'Bintang', rwTrain: 'Kereta api', rwDog: 'Anjing', rwRocket: 'Roket', rwFish: 'Ikan',
+            p_r52: 'Practise asking before touching, and accepting "no". Role-play it with a soft toy.',
+            p_r53c: 'Take turns asking "Can I hold your hand?" or "Can I play?" and practise accepting both "Yes" and "No" calmly.'
+        },
+        my: {
+            gamesNew: 'Baru', gamesPlayed: 'Sudah main', gamesMastered: 'Sudah mahir',
+            gamesPracticeH: 'Untuk orang dewasa: latih dalam hidup sebenar', gamesPracticeDone: 'Kami sudah berlatih dalam hidup sebenar',
+            gamesOptions: 'Pilihan orang dewasa', gamesRewardLabel: 'Gambar selepas permainan',
+            rwStar: 'Bintang', rwTrain: 'Kereta api', rwDog: 'Anjing', rwRocket: 'Roket', rwFish: 'Ikan',
+            p_r11p: 'Latih mengetuk dan menutup pintu sebelum menukar baju, dan ingatkan anak: "Tiada siapa boleh kongsi gambar peribadi."',
             p_r12: 'Berjalan di sekeliling rumah bersama. Tunjuk tempat peribadi (bilik tidur, atau bilik air dengan pintu tertutup) dan tempat awam (ruang tamu). Tanya: "Di mana kita boleh tukar baju?"',
+            p_r12o: 'Sebelum kelas dalam talian atau keluar dari bilik, latih senarai semak: pintu ditutup → berpakaian kemas → meja kemas.',
             p_r21t: 'Berlatih berjabat tangan dan berpeluk dengan cara yang selamat: tanya dahulu, dan biar anak berkata ya atau tidak. Kemudian latih sebut "Tidak, berhenti" dengan suara yang jelas.',
             p_r21s: 'Pilih tiga sentuhan dalam kehidupan harian (high five, pelukan yang ketat, tolakan). Minta anak menyebut warna bagi setiap satu dan apa yang akan dibuat.',
             p_r31: 'Buat muka gembira, sedih, marah dan takut di depan cermin bersama. Biar anak meneka setiap satu, kemudian bertukar.',
+            p_r31m: 'Lihat dua kad ekspresi wajah bersama dan tanya: "Wajah mana yang gembira? Mana yang takut?" Tunjuk mata dan mulut dengan lembut.',
             p_r32: 'Tanya: "Bagaimana badan anda rasa apabila takut, atau gembira?" Tunjuk tempatnya pada badan bersama.',
+            p_r34m: 'Lukis meter perasaan 1-2-3 di atas kertas. Minta anak tunjuk nombor dan pilih alat menenangkan diri.',
+            p_r35c: 'Lakonkan situasi menunggu giliran atau mainan rosak. Latih berhenti, tarik nafas 3 kali, dan cakap dengan tenang.',
             p_r41: 'Bercakap tentang satu perubahan yang boleh dilihat di rumah, seperti makin tinggi. Lihat gambar lama dan baru bersama.',
-            p_r51: 'Lihat gambar keluarga. Sebut nama setiap orang dan katakan sama ada keluarga, kawan atau pembantu.',
+            p_r41a: 'Letak carta langkah bergambar dekat singki atau bilik mandi dan ikut langkah 1, 2, 3 bersama tanpa tergesa-gesa.',
+            p_r41b: 'Semak bakul kebersihan harian anak bersama (sabun, pencuci muka, baju bersih) dan padankan kegunaannya.',
+            p_r42c: 'Ingatkan anak dengan tenang siapa yang boleh ditanya apabila berlaku perubahan badan, dan sediakan barang bersih yang mudah dicapai.',
+            p_r51: 'Lihat gambar keluarga. Sebut nama setiap orang dan katakan sama ada keluarga, kawan, rakan sekelas atau pembantu.',
             p_r53: 'Latih ucapan yang betul untuk setiap orang: peluk untuk keluarga, high five untuk kawan, lambai untuk kawan sekelas, jabat tangan untuk pembantu.',
             p_r22: 'Lakonkan: anda orang asing yang mengajak anak ikut. Latih sebut "Tidak", berjalan pergi dan beritahu orang dewasa yang dipercayai. Buat beberapa kali di tempat berbeza.',
             p_r23: 'Buat senarai tiga orang dewasa yang dipercayai bersama. Latih cara mencari setiap seorang di rumah, di sekolah dan di luar.',
             p_r24: 'Terangkan satu keadaan olok-olok. Tanya apa yang anak boleh buat, dan latih langkah pertama bersama.',
             p_r33: 'Latih cara yang tenang untuk meminta sesuatu, atau berkata "Saya sedih". Lakonkan dengan mainan.',
-            p_r52: 'Latih bertanya sebelum menyentuh, dan menerima jawapan "tidak". Lakonkan dengan mainan lembut.' },
-        zh: { gamesNew: '新的', gamesPlayed: '玩过', gamesMastered: '已掌握', gamesPracticeH: '给大人：在真实生活中练习', gamesPracticeDone: '我们在真实生活中练习过了', gamesOptions: '大人的选项', gamesRewardLabel: '游戏后的图片', rwStar: '星星', rwTrain: '火车', rwDog: '小狗', rwRocket: '火箭', rwFish: '小鱼',
+            p_r52: 'Latih bertanya sebelum menyentuh, dan menerima jawapan "tidak". Lakonkan dengan mainan lembut.',
+            p_r53c: 'Bergilir bertanya "Boleh saya pegang tangan?" atau "Boleh saya main?" dan latih menerima "Ya" dan "Tidak" dengan tenang.'
+        },
+        zh: {
+            gamesNew: '新的', gamesPlayed: '玩过', gamesMastered: '已掌握',
+            gamesPracticeH: '给大人：在真实生活中练习', gamesPracticeDone: '我们在真实生活中练习过了',
+            gamesOptions: '大人的选项', gamesRewardLabel: '游戏后的图片',
+            rwStar: '星星', rwTrain: '火车', rwDog: '小狗', rwRocket: '火箭', rwFish: '小鱼',
+            p_r11p: '换衣服前先练习敲门和关门，并提醒孩子：“任何时候都不要在网上发送隐私照片。”',
             p_r12: '一起在家里走一走。指出私密的地方（卧室，或关上门的浴室）和公共的地方（客厅）。问：“我们可以在哪里换衣服？”',
+            p_r12o: '上网课或走出房间前，一起按步骤检查：关好门 → 穿好衣服 → 桌面整洁。',
             p_r21t: '用安全的方式练习握手和拥抱：先问，让孩子说好或不好。然后练习用清楚的声音说“不要，停下”。',
             p_r21s: '从日常生活中选三种触碰（击掌、很紧的拥抱、推人）。请孩子说出每一种是什么颜色，以及会怎么做。',
             p_r31: '一起对着镜子做开心、伤心、生气和害怕的表情。让孩子猜，然后换过来。',
+            p_r31m: '一起看两张不同的表情卡，问孩子：“哪一张是开心？哪一张是害怕？”轻轻指出眼睛和嘴巴的变化。',
             p_r32: '问：“你害怕或开心的时候，身体有什么感觉？”一起指出是身体的哪里。',
+            p_r34m: '在纸上画一个 1-2-3 情绪温度计贴在冰箱上，让孩子指出数字并选一个冷静小工具。',
+            p_r35c: '角色扮演排队或玩具坏了的情况。练习停下来、慢吸慢呼 3 次，再用平静的话请求帮忙。',
             p_r41: '聊一个在家里看得到的变化，比如长高了。一起看以前和现在的照片。',
-            p_r51: '看一张家人的照片。说出每个人的名字，以及他是家人、朋友还是帮助者。',
+            p_r41a: '在洗手台或浴室旁贴一张图文步骤表，不急不躁地按 1、2、3 步一起完成。',
+            p_r41b: '一起整理孩子的日常清洁篮（香皂、洗面奶、干净衣服），配对什么时候用哪一样。',
+            p_r42c: '平静地告诉孩子遇到身体变化时可以找哪位大人帮忙，并把干净的换洗用品放在好拿的地方。',
+            p_r51: '看一张家人的照片。说出每个人的名字，以及他是家人、朋友、同学还是帮助者。',
             p_r53: '练习对每个人合适的打招呼方式：家人拥抱，朋友击掌，同学挥手，帮助者握手。',
             p_r22: '角色扮演：你扮演邀请孩子跟你走的陌生人。练习说“不”、走开，并告诉信任的大人。在不同的地方多练几次。',
             p_r23: '一起列出三位信任的大人。练习在家里、学校和外面怎么找到他们。',
             p_r24: '说一个假想的情况。问孩子可以怎么做，一起练习第一步。',
             p_r33: '练习用平静的方式请求，或者说“我很难过”。用玩具来演一演。',
-            p_r52: '练习碰别人之前先问，并接受对方说“不”。用软软的玩具来演一演。' }
+            p_r52: '练习碰别人之前先问，并接受对方说“不”。用软软的玩具来演一演。',
+            p_r53c: '轮流练习问“我可以牵你的手吗？”或“我可以一起玩吗？”，并平静接受“可以”或“不可以”。'
+        }
     });
 
     function t(k) { var T = translations[currentLang] || translations.en; return T[k] || translations.en[k] || k; }
     function el(id) { return document.getElementById(id); }
+    function imgSrc(id) { return window.msiGenderSrc ? window.msiGenderSrc(id) : id; }
+    function isGirl() { try { return window.msiProfile && msiProfile() && msiProfile().child === 'girl'; } catch (e) { return false; } }
+    function fmt(s, o) { return String(s).replace(/\{(\w+)\}/g, function(m, k) { return o[k] != null ? o[k] : m; }); }
+    function needConfirm() { try { return !!(JSON.parse(localStorage.getItem('msiUx') || '{}').confirm); } catch (e) { return false; } }
+    function withConfirm(btn, fn) {
+        if (!needConfirm() || btn.dataset.uxOk === '1') {
+            btn.dataset.uxOk = ''; btn.classList.remove('g-confirm');
+            fn();
+            return;
+        }
+        document.querySelectorAll('#gamePlayHost .g-confirm').forEach(function(x) { x.classList.remove('g-confirm'); x.dataset.uxOk = ''; });
+        btn.dataset.uxOk = '1'; btn.classList.add('g-confirm');
+        var h = el('gameHint'); if (h) { h.textContent = t('gamesConfirm'); h.style.color = '#285d4f'; h.style.fontWeight = '800'; }
+        speak(t('gamesConfirm'));
+    }
 
     function nextStep(wrongSoFar, correct) { return correct ? 'correct' : (wrongSoFar >= 1 ? 'reveal' : 'hint'); }
     function register(g) { games.push(g); }
@@ -66,8 +225,8 @@
 
     function speakBtn(text) {
         var b = document.createElement('button');
-        b.textContent = '🔊'; b.setAttribute('aria-label', t('msiListen'));
-        b.style.cssText = 'min-width:48px;min-height:48px;border:none;border-radius:50%;background:white;font-size:20px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);';
+        b.type = 'button'; b.textContent = '🔊'; b.setAttribute('aria-label', t('msiListen'));
+        b.style.cssText = 'min-width:48px;min-height:48px;border:1px solid #e3e7df;border-radius:50%;background:white;font-size:20px;cursor:pointer;box-shadow:0 2px 6px rgba(41,62,56,.08);flex:none;';
         b.onclick = function(e) { e.stopPropagation(); speak(text); };
         return b;
     }
@@ -79,14 +238,18 @@
         el('gamesBackText').textContent = t('gamesBack');
         listFor(listModule).forEach(function(g) {
             var b = document.createElement('button');
-            b.className = 'game-card'; b.setAttribute('aria-label', t(g.titleKey));
-            b.style.cssText = 'display:flex;align-items:center;gap:14px;min-height:64px;padding:14px 18px;border:none;border-radius:14px;background:white;font-size:16px;font-weight:700;color:#1565C0;text-align:left;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.1);';
+            b.type = 'button'; b.className = 'game-card'; b.setAttribute('aria-label', t(g.titleKey));
+            b.style.cssText = 'display:flex;align-items:center;gap:14px;min-height:68px;padding:14px 18px;border:none;border-radius:16px;background:white;font-size:16px;font-weight:700;color:#293e38;text-align:left;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.08);';
             var i = document.createElement('span'); i.className = 'msi-badge-slot msi-badge-slot-sm'; i.innerHTML = gameIcon(g, 46);
-            var s = document.createElement('span'); s.textContent = t(g.titleKey); s.style.flex = '1';
-            var st = stat(g.id), chip = document.createElement('span'); // a status to see where you have been, never a rank
-            chip.className = 'game-status'; chip.textContent = st.clean >= 2 ? '✓ ' + t('gamesMastered') : st.plays ? t('gamesPlayed') : t('gamesNew');
-            chip.style.cssText = 'font-size:13px;font-weight:700;padding:4px 10px;border-radius:12px;white-space:nowrap;' + (st.clean >= 2 ? 'background:#C8E6C9;color:#1B5E20;' : st.plays ? 'background:#E3F2FD;color:#0D47A1;' : 'background:#FFF3E0;color:#7A3B00;');
-            b.appendChild(i); b.appendChild(s); b.appendChild(chip);
+            var textWrap = document.createElement('span'); textWrap.style.cssText = 'flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;';
+            var s = document.createElement('span'); s.className = 'game-title'; s.textContent = t(g.titleKey); s.style.cssText = 'font-weight:700;color:#293e38;';
+            var st = stat(g.id), tiersDone = [1, 2, 3].filter(function(lv) { return st.tiers && st.tiers[lv]; }).length;
+            var meta = document.createElement('span');
+            meta.className = 'game-meta' + (st.clean >= 2 ? ' done' : '');
+            var statusWord = st.clean >= 2 ? ('✓ ' + t('gamesMastered')) : st.plays ? t('gamesPlayed') : t('gamesNew');
+            meta.textContent = tiersDone ? (statusWord + ' · ' + fmt(t('tierSummary'), { n: tiersDone })) : statusWord;
+            textWrap.appendChild(s); textWrap.appendChild(meta);
+            b.appendChild(i); b.appendChild(textWrap);
             b.onclick = function() { open(g.id); };
             host.appendChild(b);
         });
@@ -105,27 +268,25 @@
         det.appendChild(sum); det.appendChild(fs); host.appendChild(det);
     }
 
-    var seenNow = {}; // same answer as the stored flag when localStorage is blocked
+    var seenNow = {};
     function seen(id) { if (seenNow[id]) return true; try { return !!JSON.parse(localStorage.getItem('msi_watched') || '{}')[id]; } catch (e) { return false; } }
     function setSeen(id) { seenNow[id] = 1; try { var o = JSON.parse(localStorage.getItem('msi_watched') || '{}'); o[id] = 1; localStorage.setItem('msi_watched', JSON.stringify(o)); } catch (e) {} }
-    // What this learner has done on this device (nothing leaves it). Memory first, so it still works when storage is blocked.
     var mem = {};
     function load(k) { if (mem[k]) return mem[k]; try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch (e) { return {}; } }
     function save(k, o) { mem[k] = o; try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} }
-    function stat(id) { var o = load('msi_games')[id] || {}; return { plays: o.plays || 0, clean: o.clean || 0, real: !!o.real }; }
+    function stat(id) { var o = load('msi_games')[id] || {}; return { plays: o.plays || 0, clean: o.clean || 0, real: !!o.real, tiers: o.tiers || {} }; }
     function setStat(id, f) { var all = load('msi_games'), o = all[id] || {}; f(o); all[id] = o; save('msi_games', all); }
-    // Help fades with success: a new game gets a glow after a short pause, then the rule, then nothing (the Rule button is always there). A round with no wrong tap counts as clean.
     function level(id) { var c = stat(id).clean; return c >= 2 ? 'none' : c >= 1 ? 'rule' : 'help'; }
-    var REWARD = { star: '⭐', train: '🚂', dog: '🐶', rocket: '🚀', fish: '🐟' }; // the picture after a game; the grown-up picks it, star by default
+    var REWARD = { star: '⭐', train: '🚂', dog: '🐶', rocket: '🚀', fish: '🐟' };
     function reward() { var k = load('msi_reward').k; return REWARD[k] ? k : 'star'; }
-    // Two different pictures per answer where the pool allows it, the ones seen least recently first, so a child learns the rule and not one picture
+
     function draw(id, sets, per) {
         var rec = load('msi_recent'), recent = rec[id] || [], cards = [], picked = [];
         Object.keys(sets).forEach(function(k) {
             var pool = shuffle(sets[k].slice()).sort(function(a, b) { return recent.indexOf(a) - recent.indexOf(b); });
             pool.slice(0, Math.min(per, pool.length)).forEach(function(img) { cards.push({ image: img, answer: k }); picked.push(img); });
         });
-        rec[id] = recent.concat(picked).slice(-12); save('msi_recent', rec);
+        rec[id] = recent.concat(picked).slice(-16); save('msi_recent', rec);
         return cards;
     }
     function updateDots() {
@@ -133,12 +294,11 @@
         el('gameDots').textContent = Math.min(d + 1, n) + ' ' + t('gamesOf') + ' ' + n;
     }
 
-    // After the game: one role-play idea for the grown-up, because knowing a rule in a game does not show it works for real
     function practiceCard(g) {
         var rk = RULE[g.id], d = document.createElement('div');
         if (!rk) return d;
-        d.id = 'gamePractice'; d.style.cssText = 'max-width:520px;margin:20px auto 0;padding:14px 16px;background:white;border:2px dashed #1976D2;border-radius:14px;text-align:left;';
-        var h = document.createElement('div'); h.textContent = t('gamesPracticeH'); h.style.cssText = 'font-weight:800;color:#1565C0;margin-bottom:6px;';
+        d.id = 'gamePractice'; d.style.cssText = 'max-width:520px;margin:20px auto 0;padding:14px 16px;background:white;border:2px dashed #285d4f;border-radius:14px;text-align:left;';
+        var h = document.createElement('div'); h.textContent = t('gamesPracticeH'); h.style.cssText = 'font-weight:800;color:#285d4f;margin-bottom:6px;';
         var pp = document.createElement('p'); pp.textContent = t('p_' + rk); pp.style.cssText = 'margin:0 0 10px;font-size:15px;color:#37474F;line-height:1.5;';
         var lab = document.createElement('label'); lab.style.cssText = 'display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;color:#37474F;cursor:pointer;';
         var cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'gamePracticeDone'; cb.checked = stat(g.id).real; cb.style.cssText = 'width:24px;height:24px;';
@@ -151,41 +311,78 @@
     function finish() {
         var r = el('gameResult');
         r.innerHTML = '';
-        if (!play.recorded) { play.recorded = 1; var clean = !Object.keys(play.wrong).some(function(k) { return play.wrong[k]; }); setStat(play.g.id, function(o) { o.plays = (o.plays || 0) + 1; if (clean) o.clean = (o.clean || 0) + 1; }); }
-        var h = document.createElement('div'); h.textContent = REWARD[reward()] + ' ' + t('gamesDone'); h.style.cssText = 'font-size:24px;font-weight:800;color:#2E7D32;margin:16px 0;';
-        var g = play.g, congrats = document.createElement('p');
-        congrats.textContent = t('gamesCongrats'); congrats.style.cssText = 'font-size:17px;font-weight:700;color:#33691E;margin:0 0 14px;';
+        if (!play.recorded) {
+            play.recorded = 1;
+            var clean = !Object.keys(play.wrong).some(function(k) { return play.wrong[k]; });
+            setStat(play.g.id, function(o) {
+                o.plays = (o.plays || 0) + 1;
+                if (clean) o.clean = (o.clean || 0) + 1;
+                o.tiers = o.tiers || {};
+                o.tiers[play.tier] = true;
+            });
+            paintTierBar();
+        }
+        var g = play.g;
+        var h = document.createElement('div'); h.textContent = REWARD[reward()] + ' ' + t('gamesDone'); h.style.cssText = 'font-size:24px;font-weight:800;color:#285d4f;margin:16px 0 8px;';
+        var congrats = document.createElement('p');
+        congrats.textContent = t('gamesCongrats'); congrats.style.cssText = 'font-size:17px;font-weight:700;color:#293e38;margin:0 0 14px;';
+        r.appendChild(h);
+        r.appendChild(speakBtn(t('gamesDone') + ' ' + t('gamesCongrats')));
+        r.appendChild(congrats);
+
+        var rk = RULE[g.id];
+        if (rk) {
+            var recap = document.createElement('div');
+            recap.id = 'gameRuleRecap';
+            recap.textContent = t('gamesRule') + ': ' + t(rk);
+            r.appendChild(recap);
+        }
+
         function btn(id, label, primary, fn) {
-            var b = document.createElement('button'); b.id = id; b.textContent = label; b.onclick = fn;
-            b.style.cssText = 'min-height:48px;padding:12px 28px;border-radius:30px;font-size:16px;font-weight:700;cursor:pointer;' + (primary ? 'border:none;background:#1976D2;color:white;' : 'border:3px solid #1976D2;background:white;color:#1976D2;');
+            var b = document.createElement('button'); b.id = id; b.type = 'button'; b.textContent = label; b.onclick = fn;
+            b.style.cssText = 'min-height:48px;padding:12px 24px;border-radius:14px;font-size:16px;font-weight:700;cursor:pointer;' +
+                (primary ? 'border:none;background:#285d4f;color:white;' : 'border:2px solid #285d4f;background:white;color:#285d4f;');
             return b;
         }
         var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:12px;flex-wrap:wrap;justify-content:center;';
-        row.appendChild(btn('gameToModule', t('gamesToModule'), true, function() { renderSubModules(g.module); }));
-        row.appendChild(btn('gameAgain', t('gamesAgain'), false, function() { open(g.id); }));
-        r.appendChild(h); r.appendChild(speakBtn(t('gamesDone') + ' ' + t('gamesCongrats'))); r.appendChild(congrats); r.appendChild(row); r.appendChild(practiceCard(g));
+        if (play.tier < 3) {
+            row.appendChild(btn('gameNextTier', fmt(t('tierNext'), { n: play.tier + 1 }) + ' ›', true, function() { open(g.id, play.tier + 1); }));
+            row.appendChild(btn('gameToModule', t('gamesToModule'), false, function() { renderSubModules(g.module); }));
+        } else {
+            row.appendChild(btn('gameToModule', t('gamesToModule'), true, function() { renderSubModules(g.module); }));
+        }
+        row.appendChild(btn('gameAgain', t('gamesAgain'), false, function() { open(g.id, play.tier); }));
+        r.appendChild(row); r.appendChild(practiceCard(g));
         speak(t('gamesDone') + ' ' + t('gamesCongrats'));
     }
 
-    var RULE = { '1-2-place': 'r12', '2-1-types': 'r21t', '2-1-sort': 'r21s', '3-1-face': 'r31', '3-2-body': 'r32', '4-1-change': 'r41', '5-1-people': 'r51', '5-1-touch': 'r53', '2-2-order': 'r22', '2-3-match': 'r23', '2-4-pick': 'r24', '3-3-pick': 'r33', '5-2-pick': 'r52' };
+    var RULE = {
+        '1-1-privacy': 'r11p', '1-2-place': 'r12', '1-2-order': 'r12o',
+        '2-1-types': 'r21t', '2-1-sort': 'r21s', '2-2-order': 'r22', '2-3-match': 'r23', '2-4-pick': 'r24',
+        '3-1-face': 'r31', '3-1a-match': 'r31m', '3-2-body': 'r32', '3-3-pick': 'r33', '3-4-meter': 'r34m', '3-5-calm': 'r35c',
+        '4-1-change': 'r41', '4-1a-hygiene': 'r41a', '4-1b-care': 'r41b', '4-2-care': 'r42c',
+        '5-1-people': 'r51', '5-1-touch': 'r53', '5-2-pick': 'r52', '5-3-consent': 'r53c'
+    };
+
     function api(p) {
         return {
             isDone: function(id) { return !!p.done[id]; },
             level: function() { return level(p.g.id); },
             answer: function(id, correct) {
-                if (p.done[id]) return null; // double taps on a finished item count once
+                if (p.done[id]) return null;
                 var w = p.wrong[id] || 0, now = Date.now();
-                // a fast double-tap on a wrong answer is one answer, so the child still gets the retry hint
                 if (!correct && p.last[id] && now - p.last[id] < 400) return null;
                 var step = nextStep(w, correct);
                 if (!correct) { p.wrong[id] = w + 1; p.last[id] = now; }
                 if (window.msiRecord) msiRecord('g:' + p.g.id, id, correct);
-                var hintEl = el('gameHint'), rk = RULE[p.g.id], rule = rk ? ' ' + t(rk) : ''; // the rule is said calmly, never just "wrong"
-                var say = step === 'hint' ? (rk ? t('gamesTry') + rule : t('gamesHint')) : step === 'correct' ? t('gamesYes') : t('gamesReveal') + rule, msg = (step === 'hint' ? '' : '✓ ') + say; // a wrong tap is never marked with a cross or red
+                var hintEl = el('gameHint'), rk = RULE[p.g.id], rule = rk ? ' ' + t(rk) : '';
+                var say = step === 'hint' ? (rk ? t('gamesTry') + rule : t('gamesHint')) : step === 'correct' ? t('gamesYes') : t('gamesReveal') + rule;
+                var msg = (step === 'hint' ? '' : '✓ ') + say;
                 hintEl.textContent = msg; hintEl.style.color = step === 'hint' ? '#37474F' : '#2E7D32'; hintEl.style.fontWeight = '800';
-                if (!(step === 'correct' && Object.keys(p.done).length + 1 >= p.round.items.length)) speak(say); // the last answer is followed by the Well done voice
+                if (!(step === 'correct' && Object.keys(p.done).length + 1 >= p.round.items.length)) speak(say);
                 if (step !== 'hint') {
-                    p.done[id] = 1; if (p.g.type !== 'pick' && p.g.type !== 'sort') updateDots(); // pick and sort move its counter on Next, so it never reads 2 of 3 under the old question
+                    p.done[id] = 1;
+                    if (p.g.type !== 'pick' && p.g.type !== 'sort' && p.g.type !== 'meter') updateDots();
                     if (Object.keys(p.done).length >= p.round.items.length) finish();
                 }
                 return step;
@@ -193,37 +390,112 @@
         };
     }
 
+    function paintTierBar() {
+        var bar = el('gameTierBar'), host = el('gamePlayHost');
+        if (!play) { if (bar) bar.remove(); return; }
+        if (!bar) {
+            bar = document.createElement('div');
+            bar.id = 'gameTierBar';
+            bar.setAttribute('role', 'group');
+            host.parentNode.insertBefore(bar, host);
+        }
+        bar.setAttribute('aria-label', t('tierBarLabel'));
+        bar.innerHTML = '';
+        var st = stat(play.g.id);
+        [1, 2, 3].forEach(function(lv) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'game-tier-btn';
+            b.dataset.tier = String(lv);
+            b.setAttribute('aria-pressed', play.tier === lv ? 'true' : 'false');
+            var doneMark = st.tiers && st.tiers[lv] ? '✓ ' : '';
+            b.textContent = doneMark + t('tier' + lv);
+            b.onclick = function() { open(play.g.id, lv); };
+            bar.appendChild(b);
+        });
+    }
+
+    function showExample(host, round) {
+        var g = play && play.g, hintEl = el('gameHint');
+        if (!g || !hintEl) return;
+        document.querySelectorAll('#gamePlayHost .g-example-pulse').forEach(function(x) { x.classList.remove('g-example-pulse'); });
+        if (g.type === 'sort') {
+            round.watching = true;
+            host.innerHTML = '';
+            templates.sort(host, round, api(play));
+            return;
+        }
+        if (g.type === 'order') {
+            var due = round.steps.filter(function(s) { return !play.done[s]; })[0];
+            var card = due && host.querySelector('.order-card[data-id="' + due + '"]');
+            if (card) card.classList.add('g-example-pulse');
+            hintEl.textContent = t('gamesExOrder'); hintEl.style.color = '#285d4f'; hintEl.style.fontWeight = '800';
+            speak(t('gamesExOrder'));
+        } else if (g.type === 'match') {
+            var pic = host.querySelector('.match-pic:not(.done)');
+            var lbl = pic && host.querySelector('.match-label[data-id="' + pic.dataset.id + '"]');
+            if (pic) pic.classList.add('g-example-pulse');
+            if (lbl) lbl.classList.add('g-example-pulse');
+            hintEl.textContent = t('gamesExMatch'); hintEl.style.color = '#285d4f'; hintEl.style.fontWeight = '800';
+            speak(t('gamesExMatch'));
+        } else if (g.type === 'pick') {
+            var rc = host.querySelector('.pick-choice[data-right="1"]');
+            if (rc) rc.classList.add('g-example-pulse');
+            hintEl.textContent = t('gamesExPick'); hintEl.style.color = '#285d4f'; hintEl.style.fontWeight = '800';
+            speak(t('gamesExPick'));
+        } else if (g.type === 'meter') {
+            var sc = round.scenes.filter(function(s) { return !play.done[s.id]; })[0];
+            var sz = sc && host.querySelector('.meter-size[data-size="' + sc.size + '"]');
+            var tl = sc && host.querySelector('.meter-tool[data-right="1"]');
+            if (sz) sz.classList.add('g-example-pulse');
+            if (tl) tl.classList.add('g-example-pulse');
+            hintEl.textContent = t('gamesExMeter'); hintEl.style.color = '#285d4f'; hintEl.style.fontWeight = '800';
+            speak(t('gamesExMeter'));
+        }
+    }
+
     function renderPlay() {
         var p = play, host = el('gamePlayHost');
         host.innerHTML = ''; host.className = '';
         el('gamePlayBackText').textContent = t('gamesBack');
         el('gameHint').textContent = ''; el('gameResult').innerHTML = '';
-        if (!p) { el('gamePlayTitle').innerHTML = '<img class="msi-badge-img" src="icon-sub-games.jpg" width="36" height="36" alt="" aria-hidden="true" style="vertical-align:middle;margin-right:8px;">' + t('gamesListTitle'); el('gameDots').textContent = ''; el('gamePrompt').innerHTML = ''; return; }
+        if (!p) {
+            paintTierBar();
+            el('gamePlayTitle').innerHTML = '<img class="msi-badge-img" src="icon-sub-games.jpg" width="36" height="36" alt="" aria-hidden="true" style="vertical-align:middle;margin-right:8px;">' + t('gamesListTitle');
+            el('gameDots').textContent = ''; el('gamePrompt').innerHTML = '';
+            return;
+        }
+        paintTierBar();
         el('gamePlayTitle').innerHTML = gameIcon(p.g, 34) + ' ' + t(p.g.titleKey);
         var pr = el('gamePrompt'); pr.innerHTML = '';
         var txt = document.createElement('span'); txt.textContent = t(p.round.promptKey);
         pr.appendChild(txt); pr.appendChild(speakBtn(t(p.round.promptKey)));
         var rk = RULE[p.g.id];
-        if (rk) { // the rule is always one tap away, not only after a mistake
+        if (rk) {
             var rb = document.createElement('button'); rb.id = 'gameRuleBtn'; rb.type = 'button'; rb.textContent = '? ' + t('gamesRule');
-            rb.style.cssText = 'min-height:44px;padding:6px 16px;border:3px solid #1976D2;border-radius:24px;background:white;color:#1565C0;font-size:15px;font-weight:800;cursor:pointer;';
             rb.onclick = function() { var h = el('gameHint'); h.textContent = t(rk); h.style.color = '#37474F'; h.style.fontWeight = '800'; speak(t(rk)); };
             pr.appendChild(rb);
         }
-        p.round.gid = p.g.id; p.round.watching = p.g.type === 'sort' && !seen(p.g.id) && !Object.keys(p.done).length; // first time in a game: see one solved example before trying
+        var eb = document.createElement('button'); eb.id = 'gameExampleBtn'; eb.type = 'button'; eb.textContent = '👀 ' + t('gamesExample');
+        eb.onclick = function() { showExample(host, p.round); };
+        pr.appendChild(eb);
+
+        p.round.gid = p.g.id;
+        p.round.watching = p.g.type === 'sort' && !seen(p.g.id) && !Object.keys(p.done).length;
         updateDots();
         templates[p.g.type](host, p.round, api(p));
         if (Object.keys(p.done).length >= p.round.items.length) finish();
     }
 
-    function open(id) {
+    function open(id, tier) {
         var g = find(id);
-        play = { g: g, round: g.build(), wrong: {}, done: {}, last: {} };
+        var lv = Number(tier);
+        if (!lv || lv < 1 || lv > 3) lv = 1;
+        play = { g: g, tier: lv, round: g.build(lv), wrong: {}, done: {}, last: {} };
         showPage('gamePlay');
-        if (!play.round.watching) speak(t(play.round.promptKey)); // read the instruction once when a game opens (the example round speaks its own message)
+        if (!play.round.watching) speak(t(play.round.promptKey));
     }
 
-    // Keep language switches live on the games pages.
     var origLang = window.updateLanguage;
     window.updateLanguage = function() {
         var r = origLang.apply(this, arguments);
@@ -234,8 +506,15 @@
     window.msiGames = {
         games: games, templates: templates, nextStep: nextStep, register: register, listFor: listFor, open: open,
         current: function() { return play && play.g; },
-        stat: stat, setStat: setStat, level: level, forget: function() { mem = {}; ['msi_games', 'msi_recent', 'msi_reward'].forEach(function(k) { try { localStorage.removeItem(k); } catch (e) {} }); },  hintMs: { help: 3000, rule: 6000 }, // hint delays in ms: a gentle help after a pause, never a countdown
-        title: function(id, plain) { var g = find(id); if (!g) return id; var t0 = t(g.titleKey); if (plain) return t0; var ico = IMG[g.id] ? '<img class="msi-badge-img" src="' + IMG[g.id] + '" width="26" height="26" alt="" aria-hidden="true" style="vertical-align:-5px;margin-right:4px;">' : (window.msiBadgeIcon ? window.msiBadgeIcon('game-' + g.id, 26) + ' ' : (g.icon + ' ')); return ico + t0; },
+        stat: stat, setStat: setStat, level: level,
+        forget: function() { mem = {}; ['msi_games', 'msi_recent', 'msi_reward'].forEach(function(k) { try { localStorage.removeItem(k); } catch (e) {} }); },
+        hintMs: { help: 3000, rule: 6000 },
+        title: function(id, plain) {
+            var g = find(id); if (!g) return id;
+            var t0 = t(g.titleKey); if (plain) return t0;
+            var ico = IMG[g.id] ? '<img class="msi-badge-img" src="' + IMG[g.id] + '" width="26" height="26" alt="" aria-hidden="true" style="vertical-align:-5px;margin-right:4px;">' : (window.msiBadgeIcon ? window.msiBadgeIcon('game-' + g.id, 26) + ' ' : (g.icon + ' '));
+            return ico + t0;
+        },
         showList: function(m) { listModule = Number(m); showPage('gamesList'); },
         renderList: renderList, renderPlay: renderPlay,
         backFromList: function() { renderSubModules(listModule); },
@@ -256,86 +535,155 @@
     st.textContent = '@keyframes gshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}' +
         '@keyframes gpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}.g-shake{animation:gshake .35s}.g-pulse{animation:gpulse .8s 2}' +
         '.match-pic.done img{opacity:.35}.sort-card.g-wrong,.match-label.g-wrong{outline:5px solid #7986CB}.sort-card,.match-pic,.match-label,.order-card{position:relative}.order-card.g-wrong{outline:5px solid #7986CB}.sort-card.done::after,.match-pic.done::after{content:"✓";position:absolute;top:4px;right:10px;font-size:34px;font-weight:900;color:#2E7D32}';
-    // wide screens: bigger pictures, three or more per row
     st.textContent += '@media(min-width:900px){#gamePlayHost{max-width:780px!important}.g-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important}.sort-card img,.match-pic img{height:170px!important}.sort-bucket{max-width:none}}';
-    // Dock the Calm button in the top center during games so autistic learners keep their sensory escape route without overlapping answers or buckets
     st.textContent += 'body.g-playing #calmBtn{top:12px!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;min-height:48px!important;padding:8px 16px!important;font-size:14px!important;}body.g-playing #gamePlayPage{padding-top:68px!important;}';
     var origShow = window.showPage;
-    window.showPage = function(id) { var r = origShow.apply(this, arguments); document.body.classList.toggle('g-playing', id === 'gamePlay');
-        var lb = document.getElementById('langBtn'); // phone: let the language button scroll away during a game so it never covers the title or prompt
+    window.showPage = function(id) {
+        var r = origShow.apply(this, arguments);
+        document.body.classList.toggle('g-playing', id === 'gamePlay');
+        var lb = document.getElementById('langBtn');
         if (lb && lb.parentElement) lb.parentElement.style.position = (id === 'gamePlay' && window.matchMedia('(max-width:600px)').matches) ? 'absolute' : 'fixed';
-        return r; };
-    // laptop: everything of a game fits one screen (pictures in one row, picture beside the choices), no hard scrolling
+        return r;
+    };
     st.textContent += '@media(min-width:900px) and (min-height:640px){#gamePlayPage{padding-top:2px!important;padding-bottom:12px!important}.g-pickhost>.sort-card img{max-height:min(32vh,250px)!important}#gamePlayHost{max-width:1040px!important}' +
         '.g-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important;gap:8px!important;margin-bottom:96px!important}.sort-card img{height:min(28vh,210px)!important}.match-pic img{height:min(16vh,130px)!important}.sort-card{min-height:0!important}' +
-        '.g-pickhost{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 24px;align-items:start}.g-pickhost>img{grid-column:1;grid-row:1/span 4;max-height:min(48vh,400px)!important;margin:0!important}.g-pickhost>.sort-card{grid-column:1;grid-row:1/span 4;margin:0!important}.g-pickhost>*:not(img):not(.sort-card){grid-column:2}' +
+        '.g-pickhost{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 24px;align-items:start}.g-pickhost>img{grid-column:1;grid-row:1/span 5;max-height:min(48vh,400px)!important;margin:0!important}.g-pickhost>.sort-card{grid-column:1;grid-row:1/span 5;margin:0!important}.g-pickhost>*:not(img):not(.sort-card){grid-column:2}' +
         '.g-matchhost{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.g-matchhost .g-grid{grid-template-columns:1fr 1fr!important;margin-bottom:0!important}}';
     document.head.appendChild(st);
 
-
-    // ---- Sort: tap a picture, then tap its bucket ----
+    // ---- Sort: tap a picture's bucket ----
     msiGamesAddStrings({
-        en: { changePrompt: 'What is this change? Tap the answer.', changeAcne: 'Pimples', changeSweat: 'Sweating', changeHair: 'Body hair', changeHeight: 'Growing taller', game41Title: 'Changes When I Grow', peoplePrompt: 'Who is this? Tap the answer.', peopleFamily: 'Family', peopleFriend: 'Friend', peopleTeacher: 'Teacher', peopleDelivery: 'Delivery person', game51Title: 'Who Is It?', bodyPrompt: 'What feeling goes with this body clue? Tap the answer.', feelHappy: 'Happy', feelSad: 'Sad', feelAngry: 'Angry', feelScared: 'Scared', game32Title: 'Body Clues', placePrompt: 'Is it a Public place or a Private place? Tap the answer.', placePublic: 'Public', placePrivate: 'Private', game12Title: 'Public or Private Place?', typesPrompt: 'What kind of touch is it? Tap the answer.', sortFriendly: 'Friendly', sortCaring: 'Caring', sortMedical: 'Medical', sortHarmful: 'Harmful', gameTypesTitle: 'Types of Touch', sortPrompt: 'Is it Green, Yellow or Red? Tap the answer.', sortGreen: 'Green', sortYellow: 'Yellow', sortRed: 'Red', cqw_green: 'This touch is not green. Green is only for safe touch.', cqr_green: 'Safe touch. We can enjoy it.', cqw_yellow: 'This touch is not yellow. Yellow means wait and ask first.', cqr_yellow: 'Wait and ask first. We can say stop if we do not like it.', cqw_red: 'This touch is not red. Red is for touch that is not safe.', cqr_red: 'Say stop, move away and tell a trusted adult.', cqw_friendly: 'This is not a friendly touch.', cqr_friendly: 'A friendly touch is fine when we want it.', cqw_caring: 'This is not a caring touch.', cqr_caring: 'A caring touch from family helps us feel safe.', cqw_medical: 'This is not a medical touch.', cqr_medical: 'A doctor or dentist touches to help us, with a parent near.', cqw_harmful: 'This is not a harmful touch.', cqr_harmful: 'Say no, move away and tell a trusted adult.', cqw_public: 'We might do private things where other people can see.', cqr_public: 'Other people can see here, so private things stay for private places.', cqw_private: 'We might think nobody can see us when they can.', cqr_private: 'A closed door means private. Private things are done here.', gamesPicture: 'Picture', game21Title: 'Green, Yellow or Red?' },
-        my: { changePrompt: 'Apa perubahan ini? Sentuh jawapan.', changeAcne: 'Jerawat', changeSweat: 'Berpeluh', changeHair: 'Bulu badan', changeHeight: 'Makin tinggi', game41Title: 'Perubahan Semasa Saya Membesar', peoplePrompt: 'Siapa ini? Sentuh jawapan.', peopleFamily: 'Keluarga', peopleFriend: 'Kawan', peopleTeacher: 'Guru', peopleDelivery: 'Penghantar barang', game51Title: 'Siapa Ini?', bodyPrompt: 'Perasaan apa yang sesuai dengan petunjuk badan ini? Sentuh jawapan.', feelHappy: 'Gembira', feelSad: 'Sedih', feelAngry: 'Marah', feelScared: 'Takut', game32Title: 'Petunjuk Badan', placePrompt: 'Adakah ini tempat Awam atau tempat Peribadi? Sentuh jawapan.', placePublic: 'Awam', placePrivate: 'Peribadi', game12Title: 'Tempat Awam atau Peribadi?', typesPrompt: 'Sentuhan jenis apakah ini? Sentuh jawapan.', sortFriendly: 'Mesra', sortCaring: 'Penyayang', sortMedical: 'Perubatan', sortHarmful: 'Merbahaya', gameTypesTitle: 'Jenis Sentuhan', sortPrompt: 'Hijau, Kuning atau Merah? Sentuh jawapan.', sortGreen: 'Hijau', sortYellow: 'Kuning', sortRed: 'Merah', cqw_green: 'Sentuhan ini bukan hijau. Hijau hanya untuk sentuhan selamat.', cqr_green: 'Sentuhan selamat. Kita boleh menikmatinya.', cqw_yellow: 'Sentuhan ini bukan kuning. Kuning bermaksud tunggu dan tanya dahulu.', cqr_yellow: 'Tunggu dan tanya dahulu. Kita boleh kata berhenti jika tidak suka.', cqw_red: 'Sentuhan ini bukan merah. Merah untuk sentuhan yang tidak selamat.', cqr_red: 'Katakan berhenti, menjauh dan beritahu orang dewasa yang dipercayai.', cqw_friendly: 'Ini bukan sentuhan mesra.', cqr_friendly: 'Sentuhan mesra tidak mengapa apabila kita mahu.', cqw_caring: 'Ini bukan sentuhan penyayang.', cqr_caring: 'Sentuhan penyayang daripada keluarga membuat kita berasa selamat.', cqw_medical: 'Ini bukan sentuhan perubatan.', cqr_medical: 'Doktor atau doktor gigi menyentuh untuk membantu kita, dengan ibu bapa berdekatan.', cqw_harmful: 'Ini bukan sentuhan yang merbahaya.', cqr_harmful: 'Katakan tidak, menjauh dan beritahu orang dewasa yang dipercayai.', cqw_public: 'Kita mungkin membuat perkara peribadi di tempat orang lain boleh nampak.', cqr_public: 'Orang lain boleh nampak di sini, jadi perkara peribadi dibuat di tempat peribadi.', cqw_private: 'Kita mungkin menyangka tiada siapa nampak, padahal mereka nampak.', cqr_private: 'Pintu tertutup bermaksud peribadi. Perkara peribadi dibuat di sini.', gamesPicture: 'Gambar', game21Title: 'Hijau, Kuning atau Merah?' },
-        zh: { changePrompt: '这是什么变化？点答案。', changeAcne: '痘痘', changeSweat: '出汗', changeHair: '体毛', changeHeight: '长高', game41Title: '我长大时的变化', peoplePrompt: '这是谁？点答案。', peopleFamily: '家人', peopleFriend: '朋友', peopleTeacher: '老师', peopleDelivery: '快递员', game51Title: '这是谁？', bodyPrompt: '这个身体线索是哪种感觉？点答案。', feelHappy: '开心', feelSad: '伤心', feelAngry: '生气', feelScared: '害怕', game32Title: '身体线索', placePrompt: '这是公共的地方还是私密的地方？点答案。', placePublic: '公共', placePrivate: '私密', game12Title: '公共还是私密的地方？', typesPrompt: '这是哪种触碰？点答案。', sortFriendly: '友好', sortCaring: '关爱', sortMedical: '医疗', sortHarmful: '有害', gameTypesTitle: '触碰的种类', sortPrompt: '是绿灯、黄灯还是红灯？点答案。', sortGreen: '绿灯', sortYellow: '黄灯', sortRed: '红灯', cqw_green: '这个触碰不是绿灯。绿灯只给安全的触碰。', cqr_green: '安全的触碰。我们可以放心享受。', cqw_yellow: '这个触碰不是黄灯。黄灯是先等一等，先问一问。', cqr_yellow: '先等一等，先问一问。不喜欢可以说停。', cqw_red: '这个触碰不是红灯。红灯是不安全的触碰。', cqr_red: '说“停”，走开，告诉信任的大人。', cqw_friendly: '这不是友好的触碰。', cqr_friendly: '我们愿意时，友好的触碰没问题。', cqw_caring: '这不是关爱的触碰。', cqr_caring: '家人关爱的触碰让我们觉得安全。', cqw_medical: '这不是医疗的触碰。', cqr_medical: '医生或牙医是为了帮助我们才触碰，家长在旁边。', cqw_harmful: '这不是有害的触碰。', cqr_harmful: '说“不”，走开，告诉信任的大人。', cqw_public: '我们可能会在别人看得到的地方做私密的事。', cqr_public: '这里别人看得到，所以私密的事要在私密的地方做。', cqw_private: '我们可能以为没人看得到，其实别人看得到。', cqr_private: '门关上就是私密的地方。私密的事在这里做。', gamesPicture: '图片', game21Title: '绿灯、黄灯还是红灯？' }
+        en: {
+            changePrompt: 'What is this change? Tap the answer.', changeAcne: 'Pimples', changeSweat: 'Sweating', changeHair: 'Body hair', changeHeight: 'Growing taller', game41Title: 'Changes When I Grow',
+            peoplePrompt: 'Who is this? Tap the answer.', peopleFamily: 'Family', peopleFriend: 'Friend', peopleClassmate: 'Classmate', peopleTeacher: 'Teacher', peopleDelivery: 'Delivery person', game51Title: 'Who Is It?',
+            bodyPrompt: 'What feeling goes with this body clue? Tap the answer.', feelHappy: 'Happy', feelSad: 'Sad', feelAngry: 'Angry', feelScared: 'Scared', game32Title: 'Body Clues',
+            placePrompt: 'Is it a Public place or a Private place? Tap the answer.', placePublic: 'Public', placePrivate: 'Private', game12Title: 'Public or Private Place?',
+            typesPrompt: 'What kind of touch is it? Tap the answer.', sortFriendly: 'Friendly', sortCaring: 'Caring', sortMedical: 'Medical', sortHarmful: 'Harmful', gameTypesTitle: 'Types of Touch',
+            sortPrompt: 'Is it Green, Yellow or Red? Tap the answer.', sortGreen: 'Green', sortYellow: 'Yellow', sortRed: 'Red',
+            cqw_green: 'This touch is not green. Green is only for safe touch.', cqr_green: 'Safe touch. We can enjoy it.',
+            cqw_yellow: 'This touch is not yellow. Yellow means wait and ask first.', cqr_yellow: 'Wait and ask first. We can say stop if we do not like it.',
+            cqw_red: 'This touch is not red. Red is for touch that is not safe.', cqr_red: 'Say stop, move away and tell a trusted adult.',
+            cqw_friendly: 'This is not a friendly touch.', cqr_friendly: 'A friendly touch is fine when we want it.',
+            cqw_caring: 'This is not a caring touch.', cqr_caring: 'A caring touch from family helps us feel safe.',
+            cqw_medical: 'This is not a medical touch.', cqr_medical: 'A doctor or dentist touches to help us, with a parent near.',
+            cqw_harmful: 'This is not a harmful touch.', cqr_harmful: 'Say no, move away and tell a trusted adult.',
+            cqw_public: 'We might do private things where other people can see.', cqr_public: 'Other people can see here, so private things stay for private places.',
+            cqw_private: 'We might think nobody can see us when they can.', cqr_private: 'A closed door means private. Private things are done here.',
+            gamesPicture: 'Picture', game21Title: 'Green, Yellow or Red?'
+        },
+        my: {
+            changePrompt: 'Apa perubahan ini? Sentuh jawapan.', changeAcne: 'Jerawat', changeSweat: 'Berpeluh', changeHair: 'Bulu badan', changeHeight: 'Makin tinggi', game41Title: 'Perubahan Semasa Saya Membesar',
+            peoplePrompt: 'Siapa ini? Sentuh jawapan.', peopleFamily: 'Keluarga', peopleFriend: 'Kawan', peopleClassmate: 'Rakan sekelas', peopleTeacher: 'Guru', peopleDelivery: 'Penghantar barang', game51Title: 'Siapa Ini?',
+            bodyPrompt: 'Perasaan apa yang sesuai dengan petunjuk badan ini? Sentuh jawapan.', feelHappy: 'Gembira', feelSad: 'Sedih', feelAngry: 'Marah', feelScared: 'Takut', game32Title: 'Petunjuk Badan',
+            placePrompt: 'Adakah ini tempat Awam atau tempat Peribadi? Sentuh jawapan.', placePublic: 'Awam', placePrivate: 'Peribadi', game12Title: 'Tempat Awam atau Peribadi?',
+            typesPrompt: 'Sentuhan jenis apakah ini? Sentuh jawapan.', sortFriendly: 'Mesra', sortCaring: 'Penyayang', sortMedical: 'Perubatan', sortHarmful: 'Merbahaya', gameTypesTitle: 'Jenis Sentuhan',
+            sortPrompt: 'Hijau, Kuning atau Merah? Sentuh jawapan.', sortGreen: 'Hijau', sortYellow: 'Kuning', sortRed: 'Merah',
+            cqw_green: 'Sentuhan ini bukan hijau. Hijau hanya untuk sentuhan selamat.', cqr_green: 'Sentuhan selamat. Kita boleh menikmatinya.',
+            cqw_yellow: 'Sentuhan ini bukan kuning. Kuning bermaksud tunggu dan tanya dahulu.', cqr_yellow: 'Tunggu dan tanya dahulu. Kita boleh kata berhenti jika tidak suka.',
+            cqw_red: 'Sentuhan ini bukan merah. Merah untuk sentuhan yang tidak selamat.', cqr_red: 'Katakan berhenti, menjauh dan beritahu orang dewasa yang dipercayai.',
+            cqw_friendly: 'Ini bukan sentuhan mesra.', cqr_friendly: 'Sentuhan mesra tidak mengapa apabila kita mahu.',
+            cqw_caring: 'Ini bukan sentuhan penyayang.', cqr_caring: 'Sentuhan penyayang daripada keluarga membuat kita berasa selamat.',
+            cqw_medical: 'Ini bukan sentuhan perubatan.', cqr_medical: 'Doktor atau doktor gigi menyentuh untuk membantu kita, dengan ibu bapa berdekatan.',
+            cqw_harmful: 'Ini bukan sentuhan yang merbahaya.', cqr_harmful: 'Katakan tidak, menjauh dan beritahu orang dewasa yang dipercayai.',
+            cqw_public: 'Kita mungkin membuat perkara peribadi di tempat orang lain boleh nampak.', cqr_public: 'Orang lain boleh nampak di sini, jadi perkara peribadi dibuat di tempat peribadi.',
+            cqw_private: 'Kita mungkin menyangka tiada siapa nampak, padahal mereka nampak.', cqr_private: 'Pintu tertutup bermaksud peribadi. Perkara peribadi dibuat di sini.',
+            gamesPicture: 'Gambar', game21Title: 'Hijau, Kuning atau Merah?'
+        },
+        zh: {
+            changePrompt: '这是什么变化？点答案。', changeAcne: '痘痘', changeSweat: '出汗', changeHair: '体毛', changeHeight: '长高', game41Title: '我长大时的变化',
+            peoplePrompt: '这是谁？点答案。', peopleFamily: '家人', peopleFriend: '朋友', peopleClassmate: '同学', peopleTeacher: '老师', peopleDelivery: '快递员', game51Title: '这是谁？',
+            bodyPrompt: '这个身体线索是哪种感觉？点答案。', feelHappy: '开心', feelSad: '伤心', feelAngry: '生气', feelScared: '害怕', game32Title: '身体线索',
+            placePrompt: '这是公共的地方还是私密的地方？点答案。', placePublic: '公共', placePrivate: '私密', game12Title: '公共还是私密的地方？',
+            typesPrompt: '这是哪种触碰？点答案。', sortFriendly: '友好', sortCaring: '关爱', sortMedical: '医疗', sortHarmful: '有害', gameTypesTitle: '触碰的种类',
+            sortPrompt: '是绿灯、黄灯还是红灯？点答案。', sortGreen: '绿灯', sortYellow: '黄灯', sortRed: '红灯',
+            cqw_green: '这个触碰不是绿灯。绿灯只给安全的触碰。', cqr_green: '安全的触碰。我们可以放心享受。',
+            cqw_yellow: '这个触碰不是黄灯。黄灯是先等一等，先问一问。', cqr_yellow: '先等一等，先问一问。不喜欢可以说停。',
+            cqw_red: '这个触碰不是红灯。红灯是不安全的触碰。', cqr_red: '说“停”，走开，告诉信任的大人。',
+            cqw_friendly: '这不是友好的触碰。', cqr_friendly: '我们愿意时，友好的触碰没问题。',
+            cqw_caring: '这不是关爱的触碰。', cqr_caring: '家人关爱的触碰让我们觉得安全。',
+            cqw_medical: '这不是医疗的触碰。', cqr_medical: '医生或牙医是为了帮助我们才触碰，家长在旁边。',
+            cqw_harmful: '这不是有害的触碰。', cqr_harmful: '说“不”，走开，告诉信任的大人。',
+            cqw_public: '我们可能会在别人看得到的地方做私密的事。', cqr_public: '这里别人看得到，所以私密的事要在私密的地方做。',
+            cqw_private: '我们可能以为没人看得到，其实别人看得到。', cqr_private: '门关上就是私密的地方。私密的事在这里做。',
+            gamesPicture: '图片', game21Title: '绿灯、黄灯还是红灯？'
+        }
     });
-    var T_CQ = { green: 1, yellow: 1, red: 1, friendly: 1, caring: 1, medical: 1, harmful: 1, public: 1, private: 1 }; // buckets that have a consequence line
-    var BUCKET = { green: ['🟢', '#2E7D32', 'sortGreen'], yellow: ['🟡', '#F9A825', 'sortYellow'], red: ['🔴', '#E53935', 'sortRed'],
+    var T_CQ = { green: 1, yellow: 1, red: 1, friendly: 1, caring: 1, medical: 1, harmful: 1, public: 1, private: 1 };
+    var BUCKET = {
+        green: ['🟢', '#2E7D32', 'sortGreen'], yellow: ['🟡', '#F9A825', 'sortYellow'], red: ['🔴', '#E53935', 'sortRed'],
         friendly: ['🤝', '#2E7D32', 'sortFriendly'], caring: ['🤗', '#1565C0', 'sortCaring'], medical: ['🩺', '#7B1FA2', 'sortMedical'], harmful: ['🚫', '#C62828', 'sortHarmful'],
-        public: ['👥', '#1565C0', 'placePublic'], private: ['🔒', '#7B1FA2', 'placePrivate'],
-        sweat: ['💦', '#1565C0', 'changeSweat'], height: ['📏', '#2E7D32', 'changeHeight'], strong: ['💪', '#7B1FA2', 'changeStrong'], family: ['👪', '#2E7D32', 'peopleFamily'], friend: ['🧑‍🤝‍🧑', '#1565C0', 'peopleFriend'], teacher: ['🧑‍🏫', '#7B1FA2', 'peopleTeacher'],
-        happy: ['😊', '#F9A825', 'feelHappy'], sad: ['😢', '#1565C0', 'feelSad'], angry: ['😠', '#C62828', 'feelAngry'], scared: ['😨', '#6A1B9A', 'feelScared'] };
-    // One picture at a time with big answer buttons under it: one tap answers, the child presses Next (nothing changes by itself)
+        public: ['👥', '#285d4f', 'placePublic'], private: ['🔒', '#6A1B9A', 'placePrivate'],
+        sweat: ['💦', '#285d4f', 'changeSweat'], height: ['📏', '#2E7D32', 'changeHeight'], strong: ['💪', '#6A1B9A', 'changeStrong'],
+        acne: ['🫧', '#00695C', 'changeAcne'], hair: ['🌱', '#AD1457', 'changeHair'],
+        family: ['👪', '#2E7D32', 'peopleFamily'], friend: ['🧑‍🤝‍🧑', '#285d4f', 'peopleFriend'], classmate: ['🎒', '#00695C', 'peopleClassmate'], teacher: ['🧑‍🏫', '#6A1B9A', 'peopleTeacher'], delivery: ['📦', '#5D4037', 'peopleDelivery'],
+        happy: ['😊', '#F9A825', 'feelHappy'], sad: ['😢', '#1565C0', 'feelSad'], angry: ['😠', '#C62828', 'feelAngry'], scared: ['😨', '#6A1B9A', 'feelScared']
+    };
+
     templates.sort = function(host, round, api) {
         var c = round.cards.filter(function(x) { return x.image === round.cur; })[0] || round.cards.filter(function(x) { return !api.isDone(x.image); })[0] || round.cards[round.cards.length - 1], idx = round.cards.indexOf(c);
         if (round.watching) { c = round.cards[0]; idx = 0; }
-        round.cur = c.image; // stays on the answered picture until the child presses Next, even after a language switch
+        round.cur = c.image;
         var card = document.createElement('div');
         card.className = 'sort-card' + (api.isDone(c.image) ? ' done' : '');
         card.dataset.id = c.image; card.dataset.answer = c.answer;
-        card.style.cssText = 'position:relative;display:block;width:100%;padding:6px;border-radius:12px;background:white;margin-bottom:12px;';
+        card.style.cssText = 'position:relative;display:block;width:100%;padding:8px;border:1px solid #e3e7df;border-radius:14px;background:white;margin-bottom:12px;';
         var img = document.createElement('img');
-        img.src = c.image; img.alt = c.captionKey ? (t(c.captionKey) + ' — ' + t('gamesPicture') + ' ' + (idx + 1)) : (t('gamesPicture') + ' ' + (idx + 1));
+        img.src = imgSrc(c.image); img.alt = c.captionKey ? (t(c.captionKey) + ' — ' + t('gamesPicture') + ' ' + (idx + 1)) : (t('gamesPicture') + ' ' + (idx + 1));
         img.style.cssText = 'display:block;width:100%;max-height:min(38vh,300px);object-fit:contain;';
         card.appendChild(img);
-        if (c.captionKey) { var cap = document.createElement('div'); cap.textContent = t(c.captionKey); cap.style.cssText = 'text-align:center;font-size:18px;font-weight:800;color:#33691E;margin-top:4px;'; card.appendChild(cap); }
+        if (c.captionKey) { var cap = document.createElement('div'); cap.textContent = t(c.captionKey); cap.style.cssText = 'text-align:center;font-size:18px;font-weight:800;color:#293e38;margin-top:6px;'; card.appendChild(cap); }
         var list = document.createElement('div'); list.style.cssText = 'display:flex;flex-direction:column;gap:10px;';
         var next = document.createElement('button');
-        next.textContent = t('pickNext') + ' ›'; next.id = 'sortNext';
-        next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:30px;background:#1976D2;color:white;font-size:16px;font-weight:700;cursor:pointer;';
+        next.type = 'button'; next.textContent = t('pickNext') + ' ›'; next.id = 'sortNext';
+        next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:#285d4f;color:white;font-size:16px;font-weight:700;cursor:pointer;';
         next.onclick = function() { updateDots(); el('gameHint').textContent = ''; round.cur = null; window.scrollTo(0, 0); host.innerHTML = ''; templates.sort(host, round, api); };
         var btns = {};
         round.buckets.forEach(function(k) {
             var d = BUCKET[k], row = document.createElement('div'), b = document.createElement('button');
             row.style.cssText = 'display:flex;gap:8px;align-items:center;';
-            b.className = 'sort-bucket'; b.dataset.bucket = k;
-            b.style.cssText = 'flex:1;min-height:60px;border:3px solid transparent;border-radius:12px;background:' + d[1] + ';color:' + (d[1] === '#F9A825' ? '#212121' : 'white') + ';font-size:17px;font-weight:800;cursor:pointer;';
+            b.type = 'button'; b.className = 'sort-bucket'; b.dataset.bucket = k;
+            b.style.cssText = 'flex:1;min-height:60px;border:3px solid transparent;border-radius:14px;background:' + d[1] + ';color:' + (d[1] === '#F9A825' ? '#212121' : 'white') + ';font-size:17px;font-weight:800;cursor:pointer;';
             b.textContent = d[0] + ' ' + t(d[2]);
             b.onclick = function() {
                 if (round.watching || api.isDone(c.image) || b.dataset.out) return;
-                speak(t(d[2])); // say the colour/kind that was tapped
-                var step = api.answer(c.image, c.answer === k);
-                if (step && T_CQ[k]) { clearTimeout(round.ht); var cq = step === 'hint' ? t('cqw_' + k) + ' ' + t('gamesTry') : t(step === 'reveal' ? 'gamesReveal' : 'gamesYes') + ' ' + t('cqr_' + c.answer); el('gameHint').textContent = cq; if (step === 'hint' || round.cards.some(function(x) { return !api.isDone(x.image); })) speak(cq); } // the result of the choice, then a nudge to try again; the last card keeps its Well done voice
-                if (step === 'hint') { b.dataset.out = '1'; b.style.opacity = '.5'; b.style.borderColor = '#7986CB'; card.classList.add('g-wrong'); return; }
-                if (!step) return;
-                card.classList.remove('g-wrong'); card.classList.add('done');
-                var rb = btns[c.answer]; rb.style.borderColor = '#fff'; rb.style.boxShadow = '0 0 0 4px #2E7D32'; if (rb.textContent.indexOf('✓') < 0) rb.textContent = '✓ ' + rb.textContent;
-                if (step === 'reveal') { rb.classList.add('g-pulse', 'revealed'); } // tick stays visible when animation is off
-                rb.scrollIntoView({ block: 'center', behavior: 'auto' });
-                if (round.cards.some(function(x) { return !api.isDone(x.image); })) { next.style.display = 'block'; next.focus(); }
+                withConfirm(b, function() {
+                    speak(t(d[2]));
+                    var step = api.answer(c.image, c.answer === k);
+                    if (step && T_CQ[k]) {
+                        clearTimeout(round.ht);
+                        var cq = step === 'hint' ? t('cqw_' + k) + ' ' + t('gamesTry') : t(step === 'reveal' ? 'gamesReveal' : 'gamesYes') + ' ' + t('cqr_' + c.answer);
+                        el('gameHint').textContent = cq;
+                        if (step === 'hint' || round.cards.some(function(x) { return !api.isDone(x.image); })) speak(cq);
+                    }
+                    if (step === 'hint') { b.dataset.out = '1'; b.style.opacity = '.5'; b.style.borderColor = '#7986CB'; card.classList.add('g-wrong'); return; }
+                    if (!step) return;
+                    card.classList.remove('g-wrong'); card.classList.add('done');
+                    var rb = btns[c.answer]; rb.style.borderColor = '#fff'; rb.style.boxShadow = '0 0 0 4px #2E7D32';
+                    if (rb.textContent.indexOf('✓') < 0) rb.textContent = '✓ ' + rb.textContent;
+                    if (step === 'reveal') { rb.classList.add('g-pulse', 'revealed'); }
+                    rb.scrollIntoView({ block: 'center', behavior: 'auto' });
+                    if (round.cards.some(function(x) { return !api.isDone(x.image); })) { next.style.display = 'block'; next.focus(); }
+                });
             };
             btns[k] = b; row.appendChild(b); row.appendChild(speakBtn(t(d[2]))); list.appendChild(row);
         });
-        if (round.watching) { // example round: the right answer is shown and nothing is scored; Got it starts the real try with the same picture
-            Object.keys(btns).forEach(function(k) { if (k === c.answer) { btns[k].style.boxShadow = '0 0 0 4px #2E7D32'; btns[k].classList.add('g-pulse'); if (btns[k].textContent.indexOf('✓') < 0) btns[k].textContent = '✓ ' + btns[k].textContent; } else btns[k].style.opacity = '.45'; });
+        if (round.watching) {
+            Object.keys(btns).forEach(function(k) {
+                if (k === c.answer) {
+                    btns[k].style.boxShadow = '0 0 0 4px #2E7D32'; btns[k].classList.add('g-pulse');
+                    if (btns[k].textContent.indexOf('✓') < 0) btns[k].textContent = '✓ ' + btns[k].textContent;
+                } else btns[k].style.opacity = '.45';
+            });
             next.textContent = t('gamesGotIt') + ' ›'; next.style.display = 'block'; setTimeout(function() { next.focus(); }, 0);
-            var hw = el('gameHint'), rk2 = RULE[round.gid]; hw.textContent = t('gamesWatch') + (rk2 ? ' ' + t(rk2) : ''); hw.style.color = '#37474F'; hw.style.fontWeight = '800'; speak(hw.textContent);
+            var hw = el('gameHint'), rk2 = RULE[round.gid];
+            hw.textContent = t('gamesWatch') + (rk2 ? ' ' + t(rk2) : ''); hw.style.color = '#37474F'; hw.style.fontWeight = '800';
+            speak(hw.textContent);
             next.onclick = function() { setSeen(round.gid); round.watching = false; round.cur = null; el('gameHint').textContent = ''; host.innerHTML = ''; templates.sort(host, round, api); var f = host.querySelector('.sort-bucket'); if (f) f.focus(); };
         }
         clearTimeout(round.ht);
         if (!round.watching && !api.isDone(c.image) && msiGames.hintMs[api.level()]) {
             var lv = api.level();
-            round.ht = setTimeout(function() { // help only, nothing is lost or counted if the child waits
+            round.ht = setTimeout(function() {
                 if (currentPage !== 'gamePlay' || api.isDone(c.image) || round.cur !== c.image) return;
                 if (lv === 'help') { btns[c.answer].classList.add('g-pulse'); btns[c.answer].style.boxShadow = '0 0 0 4px #2E7D32'; }
                 else { var hh = el('gameHint'); hh.textContent = t(RULE[round.gid]); hh.style.color = '#37474F'; hh.style.fontWeight = '800'; }
@@ -343,9 +691,9 @@
         }
         host.classList.add('g-pickhost'); host.appendChild(card); host.appendChild(list); host.appendChild(next);
         if (api.isDone(c.image) && round.cards.some(function(x) { return !api.isDone(x.image); })) next.style.display = 'block';
-        if (api.isDone(c.image)) { card.classList.add('done'); var rb0 = btns[c.answer]; rb0.style.boxShadow = '0 0 0 4px #2E7D32'; rb0.textContent = '✓ ' + rb0.textContent; }
+        if (api.isDone(c.image)) { card.classList.add('done'); var rb0 = btns[c.answer]; rb0.style.boxShadow = '0 0 0 4px #2E7D32'; if (rb0.textContent.indexOf('✓') < 0) rb0.textContent = '✓ ' + rb0.textContent; }
     };
-    // Illustrated circle icon per game (same set as the wizard/nav icons); emoji kept as fallback text.
+
     function gameIcon(g, size) {
         var s = size || 34;
         if (IMG[g.id]) return '<img class="msi-badge-img" src="' + IMG[g.id] + '" width="' + s + '" height="' + s + '" alt="" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;">';
@@ -368,222 +716,797 @@
         '5-1-touch': 'icon-game-bounds.png',
         '5-2-pick': 'icon-game-bounds.png'
     };
+
+    // ---- Upgraded Module 1..5 Sort Games ----
     register({
         id: '2-1-sort', module: 2, type: 'sort', titleKey: 'game21Title', icon: '🚦',
-        build: function() {
-            // Only pictures whose colour the picture itself shows (no timing or consent cues), and only mild red scenes; the private-part scenes stay in the lessons
-            var SAFE = { green: ['2.2 suncream.jpg', '2.2 highfive.jpg', '2.2 standup.jpg', '2.1 dentist.jpg', '2.2 doctor.jpg'], yellow: ['2.2 pinch.jpg', '2.2 hug too long.jpg'], red: ['2.1 harm.jpg', '2.2 push.jpg', '2.2 lap.jpg'] };
+        build: function(tier) {
+            var lv = tier || 1;
+            var SAFE_1 = {
+                green: ['2.2 suncream.jpg', '2.2 highfive.jpg', '2.2 standup.jpg', '2.1 dentist.jpg', '2.2 doctor.jpg'],
+                yellow: ['2.2 pinch.jpg', '2.2 hug too long.jpg'],
+                red: ['2.1 harm.jpg', '2.2 push.jpg', '2.2 lap.jpg']
+            };
+            var SAFE_2 = {
+                green: ['2.1 hug.jpg', '2.2 teacher.jpg', '2.2 haircut.jpg', '2.2 suncream.jpg', '2.2 highfive.jpg'],
+                yellow: ['2.2 yellow hug.jpg', '2.2 bump.jpg', '2.2 stretch.jpg', '2.2 pinch.jpg'],
+                red: ['2.1 harm.jpg', '2.2 push.jpg', '2.2 lap.jpg']
+            };
+            var SAFE_3 = {
+                green: ['2.1 hug.jpg', '2.2 doctor.jpg', '2.2 haircut.jpg', '2.1 dentist.jpg'],
+                yellow: ['2.2 market.jpg', '2.2 teach.jpg', '2.2 yellow hug.jpg', '2.2 bump.jpg'],
+                red: ['2.2 look.jpg', '2.2 hush.jpg', '2.2 push.jpg', '2.2 lap.jpg']
+            };
+            var set = lv >= 3 ? SAFE_3 : lv === 2 ? SAFE_2 : SAFE_1;
+            var counts = lv >= 3 ? [['green', 2], ['yellow', 3], ['red', 2]] : lv === 2 ? [['green', 2], ['yellow', 2], ['red', 2]] : [['green', 2], ['yellow', 2], ['red', 1]];
             var pool = [];
-            [['green', 2], ['yellow', 2], ['red', 1]].forEach(function(k) { pool = pool.concat(shuffle(scenarioData.filter(function(s) { return s.answer === k[0] && SAFE[k[0]].indexOf(s.image) >= 0; })).slice(0, k[1])); });
+            counts.forEach(function(k) {
+                pool = pool.concat(shuffle(scenarioData.filter(function(s) { return s.answer === k[0] && set[k[0]].indexOf(s.image) >= 0; })).slice(0, k[1]));
+            });
             return { promptKey: 'sortPrompt', items: pool.map(function(s) { return s.image; }), cards: shuffle(pool), buckets: ['green', 'yellow', 'red'] };
         }
     });
 
-    // a picture and its name: same one-picture mode as the other sort games
-    function nameGame(id, mod, titleKey, icon, promptKey, pairs) {
-        register({ id: id, module: mod, type: 'sort', titleKey: titleKey, icon: icon,
-            build: function() { var cards = pairs.map(function(p) { return { image: p.id, answer: p.key }; }); return { promptKey: promptKey, items: cards.map(function(c) { return c.image; }), cards: shuffle(cards), buckets: shuffle(pairs.map(function(p) { return p.key; })) }; } });
-    }
-    nameGame('4-1-change', 4, 'game41Title', '🌱', 'changePrompt', [{ id: '4.1 sweat.jpg', key: 'sweat' }, { id: '4.1 height.jpg', key: 'height' }, { id: '4.1 strength.jpg', key: 'strong' }]);
-    nameGame('5-1-people', 5, 'game51Title', '👥', 'peoplePrompt', [{ id: '5.1 family.jpg', key: 'family' }, { id: '5.1 friend.jpg', key: 'friend' }, { id: '5.1 teacher.jpg', key: 'teacher' }]);
+    register({
+        id: '4-1-change', module: 4, type: 'sort', titleKey: 'game41Title', icon: '🌱',
+        build: function(tier) {
+            var lv = tier || 1;
+            var pairs = [{ id: '4.1 sweat.jpg', key: 'sweat' }, { id: '4.1 height.jpg', key: 'height' }, { id: '4.1 strength.jpg', key: 'strong' }];
+            if (lv >= 2) pairs.push({ id: '4.1 acne.jpg', key: 'acne' });
+            if (lv >= 3) pairs.push({ id: isGirl() ? '4.1 hair girl.jpg' : '4.1 hair boy.jpg', key: 'hair' });
+            var cards = pairs.map(function(p) { return { image: p.id, answer: p.key }; });
+            return { promptKey: 'changePrompt', items: cards.map(function(c) { return c.image; }), cards: shuffle(cards), buckets: shuffle(pairs.map(function(p) { return p.key; })) };
+        }
+    });
+
+    register({
+        id: '5-1-people', module: 5, type: 'sort', titleKey: 'game51Title', icon: '👥',
+        build: function(tier) {
+            var lv = tier || 1;
+            var pairs = [{ id: '5.1 family.jpg', key: 'family' }, { id: '5.1 friend.jpg', key: 'friend' }, { id: '5.1 teacher.jpg', key: 'teacher' }];
+            if (lv >= 2) pairs.push({ id: '5.1 classmate.jpg', key: 'classmate' });
+            if (lv >= 3) pairs.push({ id: '5.1 deliveryman.jpg', key: 'delivery' });
+            var cards = pairs.map(function(p) { return { image: p.id, answer: p.key }; });
+            return { promptKey: 'peoplePrompt', items: cards.map(function(c) { return c.image; }), cards: shuffle(cards), buckets: shuffle(pairs.map(function(p) { return p.key; })) };
+        }
+    });
+
     register({
         id: '3-1-face', module: 3, type: 'sort', titleKey: 'game31Title', icon: '🙂',
-        build: function() {
-            // the same boy shows every feeling, so only the face differs; ambiguous faces are left out
-            var SETS = { happy: ['3.1 happy 4.jpg', '3.1 happy 5.jpg', '3.1 happy 6.jpg'], sad: ['3.1 sad 3.jpg', '3.1 sad 4.jpg', '3.1 sad 5.jpg'], angry: ['3.1 angry 4.jpg', '3.1 angry 5.jpg'], scared: ['3.1 scared 3.jpg', '3.1 scared 5.jpg'] };
-            var cards = draw('3-1-face', SETS, 2);
+        build: function(tier) {
+            var lv = tier || 1;
+            var SETS = lv >= 3 ? {
+                happy: ['3.1 happy 1.jpg', '3.1 happy 2.jpg', '3.1 happy 3.jpg', '3.1 happy 4.jpg', '3.1 happy 5.jpg', '3.1 happy 6.jpg'],
+                sad: ['3.1 sad 1.jpg', '3.1 sad 2.jpg', '3.1 sad 3.jpg', '3.1 sad 6.jpg', '3.1 sad 7.jpg'],
+                angry: ['3.1 angry 1.jpg', '3.1 angry 2.jpg', '3.1 angry 3.jpg', '3.1 angry 6.jpg', '3.1 angry 7.jpg'],
+                scared: ['3.1 scared 1.jpg', '3.1 scared 2.jpg', '3.1 scared 4.jpg', '3.1 scared 6.jpg']
+            } : lv === 2 ? {
+                happy: ['3.1 happy 1.jpg', '3.1 happy 2.jpg', '3.1 happy 3.jpg'],
+                sad: ['3.1 sad 1.jpg', '3.1 sad 2.jpg', '3.1 sad 6.jpg'],
+                angry: ['3.1 angry 1.jpg', '3.1 angry 2.jpg', '3.1 angry 6.jpg'],
+                scared: ['3.1 scared 1.jpg', '3.1 scared 2.jpg', '3.1 scared 4.jpg']
+            } : {
+                happy: ['3.1 happy 4.jpg', '3.1 happy 5.jpg', '3.1 happy 6.jpg'],
+                sad: ['3.1 sad 3.jpg', '3.1 sad 4.jpg', '3.1 sad 5.jpg'],
+                angry: ['3.1 angry 4.jpg', '3.1 angry 5.jpg'],
+                scared: ['3.1 scared 3.jpg', '3.1 scared 5.jpg']
+            };
+            var per = lv >= 3 ? 3 : 2;
+            var cards = draw('3-1-face-' + lv, SETS, per);
             return { promptKey: 'facePrompt', items: cards.map(function(c) { return c.image; }), cards: shuffle(cards), buckets: ['happy', 'sad', 'angry', 'scared'] };
         }
     });
+
     register({
         id: '3-2-body', module: 3, type: 'sort', titleKey: 'game32Title', icon: '💪',
-        build: function() {
-            // one clear picture per feeling; frightening, ambiguous or watermarked pictures are left out on purpose
-            var SETS = { happy: ['3.2 light.jpg', '3.2 relaxed.jpg', '3.2 yeah.jpg'], sad: ['3.2 cry.jpg'], angry: ['3.2 shout.jpg'], scared: ['3.2 hide.jpg', '3.2 spider.jpg'] };
-            var cards = draw('3-2-body', SETS, 2);
+        build: function(tier) {
+            var lv = tier || 1;
+            var SETS = lv >= 3 ? {
+                happy: ['3.2 warm.jpg', '3.2 relaxed.jpg', '3.2 light.jpg'],
+                sad: ['3.2 tired.jpg', '3.2 alone 1.jpg', '3.2 alone 2.jpg'],
+                angry: ['3.2 hot.jpg', '3.2 throw.jpg'],
+                scared: ['3.2 heart beat.jpg', '3.2 sweat.jpg', '3.2 bed.jpg']
+            } : lv === 2 ? {
+                happy: ['3.2 light.jpg', '3.2 warm.jpg', '3.2 yeah.jpg'],
+                sad: ['3.2 cry.jpg', '3.2 tired.jpg'],
+                angry: ['3.2 shout.jpg', '3.2 hot.jpg'],
+                scared: ['3.2 hide.jpg', '3.2 heart beat.jpg', '3.2 sweat.jpg']
+            } : {
+                happy: ['3.2 light.jpg', '3.2 relaxed.jpg', '3.2 yeah.jpg'],
+                sad: ['3.2 cry.jpg'],
+                angry: ['3.2 shout.jpg'],
+                scared: ['3.2 hide.jpg', '3.2 spider.jpg']
+            };
+            var cards = draw('3-2-body-' + lv, SETS, 2);
             return { promptKey: 'bodyPrompt', items: cards.map(function(c) { return c.image; }), cards: shuffle(cards), buckets: ['happy', 'sad', 'angry', 'scared'] };
         }
     });
+
     register({
         id: '1-2-place', module: 1, type: 'sort', titleKey: 'game12Title', icon: '🏠',
-        build: function() {
-            // one look per setting (home, school, other places) so a scene is remembered; each round stays 2 public + 2 private
-            var pool = { public: ['1.2 school classroom photo.jpg', '1.2 school library photo.jpg', '1.2 school hallway photo.jpg', '1.2 shower public.jpg', '1.2 park photo.jpg', '1.2 playground photo.jpg', '1.2 supermarket photo.jpg', '1.2 bus photo.jpg'], private: ['1.2 home bedroom photo.jpg', '1.2 home bathroom photo.jpg', '1.2 home door photo.jpg', '1.2 school toilet photo.jpg', '1.2 fitting room photo.jpg'] };
+        build: function(tier) {
+            var lv = tier || 1;
+            var pool = lv >= 3 ? {
+                public: ['1.2 door open.jpg', '1.2 shower public.jpg', '1.2 bus photo.jpg', '1.2 supermarket photo.jpg', '1.2 school hallway photo.jpg'],
+                private: ['1.2 door closed.jpg', '1.2 shower private.jpg', '1.2 fitting room photo.jpg', '1.2 school toilet photo.jpg', '1.2 home door photo.jpg']
+            } : lv === 2 ? {
+                public: ['1.2 school classroom photo.jpg', '1.2 school library photo.jpg', '1.2 school hallway photo.jpg', '1.2 supermarket photo.jpg'],
+                private: ['1.2 school toilet photo.jpg', '1.2 fitting room photo.jpg', '1.2 home bedroom photo.jpg', '1.2 home bathroom photo.jpg']
+            } : {
+                public: ['1.2 school classroom photo.jpg', '1.2 school library photo.jpg', '1.2 school hallway photo.jpg', '1.2 shower public.jpg', '1.2 park photo.jpg', '1.2 playground photo.jpg', '1.2 supermarket photo.jpg', '1.2 bus photo.jpg'],
+                private: ['1.2 home bedroom photo.jpg', '1.2 home bathroom photo.jpg', '1.2 home door photo.jpg', '1.2 school toilet photo.jpg', '1.2 fitting room photo.jpg']
+            };
+            var per = lv >= 3 ? 3 : 2;
             var cards = [];
-            ['public', 'private'].forEach(function(k) { shuffle(pool[k].slice()).slice(0, 2).forEach(function(img) { cards.push({ image: img, answer: k }); }); });
+            ['public', 'private'].forEach(function(k) {
+                shuffle(pool[k].slice()).slice(0, per).forEach(function(img) { cards.push({ image: img, answer: k }); });
+            });
             return { promptKey: 'placePrompt', items: cards.map(function(c) { return c.image; }), cards: shuffle(cards), buckets: ['public', 'private'] };
         }
     });
+
     register({
         id: '2-1-types', module: 2, type: 'sort', titleKey: 'gameTypesTitle', icon: '🤝',
-        build: function() {
-            var cards = [['2.1 handshake.jpg', 'friendly'], ['2.1 hug.jpg', 'caring'], ['2.1 dentist.jpg', 'medical'], ['2.1 harm.jpg', 'harmful']].map(function(c) { return { image: c[0], answer: c[1] }; });
+        build: function(tier) {
+            var lv = tier || 1;
+            var cards = lv >= 3 ? [
+                ['2.2 highfive.jpg', 'friendly'], ['2.2 standup.jpg', 'friendly'],
+                ['2.1 hug.jpg', 'caring'], ['2.2 suncream.jpg', 'caring'],
+                ['2.1 dentist.jpg', 'medical'], ['2.2 doctor.jpg', 'medical'],
+                ['2.1 harm.jpg', 'harmful'], ['2.2 push.jpg', 'harmful']
+            ] : lv === 2 ? [
+                ['2.2 highfive.jpg', 'friendly'], ['2.2 teacher.jpg', 'friendly'],
+                ['2.2 suncream.jpg', 'caring'], ['2.2 doctor.jpg', 'medical'],
+                ['2.2 push.jpg', 'harmful'], ['2.2 lap.jpg', 'harmful']
+            ] : [
+                ['2.1 handshake.jpg', 'friendly'], ['2.1 hug.jpg', 'caring'],
+                ['2.1 dentist.jpg', 'medical'], ['2.1 harm.jpg', 'harmful']
+            ];
+            cards = cards.map(function(c) { return { image: c[0], answer: c[1] }; });
             return { promptKey: 'typesPrompt', items: cards.map(function(c) { return c.image; }), cards: shuffle(cards), buckets: ['friendly', 'caring', 'medical', 'harmful'] };
         }
     });
 
-    // ---- Order: tap the pictures in the right order. A wrong tap counts against the step that was due ----
+    // ---- Order: tap the pictures in the right order ----
     msiGamesAddStrings({
-        en: { orderPrompt: 'Put the steps in order. What do I do first? Tap the first picture.', orderSay: 'Say NO', orderRun: 'Move away', orderTell: 'Tell a trusted adult', game22Title: 'Say NO, Move away, Tell' },
-        my: { orderPrompt: 'Susun langkah mengikut urutan. Apa yang saya buat dahulu? Sentuh gambar pertama.', orderSay: 'Katakan TIDAK', orderRun: 'Jauhkan diri', orderTell: 'Beritahu orang dewasa yang dipercayai', game22Title: 'Katakan TIDAK, Jauhkan diri, Beritahu' },
-        zh: { orderPrompt: '把步骤按顺序排好。我先做什么？点第一张图片。', orderSay: '说“不”', orderRun: '走开', orderTell: '告诉可信任的大人', game22Title: '说“不”、走开、告诉大人' }
+        en: {
+            orderPrompt: 'Put the steps in order. What do I do first? Tap the first picture.',
+            orderSay: 'Say NO', orderRun: 'Move away', orderTell: 'Tell a trusted adult', orderTellTeacher: 'Tell a teacher', orderPolice: 'Ask police or doctor for help',
+            game22Title: 'Say NO, Move away, Tell',
+            game12OrderTitle: 'Getting Dressed Privately', order12Prompt: 'Put the steps in order to get dressed privately.',
+            o12Room: 'Go to bedroom', o12Bath: 'Go to private bathroom', o12Door: 'Close the door', o12Dress: 'Put on clean clothes', o12Tidy: 'Sit at tidy desk', o12Class: 'Join class',
+            game35CalmTitle: 'My Calm Steps', order35Prompt: 'Put the calm steps in order from upset to ready.',
+            o35Upset: 'Notice big feeling', o35Stop: 'Stop and breathe slowly', o35Ask: 'Ask calmly for help', o35Happy: 'Feel calm and ready',
+            game41aTitle: 'Clean Every Day (Steps)', order41aPrompt: 'Put the hygiene routine steps in order.',
+            o4h1: 'Turn on tap', o4h2: 'Get soap', o4h3: 'Rub hands', o4h4: 'Rinse bubbles', o4h5: 'Turn off tap', o4h6: 'Dry hands',
+            o4b1: 'Put toothpaste on brush', o4b2: 'Brush teeth gently', o4b4: 'Rinse mouth', o4b6: 'Rinse brush', o4b7: 'Wipe mouth',
+            o4s1: 'Wet body and hair', o4s2: 'Wash hair with shampoo', o4s3: 'Wash body with soap', o4s4: 'Rinse all soap', o4s5: 'Turn off shower', o4s6: 'Dry with towel'
+        },
+        my: {
+            orderPrompt: 'Susun langkah mengikut urutan. Apa yang saya buat dahulu? Sentuh gambar pertama.',
+            orderSay: 'Katakan TIDAK', orderRun: 'Jauhkan diri', orderTell: 'Beritahu orang dewasa yang dipercayai', orderTellTeacher: 'Beritahu guru', orderPolice: 'Minta bantuan polis atau doktor',
+            game22Title: 'Katakan TIDAK, Jauhkan diri, Beritahu',
+            game12OrderTitle: 'Berpakaian Secara Peribadi', order12Prompt: 'Susun langkah untuk berpakaian secara peribadi.',
+            o12Room: 'Masuk bilik tidur', o12Bath: 'Masuk bilik air peribadi', o12Door: 'Tutup pintu', o12Dress: 'Pakai baju bersih', o12Tidy: 'Duduk di meja kemas', o12Class: 'Sertai kelas',
+            game35CalmTitle: 'Langkah Tenang Saya', order35Prompt: 'Susun langkah bertenang dari awal hingga bersedia.',
+            o35Upset: 'Perasan perasaan besar', o35Stop: 'Berhenti dan bernafas perlahan', o35Ask: 'Minta tolong dengan tenang', o35Happy: 'Rasa tenang dan bersedia',
+            game41aTitle: 'Bersih Setiap Hari (Langkah)', order41aPrompt: 'Susun langkah kebersihan mengikut urutan.',
+            o4h1: 'Buka paip', o4h2: 'Ambil sabun', o4h3: 'Gosok tangan', o4h4: 'Bilas buih', o4h5: 'Tutup paip', o4h6: 'Lap tangan',
+            o4b1: 'Letak ubat gigi', o4b2: 'Berus gigi perlahan', o4b4: 'Kumur mulut', o4b6: 'Bilas berus gigi', o4b7: 'Lap mulut',
+            o4s1: 'Basahkan badan dan rambut', o4s2: 'Cuci rambut dengan syampu', o4s3: 'Sabun badan', o4s4: 'Bilas semua sabun', o4s5: 'Tutup pancuran', o4s6: 'Lap dengan tuala'
+        },
+        zh: {
+            orderPrompt: '把步骤按顺序排好。我先做什么？点第一张图片。',
+            orderSay: '说“不”', orderRun: '走开', orderTell: '告诉可信任的大人', orderTellTeacher: '告诉老师', orderPolice: '向警察或医生求助',
+            game22Title: '说“不”、走开、告诉大人',
+            game12OrderTitle: '私密换衣服', order12Prompt: '把私密换衣服的步骤按顺序排好。',
+            o12Room: '去卧室', o12Bath: '去私密浴室', o12Door: '关上门', o12Dress: '穿上干净衣服', o12Tidy: '坐在整洁的书桌前', o12Class: '开始上课',
+            game35CalmTitle: '我的冷静步骤', order35Prompt: '按顺序排好，从难过到冷静下来。',
+            o35Upset: '发现强烈的感觉', o35Stop: '停下来慢慢呼吸', o35Ask: '平静地请人帮忙', o35Happy: '感觉平静、准备好了',
+            game41aTitle: '每天保持清洁（步骤）', order41aPrompt: '把每天的清洁步骤按顺序排好。',
+            o4h1: '打开水龙头', o4h2: '挤洗手液', o4h3: '搓洗双手', o4h4: '冲掉泡泡', o4h5: '关掉水龙头', o4h6: '擦干双手',
+            o4b1: '挤牙膏', o4b2: '轻轻刷牙', o4b4: '漱口', o4b6: '冲洗牙刷', o4b7: '擦干嘴巴',
+            o4s1: '淋湿身体和头发', o4s2: '用洗发水洗头', o4s3: '用沐浴露洗身体', o4s4: '冲掉所有泡泡', o4s5: '关掉花洒', o4s6: '用毛巾擦干'
+        }
     });
+
     templates.order = function(host, round, api) {
+        var cue = document.createElement('div');
+        cue.className = 'order-cue';
         var slotsEl = document.createElement('div'), tray = document.createElement('div'), slotEl = {};
-        slotsEl.style.cssText = 'display:flex;gap:8px;margin-bottom:16px;';
-        tray.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;justify-content:center;';
+        slotsEl.className = 'order-slots';
+        tray.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;justify-content:center;';
+
+        function paintCue() {
+            var doneN = round.steps.filter(function(s) { return api.isDone(s); }).length;
+            var due = round.steps[doneN];
+            cue.textContent = due ? fmt(t('orderStepCue'), { n: doneN + 1, t: round.steps.length }) : '';
+            round.steps.forEach(function(s) {
+                if (slotEl[s]) slotEl[s].classList.toggle('due', s === due);
+            });
+        }
+
         function card(id) {
             var b = document.createElement('button');
-            b.className = 'order-card'; b.dataset.id = id; b.setAttribute('aria-label', t(round.labels[id]));
-            b.style.cssText = 'flex:1;min-width:96px;min-height:140px;padding:6px;border:none;border-radius:12px;background:white;cursor:pointer;font-size:13px;font-weight:700;color:#33691E;';
-            b.innerHTML = '<img src="' + id + '" alt="" style="width:100%;height:90px;object-fit:contain;"><div></div>';
+            b.type = 'button'; b.className = 'order-card'; b.dataset.id = id; b.setAttribute('aria-label', t(round.labels[id]));
+            b.style.cssText = 'flex:1 1 116px;min-width:110px;max-width:180px;min-height:146px;padding:8px;border:none;border-radius:14px;background:white;cursor:pointer;font-size:14px;font-weight:700;color:#293e38;';
+            b.innerHTML = '<img src="' + imgSrc(id) + '" alt="" style="width:100%;height:96px;object-fit:contain;border-radius:8px;"><div></div>';
             b.lastChild.textContent = t(round.labels[id]);
-            b.onclick = function() { speak(t(round.labels[id])); tap(id, b); };
+            b.onclick = function() {
+                withConfirm(b, function() {
+                    speak(t(round.labels[id]));
+                    tap(id, b);
+                });
+            };
             return b;
         }
-        function place(id, b) { slotEl[id].appendChild(b); b.classList.add('done'); b.style.pointerEvents = 'none'; }
+        function place(id, b) { slotEl[id].appendChild(b); b.classList.add('done'); b.style.pointerEvents = 'none'; paintCue(); }
         function tap(id, b) {
             var due = round.steps.filter(function(s) { return !api.isDone(s); })[0];
             if (!due) return;
             var step = api.answer(due, id === due);
-            tray.querySelectorAll('.order-card').forEach(function(x) { x.style.outline = ''; x.classList.remove('g-wrong'); });
+            tray.querySelectorAll('.order-card').forEach(function(x) { x.style.outline = ''; x.classList.remove('g-wrong', 'g-example-pulse'); });
             if (step === 'hint') { b.classList.add('g-wrong'); }
             else if (step === 'correct') place(id, b);
             else if (step === 'reveal') { var r = tray.querySelector('[data-id="' + due + '"]'); if (r) { place(due, r); r.classList.add('g-pulse'); } }
         }
         round.steps.forEach(function(id, i) {
             var s = document.createElement('div');
-            s.style.cssText = 'flex:1;min-height:150px;border:3px dashed #81C784;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;font-weight:800;color:#2E7D32;';
+            s.className = 'order-slot';
             s.textContent = i + 1; slotEl[id] = s; slotsEl.appendChild(s);
         });
         round.tray.forEach(function(id) {
             var b = card(id);
             if (api.isDone(id)) place(id, b); else tray.appendChild(b);
         });
-        host.appendChild(slotsEl); host.appendChild(tray);
+        paintCue();
+        host.appendChild(cue); host.appendChild(slotsEl); host.appendChild(tray);
     };
-    // ---- Match: tap a picture, then tap the label that goes with it ----
+
+    // ---- Match: bidirectional tap (picture <-> label) ----
     msiGamesAddStrings({
-        en: { matchPrompt: 'Who can I tell? Tap a picture, then tap who it is.', matchMom: 'Mom or Dad', matchTeacher: 'Teacher', matchPolice: 'Police', matchDoctor: 'Doctor (with Mom or Dad)', game23Title: 'Who can I tell?' },
-        my: { matchPrompt: 'Siapa yang boleh saya beritahu? Sentuh gambar, kemudian sentuh siapa orang itu.', matchMom: 'Emak atau Ayah', matchTeacher: 'Guru', matchPolice: 'Polis', matchDoctor: 'Doktor (bersama Emak atau Ayah)', game23Title: 'Siapa boleh saya beritahu?' },
-        zh: { matchPrompt: '我可以告诉谁？先点图片，再点这是谁。', matchMom: '爸爸或妈妈', matchTeacher: '老师', matchPolice: '警察', matchDoctor: '医生（有爸爸妈妈在场）', game23Title: '我可以告诉谁？' }
+        en: {
+            matchPrompt: 'Who can I tell? Tap a picture and who it is.',
+            matchMom: 'Mom or Dad', matchTeacher: 'Teacher', matchPolice: 'Police', matchDoctor: 'Doctor (with Mom or Dad)', matchFamily: 'Trusted Family',
+            game23Title: 'Who can I tell?',
+            game31aTitle: 'Emotion Matching', matchEmotionPrompt: 'Match each facial expression with its feeling name.', feelTired: 'Tired',
+            game41bTitle: 'Body Change & What Helps', match41bPrompt: 'Match each body change with what helps you stay healthy.',
+            m4Sweat: 'Sweating → Take a shower', m4Acne: 'Pimples → Wash face gently', m4Sleep: 'Tired → Rest in clean pajamas',
+            m4Eat: 'Hungry → Wash hands before eating', m4Toilet: 'Using toilet → Wash hands with soap'
+        },
+        my: {
+            matchPrompt: 'Siapa yang boleh saya beritahu? Sentuh gambar dan siapa orang itu.',
+            matchMom: 'Emak atau Ayah', matchTeacher: 'Guru', matchPolice: 'Polis', matchDoctor: 'Doktor (bersama Emak atau Ayah)', matchFamily: 'Keluarga yang Dipercayai',
+            game23Title: 'Siapa boleh saya beritahu?',
+            game31aTitle: 'Padanan Emosi', matchEmotionPrompt: 'Padankan setiap ekspresi wajah dengan nama perasaannya.', feelTired: 'Penat',
+            game41bTitle: 'Perubahan Badan & Cara Menjaga', match41bPrompt: 'Padankan perubahan badan dengan cara menjaga kesihatan.',
+            m4Sweat: 'Berpeluh → Mandi dengan bersih', m4Acne: 'Jerawat → Cuci muka dengan lembut', m4Sleep: 'Penat → Pakai baju tidur dan rehat',
+            m4Eat: 'Makan → Cuci tangan sebelum makan', m4Toilet: 'Guna tandas → Cuci tangan dengan sabun'
+        },
+        zh: {
+            matchPrompt: '我可以告诉谁？点图片和对应的身份。',
+            matchMom: '爸爸或妈妈', matchTeacher: '老师', matchPolice: '警察', matchDoctor: '医生（有爸爸妈妈在场）', matchFamily: '可信任的家人',
+            game23Title: '我可以告诉谁？',
+            game31aTitle: '情绪配对', matchEmotionPrompt: '把每张表情图片和对应的情绪名字配对起来。', feelTired: '累了',
+            game41bTitle: '身体变化与好习惯', match41bPrompt: '把身体变化和对应的照顾方法配对起来。',
+            m4Sweat: '出汗 → 洗个澡', m4Acne: '长痘痘 → 轻轻洗脸', m4Sleep: '困了 → 穿干净睡衣休息',
+            m4Eat: '吃饭前 → 先洗手', m4Toilet: '上厕所后 → 用肥皂洗手'
+        }
     });
+
     templates.match = function(host, round, api) {
-        var selected = null, pics = {}, labels = {};
+        var selectedPic = null, selectedLbl = null, pics = {}, labels = {};
+        var guide = document.createElement('div');
+        guide.className = 'match-guide';
+        guide.textContent = t('matchGuide');
+        var wrap = document.createElement('div');
+        wrap.className = 'g-matchhost';
         var picsEl = document.createElement('div'), labEl = document.createElement('div');
         picsEl.className = 'g-grid'; picsEl.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;';
         labEl.style.cssText = 'display:flex;flex-direction:column;gap:8px;';
+
+        function clearMarks() {
+            Object.keys(pics).forEach(function(k) { pics[k].style.outline = ''; pics[k].classList.remove('g-wrong', 'g-example-pulse'); pics[k].setAttribute('aria-pressed', 'false'); });
+            Object.keys(labels).forEach(function(k) { labels[k].style.outline = ''; labels[k].classList.remove('g-wrong', 'g-example-pulse'); labels[k].setAttribute('aria-pressed', 'false'); });
+        }
+
+        function tryPair(picId, lblId) {
+            var step = api.answer(picId, picId === lblId);
+            if (step === 'hint') {
+                labels[lblId].classList.add('g-wrong'); pics[picId].classList.add('g-wrong');
+                return;
+            }
+            if (!step) return;
+            clearMarks();
+            pics[picId].classList.add('done');
+            labels[picId].classList.add('done'); labels[picId].style.opacity = '.6';
+            selectedPic = null; selectedLbl = null;
+            if (labels[picId].textContent.indexOf('✓') < 0) labels[picId].textContent = '✓ ' + labels[picId].textContent;
+            if (step === 'reveal') labels[picId].classList.add('g-pulse', 'revealed');
+        }
+
         round.pairs.forEach(function(p, i) {
             var b = document.createElement('button');
-            b.className = 'match-pic' + (api.isDone(p.id) ? ' done' : ''); b.dataset.id = p.id; b.setAttribute('aria-label', t('gamesPicture') + ' ' + (i + 1)); b.setAttribute('aria-pressed', 'false');
-            b.style.cssText = 'min-height:120px;padding:6px;border:none;border-radius:12px;background:white;cursor:pointer;';
-            b.innerHTML = '<img src="' + p.id + '" alt="" style="width:100%;height:110px;object-fit:contain;">';
+            b.type = 'button'; b.className = 'match-pic' + (api.isDone(p.id) ? ' done' : '');
+            b.dataset.id = p.id; b.setAttribute('aria-label', t('gamesPicture') + ' ' + (i + 1)); b.setAttribute('aria-pressed', 'false');
+            b.style.cssText = 'min-height:120px;padding:6px;border-radius:14px;background:white;cursor:pointer;';
+            b.innerHTML = '<img src="' + imgSrc(p.id) + '" alt="" style="width:100%;height:110px;object-fit:contain;">';
             b.onclick = function() {
                 if (api.isDone(p.id)) return;
-                Object.keys(pics).forEach(function(k) { pics[k].style.outline = ''; pics[k].classList.remove('g-wrong'); pics[k].setAttribute('aria-pressed', 'false'); });
-                Object.keys(labels).forEach(function(k) { labels[k].classList.remove('g-wrong'); });
-                selected = p; b.style.outline = '4px solid #1976D2'; b.setAttribute('aria-pressed', 'true');
+                if (selectedLbl) { tryPair(p.id, selectedLbl.id); return; }
+                clearMarks();
+                selectedPic = p; b.style.outline = '4px solid #285d4f'; b.setAttribute('aria-pressed', 'true');
+                el('gameHint').textContent = t('matchPickWord'); el('gameHint').style.color = '#285d4f';
             };
             pics[p.id] = b; picsEl.appendChild(b);
         });
+
         round.labelOrder.forEach(function(id) {
             var p = round.pairs.filter(function(x) { return x.id === id; })[0], row = document.createElement('div');
             row.style.cssText = 'display:flex;gap:8px;align-items:center;';
             var b = document.createElement('button');
-            b.className = 'match-label' + (api.isDone(id) ? ' done' : ''); b.dataset.id = id;
-            b.style.cssText = 'flex:1;min-height:56px;border:none;border-radius:12px;background:white;font-size:16px;font-weight:700;color:#1565C0;cursor:pointer;';
-            b.textContent = t(p.labelKey);
+            b.type = 'button'; b.className = 'match-label' + (api.isDone(id) ? ' done' : '');
+            b.dataset.id = id; b.setAttribute('aria-label', t(p.labelKey)); b.setAttribute('aria-pressed', 'false');
+            b.style.cssText = 'flex:1;min-height:56px;padding:8px 14px;border-radius:14px;background:white;font-size:16px;font-weight:700;color:#293e38;cursor:pointer;text-align:left;';
+            b.textContent = (api.isDone(id) ? '✓ ' : '') + (p.icon ? p.icon + ' ' : '') + t(p.labelKey);
             b.onclick = function() {
-                if (!selected) return;
-                var cur = selected, step = api.answer(cur.id, cur.id === id);
-                if (step === 'hint') { b.classList.add('g-wrong'); pics[cur.id].classList.add('g-wrong'); return; }
-                if (!step) return;
-                pics[cur.id].classList.remove('g-wrong'); labels[cur.id].classList.remove('g-wrong');
-                pics[cur.id].classList.add('done'); pics[cur.id].style.outline = '';
-                labels[cur.id].classList.add('done'); labels[cur.id].style.opacity = '.6'; selected = null;
-                if (step === 'correct') labels[cur.id].textContent = '✓ ' + labels[cur.id].textContent;
-                if (step === 'reveal') { labels[cur.id].classList.add('g-pulse', 'revealed'); labels[cur.id].textContent = '✓ ' + labels[cur.id].textContent; } // tick stays visible when animation is off
+                if (api.isDone(id)) return;
+                if (selectedPic) { tryPair(selectedPic.id, id); return; }
+                clearMarks();
+                selectedLbl = p; b.style.outline = '4px solid #285d4f'; b.setAttribute('aria-pressed', 'true');
+                speak(t(p.labelKey));
+                el('gameHint').textContent = t('matchPickPic'); el('gameHint').style.color = '#285d4f';
             };
             labels[id] = b; row.appendChild(b); row.appendChild(speakBtn(t(p.labelKey))); labEl.appendChild(row);
             if (api.isDone(id)) { b.style.opacity = '.6'; }
         });
-        host.classList.add('g-matchhost'); host.appendChild(picsEl); host.appendChild(labEl);
+        wrap.appendChild(picsEl); wrap.appendChild(labEl);
+        host.appendChild(guide); host.appendChild(wrap);
     };
+
     register({
         id: '2-3-match', module: 2, type: 'match', titleKey: 'game23Title', icon: '🧑‍🤝‍🧑',
-        build: function() {
-            var pairs = [{ id: '2.4 tell mom.jpg', labelKey: 'matchMom' }, { id: '2.2 teacher.jpg', labelKey: 'matchTeacher' },
-                { id: '2.4 tell police.jpg', labelKey: 'matchPolice' }, { id: '2.2 doctor.jpg', labelKey: 'matchDoctor' }];
+        build: function(tier) {
+            var lv = tier || 1;
+            var pairs = [
+                { id: '2.4 tell mom.jpg', labelKey: 'matchMom' },
+                { id: '2.2 teacher.jpg', labelKey: 'matchTeacher' },
+                { id: '2.4 tell police.jpg', labelKey: 'matchPolice' },
+                { id: '2.2 doctor.jpg', labelKey: 'matchDoctor' }
+            ];
+            if (lv >= 3) pairs.push({ id: '5.1 family.jpg', labelKey: 'matchFamily' });
             var ids = pairs.map(function(p) { return p.id; });
             return { promptKey: 'matchPrompt', items: ids, pairs: shuffle(pairs.slice()), labelOrder: shuffle(ids.slice()) };
         }
     });
+
     register({
-        id: '2-2-order', module: 2, type: 'order', titleKey: 'game22Title', icon: '🛑',
-        build: function() {
-            var steps = ['2.4 say no.jpg', '2.4 run.jpg', '2.4 tell mom.jpg'], tray;
-            do { tray = shuffle(steps.slice()); } while (tray.join() === steps.join()); // never start already in order
-            return { promptKey: 'orderPrompt', items: steps, steps: steps, tray: tray,
-                labels: { '2.4 say no.jpg': 'orderSay', '2.4 run.jpg': 'orderRun', '2.4 tell mom.jpg': 'orderTell' } };
+        id: '3-1a-match', module: 3, type: 'match', titleKey: 'game31aTitle', icon: '😊',
+        build: function(tier) {
+            var lv = tier || 1;
+            var LABELS = { happy: 'feelHappy', sad: 'feelSad', angry: 'feelAngry', scared: 'feelScared', tired: 'feelTired' };
+            var ICONS = { happy: '😊', sad: '😢', angry: '😠', scared: '😨' };
+            var pairs;
+            if (lv >= 3) {
+                var varied = draw('3-1a-match-3', {
+                    happy: ['3.1 happy 2.jpg', '3.1 happy 6.jpg'],
+                    sad: ['3.1 sad 2.jpg', '3.1 sad 3.jpg'],
+                    angry: ['3.1 angry 3.jpg', '3.1 angry 7.jpg'],
+                    scared: ['3.1 scared 6.jpg', '3.1 scared 2.jpg'],
+                    tired: ['3.2 tired.jpg']
+                }, 1);
+                pairs = varied.map(function(c) { return { id: c.image, labelKey: LABELS[c.answer] }; });
+            } else if (lv === 2) {
+                var mid = draw('3-1a-match-2', {
+                    happy: ['3.1 happy 1.jpg', '3.1 happy 4.jpg', '3.1 happy 5.jpg'],
+                    sad: ['3.1 sad 1.jpg', '3.1 sad 6.jpg', '3.1 sad 7.jpg'],
+                    angry: ['3.1 angry 1.jpg', '3.1 angry 6.jpg', '3.1 angry 7.jpg'],
+                    scared: ['3.1 scared 1.jpg', '3.1 scared 3.jpg', '3.1 scared 4.jpg']
+                }, 1);
+                pairs = mid.map(function(c) { return { id: c.image, labelKey: LABELS[c.answer], icon: ICONS[c.answer] }; });
+            } else {
+                pairs = [
+                    { id: '3.1 happy 1.jpg', labelKey: 'feelHappy', icon: '😊' },
+                    { id: '3.1 sad 1.jpg', labelKey: 'feelSad', icon: '😢' },
+                    { id: '3.1 angry 1.jpg', labelKey: 'feelAngry', icon: '😠' }
+                ];
+            }
+            var ids = pairs.map(function(p) { return p.id; });
+            return { promptKey: 'matchEmotionPrompt', items: ids, pairs: shuffle(pairs.slice()), labelOrder: shuffle(ids.slice()) };
         }
     });
-    // ---- Pick: a picture and a question, tap the best of three choices. Next is a button, never a timer ----
-    msiGamesAddStrings({
-        en: { facePrompt: 'What feeling is this face? Tap the answer.', game31Title: 'Name the Feeling', game33Title: 'Staying Calm', calmS1: 'Someone grabs my toy. What do I do?', calmS2: 'My toy is lost and I feel sad. What do I do?', calmS3: 'Mom says no to a snack. What do I do?', calmBreathTell: 'Take a deep breath and tell a teacher', calmGrab: 'Grab it back', calmHit: 'Hit them', calmBreathAsk: 'Take a deep breath and ask for help', calmYell: 'Yell loudly', calmRun: 'Run away', calmBreathOk: 'Take a deep breath and say OK', calmGrabSnack: 'Grab the snack', game52Title: 'My Boundaries', bndS1: 'A stranger offers me candy. What do I do?', bndS2: 'Someone pulls my arm and I do not like it. What do I do?', bndS3: 'A friend wants to play but I do not want to. What do I say?', bndNoThanks: 'Say "No, thank you" and walk away', bndTake: 'Take the candy', bndGo: 'Go with them', bndStopTell: 'Say "STOP" and tell a trusted adult', bndFight: 'Pull back hard', bndQuiet: 'Stay quiet', bndNoKind: 'Say "No, thank you. Maybe later."', bndHit: 'Push them away', bndForce: 'Play even if I do not want to', pickPrompt: 'Look at the picture. Tap the best choice.', pickNext: 'Next', game24Title: 'What do I do?',
-              pickS1: 'Someone I do not know wants to hug me. What do I do?', pickS2: 'A hug is too tight and I do not like it. What do I do?', pickS3: 'Someone pushed me and it hurt. What do I do?',
-              pickSayNoMove: 'Say NO and move away', pickHug: 'Hug them', pickFreeze: 'Stay quiet', pickStop: 'Say "Stop, I do not like it"', pickKeep: 'Keep hugging', pickHit: 'Hit them',
-              pickTellAdult: 'Move away and tell a trusted adult', pickPushBack: 'Push back', pickNothing: 'Say nothing' },
-        my: { facePrompt: 'Apakah perasaan pada wajah ini? Sentuh jawapan.', game31Title: 'Namakan Perasaan', game33Title: 'Kekal Tenang', calmS1: 'Seseorang merampas mainan saya. Apa yang saya buat?', calmS2: 'Mainan saya hilang dan saya sedih. Apa yang saya buat?', calmS3: 'Emak kata tidak untuk snek. Apa yang saya buat?', calmBreathTell: 'Tarik nafas dalam-dalam dan beritahu guru', calmGrab: 'Rampas balik', calmHit: 'Pukul dia', calmBreathAsk: 'Tarik nafas dalam-dalam dan minta tolong', calmYell: 'Menjerit kuat-kuat', calmRun: 'Lari pergi', calmBreathOk: 'Tarik nafas dalam-dalam dan kata OK', calmGrabSnack: 'Ambil snek itu', game52Title: 'Sempadan Saya', bndS1: 'Orang yang tidak dikenali menawarkan gula-gula kepada saya. Apa yang saya buat?', bndS2: 'Seseorang menarik lengan saya dan saya tidak suka. Apa yang saya buat?', bndS3: 'Kawan mahu bermain tetapi saya tidak mahu. Apa yang saya kata?', bndNoThanks: 'Kata "Tidak, terima kasih" dan berjalan pergi', bndTake: 'Ambil gula-gula itu', bndGo: 'Ikut dia', bndStopTell: 'Kata "Berhenti" dan beritahu orang dewasa yang dipercayai', bndFight: 'Tarik balik dengan kuat', bndQuiet: 'Diam sahaja', bndNoKind: 'Kata "Tidak, terima kasih. Mungkin lain kali."', bndHit: 'Tolak dia', bndForce: 'Bermain walaupun saya tidak mahu', pickPrompt: 'Lihat gambar. Sentuh pilihan yang terbaik.', pickNext: 'Seterusnya', game24Title: 'Apa yang saya buat?',
-              pickS1: 'Seseorang yang saya tidak kenal mahu memeluk saya. Apa yang saya buat?', pickS2: 'Pelukan terlalu ketat dan saya tidak suka. Apa yang saya buat?', pickS3: 'Seseorang menolak saya dan ia sakit. Apa yang saya buat?',
-              pickSayNoMove: 'Katakan TIDAK dan jauhkan diri', pickHug: 'Peluk dia', pickFreeze: 'Diam sahaja', pickStop: 'Katakan "Berhenti, saya tidak suka"', pickKeep: 'Terus berpelukan', pickHit: 'Pukul dia',
-              pickTellAdult: 'Jauhkan diri dan beritahu orang dewasa yang dipercayai', pickPushBack: 'Tolak balik', pickNothing: 'Tidak berkata apa-apa' },
-        zh: { facePrompt: '这张脸是什么感觉？点答案。', game31Title: '说出感觉', game33Title: '保持平静', calmS1: '有人抢了我的玩具。我该怎么做？', calmS2: '我的玩具不见了，我很难过。我该怎么做？', calmS3: '妈妈说不能吃零食。我该怎么做？', calmBreathTell: '深呼吸，告诉老师', calmGrab: '抢回来', calmHit: '打他', calmBreathAsk: '深呼吸，请人帮忙', calmYell: '大声喊叫', calmRun: '跑开', calmBreathOk: '深呼吸，说“好的”', calmGrabSnack: '抢零食', game52Title: '我的界线', bndS1: '陌生人给我糖果。我该怎么做？', bndS2: '有人拉我的手臂，我不喜欢。我该怎么做？', bndS3: '朋友想玩，但我不想玩。我该说什么？', bndNoThanks: '说“不，谢谢”，然后走开', bndTake: '拿糖果', bndGo: '跟他走', bndStopTell: '说“停”，告诉可信任的大人', bndFight: '用力拉回来', bndQuiet: '不出声', bndNoKind: '说“不，谢谢，下次吧”', bndHit: '推开他', bndForce: '不想玩也要玩', pickPrompt: '看图片。点最好的选择。', pickNext: '下一个', game24Title: '我该怎么做？',
-              pickS1: '一个我不认识的人想抱我。我该怎么做？', pickS2: '拥抱太紧，我不喜欢。我该怎么做？', pickS3: '有人推了我，我很痛。我该怎么做？',
-              pickSayNoMove: '说“不”并走开', pickHug: '抱住他', pickFreeze: '不出声', pickStop: '说“停，我不喜欢”', pickKeep: '继续抱着', pickHit: '打他',
-              pickTellAdult: '走开，告诉可信任的大人', pickPushBack: '推回去', pickNothing: '什么都不说' }
+
+    register({
+        id: '4-1b-care', module: 4, type: 'match', titleKey: 'game41bTitle', icon: '🧼',
+        build: function(tier) {
+            var lv = tier || 1;
+            var pairs = [
+                { id: '4.1 sweat.jpg', labelKey: 'm4Sweat' },
+                { id: '4.1 acne.jpg', labelKey: 'm4Acne' },
+                { id: '4.1 sleep.jpg', labelKey: 'm4Sleep' }
+            ];
+            if (lv >= 2) pairs.push({ id: '4.1 eat.jpg', labelKey: 'm4Eat' });
+            if (lv >= 3) pairs.push({ id: '4.2 toilet.jpg', labelKey: 'm4Toilet' });
+            var ids = pairs.map(function(p) { return p.id; });
+            return { promptKey: 'match41bPrompt', items: ids, pairs: shuffle(pairs.slice()), labelOrder: shuffle(ids.slice()) };
+        }
     });
-    // ---- Which touch: one person per page, the five touches as answers (same mode as the other sort games) ----
+
+    register({
+        id: '2-2-order', module: 2, type: 'order', titleKey: 'game22Title', icon: '🛑',
+        build: function(tier) {
+            var lv = tier || 1;
+            var steps = lv >= 3
+                ? ['2.4 say no.jpg', '2.4 run.jpg', '2.4 tell mom.jpg', '2.4 tell police.jpg']
+                : lv === 2
+                    ? ['2.4 say no.jpg', '2.4 run.jpg', '2.2 teacher.jpg']
+                    : ['2.4 say no.jpg', '2.4 run.jpg', '2.4 tell mom.jpg'];
+            var labels = {
+                '2.4 say no.jpg': 'orderSay', '2.4 run.jpg': 'orderRun',
+                '2.4 tell mom.jpg': 'orderTell', '2.2 teacher.jpg': 'orderTellTeacher', '2.4 tell police.jpg': 'orderPolice'
+            };
+            var tray;
+            do { tray = shuffle(steps.slice()); } while (tray.join() === steps.join());
+            return { promptKey: 'orderPrompt', items: steps, steps: steps, tray: tray, labels: labels };
+        }
+    });
+
+    register({
+        id: '1-2-order', module: 1, type: 'order', titleKey: 'game12OrderTitle', icon: '🚪',
+        build: function(tier) {
+            var lv = tier || 1;
+            var steps = lv >= 3
+                ? ['1.2 door closed.jpg', '4.2 get dressed.jpg', '1.2 tidy.jpg', '1.2 school classroom photo.jpg']
+                : lv === 2
+                    ? ['1.2 home bathroom photo.jpg', '1.2 home door photo.jpg', '4.2 get dressed.jpg']
+                    : ['1.2 home bedroom photo.jpg', '1.2 door closed.jpg', '4.2 get dressed.jpg'];
+            var labels = {
+                '1.2 home bedroom photo.jpg': 'o12Room', '1.2 home bathroom photo.jpg': 'o12Bath',
+                '1.2 door closed.jpg': 'o12Door', '1.2 home door photo.jpg': 'o12Door',
+                '4.2 get dressed.jpg': 'o12Dress', '1.2 tidy.jpg': 'o12Tidy', '1.2 school classroom photo.jpg': 'o12Class'
+            };
+            var tray;
+            do { tray = shuffle(steps.slice()); } while (tray.join() === steps.join());
+            return { promptKey: 'order12Prompt', items: steps, steps: steps, tray: tray, labels: labels };
+        }
+    });
+
+    register({
+        id: '3-5-calm', module: 3, type: 'order', titleKey: 'game35CalmTitle', icon: '🌬️',
+        build: function(tier) {
+            var lv = tier || 1;
+            var steps = lv >= 3
+                ? ['3.2 heart beat.jpg', '3.2 relaxed.jpg', '3.3 ask.jpg', '3.2 light.jpg']
+                : lv === 2
+                    ? ['3.3 broken.jpg', '3.2 relaxed.jpg', '3.3 ask.jpg']
+                    : ['3.2 hot.jpg', '3.2 relaxed.jpg', '3.2 yeah.jpg'];
+            var labels = {
+                '3.2 hot.jpg': 'o35Upset', '3.3 broken.jpg': 'o35Upset', '3.2 heart beat.jpg': 'o35Upset',
+                '3.2 relaxed.jpg': 'o35Stop', '3.3 ask.jpg': 'o35Ask', '3.2 yeah.jpg': 'o35Happy', '3.2 light.jpg': 'o35Happy'
+            };
+            var tray;
+            do { tray = shuffle(steps.slice()); } while (tray.join() === steps.join());
+            return { promptKey: 'order35Prompt', items: steps, steps: steps, tray: tray, labels: labels };
+        }
+    });
+
+    register({
+        id: '4-1a-hygiene', module: 4, type: 'order', titleKey: 'game41aTitle', icon: '🫧',
+        build: function(tier) {
+            var lv = tier || 1;
+            var steps = lv >= 3
+                ? ['4.2 s1.jpg', '4.2 s2.jpg', '4.2 s3.jpg', '4.2 s4.jpg', '4.2 s5.jpg', '4.2 s6.jpg']
+                : lv === 2
+                    ? ['4.2 b1.jpg', '4.2 b2.jpg', '4.2 b4.jpg', '4.2 b6.jpg', '4.2 b7.jpg']
+                    : ['4.2 h1.1.jpg', '4.2 h2.1.jpg', '4.2 h3.jpg', '4.2 h6.jpg'];
+            var labels = {
+                '4.2 h1.1.jpg': 'o4h1', '4.2 h2.1.jpg': 'o4h2', '4.2 h3.jpg': 'o4h3', '4.2 h6.jpg': 'o4h6',
+                '4.2 b1.jpg': 'o4b1', '4.2 b2.jpg': 'o4b2', '4.2 b4.jpg': 'o4b4', '4.2 b6.jpg': 'o4b6', '4.2 b7.jpg': 'o4b7',
+                '4.2 s1.jpg': 'o4s1', '4.2 s2.jpg': 'o4s2', '4.2 s3.jpg': 'o4s3', '4.2 s4.jpg': 'o4s4', '4.2 s5.jpg': 'o4s5', '4.2 s6.jpg': 'o4s6'
+            };
+            var tray;
+            do { tray = shuffle(steps.slice()); } while (tray.join() === steps.join());
+            return { promptKey: 'order41aPrompt', items: steps, steps: steps, tray: tray, labels: labels };
+        }
+    });
+
+    // ---- Pick: picture + question + best choice ----
+    msiGamesAddStrings({
+        en: {
+            facePrompt: 'What feeling is this face? Tap the answer.', game31Title: 'Name the Feeling',
+            game33Title: 'Staying Calm', calmS1: 'Someone grabs my toy. What do I do?', calmS2: 'My toy is lost and I feel sad. What do I do?', calmS3: 'Mom says no to a snack. What do I do?',
+            calmS4: 'My water bottle broke by accident. What do I do?', calmS5: 'Someone cuts in front of me in line. What do I do?', calmS6: 'A classmate is playing with the toy car I want. What do I do?',
+            calmS7: 'I feel so angry I want to throw something. What do I do?', calmS8: 'I feel like shouting loudly inside a shop. What do I do?', calmS9: 'Everything feels too loud and I feel overwhelmed. What do I do?',
+            calmBreathTell: 'Take a deep breath and tell a teacher', calmGrab: 'Grab it back', calmHit: 'Hit them',
+            calmBreathAsk: 'Take a deep breath and ask for help', calmYell: 'Yell loudly', calmRun: 'Run away',
+            calmBreathOk: 'Take a deep breath and say OK', calmGrabSnack: 'Grab the snack',
+            calmBreathApologise: 'Take a deep breath and say "Please be careful"', calmBreakBack: 'Break their things too',
+            calmBreathLine: 'Say calmly "Excuse me, I was here first"', calmPushLine: 'Push them out of line',
+            calmBreathTurn: 'Wait and ask "Can I play next?"', calmSnatch: 'Snatch the toy away',
+            calmBreathSafe: 'Put hands down, breathe slowly and tell a teacher', calmThrowToy: 'Throw the toy',
+            calmBreathQuiet: 'Breathe slowly and step to a quiet spot', calmScreamShop: 'Keep screaming',
+            calmBreathBreak: 'Ask a trusted adult for a calm break', calmHideAllDay: 'Hit the wall',
+            game52Title: 'My Boundaries',
+            bndS1: 'A stranger offers me candy. What do I do?', bndS2: 'Someone pulls my arm and I do not like it. What do I do?', bndS3: 'A friend wants to play but I do not want to. What do I say?',
+            bndS4: 'A classmate wants to hold my hand, and I do not want to. What do I say?', bndS5: 'A stranger asks me for my name and where I live. What do I do?', bndS6: 'My friend says "No, I do not want to play now." What do I do?',
+            bndS7: 'A friend says "Do not touch me." What do I do?', bndS8: 'A relative hugs me way too tight. What do I do?', bndS9: 'A classmate takes my eraser without asking. What do I do?',
+            bndNoThanks: 'Say "No, thank you" and walk away', bndTake: 'Take the candy', bndGo: 'Go with them',
+            bndStopTell: 'Say "STOP" and tell a trusted adult', bndFight: 'Pull back hard', bndQuiet: 'Stay quiet',
+            bndNoKind: 'Say "No, thank you. Maybe later."', bndHit: 'Push them away', bndForce: 'Play even if I do not want to',
+            bndNoHand: 'Say "No thanks, hands to myself"', bndHoldForce: 'Hold hands anyway',
+            bndNoShareInfo: 'Say "No" and walk back to Mom or Dad', bndTellAddr: 'Tell them my address',
+            bndAcceptNo: 'Say "Okay" and play something else', bndForcePlay: 'Make them play with me',
+            bndStopNow: 'Stop touching right away and give space', bndTouchMore: 'Keep touching them',
+            bndTooTight: 'Say "Too tight, please let go"', bndSayNothing: 'Stay silent',
+            bndAskBack: 'Say "Please ask first" or tell the teacher', bndTakeBackHit: 'Hit them',
+            pickPrompt: 'Look at the picture. Tap the best choice.', pickNext: 'Next', game24Title: 'What do I do?',
+            pickS1: 'Someone I do not know wants to hug me. What do I do?', pickS2: 'A hug is too tight and I do not like it. What do I do?', pickS3: 'Someone pushed me and it hurt. What do I do?',
+            pickS4: 'A stranger touches my hair at the market. What do I do?', pickS5: 'Someone pinches my cheek hard and it hurts. What do I do?', pickS6: 'An adult I barely know tells me to sit on their lap. What do I do?',
+            pickS7: 'Someone peeks through the door while I am changing. What do I do?', pickS8: 'Someone says "Keep this touch a secret." What do I do?', pickS9: 'An adult keeps their hand on my shoulder too long. What do I do?',
+            pickSayNoMove: 'Say NO and move away', pickHug: 'Hug them', pickFreeze: 'Stay quiet',
+            pickStop: 'Say "Stop, I do not like it"', pickKeep: 'Keep hugging', pickHit: 'Hit them',
+            pickTellAdult: 'Move away and tell a trusted adult', pickPushBack: 'Push back', pickNothing: 'Say nothing',
+            pickCloseTell: 'Close the door and tell Mom or Dad right away', pickKeepChanging: 'Keep changing with door open',
+            pickNoSecret: 'Never keep touch secrets: tell Mom, Dad or a teacher', pickKeepSecret: 'Keep it a secret',
+            pickStepAway: 'Step away and say "Please stop"',
+            game11PrivacyTitle: 'Privacy Rules: What Do I Do?',
+            privS1: 'I need to change my clothes. What do I do?', privS2: 'I want to take a shower. Where is safe?', privS3: 'Where is a private place to change clothes?',
+            privS4: 'I have a private body question. When should I ask Mom or Dad?', privS5: 'I have an online video class. How should I look?', privS6: 'Someone online asks for a private photo. What do I do?',
+            privS7: 'I am trying on new clothes at a shop. Where do I change?', privS8: 'I use the toilet at school. What should I remember?', privS9: 'A stranger sends a message asking for my photo. What do I do?',
+            privCloseDoor: 'Close the door in a private room', privOpenDoor: 'Leave the door open', privLiving: 'Change in the living room',
+            privShowerAlone: 'In a bathroom with the door closed', privShowerPublic: 'Where others can see',
+            privBedroom: 'In my bedroom with the door closed', privClassroom: 'In the classroom',
+            privAskPrivate: 'Talk privately with Mom or Dad', privDinnerTable: 'Shout at the dinner table',
+            privTidyDesk: 'Dressed neatly at a tidy desk', privMessyRoom: 'In pajamas in a messy room',
+            privNoPhoto: 'Never send it and tell a trusted adult', privSendOne: 'Send just one photo',
+            privFittingRoom: 'Inside a closed fitting room', privShopAisle: 'In the shop aisle',
+            privLockStall: 'Close and lock the toilet stall door', privWaitOutside: 'Leave the stall door open',
+            game42CareTitle: 'Growing Up: What Helps?',
+            careB1: 'I wake up and notice my sheets or underwear are wet. What do I do?', careB2: 'After washing up, what water helps rinse stains?', careB3: 'What should I put on after washing?',
+            careG1: 'My monthly period starts. What do I use?', careG2: 'Where do I stick the pad?', careG3: 'After putting on a pad, what else helps?',
+            careN1: 'I sweated a lot after sports. What do I do?', careN2: 'I notice pimples on my face. What do I do?', careN3: 'My feelings go up and down while growing up. What helps?',
+            careWetCalm: 'Stay calm, wash up, and tell Mom or Dad', careWetHide: 'Hide the sheets and worry', careWetIgnore: 'Stay in wet clothes',
+            careColdWater: 'Rinse the stain with cold water', careHotWater: 'Leave it dirty',
+            careCleanUndies: 'Put on clean underwear and clothes', careSameUndies: 'Wear the dirty ones again',
+            careUsePad: 'Use a clean pad and tell Mom or a trusted adult', careHidePad: 'Keep quiet and tell no one', careSkipPad: 'Do nothing',
+            carePadCenter: 'Stick it smoothly inside clean underwear', carePadOutside: 'Stick it on the outside of pants',
+            carePadWash: 'Wash hands with soap and change pads regularly', carePadNever: 'Keep the same pad all week',
+            careShowerSoap: 'Take a shower with soap and wear clean clothes', careStaySweaty: 'Never wash after sports',
+            careWashFace: 'Wash face gently with mild soap and do not pick', careSqueezePimple: 'Pop and scratch the pimples',
+            careTalkCalm: 'Breathe slowly and talk with a trusted adult', careShoutBreak: 'Throw things when moody',
+            game53ConsentTitle: 'Ask First & Respect No',
+            conS1: 'I want to hold my friend\'s hand. What should I do first?', conS2: 'My friend says "No, I do not want to hold hands." What do I do?', conS3: 'I want to join a classmate\'s game. What do I say?',
+            conS4: 'A classmate says "Do not touch me." What do I do?', conS5: 'A friend wants a hug from me, but I feel tired and do not want one. What do I say?', conS6: 'Someone pulls my backpack to stop me. What do I do?',
+            conS7: 'I want to borrow a friend\'s pencil. What do I do?', conS8: 'My friend looks upset and says "Leave me alone." What do I do?', conS9: 'Before hugging someone I know, what is the rule?',
+            conAskFirst: 'Ask nicely: "Can I hold your hand?"', conGrabHand: 'Grab their hand without asking',
+            conRespectStop: 'Say "Okay" and keep hands to myself', conPullHand: 'Pull their hand anyway',
+            conAskJoin: 'Ask: "Can I play with you?"', conPushIn: 'Push into the game',
+            conGiveSpace: 'Stop touching and step back to give space', conPokeBack: 'Poke them again',
+            conNoPolite: 'Say "No thank you, maybe a high five or wave"', conForceHug: 'Hug even though I hate it',
+            conStopAdult: 'Say "Please stop" and tell a teacher', conPullBack: 'Pull their bag harder',
+            conAskBorrow: 'Ask first and wait for yes', conSnatchPencil: 'Take it off their desk',
+            conStepBack: 'Give them quiet space and check with an adult if needed', conFollowCloser: 'Stand right in front of them',
+            conAskAlways: 'Ask first, and only hug if both say yes', conHugSurprise: 'Run up and grab them from behind'
+        },
+        my: {
+            facePrompt: 'Apakah perasaan pada wajah ini? Sentuh jawapan.', game31Title: 'Namakan Perasaan',
+            game33Title: 'Kekal Tenang', calmS1: 'Seseorang merampas mainan saya. Apa yang saya buat?', calmS2: 'Mainan saya hilang dan saya sedih. Apa yang saya buat?', calmS3: 'Emak kata tidak untuk snek. Apa yang saya buat?',
+            calmS4: 'Botol air saya pecah tanpa sengaja. Apa yang saya buat?', calmS5: 'Seseorang memotong barisan di hadapan saya. Apa yang saya buat?', calmS6: 'Rakan sekelas sedang bermain kereta mainan yang saya mahu. Apa yang saya buat?',
+            calmS7: 'Saya rasa sangat marah hingga mahu membaling barang. Apa yang saya buat?', calmS8: 'Saya rasa mahu menjerit kuat di dalam kedai. Apa yang saya buat?', calmS9: 'Semua terasa terlalu bising dan saya rasa tertekan. Apa yang saya buat?',
+            calmBreathTell: 'Tarik nafas dalam-dalam dan beritahu guru', calmGrab: 'Rampas balik', calmHit: 'Pukul dia',
+            calmBreathAsk: 'Tarik nafas dalam-dalam dan minta tolong', calmYell: 'Menjerit kuat-kuat', calmRun: 'Lari pergi',
+            calmBreathOk: 'Tarik nafas dalam-dalam dan kata OK', calmGrabSnack: 'Ambil snek itu',
+            calmBreathApologise: 'Tarik nafas dan kata "Tolong lebih berhati-hati"', calmBreakBack: 'Rosakkan barang dia pula',
+            calmBreathLine: 'Cakap dengan tenang "Maaf, saya di sini dahulu"', calmPushLine: 'Tolak dia keluar barisan',
+            calmBreathTurn: 'Tunggu dan tanya "Boleh saya main selepas ini?"', calmSnatch: 'Rampas mainan itu',
+            calmBreathSafe: 'Letak tangan ke bawah, bernafas perlahan dan beritahu guru', calmThrowToy: 'Baling mainan',
+            calmBreathQuiet: 'Bernafas perlahan dan pergi ke tempat senyap', calmScreamShop: 'Terus menjerit',
+            calmBreathBreak: 'Minta rehat tenang daripada orang dewasa yang dipercayai', calmHideAllDay: 'Pukul dinding',
+            game52Title: 'Sempadan Saya',
+            bndS1: 'Orang yang tidak dikenali menawarkan gula-gula kepada saya. Apa yang saya buat?', bndS2: 'Seseorang menarik lengan saya dan saya tidak suka. Apa yang saya buat?', bndS3: 'Kawan mahu bermain tetapi saya tidak mahu. Apa yang saya kata?',
+            bndS4: 'Rakan sekelas mahu pegang tangan saya tetapi saya tidak mahu. Apa yang saya kata?', bndS5: 'Orang asing bertanya nama dan alamat rumah saya. Apa yang saya buat?', bndS6: 'Kawan kata "Tidak, saya tidak mahu bermain sekarang." Apa yang saya buat?',
+            bndS7: 'Kawan kata "Jangan sentuh saya." Apa yang saya buat?', bndS8: 'Saudara memeluk saya terlalu ketat. Apa yang saya buat?', bndS9: 'Rakan ambil pemadam saya tanpa bertanya. Apa yang saya buat?',
+            bndNoThanks: 'Kata "Tidak, terima kasih" dan berjalan pergi', bndTake: 'Ambil gula-gula itu', bndGo: 'Ikut dia',
+            bndStopTell: 'Kata "Berhenti" dan beritahu orang dewasa yang dipercayai', bndFight: 'Tarik balik dengan kuat', bndQuiet: 'Diam sahaja',
+            bndNoKind: 'Kata "Tidak, terima kasih. Mungkin lain kali."', bndHit: 'Tolak dia', bndForce: 'Bermain walaupun saya tidak mahu',
+            bndNoHand: 'Kata "Tidak terima kasih, tangan pada diri sendiri"', bndHoldForce: 'Pegang tangan juga',
+            bndNoShareInfo: 'Kata "Tidak" dan pergi ke Emak atau Ayah', bndTellAddr: 'Beritahu alamat saya',
+            bndAcceptNo: 'Kata "Baiklah" dan main benda lain', bndForcePlay: 'Paksa dia bermain',
+            bndStopNow: 'Berhenti menyentuh serta-merta dan beri ruang', bndTouchMore: 'Terus menyentuh dia',
+            bndTooTight: 'Kata "Terlalu ketat, tolong lepaskan"', bndSayNothing: 'Diam sahaja',
+            bndAskBack: 'Kata "Tolong tanya dahulu" atau beritahu guru', bndTakeBackHit: 'Pukul dia',
+            pickPrompt: 'Lihat gambar. Sentuh pilihan yang terbaik.', pickNext: 'Seterusnya', game24Title: 'Apa yang saya buat?',
+            pickS1: 'Seseorang yang saya tidak kenal mahu memeluk saya. Apa yang saya buat?', pickS2: 'Pelukan terlalu ketat dan saya tidak suka. Apa yang saya buat?', pickS3: 'Seseorang menolak saya dan ia sakit. Apa yang saya buat?',
+            pickS4: 'Orang asing menyentuh rambut saya di pasar. Apa yang saya buat?', pickS5: 'Seseorang mencubit pipi saya dengan kuat dan sakit. Apa yang saya buat?', pickS6: 'Orang dewasa yang tidak dikenali suruh saya duduk di pangkuannya. Apa yang saya buat?',
+            pickS7: 'Seseorang mengintai melalui pintu semasa saya menukar baju. Apa yang saya buat?', pickS8: 'Seseorang kata "Simpan rahsia sentuhan ini." Apa yang saya buat?', pickS9: 'Orang dewasa meletakkan tangan di bahu saya terlalu lama. Apa yang saya buat?',
+            pickSayNoMove: 'Katakan TIDAK dan jauhkan diri', pickHug: 'Peluk dia', pickFreeze: 'Diam sahaja',
+            pickStop: 'Katakan "Berhenti, saya tidak suka"', pickKeep: 'Terus berpelukan', pickHit: 'Pukul dia',
+            pickTellAdult: 'Jauhkan diri dan beritahu orang dewasa yang dipercayai', pickPushBack: 'Tolak balik', pickNothing: 'Tidak berkata apa-apa',
+            pickCloseTell: 'Tutup pintu dan beritahu Emak atau Ayah segera', pickKeepChanging: 'Terus tukar baju dengan pintu terbuka',
+            pickNoSecret: 'Jangan simpan rahsia sentuhan: beritahu Emak, Ayah atau guru', pickKeepSecret: 'Simpan sebagai rahsia',
+            pickStepAway: 'Jauhkan diri dan kata "Tolong berhenti"',
+            game11PrivacyTitle: 'Peraturan Privasi: Apa Saya Buat?',
+            privS1: 'Saya perlu menukar pakaian. Apa yang saya buat?', privS2: 'Saya mahu mandi. Di manakah selamat?', privS3: 'Di manakah tempat peribadi untuk menukar baju?',
+            privS4: 'Saya ada soalan peribadi tentang badan. Bila patut saya tanya Emak atau Ayah?', privS5: 'Saya ada kelas video dalam talian. Bagaimanakah rupa saya patut kelihatan?', privS6: 'Seseorang dalam talian meminta gambar peribadi. Apa yang saya buat?',
+            privS7: 'Saya sedang mencuba baju baharu di kedai. Di mana saya menukar baju?', privS8: 'Saya guna tandas di sekolah. Apa yang perlu saya ingat?', privS9: 'Orang asing menghantar mesej meminta gambar saya. Apa yang saya buat?',
+            privCloseDoor: 'Tutup pintu di dalam bilik peribadi', privOpenDoor: 'Biarkan pintu terbuka', privLiving: 'Tukar baju di ruang tamu',
+            privShowerAlone: 'Di dalam bilik air dengan pintu tertutup', privShowerPublic: 'Di tempat orang lain boleh nampak',
+            privBedroom: 'Di bilik tidur saya dengan pintu tertutup', privClassroom: 'Di dalam bilik darjah',
+            privAskPrivate: 'Bercakap secara peribadi dengan Emak atau Ayah', privDinnerTable: 'Menjerit di meja makan',
+            privTidyDesk: 'Berpakaian kemas di meja yang kemas', privMessyRoom: 'Berbaju tidur di bilik bersepah',
+            privNoPhoto: 'Jangan hantar dan beritahu orang dewasa yang dipercayai', privSendOne: 'Hantar satu gambar sahaja',
+            privFittingRoom: 'Di dalam bilik cuba pakaian yang tertutup', privShopAisle: 'Di lorong kedai',
+            privLockStall: 'Tutup dan kunci pintu tandas', privWaitOutside: 'Biarkan pintu tandas terbuka',
+            game42CareTitle: 'Membesar: Apa yang Membantu?',
+            careB1: 'Saya bangun pagi dan nampak seluar dalam atau cadar basah. Apa yang saya buat?', careB2: 'Selepas mencuci, air apakah yang membantu membilas kesan?', careB3: 'Apa yang perlu saya pakai selepas mencuci?',
+            careG1: 'Haid bulanan saya bermula. Apa yang saya guna?', careG2: 'Di manakah saya lekatkan tuala wanita?', careG3: 'Selepas memakai tuala wanita, apa lagi yang membantu?',
+            careN1: 'Saya berpeluh banyak selepas bersukan. Apa yang saya buat?', careN2: 'Saya nampak jerawat di muka saya. Apa yang saya buat?', careN3: 'Perasaan saya berubah-ubah semasa membesar. Apa yang membantu?',
+            careWetCalm: 'Bertenang, cuci bersih, dan beritahu Emak atau Ayah', careWetHide: 'Sorok cadar dan rasa risau', careWetIgnore: 'Pakai sahaja baju basah',
+            careColdWater: 'Bilas kesan dengan air sejuk', careHotWater: 'Biarkan kotor',
+            careCleanUndies: 'Pakai seluar dalam dan baju yang bersih', careSameUndies: 'Pakai semula yang kotor',
+            careUsePad: 'Guna tuala wanita bersih dan beritahu Emak atau orang dewasa dipercayai', careHidePad: 'Diam dan tidak beritahu sesiapa', careSkipPad: 'Tidak buat apa-apa',
+            carePadCenter: 'Lekatkan dengan kemas di bahagian dalam seluar dalam bersih', carePadOutside: 'Lekat di luar seluar',
+            carePadWash: 'Cuci tangan dengan sabun dan tukar tuala wanita secara berkala', carePadNever: 'Guna tuala wanita sama sepanjang minggu',
+            careShowerSoap: 'Mandi dengan sabun dan pakai baju bersih', careStaySweaty: 'Jangan mandi selepas bersukan',
+            careWashFace: 'Cuci muka dengan pencuci lembut dan jangan picit', careSqueezePimple: 'Picit dan garu jerawat',
+            careTalkCalm: 'Bernafas perlahan dan bercakap dengan orang dewasa yang dipercayai', careShoutBreak: 'Baling barang apabila meragam',
+            game53ConsentTitle: 'Tanya Dahulu & Hormati Tidak',
+            conS1: 'Saya mahu pegang tangan kawan saya. Apa perlu saya buat dahulu?', conS2: 'Kawan kata "Tidak, saya tidak mahu pegang tangan." Apa saya buat?', conS3: 'Saya mahu sertai permainan rakan sekelas. Apa saya kata?',
+            conS4: 'Rakan kata "Jangan sentuh saya." Apa saya buat?', conS5: 'Kawan mahu peluk saya tetapi saya penat dan tidak mahu. Apa saya kata?', conS6: 'Seseorang menarik beg galas saya. Apa saya buat?',
+            conS7: 'Saya mahu pinjam pensel kawan. Apa saya buat?', conS8: 'Kawan nampak sedih dan kata "Tinggalkan saya." Apa saya buat?', conS9: 'Sebelum memeluk seseorang yang saya kenal, apakah peraturannya?',
+            conAskFirst: 'Tanya dengan baik: "Boleh saya pegang tangan awak?"', conGrabHand: 'Tarik tangan tanpa bertanya',
+            conRespectStop: 'Kata "Baiklah" dan jaga tangan sendiri', conPullHand: 'Tarik tangannya juga',
+            conAskJoin: 'Tanya: "Boleh saya main bersama?"', conPushIn: 'Menolak masuk permainan',
+            conGiveSpace: 'Berhenti menyentuh dan undur beri ruang', conPokeBack: 'Cucuk dia lagi',
+            conNoPolite: 'Kata "Tidak terima kasih, kita high five atau lambai sahaja"', conForceHug: 'Peluk walaupun tidak suka',
+            conStopAdult: 'Kata "Tolong berhenti" dan beritahu guru', conPullBack: 'Tarik begnya lebih kuat',
+            conAskBorrow: 'Tanya dahulu dan tunggu jawapan ya', conSnatchPencil: 'Ambil terus dari mejanya',
+            conStepBack: 'Beri ruang senyap dan beritahu orang dewasa jika perlu', conFollowCloser: 'Berdiri betul-betul di depannya',
+            conAskAlways: 'Tanya dahulu, peluk hanya jika kedua-duanya setuju', conHugSurprise: 'Lari peluk dari belakang'
+        },
+        zh: {
+            facePrompt: '这张脸是什么感觉？点答案。', game31Title: '说出感觉',
+            game33Title: '保持平静', calmS1: '有人抢了我的玩具。我该怎么做？', calmS2: '我的玩具不见了，我很难过。我该怎么做？', calmS3: '妈妈说不能吃零食。我该怎么做？',
+            calmS4: '同学不小心打翻了我的水壶。我该怎么做？', calmS5: '有人插队站到我前面。我该怎么做？', calmS6: '同学在玩我想要的小汽车。我该怎么做？',
+            calmS7: '我气得想扔东西。我该怎么做？', calmS8: '我在商店里很想大声喊叫。我该怎么做？', calmS9: '周围太吵了，我觉得受不了。我该怎么做？',
+            calmBreathTell: '深呼吸，告诉老师', calmGrab: '抢回来', calmHit: '打他',
+            calmBreathAsk: '深呼吸，请人帮忙', calmYell: '大声喊叫', calmRun: '跑开',
+            calmBreathOk: '深呼吸，说“好的”', calmGrabSnack: '抢零食',
+            calmBreathApologise: '深呼吸，说“请小心一点”', calmBreakBack: '也弄坏他的东西',
+            calmBreathLine: '平静地说“不好意思，我先排在这里的”', calmPushLine: '把他推开',
+            calmBreathTurn: '等一等，问“下一个可以给我玩吗？”', calmSnatch: '直接抢过来',
+            calmBreathSafe: '放下手，慢慢呼吸，然后告诉老师', calmThrowToy: '把玩具扔出去',
+            calmBreathQuiet: '慢慢呼吸，走到安静一点的地方', calmScreamShop: '继续大喊',
+            calmBreathBreak: '请信任的大人让我冷静休息一下', calmHideAllDay: '敲打墙壁',
+            game52Title: '我的界线',
+            bndS1: '陌生人给我糖果。我该怎么做？', bndS2: '有人拉我的手臂，我不喜欢。我该怎么做？', bndS3: '朋友想玩，但我不想玩。我该说什么？',
+            bndS4: '同学想牵我的手，但我不想。我该说什么？', bndS5: '陌生人问我的名字和住在哪里。我该怎么做？', bndS6: '朋友说“不要，我现在不想玩。”我该怎么做？',
+            bndS7: '朋友说“别碰我。”我该怎么做？', bndS8: '亲戚抱得太紧了。我该怎么做？', bndS9: '同学没问我就拿走了我的橡皮。我该怎么做？',
+            bndNoThanks: '说“不，谢谢”，然后走开', bndTake: '拿糖果', bndGo: '跟他走',
+            bndStopTell: '说“停”，告诉可信任的大人', bndFight: '用力拉回来', bndQuiet: '不出声',
+            bndNoKind: '说“不，谢谢，下次吧”', bndHit: '推开他', bndForce: '不想玩也要玩',
+            bndNoHand: '说“不用了，谢谢，管好自己的手”', bndHoldForce: '还是牵手',
+            bndNoShareInfo: '说“不”，回到爸爸妈妈身边', bndTellAddr: '告诉他我家地址',
+            bndAcceptNo: '说“好吧”，自己去玩别的', bndForcePlay: '硬拉着他一起玩',
+            bndStopNow: '立刻停手，让出空间', bndTouchMore: '继续碰他',
+            bndTooTight: '说“太紧了，请放开”', bndSayNothing: '什么都不说',
+            bndAskBack: '说“请先问一问”或告诉老师', bndTakeBackHit: '动手打他',
+            pickPrompt: '看图片。点最好的选择。', pickNext: '下一个', game24Title: '我该怎么做？',
+            pickS1: '一个我不认识的人想抱我。我该怎么做？', pickS2: '拥抱太紧，我不喜欢。我该怎么做？', pickS3: '有人推了我，我很痛。我该怎么做？',
+            pickS4: '在市场里，陌生人摸我的头发。我该怎么做？', pickS5: '有人用力捏我的脸颊，很痛。我该怎么做？', pickS6: '不太认识的大人让我坐到他的腿上。我该怎么做？',
+            pickS7: '我换衣服时，有人从门缝偷看。我该怎么做？', pickS8: '有人说“别告诉别人我碰过你”。我该怎么做？', pickS9: '大人把手放在我肩膀上太久了。我该怎么做？',
+            pickSayNoMove: '说“不”并走开', pickHug: '抱住他', pickFreeze: '不出声',
+            pickStop: '说“停，我不喜欢”', pickKeep: '继续抱着', pickHit: '打他',
+            pickTellAdult: '走开，告诉可信任的大人', pickPushBack: '推回去', pickNothing: '什么都不说',
+            pickCloseTell: '关上门，马上告诉爸爸或妈妈', pickKeepChanging: '开着门继续换衣服',
+            pickNoSecret: '绝不保守触碰的秘密：告诉爸爸妈妈或老师', pickKeepSecret: '帮他保密',
+            pickStepAway: '退后一步，说“请停下来”',
+            game11PrivacyTitle: '隐私规则：我该怎么做？',
+            privS1: '我要换衣服了。我该怎么做？', privS2: '我要洗澡了。哪里才是安全的？', privS3: '哪里是可以换衣服的私密地方？',
+            privS4: '我有关于身体的私密问题。什么时候问爸爸妈妈？', privS5: '我要上视频网课了。应该怎么做？', privS6: '网上有人要我发私密照片。我该怎么做？',
+            privS7: '在商店试穿新衣服。去哪里换？', privS8: '在学校上厕所。要记住什么？', privS9: '陌生人发消息向我要照片。我该怎么做？',
+            privCloseDoor: '在私密房间里关上门', privOpenDoor: '让门开着', privLiving: '在客厅里换衣服',
+            privShowerAlone: '在关上门的浴室里', privShowerPublic: '在别人看得到的地方',
+            privBedroom: '在关上门的卧室里', privClassroom: '在教室里',
+            privAskPrivate: '私下和爸爸妈妈单独说', privDinnerTable: '在饭桌上大声喊',
+            privTidyDesk: '穿戴整齐坐在整洁书桌前', privMessyRoom: '穿着睡衣在乱糟糟房间里',
+            privNoPhoto: '绝对不发，并告诉信任的大人', privSendOne: '只发一张照片',
+            privFittingRoom: '在关好门的试衣间里', privShopAisle: '在商店过道里',
+            privLockStall: '关好并锁上厕所隔间的门', privWaitOutside: '让隔间门开着',
+            game42CareTitle: '成长小帮手：怎么做更好？',
+            careB1: '早上醒来发现内裤或床单湿了。我该怎么做？', careB2: '清洗污渍时，用什么水冲洗更好？', careB3: '洗干净后应该换上什么？',
+            careG1: '每月的经期来了。我该用什么？', careG2: '卫生巾要贴在哪里？', careG3: '贴好卫生巾后，还要注意什么？',
+            careN1: '运动后流了很多汗。我该怎么做？', careN2: '脸上长了小痘痘。我该怎么做？', careN3: '长大时心情有时起起伏伏。什么能帮到我？',
+            careWetCalm: '保持冷静，清洗干净，并告诉爸爸或妈妈', careWetHide: '把床单藏起来自己担心', careWetIgnore: '一直穿着湿衣服',
+            careColdWater: '用冷水冲洗污渍', careHotWater: '放着不管',
+            careCleanUndies: '换上干净的内裤和衣服', careSameUndies: '继续穿脏的',
+            careUsePad: '用干净的卫生巾，并告诉妈妈或信任的大人', careHidePad: '躲起来不告诉任何人', careSkipPad: '什么都不做',
+            carePadCenter: '平整地贴在干净内裤中间', carePadOutside: '贴在裤子外面',
+            carePadWash: '用肥皂洗手，并定时更换新的卫生巾', carePadNever: '一整周用同一片',
+            careShowerSoap: '用沐浴露洗澡并换干净衣服', careStaySweaty: '运动完一直不洗澡',
+            careWashFace: '用温和洁面轻轻洗脸，不要用手挤', careSqueezePimple: '用手去挤破痘痘',
+            careTalkCalm: '慢慢呼吸，并和信任的大人聊一聊', careShoutBreak: '心情不好就摔东西',
+            game53ConsentTitle: '先问一问，尊重“不”',
+            conS1: '我想牵朋友的手。应该先做什么？', conS2: '朋友说“不要，我不想牵手。”我该怎么做？', conS3: '我想加入同学的游戏。我该怎么说？',
+            conS4: '同学说“别碰我。”我该怎么做？', conS5: '朋友想抱我，但我累了不想抱。我该怎么说？', conS6: '有人一直拉扯我的书包。我该怎么做？',
+            conS7: '我想借朋友的铅笔。我该怎么做？', conS8: '朋友看起来很难过，说“让我静一静”。我该怎么做？', conS9: '抱熟悉的人之前，规则是什么？',
+            conAskFirst: '礼貌地问：“我可以牵你的手吗？”', conGrabHand: '不问就直接抓手',
+            conRespectStop: '说“好的”，管好自己的手', conPullHand: '硬拉着他的手',
+            conAskJoin: '问：“我可以和你们一起玩吗？”', conPushIn: '硬挤进游戏里',
+            conGiveSpace: '立刻停手，退后让出空间', conPokeBack: '再戳他一下',
+            conNoPolite: '说“不用了谢谢，我们可以击掌或挥手”', conForceHug: '不情愿也要抱',
+            conStopAdult: '说“请停下来”，并告诉老师', conPullBack: '更用力拉他的书包',
+            conAskBorrow: '先问一问，等对方说可以再拿', conSnatchPencil: '直接从桌上拿走',
+            conStepBack: '给他安静的空间，必要时告诉大人', conFollowCloser: '一直站在他正面前',
+            conAskAlways: '先问一问，双方都同意才拥抱', conHugSurprise: '从背后冲过去抱住'
+        }
+    });
+
+    // ---- Which touch: 5 touches ----
     msiGamesAddStrings({
         en: { linkPrompt: 'Which touch is OK with this person? Tap the answer.', game53Title: 'Which Touch?', touchHug: 'Hug', touchHigh5: 'High five', touchWave: 'Wave', touchHand: 'Handshake', touchNone: 'No touch', r53: 'Family: hug. Friends: high five. Classmates: wave. Helpers: handshake. Strangers: no touch.' },
         my: { linkPrompt: 'Sentuhan mana yang OK dengan orang ini? Sentuh jawapan.', game53Title: 'Sentuhan Yang Mana?', touchHug: 'Peluk', touchHigh5: 'High five', touchWave: 'Lambai', touchHand: 'Jabat tangan', touchNone: 'Jangan sentuh', r53: 'Keluarga: peluk. Kawan: high five. Kawan sekelas: lambai. Pembantu: jabat tangan. Orang asing: jangan sentuh.' },
         zh: { linkPrompt: '这个人可以用哪种触碰？点答案。', game53Title: '哪种触碰？', touchHug: '拥抱', touchHigh5: '击掌', touchWave: '挥手', touchHand: '握手', touchNone: '不触碰', r53: '家人：拥抱。朋友：击掌。同学：挥手。帮助者：握手。陌生人：不触碰。' }
     });
     BUCKET.touchHug = ['🤗', '#AD1457', 'touchHug']; BUCKET.touchHigh5 = ['✋', '#00695C', 'touchHigh5']; BUCKET.touchWave = ['👋', '#BF360C', 'touchWave']; BUCKET.touchHand = ['🤝', '#4527A0', 'touchHand']; BUCKET.touchNone = ['🚫', '#424242', 'touchNone'];
-    register({ id: '5-1-touch', module: 5, type: 'sort', titleKey: 'game53Title', icon: '🤝',
-        build: function() {
-            var cards = [['5.1 family.jpg', 'relationshipTitle1', 'touchHug'], ['5.1 friend.jpg', 'relationshipTitle2', 'touchHigh5'], ['5.1 classmate.jpg', 'relationshipTitle3', 'touchWave'], ['5.1 teacher.jpg', 'relationshipTitle4', 'touchHand'], ['5.1 deliveryman.jpg', 'relationshipTitle5', 'touchNone']]
-                .map(function(x) { return { image: x[0], captionKey: x[1], answer: x[2] }; });
+
+    register({
+        id: '5-1-touch', module: 5, type: 'sort', titleKey: 'game53Title', icon: '🤝',
+        build: function(tier) {
+            var lv = tier || 1;
+            var cards = lv >= 3 ? [
+                ['2.1 hug.jpg', 'relationshipTitle1', 'touchHug'],
+                ['2.2 highfive.jpg', 'relationshipTitle2', 'touchHigh5'],
+                ['5.1 classmate.jpg', 'relationshipTitle3', 'touchWave'],
+                ['2.2 teacher.jpg', 'relationshipTitle4', 'touchHand'],
+                ['2.2 hug stranger.jpg', 'relationshipTitle5', 'touchNone']
+            ] : [
+                ['5.1 family.jpg', 'relationshipTitle1', 'touchHug'],
+                ['5.1 friend.jpg', 'relationshipTitle2', 'touchHigh5'],
+                ['5.1 classmate.jpg', 'relationshipTitle3', 'touchWave'],
+                ['5.1 teacher.jpg', 'relationshipTitle4', 'touchHand'],
+                ['5.1 deliveryman.jpg', 'relationshipTitle5', 'touchNone']
+            ];
+            cards = cards.map(function(x) { return { image: x[0], captionKey: x[1], answer: x[2] }; });
             return { promptKey: 'linkPrompt', items: cards.map(function(c) { return c.image; }), cards: shuffle(cards), buckets: ['touchHug', 'touchHigh5', 'touchWave', 'touchHand', 'touchNone'] };
-        } });
+        }
+    });
+
     templates.pick = function(host, round, api) {
         var sc = round.scenes.filter(function(s) { return !api.isDone(s.id); })[0] || round.scenes[round.scenes.length - 1];
         var img = document.createElement('img');
-        img.src = sc.id; img.alt = ''; img.style.cssText = 'display:block;width:100%;max-height:260px;object-fit:contain;border-radius:12px;background:white;margin-bottom:12px;';
+        img.src = imgSrc(sc.id); img.alt = '';
+        img.style.cssText = 'display:block;width:100%;max-height:260px;object-fit:contain;border-radius:14px;background:white;border:1px solid #e3e7df;margin-bottom:12px;';
         var q = document.createElement('div');
-        q.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;font-weight:700;color:#33691E;text-align:center;margin-bottom:12px;';
+        q.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;font-weight:700;color:#293e38;text-align:center;margin-bottom:12px;';
         var qt = document.createElement('span'); qt.textContent = t(sc.sceneKey); q.appendChild(qt); q.appendChild(speakBtn(t(sc.sceneKey)));
         var list = document.createElement('div'); list.style.cssText = 'display:flex;flex-direction:column;gap:10px;';
         var next = document.createElement('button');
-        next.textContent = t('pickNext') + ' ›'; next.id = 'pickNext';
-        next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:30px;background:#1976D2;color:white;font-size:16px;font-weight:700;cursor:pointer;';
+        next.type = 'button'; next.textContent = t('pickNext') + ' ›'; next.id = 'pickNext';
+        next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:#285d4f;color:white;font-size:16px;font-weight:700;cursor:pointer;';
         next.onclick = function() { updateDots(); el('gameHint').textContent = ''; window.scrollTo(0, 0); host.innerHTML = ''; templates.pick(host, round, api); };
         var els = {};
         sc.choices.forEach(function(c) {
             var b = document.createElement('button');
-            b.className = 'pick-choice'; b.dataset.key = c.key; b.setAttribute('aria-label', t(c.key));
-            b.style.cssText = 'display:flex;align-items:center;gap:12px;min-height:60px;padding:12px 16px;border:3px solid transparent;border-radius:14px;background:white;font-size:16px;font-weight:700;color:#1565C0;text-align:left;cursor:pointer;';
+            b.type = 'button'; b.className = 'pick-choice'; b.dataset.key = c.key;
+            if (c.right) b.dataset.right = '1';
+            b.setAttribute('aria-label', t(c.key));
+            b.style.cssText = 'display:flex;align-items:center;gap:12px;min-height:60px;padding:12px 16px;border-radius:14px;background:white;font-size:16px;font-weight:700;color:#293e38;text-align:left;cursor:pointer;';
             b.textContent = c.icon + ' ' + t(c.key);
             b.onclick = function() {
                 if (api.isDone(sc.id)) return;
-                var step = api.answer(sc.id, !!c.right);
-                if (step === 'hint' || step === 'reveal') { b.style.borderColor = '#7986CB'; b.style.background = '#E8EAF6'; }
-                if (step === 'hint') { return; }
-                if (!step) return;
-                var rb = els[sc.choices.filter(function(x) { return x.right; })[0].key];
-                rb.style.borderColor = '#43A047'; rb.style.background = '#E8F5E9'; if (rb.textContent.indexOf('✓') < 0) rb.textContent = '✓ ' + rb.textContent;
-                if (step === 'reveal') rb.classList.add('g-pulse');
-                rb.scrollIntoView({ block: 'center', behavior: 'auto' }); // the right answer must not hide behind the bottom nav
-                if (round.scenes.some(function(s) { return !api.isDone(s.id); })) next.style.display = 'block';
+                withConfirm(b, function() {
+                    var step = api.answer(sc.id, !!c.right);
+                    if (step === 'hint' || step === 'reveal') { b.style.borderColor = '#7986CB'; b.style.background = '#E8EAF6'; }
+                    if (step === 'hint') return;
+                    if (!step) return;
+                    var rb = els[sc.choices.filter(function(x) { return x.right; })[0].key];
+                    rb.style.borderColor = '#43A047'; rb.style.background = '#E8F5E9';
+                    if (rb.textContent.indexOf('✓') < 0) rb.textContent = '✓ ' + rb.textContent;
+                    if (step === 'reveal') rb.classList.add('g-pulse');
+                    rb.scrollIntoView({ block: 'center', behavior: 'auto' });
+                    if (round.scenes.some(function(s) { return !api.isDone(s.id); })) next.style.display = 'block';
+                });
             };
             var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;align-items:center;';
             b.style.flex = '1'; row.appendChild(b); row.appendChild(speakBtn(t(c.key)));
@@ -592,30 +1515,306 @@
         host.classList.add('g-pickhost'); host.appendChild(img); host.appendChild(q); host.appendChild(list); host.appendChild(next);
         if (api.isDone(sc.id)) { var rr = els[sc.choices.filter(function(x) { return x.right; })[0].key]; rr.style.borderColor = '#43A047'; rr.style.background = '#E8F5E9'; }
     };
-    // A pick game is data: [picture, question key, [right choice key, icon], [[wrong key, icon], [wrong key, icon]]] per scene
-    function pickGame(id, mod, titleKey, icon, defs) {
-        register({ id: id, module: mod, type: 'pick', titleKey: titleKey, icon: icon,
-            build: function() {
+
+    function pickGame(id, mod, titleKey, icon, tiersDef) {
+        register({
+            id: id, module: mod, type: 'pick', titleKey: titleKey, icon: icon,
+            build: function(tier) {
+                var lv = tier || 1;
+                var defs = typeof tiersDef === 'function' ? tiersDef(lv) : (tiersDef[lv] || tiersDef[1]);
                 var scenes = defs.map(function(d) {
                     var choices = [{ key: d[2][0], icon: d[2][1], right: true }].concat(d[3].map(function(w) { return { key: w[0], icon: w[1], right: false }; }));
                     return { id: d[0], sceneKey: d[1], choices: shuffle(choices) };
                 });
                 return { promptKey: 'pickPrompt', items: scenes.map(function(s) { return s.id; }), scenes: scenes };
-            } });
+            }
+        });
     }
-    pickGame('2-4-pick', 2, 'game24Title', '🙋', [
-        ['2.2 hug stranger.jpg', 'pickS1', ['pickSayNoMove', '🛑'], [['pickHug', '🤗'], ['pickFreeze', '🤐']]],
-        ['2.2 hug too long.jpg', 'pickS2', ['pickStop', '✋'], [['pickKeep', '😬'], ['pickHit', '👊']]],
-        ['2.2 push.jpg', 'pickS3', ['pickTellAdult', '🧑‍🏫'], [['pickPushBack', '💥'], ['pickNothing', '🤐']]]
-    ]);
-    pickGame('3-3-pick', 3, 'game33Title', '🌬️', [
-        ['3.3 toy snatch.jpg', 'calmS1', ['calmBreathTell', '🌬️'], [['calmGrab', '🤲'], ['calmHit', '👊']]],
-        ['3.3 toy lost.jpg', 'calmS2', ['calmBreathAsk', '🌬️'], [['calmYell', '😫'], ['calmRun', '🏃']]],
-        ['3.3 market.jpg', 'calmS3', ['calmBreathOk', '🌬️'], [['calmYell', '😫'], ['calmGrabSnack', '🍪']]]
-    ]);
-    pickGame('5-2-pick', 5, 'game52Title', '🚧', [
-        ['5.2 candy.jpg', 'bndS1', ['bndNoThanks', '🙅'], [['bndTake', '🍬'], ['bndGo', '🚶']]],
-        ['5.2 pull.jpg', 'bndS2', ['bndStopTell', '✋'], [['bndFight', '💢'], ['bndQuiet', '🤐']]],
-        ['5.2 back.jpg', 'bndS3', ['bndNoKind', '🙂'], [['bndHit', '💥'], ['bndForce', '😟']]]
-    ]);
+
+    pickGame('2-4-pick', 2, 'game24Title', '🙋', {
+        1: [
+            ['2.2 hug stranger.jpg', 'pickS1', ['pickSayNoMove', '🛑'], [['pickHug', '🤗'], ['pickFreeze', '🤐']]],
+            ['2.2 hug too long.jpg', 'pickS2', ['pickStop', '✋'], [['pickKeep', '😬'], ['pickHit', '👊']]],
+            ['2.2 push.jpg', 'pickS3', ['pickTellAdult', '🧑‍🏫'], [['pickPushBack', '💥'], ['pickNothing', '🤐']]]
+        ],
+        2: [
+            ['2.2 market.jpg', 'pickS4', ['pickSayNoMove', '🛑'], [['pickHug', '🤗'], ['pickNothing', '🤐']]],
+            ['2.2 pinch.jpg', 'pickS5', ['pickStop', '✋'], [['pickFreeze', '🤐'], ['pickHit', '👊']]],
+            ['2.2 lap.jpg', 'pickS6', ['pickTellAdult', '🧑‍🏫'], [['pickKeep', '😬'], ['pickNothing', '🤐']]]
+        ],
+        3: [
+            ['2.2 look.jpg', 'pickS7', ['pickCloseTell', '🚪'], [['pickKeepChanging', '😳'], ['pickNothing', '🤐']]],
+            ['2.2 hush.jpg', 'pickS8', ['pickNoSecret', '🗣️'], [['pickKeepSecret', '🤫'], ['pickFreeze', '🤐']]],
+            ['2.2 teach.jpg', 'pickS9', ['pickStepAway', '✋'], [['pickFreeze', '🤐'], ['pickHit', '👊']]]
+        ]
+    });
+
+    pickGame('3-3-pick', 3, 'game33Title', '🌬️', {
+        1: [
+            ['3.3 toy snatch.jpg', 'calmS1', ['calmBreathTell', '🌬️'], [['calmGrab', '🤲'], ['calmHit', '👊']]],
+            ['3.3 toy lost.jpg', 'calmS2', ['calmBreathAsk', '🌬️'], [['calmYell', '😫'], ['calmRun', '🏃']]],
+            ['3.3 market.jpg', 'calmS3', ['calmBreathOk', '🌬️'], [['calmYell', '😫'], ['calmGrabSnack', '🍪']]]
+        ],
+        2: [
+            ['3.3 broken.jpg', 'calmS4', ['calmBreathApologise', '🌬️'], [['calmBreakBack', '💥'], ['calmYell', '😫']]],
+            ['3.3 line.jpg', 'calmS5', ['calmBreathLine', '🗣️'], [['calmPushLine', '💥'], ['calmYell', '😫']]],
+            ['3.3 toy.jpg', 'calmS6', ['calmBreathTurn', '⏳'], [['calmSnatch', '🤲'], ['calmHit', '👊']]]
+        ],
+        3: [
+            ['3.2 throw.jpg', 'calmS7', ['calmBreathSafe', '🌬️'], [['calmThrowToy', '💥'], ['calmHit', '👊']]],
+            ['3.3 yell.jpg', 'calmS8', ['calmBreathQuiet', '🌿'], [['calmScreamShop', '😫'], ['calmRun', '🏃']]],
+            ['3.2 alone 2.jpg', 'calmS9', ['calmBreathBreak', '🌿'], [['calmHideAllDay', '💥'], ['calmYell', '😫']]]
+        ]
+    });
+
+    pickGame('5-2-pick', 5, 'game52Title', '🚧', {
+        1: [
+            ['5.2 candy.jpg', 'bndS1', ['bndNoThanks', '🙅'], [['bndTake', '🍬'], ['bndGo', '🚶']]],
+            ['5.2 pull.jpg', 'bndS2', ['bndStopTell', '✋'], [['bndFight', '💢'], ['bndQuiet', '🤐']]],
+            ['5.2 back.jpg', 'bndS3', ['bndNoKind', '🙂'], [['bndHit', '💥'], ['bndForce', '😟']]]
+        ],
+        2: [
+            ['5.2 hold hands.jpg', 'bndS4', ['bndNoHand', '✋'], [['bndHoldForce', '🤝'], ['bndHit', '💥']]],
+            ['5.2 ask.jpg', 'bndS5', ['bndNoShareInfo', '🛡️'], [['bndTellAddr', '🏠'], ['bndGo', '🚶']]],
+            ['5.2 reject.jpg', 'bndS6', ['bndAcceptNo', '🙂'], [['bndForcePlay', '😠'], ['bndHit', '💥']]]
+        ],
+        3: [
+            ['5.2 not touch.jpg', 'bndS7', ['bndStopNow', '✋'], [['bndTouchMore', '👉'], ['bndHit', '💥']]],
+            ['2.2 yellow hug.jpg', 'bndS8', ['bndTooTight', '🗣️'], [['bndSayNothing', '🤐'], ['bndHit', '💥']]],
+            ['2.2 bump.jpg', 'bndS9', ['bndAskBack', '🧑‍🏫'], [['bndTakeBackHit', '👊'], ['bndQuiet', '🤐']]]
+        ]
+    });
+
+    pickGame('1-1-privacy', 1, 'game11PrivacyTitle', '🔒', {
+        1: [
+            ['1.2 door closed.jpg', 'privS1', ['privCloseDoor', '🚪'], [['privOpenDoor', '👀'], ['privLiving', '🛋️']]],
+            ['1.2 shower private.jpg', 'privS2', ['privShowerAlone', '🚿'], [['privShowerPublic', '👥'], ['privOpenDoor', '👀']]],
+            ['1.2 bedroom.jpg', 'privS3', ['privBedroom', '🛏️'], [['privClassroom', '🏫'], ['privLiving', '🛋️']]]
+        ],
+        2: [
+            ['1.2 secret.jpg', 'privS4', ['privAskPrivate', '💬'], [['privDinnerTable', '🍽️'], ['privClassroom', '🏫']]],
+            ['1.2 tidy.jpg', 'privS5', ['privTidyDesk', '👕'], [['privMessyRoom', '🧦'], ['privOpenDoor', '👀']]],
+            ['1.2 telling.jpg', 'privS6', ['privNoPhoto', '🛡️'], [['privSendOne', '📱'], ['privOpenDoor', '🤐']]]
+        ],
+        3: [
+            ['1.2 fitting room photo.jpg', 'privS7', ['privFittingRoom', '🚪'], [['privShopAisle', '🛒'], ['privOpenDoor', '👀']]],
+            ['1.2 school toilet photo.jpg', 'privS8', ['privLockStall', '🔒'], [['privWaitOutside', '👀'], ['privLiving', '🛋️']]],
+            ['1.2 sending.jpg', 'privS9', ['privNoPhoto', '🛡️'], [['privSendOne', '📱'], ['privMessyRoom', '🤐']]]
+        ]
+    });
+
+    pickGame('4-2-care', 4, 'game42CareTitle', '🩺', function(lv) {
+        if (lv === 1) {
+            return [
+                ['4.1 sweat.jpg', 'careN1', ['careShowerSoap', '🚿'], [['careStaySweaty', '👕'], ['careHidePad', '🤐']]],
+                ['4.1 acne.jpg', 'careN2', ['careWashFace', '🧼'], [['careSqueezePimple', '🤏'], ['careHotWater', '🙈']]],
+                ['4.1 mood.jpg', 'careN3', ['careTalkCalm', '🌬️'], [['careShoutBreak', '💥'], ['careHidePad', '🤐']]]
+            ];
+        }
+        if (isGirl()) {
+            return lv === 2 ? [
+                ['4.4 p1.jpg', 'careG1', ['careUsePad', '💗'], [['careHidePad', '🤐'], ['careSkipPad', '🙈']]],
+                ['4.4 p4.jpg', 'careG2', ['carePadCenter', '🩲'], [['carePadOutside', '👖'], ['careSkipPad', '🙈']]],
+                ['4.4 p7.jpg', 'careG3', ['carePadWash', '🧼'], [['carePadNever', '⏳'], ['careHidePad', '🤐']]]
+            ] : [
+                ['4.4 p2.jpg', 'careG2', ['carePadCenter', '🩲'], [['carePadOutside', '👖'], ['careSameUndies', '🙈']]],
+                ['4.1 mood.jpg', 'careN3', ['careTalkCalm', '🌬️'], [['careShoutBreak', '💥'], ['careHidePad', '🤐']]],
+                ['4.4 p7.jpg', 'careG3', ['carePadWash', '🧼'], [['carePadNever', '⏳'], ['careStaySweaty', '🙈']]]
+            ];
+        }
+        return lv === 2 ? [
+            ['4.3 wet 1.jpg', 'careB1', ['careWetCalm', '💬'], [['careWetHide', '😟'], ['careWetIgnore', '💧']]],
+            ['4.3 wet 5.jpg', 'careB2', ['careColdWater', '🚰'], [['careHotWater', '🙈'], ['careWetHide', '😟']]],
+            ['4.3 wet 4.jpg', 'careB3', ['careCleanUndies', '🩲'], [['careSameUndies', '💧'], ['careWetIgnore', '🙈']]]
+        ] : [
+            ['4.3 wet 3.jpg', 'careB1', ['careWetCalm', '💬'], [['careWetHide', '😟'], ['careWetIgnore', '💧']]],
+            ['4.1 irritated.jpg', 'careN3', ['careTalkCalm', '🌬️'], [['careShoutBreak', '💥'], ['careWetHide', '🤐']]],
+            ['4.3 wet 6.jpg', 'careB3', ['careCleanUndies', '🛏️'], [['careSameUndies', '💧'], ['careHotWater', '🙈']]]
+        ];
+    });
+
+    pickGame('5-3-consent', 5, 'game53ConsentTitle', '💬', {
+        1: [
+            ['5.2 hold hands.jpg', 'conS1', ['conAskFirst', '💬'], [['conGrabHand', '🤲'], ['conPushIn', '💥']]],
+            ['5.2 not touch.jpg', 'conS2', ['conRespectStop', '✋'], [['conPullHand', '💢'], ['conPokeBack', '👉']]],
+            ['5.2 ask.jpg', 'conS3', ['conAskJoin', '🙋'], [['conPushIn', '💥'], ['conGrabHand', '🤲']]]
+        ],
+        2: [
+            ['5.2 not touch.jpg', 'conS4', ['conGiveSpace', '🛑'], [['conPokeBack', '👉'], ['conPullHand', '💢']]],
+            ['5.2 reject.jpg', 'conS5', ['conNoPolite', '🙂'], [['conForceHug', '😬'], ['conPokeBack', '💥']]],
+            ['5.2 pull.jpg', 'conS6', ['conStopAdult', '🧑‍🏫'], [['conPullBack', '💢'], ['conForceHug', '🤐']]]
+        ],
+        3: [
+            ['3.3 toy ask.jpg', 'conS7', ['conAskBorrow', '💬'], [['conSnatchPencil', '🤲'], ['conPushIn', '💥']]],
+            ['3.2 alone 1.jpg', 'conS8', ['conStepBack', '🌿'], [['conFollowCloser', '😟'], ['conPokeBack', '👉']]],
+            ['2.1 hug.jpg', 'conS9', ['conAskAlways', '🤝'], [['conHugSurprise', '🏃'], ['conGrabHand', '🤲']]]
+        ]
+    });
+
+    // ---- Meter: 2-step emotion thermometer (1. How big is the feeling? -> 2. Pick a calm tool) ----
+    msiGamesAddStrings({
+        en: {
+            game34MeterTitle: 'Calm Meter: How Big Is My Feeling?',
+            meterPrompt: 'First pick how big the feeling is. Then pick what helps.',
+            meterStep1: 'Step 1: How big is the feeling?', meterStep2: 'Step 2: What helps most?',
+            meterSmall: '1 · Small (I feel a little bothered)', meterMedium: '2 · Medium (My body feels tight or hot)', meterBig: '3 · Big (Too much! Stop and get help)',
+            meterToolBreathe: 'Take 3 slow deep breaths', meterToolSenses: 'Use 5-4-3-2-1 senses to settle', meterToolAdult: 'Ask a trusted adult for help',
+            meterToolAsk: 'Use calm words to ask nicely', meterToolYell: 'Yell or throw things', meterToolHide: 'Keep it inside and say nothing',
+            meterS1: 'My shoe lace came untied.', meterS2: 'I have to wait in a long line.', meterS3: 'Someone took my toy and pushed me.',
+            meterS4: 'My classmate broke my water bottle by accident.', meterS5: 'It is very noisy in the supermarket.', meterS6: 'I feel scared because someone tried an unsafe touch.',
+            meterS7: 'My hands feel sweaty and my heart beats fast.', meterS8: 'I feel frustrated because a puzzle is hard.', meterS9: 'I feel like shouting and throwing things at school.'
+        },
+        my: {
+            game34MeterTitle: 'Meter Tenang: Sebesar Mana Perasaan Saya?',
+            meterPrompt: 'Pilih saiz perasaan dahulu. Kemudian pilih cara yang membantu.',
+            meterStep1: 'Langkah 1: Sebesar mana perasaan ini?', meterStep2: 'Langkah 2: Apa yang paling membantu?',
+            meterSmall: '1 · Kecil (Sedikit terganggu sahaja)', meterMedium: '2 · Sederhana (Badan rasa tegang atau panas)', meterBig: '3 · Besar (Terlalu kuat! Berhenti dan minta tolong)',
+            meterToolBreathe: 'Tarik nafas dalam-dalam 3 kali', meterToolSenses: 'Guna latihan deria 5-4-3-2-1', meterToolAdult: 'Minta bantuan orang dewasa yang dipercayai',
+            meterToolAsk: 'Guna kata-kata tenang untuk bertanya', meterToolYell: 'Menjerit atau membaling barang', meterToolHide: 'Pendam sahaja dan diam',
+            meterS1: 'Tali kasut saya terbuka.', meterS2: 'Saya perlu menunggu dalam barisan panjang.', meterS3: 'Seseorang ambil mainan saya dan menolak saya.',
+            meterS4: 'Rakan terpecahkan botol air saya tanpa sengaja.', meterS5: 'Pasar raya sangat bising.', meterS6: 'Saya rasa takut kerana seseorang menyentuh secara tidak selamat.',
+            meterS7: 'Tangan saya berpeluh dan jantung berdegup laju.', meterS8: 'Saya rasa kecewa kerana teka-teki ini susah.', meterS9: 'Saya rasa mahu menjerit dan membaling barang di sekolah.'
+        },
+        zh: {
+            game34MeterTitle: '冷静温度计：我的感觉有多大？',
+            meterPrompt: '先选感觉有多大，再选哪种做法有帮助。',
+            meterStep1: '第 1 步：这个感觉有多大？', meterStep2: '第 2 步：什么最能帮到我？',
+            meterSmall: '1 · 小（有一点点不舒服）', meterMedium: '2 · 中等（身体感觉紧绷或发热）', meterBig: '3 · 很大（太强烈了！停下来找大人帮忙）',
+            meterToolBreathe: '慢慢深呼吸 3 次', meterToolSenses: '用 5-4-3-2-1 感官练习让自己稳定', meterToolAdult: '请信任的大人帮忙',
+            meterToolAsk: '用平静的话礼貌请求', meterToolYell: '大喊大叫或扔东西', meterToolHide: '憋在心里什么都不说',
+            meterS1: '我的鞋带松了。', meterS2: '我要在长长的队伍里等待。', meterS3: '有人抢我的玩具还推了我。',
+            meterS4: '同学不小心摔坏了我的水壶。', meterS5: '超市里非常吵闹。', meterS6: '有人做了不安全的触碰，我觉得很害怕。',
+            meterS7: '我手心出汗，心跳得很快。', meterS8: '拼图好难，我觉得有点烦躁。', meterS9: '在学校我气得想大喊和扔东西。'
+        }
+    });
+
+    templates.meter = function(host, round, api) {
+        var sc = round.scenes.filter(function(s) { return !api.isDone(s.id); })[0] || round.scenes[round.scenes.length - 1];
+        if (!round.sizeDone) round.sizeDone = {};
+        if (!round.sizeWrong) round.sizeWrong = {};
+        var step1Ok = !!round.sizeDone[sc.id];
+
+        var img = document.createElement('img');
+        img.src = imgSrc(sc.id); img.alt = '';
+        img.style.cssText = 'display:block;width:100%;max-height:260px;object-fit:contain;border-radius:14px;background:white;border:1px solid #e3e7df;margin-bottom:12px;';
+        var q = document.createElement('div');
+        q.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;font-weight:700;color:#293e38;text-align:center;margin-bottom:12px;';
+        var qt = document.createElement('span'); qt.textContent = t(sc.sceneKey); q.appendChild(qt); q.appendChild(speakBtn(t(sc.sceneKey)));
+
+        var deck = document.createElement('div');
+        var h1 = document.createElement('div'); h1.className = 'meter-step-head'; h1.textContent = t('meterStep1');
+        var sizesEl = document.createElement('div'); sizesEl.className = 'meter-sizes';
+
+        var h2 = document.createElement('div'); h2.className = 'meter-step-head'; h2.textContent = t('meterStep2');
+        var toolsEl = document.createElement('div'); toolsEl.className = 'meter-tools' + (step1Ok ? '' : ' locked');
+
+        var next = document.createElement('button');
+        next.type = 'button'; next.id = 'meterNext'; next.textContent = t('pickNext') + ' ›';
+        next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:#285d4f;color:white;font-size:16px;font-weight:700;cursor:pointer;';
+        next.onclick = function() { updateDots(); el('gameHint').textContent = ''; window.scrollTo(0, 0); host.innerHTML = ''; templates.meter(host, round, api); };
+
+        var sizeBtns = {};
+        [1, 2, 3].forEach(function(sz) {
+            var row = document.createElement('div'); row.className = 'meter-row';
+            var b = document.createElement('button');
+            b.type = 'button'; b.className = 'meter-btn meter-size'; b.dataset.size = String(sz);
+            var key = sz === 1 ? 'meterSmall' : sz === 2 ? 'meterMedium' : 'meterBig';
+            b.setAttribute('aria-label', t(key));
+            var bars = '<span class="meter-bars" aria-hidden="true">' +
+                '<i style="height:8px" class="' + (sz >= 1 ? 'on s' + sz : '') + '"></i>' +
+                '<i style="height:14px" class="' + (sz >= 2 ? 'on s' + sz : '') + '"></i>' +
+                '<i style="height:20px" class="' + (sz >= 3 ? 'on s' + sz : '') + '"></i></span>';
+            b.innerHTML = bars + '<span>' + (step1Ok && sc.size === sz ? '✓ ' : '') + t(key) + '</span>';
+            if (step1Ok && sc.size === sz) b.classList.add('ok');
+            b.onclick = function() {
+                if (round.sizeDone[sc.id] || api.isDone(sc.id)) return;
+                withConfirm(b, function() {
+                    if (sc.size === sz) {
+                        round.sizeDone[sc.id] = 1;
+                        b.classList.add('ok'); b.lastChild.textContent = '✓ ' + t(key);
+                        toolsEl.classList.remove('locked');
+                        el('gameHint').textContent = t('gamesYes') + ' ' + t('meterStep2'); el('gameHint').style.color = '#2E7D32'; el('gameHint').style.fontWeight = '800';
+                        speak(t('gamesYes') + ' ' + t('meterStep2'));
+                    } else {
+                        var w = round.sizeWrong[sc.id] || 0;
+                        round.sizeWrong[sc.id] = w + 1;
+                        b.classList.add('g-wrong');
+                        if (w >= 1) {
+                            round.sizeDone[sc.id] = 1;
+                            var rb = sizeBtns[sc.size];
+                            rb.classList.add('ok', 'g-pulse'); rb.lastChild.textContent = '✓ ' + rb.lastChild.textContent;
+                            toolsEl.classList.remove('locked');
+                            el('gameHint').textContent = t('gamesReveal') + ' ' + t('meterStep2'); el('gameHint').style.color = '#2E7D32'; el('gameHint').style.fontWeight = '800';
+                            speak(t('gamesReveal') + ' ' + t('meterStep2'));
+                        } else {
+                            el('gameHint').textContent = t('gamesTry') + ' ' + t('r34m'); el('gameHint').style.color = '#37474F'; el('gameHint').style.fontWeight = '800';
+                            speak(t('gamesTry') + ' ' + t('r34m'));
+                        }
+                    }
+                });
+            };
+            sizeBtns[sz] = b; row.appendChild(b); row.appendChild(speakBtn(t(key))); sizesEl.appendChild(row);
+        });
+
+        var toolBtns = {};
+        sc.tools.forEach(function(tl) {
+            var row = document.createElement('div'); row.className = 'meter-row';
+            var b = document.createElement('button');
+            b.type = 'button'; b.className = 'meter-btn meter-tool'; b.dataset.key = tl.key;
+            if (tl.right) b.dataset.right = '1';
+            b.setAttribute('aria-label', t(tl.key));
+            b.textContent = tl.icon + ' ' + t(tl.key);
+            b.onclick = function() {
+                if (!round.sizeDone[sc.id] || api.isDone(sc.id)) return;
+                withConfirm(b, function() {
+                    var step = api.answer(sc.id, !!tl.right);
+                    if (step === 'hint' || step === 'reveal') b.classList.add('g-wrong');
+                    if (step === 'hint' || !step) return;
+                    var rb = toolBtns[sc.tools.filter(function(x) { return x.right; })[0].key];
+                    rb.classList.add('ok');
+                    if (rb.textContent.indexOf('✓') < 0) rb.textContent = '✓ ' + rb.textContent;
+                    if (step === 'reveal') rb.classList.add('g-pulse');
+                    if (round.scenes.some(function(s) { return !api.isDone(s.id); })) next.style.display = 'block';
+                });
+            };
+            toolBtns[tl.key] = b; row.appendChild(b); row.appendChild(speakBtn(t(tl.key))); toolsEl.appendChild(row);
+        });
+
+        if (api.isDone(sc.id)) {
+            var rtb = toolBtns[sc.tools.filter(function(x) { return x.right; })[0].key];
+            if (rtb) rtb.classList.add('ok');
+            if (round.scenes.some(function(s) { return !api.isDone(s.id); })) next.style.display = 'block';
+        }
+        deck.appendChild(h1); deck.appendChild(sizesEl); deck.appendChild(h2); deck.appendChild(toolsEl); deck.appendChild(next);
+        host.classList.add('g-pickhost'); host.appendChild(img); host.appendChild(q); host.appendChild(deck);
+    };
+
+    register({
+        id: '3-4-meter', module: 3, type: 'meter', titleKey: 'game34MeterTitle', icon: '🌡️',
+        build: function(tier) {
+            var lv = tier || 1;
+            var sets = {
+                1: [
+                    ['3.3 yes.jpg', 'meterS1', 1, ['meterToolAsk', '🙂'], [['meterToolYell', '😫'], ['meterToolHide', '🤐']]],
+                    ['3.3 line.jpg', 'meterS2', 2, ['meterToolBreathe', '🌬️'], [['meterToolYell', '😫'], ['meterToolHide', '🤐']]],
+                    ['3.3 toy snatch.jpg', 'meterS3', 3, ['meterToolAdult', '🧑‍🏫'], [['meterToolYell', '💥'], ['meterToolHide', '🤐']]]
+                ],
+                2: [
+                    ['3.3 broken.jpg', 'meterS4', 2, ['meterToolAsk', '💬'], [['meterToolYell', '💥'], ['meterToolHide', '🤐']]],
+                    ['3.3 market.jpg', 'meterS5', 2, ['meterToolSenses', '🌿'], [['meterToolYell', '😫'], ['meterToolHide', '🤐']]],
+                    ['2.2 push.jpg', 'meterS6', 3, ['meterToolAdult', '🛡️'], [['meterToolYell', '💥'], ['meterToolHide', '🤐']]]
+                ],
+                3: [
+                    ['3.2 heart beat.jpg', 'meterS7', 2, ['meterToolSenses', '🌿'], [['meterToolYell', '😫'], ['meterToolHide', '🤐']]],
+                    ['3.3 upset.jpg', 'meterS8', 1, ['meterToolBreathe', '🌬️'], [['meterToolYell', '💥'], ['meterToolHide', '🤐']]],
+                    ['3.2 throw.jpg', 'meterS9', 3, ['meterToolAdult', '🧑‍🏫'], [['meterToolYell', '💥'], ['meterToolHide', '🤐']]]
+                ]
+            };
+            var scenes = (sets[lv] || sets[1]).map(function(d) {
+                var tools = [{ key: d[3][0], icon: d[3][1], right: true }].concat(d[4].map(function(w) { return { key: w[0], icon: w[1], right: false }; }));
+                return { id: d[0], sceneKey: d[1], size: d[2], tools: shuffle(tools) };
+            });
+            return { promptKey: 'meterPrompt', items: scenes.map(function(s) { return s.id; }), scenes: scenes };
+        }
+    });
 })();

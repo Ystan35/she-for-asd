@@ -665,17 +665,77 @@ async function appTests() {
         updateLanguage(l); out[l] = [];
         for (const g of msiGames.games) {
           msiGames.open(g.id); await new Promise((res) => setTimeout(res, 20));
-          const b = document.querySelector('.sort-bucket,.pick-choice,.match-label,.order-card'); if (!b) { out[l].push(g.id + ':nobutton'); continue; }
+          const b = document.querySelector('.sort-bucket,.pick-choice,.match-label,.order-card,.meter-size'); if (!b) { out[l].push(g.id + ':nobutton'); continue; }
           if (g.type === 'sort') { const c = document.querySelector('.sort-card'); [...document.querySelectorAll('.sort-bucket')].find((x) => x.dataset.bucket !== c.dataset.answer).click(); }
-          else if (g.type === 'pick') [...document.querySelectorAll('.pick-choice')].find((x) => !/pickSayNoMove|pickStop|pickTellAdult|calmBreath|bndNoThanks|bndStopTell|bndNoKind/.test(x.dataset.key)).click();
+          else if (g.type === 'pick') [...document.querySelectorAll('.pick-choice')].find((x) => x.dataset.right !== '1').click();
           else if (g.type === 'match') { const p = document.querySelector('.match-pic'); p.click(); [...document.querySelectorAll('.match-label')].find((x) => x.dataset.id !== p.dataset.id).click(); }
-          else if (g.type === 'order') { document.querySelector('.order-card[data-id="2.4 tell mom.jpg"]').click(); }
+          else if (g.type === 'order') { const wrongStep = g.build().steps.slice(-1)[0]; document.querySelector('.order-card[data-id="' + wrongStep + '"]').click(); }
+          else if (g.type === 'meter') { const rightSize = String(g.build().scenes[0].size); [...document.querySelectorAll('.meter-size')].find((x) => x.dataset.size !== rightSize).click(); }
           out[l].push(document.getElementById('gameHint').textContent.trim().length);
         }
       }
       updateLanguage('en'); return out;
     });
     for (const l of ['en', 'my', 'zh']) ok(r[l].every((n) => typeof n === 'number' && n > (l === 'zh' ? 12 : 25)), l + ' hint too short or missing: ' + JSON.stringify(r[l]));
+    noErrors();
+  });
+
+  await test('Games upgrade: 3 difficulty levels, bidirectional match, Calm Meter, and new module games work cleanly', async () => {
+    const r = await page.evaluate(() => {
+      const counts = {
+        m1: msiGames.listFor(1).map((g) => g.id),
+        m3: msiGames.listFor(3).map((g) => g.id),
+        m4: msiGames.listFor(4).map((g) => g.id),
+        m5: msiGames.listFor(5).map((g) => g.id)
+      };
+      // Check 3-tier progression on existing game (2-4-pick) & tier bar buttons
+      msiGames.open('2-4-pick', 1);
+      const t1Prompt = document.querySelector('#gamePlayHost span').textContent;
+      msiGames.open('2-4-pick', 3);
+      const t3Prompt = document.querySelector('#gamePlayHost span').textContent;
+      const tierBtns = [...document.querySelectorAll('#gameTierBar .game-tier-btn')];
+      const tierHeightsOk = tierBtns.length === 3 && tierBtns.every((b) => b.offsetHeight >= 47.5);
+      // Bidirectional match: label-first then picture
+      msiGames.open('4-1b-care');
+      const lbl = document.querySelector('.match-label');
+      lbl.click();
+      document.querySelector('.match-pic[data-id="' + lbl.dataset.id + '"]').click();
+      const bidirMatched = document.querySelector('.match-pic[data-id="' + lbl.dataset.id + '"]').classList.contains('done');
+      // Calm meter 2-step flow (3-4-meter)
+      msiGames.open('3-4-meter');
+      for (let i = 0; i < 3; i++) {
+        const scSize = String(msiGames.games.find((x) => x.id === '3-4-meter').build(1).scenes[i].size);
+        document.querySelector('.meter-size[data-size="' + scSize + '"]').click();
+        document.querySelector('.meter-tool[data-right="1"]').click();
+        const nx = document.getElementById('meterNext');
+        if (nx && nx.style.display !== 'none') nx.click();
+      }
+      const meterFinished = document.getElementById('gameResult').textContent.includes('⭐');
+      // Emotion Matching (3-1a-match) across 3 progressive levels
+      msiGames.open('3-1a-match', 1);
+      const emT1Count = document.querySelectorAll('.match-pic').length;
+      const emT1HasIcon = /😊|😢|😠/.test(document.querySelector('.match-label').textContent);
+      msiGames.open('3-1a-match', 2);
+      const emT2Count = document.querySelectorAll('.match-pic').length;
+      msiGames.open('3-1a-match', 3);
+      const emT3Labels = [...document.querySelectorAll('.match-label')].map((x) => x.textContent.trim());
+      const emT3NoIcon = emT3Labels.every((s) => !/[😊😢😠😨]/.test(s));
+      [...document.querySelectorAll('.match-pic')].forEach((p) => { p.click(); document.querySelector('.match-label[data-id="' + p.dataset.id + '"]').click(); });
+      const emDone = document.getElementById('gameResult').textContent.includes('⭐') && !!msiGames.stat('3-1a-match').tiers[3];
+      return { counts, t1DiffT3: t1Prompt !== t3Prompt, tierHeightsOk, bidirMatched, meterFinished, emT1Count, emT1HasIcon, emT2Count, emT3Count: emT3Labels.length, emT3NoIcon, emDone };
+    });
+    eq(r.counts.m1, ['1-1-privacy', '1-2-order', '1-2-place']);
+    eq(r.counts.m3, ['3-1-face', '3-1a-match', '3-2-body', '3-3-pick', '3-4-meter', '3-5-calm']);
+    eq(r.counts.m4, ['4-1-change', '4-1a-hygiene', '4-1b-care', '4-2-care']);
+    eq(r.counts.m5, ['5-1-people', '5-1-touch', '5-2-pick', '5-3-consent']);
+    ok(r.t1DiffT3, 'tier 1 and tier 3 have different scenarios');
+    ok(r.tierHeightsOk, 'tier bar has 3 >=48px buttons');
+    ok(r.bidirMatched, 'label-first bidirectional match succeeds');
+    ok(r.meterFinished, 'Calm Meter completes all 3 scenes with star');
+    eq([r.emT1Count, r.emT2Count, r.emT3Count], [3, 4, 5]);
+    ok(r.emT1HasIcon, 'Emotion Matching Level 1 shows visual emoji scaffold');
+    ok(r.emT3NoIcon, 'Emotion Matching Level 3 removes emoji scaffold');
+    ok(r.emDone, 'Emotion Matching completes Level 3 and updates tier stat');
     noErrors();
   });
 
