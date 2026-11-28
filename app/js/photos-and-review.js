@@ -157,7 +157,7 @@
     var card = document.createElement('div');
     card.className = 'portal-card'; card.setAttribute('data-portal', 'photos');
     card.style.cssText = 'background:linear-gradient(145deg,#FFA726,#FB8C00);padding:25px;border-radius:16px;cursor:pointer;box-shadow:0 4px 15px rgba(0,0,0,0.15);display:flex;align-items:center;gap:15px;';
-    card.innerHTML = '<div style="font-size:40px;">📷</div><div><span class="portal-label" style="font-size:16px;font-weight:700;color:white;"></span></div>';
+    card.innerHTML = '<div class="msi-badge-slot" aria-hidden="true">' + ((window.msiBadgeIcon && window.msiBadgeIcon('portal-photos', 56)) || '📷') + '</div><div><span class="portal-label" style="font-size:16px;font-weight:700;color:white;"></span></div>';
     card.onclick = function() { showPage('parentPhotos'); };
     voiceCard.insertAdjacentElement('afterend', card);
 
@@ -314,7 +314,7 @@
     var card = document.createElement('div');
     card.className = 'portal-card'; card.setAttribute('data-portal', 'feedback');
     card.style.cssText = 'background:linear-gradient(145deg,#3a833e,#37833a);padding:25px;border-radius:16px;cursor:pointer;box-shadow:0 4px 15px rgba(0,0,0,0.15);display:flex;align-items:center;gap:15px;';
-    card.innerHTML = '<div style="font-size:40px;">💬</div><div><span class="portal-label" style="font-size:16px;font-weight:700;color:white;"></span></div>';
+    card.innerHTML = '<div class="msi-badge-slot" aria-hidden="true">' + ((window.msiBadgeIcon && window.msiBadgeIcon('portal-feedback', 56)) || '💬') + '</div><div><span class="portal-label" style="font-size:16px;font-weight:700;color:white;"></span></div>';
     card.onclick = function() { showPage('parentFeedback'); };
     after.insertAdjacentElement('afterend', card);
 

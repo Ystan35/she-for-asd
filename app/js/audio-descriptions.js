@@ -816,7 +816,7 @@
             var go = document.createElement('button');
             go.type = 'button';
             go.className = 'msi-map-go';
-            go.innerHTML = '<span class="msi-map-ico" aria-hidden="true">' + (modEmojis[mid] || '📘') + '</span><span class="msi-map-lbl">' + mTitle + '</span>';
+            go.innerHTML = '<span class="msi-map-ico" aria-hidden="true"><img class="msi-badge-img" src="icon-mod-' + mid + '.png" width="38" height="38" alt=""></span><span class="msi-map-lbl">' + mTitle + '</span>';
             go.setAttribute('aria-pressed', mid === selectedMod ? 'true' : 'false');
             go.onclick = function() {
                 selectedMod = mid;
@@ -852,7 +852,8 @@
                 go.type = 'button';
                 go.className = 'msi-map-go';
                 if (item.id === curSub) go.setAttribute('aria-current', 'page');
-                go.innerHTML = '<span class="msi-map-ico" aria-hidden="true">' + item.icon + '</span><span class="msi-map-lbl">' + title + (mode === 'guided' ? ' <small class="msi-map-guided">👨‍👩‍👧 ' + w.guidedTag + '</small>' : '') + '</span>';
+                var topicBadge = (window.msiBadgeIcon && window.msiBadgeIcon(item.id, 38)) || item.icon;
+                go.innerHTML = '<span class="msi-map-ico" aria-hidden="true">' + topicBadge + '</span><span class="msi-map-lbl">' + title + (mode === 'guided' ? ' <small class="msi-map-guided">👨‍👩‍👧 ' + w.guidedTag + '</small>' : '') + '</span>';
                 go.onclick = function() {
                     closeMap();
                     openSubModule(item.id);
@@ -872,7 +873,7 @@
             var ggo = document.createElement('button');
             ggo.type = 'button';
             ggo.className = 'msi-map-go';
-            ggo.innerHTML = '<span class="msi-map-ico" aria-hidden="true">🎮</span><span class="msi-map-lbl">' + T('gamesCard', w.gamesWord) + '</span>';
+            ggo.innerHTML = '<span class="msi-map-ico" aria-hidden="true"><img class="msi-badge-img" src="icon-sub-games.jpg" width="38" height="38" alt=""></span><span class="msi-map-lbl">' + T('gamesCard', w.gamesWord) + '</span>';
             ggo.onclick = function() {
                 closeMap();
                 msiGames.showList(selectedMod);

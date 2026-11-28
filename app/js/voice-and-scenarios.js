@@ -488,7 +488,13 @@ function updateLanguage(lang) {
     document.getElementById('parentText').textContent = t.parent;
     document.getElementById('portalTitle').textContent = t.portalTitle;
     document.getElementById('portalSubtitle').textContent = t.portalSubtitle;
-    document.getElementById('langBtn').innerHTML = '🌐 ' + t.langBtn + ' ▼';
+    var langBtnEl = document.getElementById('langBtn');
+    langBtnEl.innerHTML = '🌐 <span>' + t.langBtn + '</span><svg class="lang-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    document.querySelectorAll('#langDropdown .lang-option').forEach(function(opt) {
+        var active = opt.getAttribute('data-lang') === lang;
+        opt.classList.toggle('active', active);
+        opt.setAttribute('aria-checked', active ? 'true' : 'false');
+    });
     document.getElementById('backText').textContent = t.back;
     document.getElementById('backToSubText').textContent = t.back;
     document.getElementById('setPassTitle').textContent = t.setPassTitle;
@@ -1475,7 +1481,8 @@ function renderSubModules(moduleId) {
         var card = document.createElement('div');
         card.className = 'submenu-card';
         card.style.cssText = 'background: linear-gradient(145deg, ' + item.color + ', ' + item.color + 'cc); padding: 18px 20px; border-radius: 14px; cursor: pointer; box-shadow: 0 4px 15px ' + item.color + '40; transition: transform 0.2s; display: flex; align-items: center; gap: 12px;';
-        card.innerHTML = '<div style="font-size: 30px;">' + item.icon + '</div><div><span class="submenu-label" data-key="' + item.titleKey + '" style="font-size: 14px; font-weight: 700; color: white;">' + (t[item.titleKey] || item.title) + '</span></div>';
+        var iconHtml = (window.msiBadgeIcon && window.msiBadgeIcon(item.id, 56)) || item.icon;
+        card.innerHTML = '<div class="msi-badge-slot" aria-hidden="true">' + iconHtml + '</div><div><span class="submenu-label" data-key="' + item.titleKey + '" style="font-size: 14px; font-weight: 700; color: white;">' + (t[item.titleKey] || item.title) + '</span></div>';
         
         card.addEventListener('click', function() { openSubModule(item.id); });
         card.addEventListener('mouseover', function() { this.style.transform = 'scale(1.03)'; });

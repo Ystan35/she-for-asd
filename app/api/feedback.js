@@ -85,13 +85,72 @@ async function notifyTelegram(item) {
   return sendTelegram(telegramText(item));
 }
 
+const memStore = { lists: new Map(), hashes: new Map(), counters: new Map() };
+let warnedMemoryFallback = false;
+
 function redisConfig() {
   const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
   const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-  return url && token ? { url: url.replace(/\/$/, ''), token } : null;
+  if (url && token) return { url: url.replace(/\/$/, ''), token };
+  if (!warnedMemoryFallback) {
+    warnedMemoryFallback = true;
+    console.warn('[AI Studio] Upstash Redis not configured — using in-memory feedback store');
+  }
+  return { memory: true };
+}
+
+function runMemoryCommand(c) {
+  const [cmd, key, ...a] = c;
+  switch (cmd) {
+    case 'PING': return 'PONG';
+    case 'INCR': {
+      const next = (memStore.counters.get(key) || 0) + 1;
+      memStore.counters.set(key, next);
+      return next;
+    }
+    case 'EXPIRE': return 1;
+    case 'LPUSH': {
+      const list = memStore.lists.get(key) || [];
+      list.unshift(a[0]);
+      memStore.lists.set(key, list);
+      return list.length;
+    }
+    case 'LTRIM': {
+      const list = memStore.lists.get(key) || [];
+      memStore.lists.set(key, list.slice(+a[0], +a[1] + 1));
+      return 'OK';
+    }
+    case 'LRANGE': {
+      const list = memStore.lists.get(key) || [];
+      return list.slice(+a[0], +a[1] + 1);
+    }
+    case 'LLEN': return (memStore.lists.get(key) || []).length;
+    case 'HSET': {
+      const hash = memStore.hashes.get(key) || new Map();
+      hash.set(a[0], a[1]);
+      memStore.hashes.set(key, hash);
+      return 1;
+    }
+    case 'HDEL': {
+      const hash = memStore.hashes.get(key);
+      if (hash) hash.delete(a[0]);
+      return 1;
+    }
+    case 'HGETALL': {
+      const hash = memStore.hashes.get(key);
+      if (!hash) return [];
+      const out = [];
+      for (const [k, v] of hash.entries()) out.push(k, v);
+      return out;
+    }
+    default: return null;
+  }
 }
 
 async function redis(cfg, commands) {
+  if (cfg && cfg.memory) {
+    return commands.map((c) => ({ result: runMemoryCommand(c) }));
+  }
   const r = await fetch(cfg.url + '/pipeline', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + cfg.token, 'Content-Type': 'application/json' },

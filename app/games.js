@@ -75,13 +75,13 @@
     function renderList() {
         var host = el('gamesList'), md = subModulesData[listModule];
         host.innerHTML = '';
-        el('gamesListTitle').textContent = '🎮 ' + t('gamesListTitle') + ' · ' + (t(md.titleKey) || md.title);
+        el('gamesListTitle').innerHTML = '<img class="msi-badge-img" src="icon-sub-games.jpg" width="40" height="40" alt="" aria-hidden="true" style="vertical-align:middle;margin-right:10px;">' + t('gamesListTitle') + ' · ' + (t(md.titleKey) || md.title);
         el('gamesBackText').textContent = t('gamesBack');
         listFor(listModule).forEach(function(g) {
             var b = document.createElement('button');
             b.className = 'game-card'; b.setAttribute('aria-label', t(g.titleKey));
-            b.style.cssText = 'display:flex;align-items:center;gap:12px;min-height:64px;padding:14px 18px;border:none;border-radius:14px;background:white;font-size:16px;font-weight:700;color:#1565C0;text-align:left;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.1);';
-            var i = document.createElement('span'); i.style.fontSize = '30px'; i.innerHTML = gameIcon(g, 34);
+            b.style.cssText = 'display:flex;align-items:center;gap:14px;min-height:64px;padding:14px 18px;border:none;border-radius:14px;background:white;font-size:16px;font-weight:700;color:#1565C0;text-align:left;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.1);';
+            var i = document.createElement('span'); i.className = 'msi-badge-slot msi-badge-slot-sm'; i.innerHTML = gameIcon(g, 46);
             var s = document.createElement('span'); s.textContent = t(g.titleKey); s.style.flex = '1';
             var st = stat(g.id), chip = document.createElement('span'); // a status to see where you have been, never a rank
             chip.className = 'game-status'; chip.textContent = st.clean >= 2 ? '✓ ' + t('gamesMastered') : st.plays ? t('gamesPlayed') : t('gamesNew');
@@ -198,8 +198,8 @@
         host.innerHTML = ''; host.className = '';
         el('gamePlayBackText').textContent = t('gamesBack');
         el('gameHint').textContent = ''; el('gameResult').innerHTML = '';
-        if (!p) { el('gamePlayTitle').textContent = '🎮 ' + t('gamesListTitle'); el('gameDots').textContent = ''; el('gamePrompt').innerHTML = ''; return; }
-        el('gamePlayTitle').innerHTML = gameIcon(p.g, 30) + ' ' + t(p.g.titleKey);
+        if (!p) { el('gamePlayTitle').innerHTML = '<img class="msi-badge-img" src="icon-sub-games.jpg" width="36" height="36" alt="" aria-hidden="true" style="vertical-align:middle;margin-right:8px;">' + t('gamesListTitle'); el('gameDots').textContent = ''; el('gamePrompt').innerHTML = ''; return; }
+        el('gamePlayTitle').innerHTML = gameIcon(p.g, 34) + ' ' + t(p.g.titleKey);
         var pr = el('gamePrompt'); pr.innerHTML = '';
         var txt = document.createElement('span'); txt.textContent = t(p.round.promptKey);
         pr.appendChild(txt); pr.appendChild(speakBtn(t(p.round.promptKey)));
@@ -235,7 +235,7 @@
         games: games, templates: templates, nextStep: nextStep, register: register, listFor: listFor, open: open,
         current: function() { return play && play.g; },
         stat: stat, setStat: setStat, level: level, forget: function() { mem = {}; ['msi_games', 'msi_recent', 'msi_reward'].forEach(function(k) { try { localStorage.removeItem(k); } catch (e) {} }); },  hintMs: { help: 3000, rule: 6000 }, // hint delays in ms: a gentle help after a pause, never a countdown
-        title: function(id, plain) { var g = find(id); if (!g) return id; var t0 = t(g.titleKey); return plain ? t0 : ((IMG[g.id] ? '<img src="' + IMG[g.id] + '" width="24" height="24" alt="" aria-hidden="true" style="vertical-align:-4px;"> ' : (g.icon + ' ')) + t0); },
+        title: function(id, plain) { var g = find(id); if (!g) return id; var t0 = t(g.titleKey); if (plain) return t0; var ico = IMG[g.id] ? '<img class="msi-badge-img" src="' + IMG[g.id] + '" width="26" height="26" alt="" aria-hidden="true" style="vertical-align:-5px;margin-right:4px;">' : (window.msiBadgeIcon ? window.msiBadgeIcon('game-' + g.id, 26) + ' ' : (g.icon + ' ')); return ico + t0; },
         showList: function(m) { listModule = Number(m); showPage('gamesList'); },
         renderList: renderList, renderPlay: renderPlay,
         backFromList: function() { renderSubModules(listModule); },
@@ -245,7 +245,7 @@
             var c = document.createElement('div');
             c.id = 'gamesCard'; c.className = 'submenu-card';
             c.style.cssText = 'background:linear-gradient(145deg,#FFB300,#FFA000);padding:18px 20px;border-radius:14px;cursor:pointer;box-shadow:0 4px 15px rgba(255,160,0,.4);display:flex;align-items:center;gap:15px;';
-            c.innerHTML = '<div style="font-size:30px;">🎮</div><div><span style="font-size:14px;font-weight:700;color:white;">' + t('gamesCard') + '</span><div style="font-size:12px;color:white;opacity:.9;">' + t('gamesCardSub') + '</div></div>';
+            c.innerHTML = '<div class="msi-badge-slot" aria-hidden="true"><img class="msi-badge-img" src="icon-sub-games.jpg" width="56" height="56" alt=""></div><div><span class="submenu-label" style="font-size:14px;font-weight:700;color:white;">' + t('gamesCard') + '</span><div class="msi-card-sub" style="font-size:12px;color:white;opacity:.9;">' + t('gamesCardSub') + '</div></div>';
             c.onclick = function() { msiGames.showList(moduleId); };
             listEl.appendChild(c);
         }
@@ -347,7 +347,13 @@
     };
     // Illustrated circle icon per game (same set as the wizard/nav icons); emoji kept as fallback text.
     function gameIcon(g, size) {
-        return IMG[g.id] ? '<img src="' + IMG[g.id] + '" width="' + (size || 30) + '" height="' + (size || 30) + '" alt="" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;">' : (g.icon || '');
+        var s = size || 34;
+        if (IMG[g.id]) return '<img class="msi-badge-img" src="' + IMG[g.id] + '" width="' + s + '" height="' + s + '" alt="" aria-hidden="true" style="flex-shrink:0;vertical-align:middle;">';
+        if (window.msiBadgeIcon) {
+            var svg = window.msiBadgeIcon('game-' + g.id, s);
+            if (svg) return svg;
+        }
+        return g.icon || '';
     }
     var IMG = {
         '2-1-sort': 'icon-game-gyr.png',

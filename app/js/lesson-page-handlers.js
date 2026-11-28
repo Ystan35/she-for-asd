@@ -86,11 +86,58 @@ document.querySelectorAll('.gender-tab').forEach(function(tab) {
     });
 });
 
-document.getElementById('langBtn').addEventListener('click', function(e) { e.stopPropagation(); document.getElementById('langDropdown').style.display = document.getElementById('langDropdown').style.display === 'none' ? 'block' : 'none'; });
-document.querySelectorAll('.lang-option').forEach(function(option) {
-    option.addEventListener('click', function(e) { e.stopPropagation(); updateLanguage(this.getAttribute('data-lang')); document.getElementById('langDropdown').style.display = 'none'; });
-});
-document.addEventListener('click', function(e) { if (!document.getElementById('langBtn').contains(e.target)) document.getElementById('langDropdown').style.display = 'none'; });
+(function() {
+    var box = document.getElementById('langBox'), btn = document.getElementById('langBtn'), dd = document.getElementById('langDropdown');
+    if (!btn || !dd) return;
+    function setOpen(open, focusTarget) {
+        if (open && typeof window.msiCloseCrumbDrops === 'function') window.msiCloseCrumbDrops();
+        dd.style.display = open ? 'flex' : 'none';
+        dd.classList.toggle('is-open', !!open);
+        if (box) box.classList.toggle('is-open', !!open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open && focusTarget) focusTarget.focus();
+    }
+    window.msiCloseLangDrop = function() { setOpen(false); };
+    function items() { return Array.prototype.slice.call(dd.querySelectorAll('.lang-option')); }
+    btn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        var open = btn.getAttribute('aria-expanded') !== 'true';
+        setOpen(open);
+    });
+    btn.addEventListener('keydown', function(e) {
+        var list = items();
+        if (!list.length) return;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            var idx = list.findIndex(function(o) { return o.classList.contains('active'); });
+            var target = e.key === 'ArrowDown' ? (idx >= 0 ? list[idx] : list[0]) : list[list.length - 1];
+            setOpen(true, target);
+        } else if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') {
+            e.preventDefault();
+            setOpen(false);
+        }
+    });
+    dd.addEventListener('keydown', function(e) {
+        var list = items(), idx = list.indexOf(document.activeElement);
+        if (!list.length) return;
+        if (e.key === 'ArrowDown') { e.preventDefault(); list[(idx + 1) % list.length].focus(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); list[(idx - 1 + list.length) % list.length].focus(); }
+        else if (e.key === 'Home') { e.preventDefault(); list[0].focus(); }
+        else if (e.key === 'End') { e.preventDefault(); list[list.length - 1].focus(); }
+        else if (e.key === 'Escape') { e.preventDefault(); setOpen(false); btn.focus(); }
+        else if (e.key === 'Tab') { setOpen(false); }
+    });
+    items().forEach(function(option) {
+        option.addEventListener('click', function(e) {
+            e.stopPropagation();
+            updateLanguage(this.getAttribute('data-lang'));
+            setOpen(false);
+        });
+    });
+    document.addEventListener('click', function(e) {
+        if (!btn.contains(e.target) && !dd.contains(e.target)) setOpen(false);
+    });
+})();
 document.addEventListener('click', function(e) { var fp = document.getElementById('feedbackPopup'); if (fp.contains(e.target)) fp.style.display = 'none'; });
 
 // Next Page button - switch to practice mode

@@ -53,7 +53,10 @@
             if (m === 'guided') {
                 var box = cards[i].querySelector('.submenu-badges');
                 if (!box) { box = document.createElement('div'); box.className = 'submenu-badges'; box.style.cssText = 'margin-left:auto;display:flex;align-items:center;gap:8px;flex-shrink:0;'; cards[i].appendChild(box); }
-                box.insertAdjacentHTML('beforeend', '<span style="font-size:22px;" aria-label="' + T().guided + '">👨‍👩‍👧</span>');
+                var guidedHtml = window.msiBadgeIcon
+                    ? '<span class="msi-guided-pill" aria-label="' + T().guided + '" title="' + T().guided + '">' + window.msiBadgeIcon('guided', 22) + '<span class="msi-guided-txt">' + T().guided + '</span></span>'
+                    : '<span style="font-size:22px;" aria-label="' + T().guided + '">👨‍👩‍👧</span>';
+                box.insertAdjacentHTML('beforeend', guidedHtml);
             }
         });
     };
