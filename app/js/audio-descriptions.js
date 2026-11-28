@@ -675,11 +675,8 @@
         bar.style.display = wizardOpen ? 'none' : 'flex';
         bar.setAttribute('aria-label', w.assistLabel);
 
-        var info = findTopicInfo(pid);
-        if (info && info.total > 1) {
-            stepInfo.textContent = w.stepCount.replace('{n}', info.index + 1).replace('{t}', info.total);
-            stepInfo.style.display = 'inline-block';
-        } else {
+        if (stepInfo) {
+            stepInfo.textContent = '';
             stepInfo.style.display = 'none';
         }
         cleanupRedundantButtons();
@@ -726,7 +723,7 @@
         modal.setAttribute('aria-label', w.mapTitle);
         var mods = visibleModuleIds();
         if (mods.indexOf(selectedMod) < 0) selectedMod = mods[0] || 1;
-        var modEmojis = { 1: '🔒', 2: '✋', 3: '😊', 4: '🌱', 5: '🤝' };
+        var modEmojis = { 1: '🔒', 2: '✋', 3: '😊', 4: '📏', 5: '🤝' };
         var topicInfo = findTopicInfo(window.currentPage);
         // the module the child is actually in right now (not just the one expanded in the map)
         var curMod = (window.currentModuleId && Number(currentModuleId)) ||

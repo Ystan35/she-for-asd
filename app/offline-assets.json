@@ -62,6 +62,7 @@
     "js/home-cards.js",
     "js/lesson-page-handlers.js",
     "js/my-circles.js",
+    "js/parent-analytics.js",
     "js/parent-controls.js",
     "js/parent-password.js",
     "js/photos-and-review.js",
@@ -73,7 +74,8 @@
     "js/voice-and-scenarios.js",
     "manifest.webmanifest",
     "new-ui.css",
-    "test-mini13.html"
+    "test-mini13.html",
+    "vendor/d3.min.js"
   ],
   "media": [
     "1.2 bedroom.jpg",

@@ -28,6 +28,7 @@
         sad: C + '<path d="M16 16s-1.5-2-4-2-4 2-4 2M9 9h.01M15 9h.01"/>',
         angry: C + '<path d="M16 16s-1.5-2-4-2-4 2-4 2M7.5 7.5 10 9M16.5 7.5 14 9"/>',
         scared: C + '<path d="M9 9h.01M15 9h.01"/><circle cx="12" cy="16" r="2"/>',
+        ruler: '<path d="M5 4h5v16H5z"/><path d="M5 8h2M5 12h3M5 16h2M16 14V5m0 0-3 3m3-3 3 3"/>',
         sprout: '<path d="M7 20h10M12 20v-9M12 11c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2-5-6-5 0 3 2 5 6 5z"/>',
         shake: '<path d="m11 17 2 2a1 1 0 1 0 3-3M14 14l2.5 2.5a1 1 0 1 0 3-3l-3.9-3.9a3 3 0 0 0-4.2 0l-.9.9a1 1 0 0 1-1.4 0L7 8.3M21 12l-2.7-2.7M3 12l2.7-2.7M8 8.3 6.3 6.6a2 2 0 0 0-2.8 0L2 8v7l4 4"/>',
         users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/><circle cx="9" cy="7" r="4"/>',
@@ -42,14 +43,14 @@
         palm: '<path d="M2 20c3 0 3-2 6-2s3 2 6 2 3-2 8-2M12 17V8M12 8c-3 0-5-1-6-3 3-1 5 0 6 3zM12 8c3 0 5-1 6-3-3-1-5 0-6 3z"/>',
         camera: '<path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/>'
     };
-    var MAP = { '👨‍👩‍👧‍👦': 'users', '👨‍👩‍👧': 'users', '🏝': 'palm', '📋': 'clip', '🆘': 'lifebuoy', '🔊': 'speaker', '✓': 'check', '✔': 'check', '✗': 'x', '💡': 'bulb', '🏠': 'home', '🔒': 'lock', '🎙': 'mic', '🔎': 'search', '🔍': 'search', '🗑': 'trash', '⭐': 'star', '🌟': 'star', '🎉': 'sparkle', '🎮': 'game', '🌐': 'globe', '📚': 'book', '📖': 'bookopen', '📊': 'chart', '🎯': 'target', '❓': 'help', '✅': 'okcircle', '❌': 'nocircle', '📷': 'camera', '✋': 'hand', '👋': 'hand', '🙋': 'hand', '😊': 'smile', '🙂': 'smile', '😢': 'sad', '😟': 'sad', '😠': 'angry', '😨': 'scared', '😬': 'scared', '🌱': 'sprout', '🌿': 'sprout', '🤝': 'shake', '👥': 'users', '👪': 'users', '🚫': 'ban', '🩺': 'heart', '💬': 'chat', '👀': 'eye', '🛑': 'stop', '🟢': 'dot dg', '🟡': 'dot dy', '🔴': 'dot dr' };
+    var MAP = { '👨‍👩‍👧‍👦': 'users', '👨‍👩‍👧': 'users', '🏝': 'palm', '📋': 'clip', '🆘': 'lifebuoy', '🔊': 'speaker', '✓': 'check', '✔': 'check', '✗': 'x', '💡': 'bulb', '🏠': 'home', '🔒': 'lock', '🎙': 'mic', '🔎': 'search', '🔍': 'search', '🗑': 'trash', '⭐': 'star', '🌟': 'star', '🎉': 'sparkle', '🎮': 'game', '🌐': 'globe', '📚': 'book', '📖': 'bookopen', '📊': 'chart', '🎯': 'target', '❓': 'help', '✅': 'okcircle', '❌': 'nocircle', '📷': 'camera', '✋': 'hand', '👋': 'hand', '🙋': 'hand', '😊': 'smile', '🙂': 'smile', '😢': 'sad', '😟': 'sad', '😠': 'angry', '😨': 'scared', '😬': 'scared', '📏': 'ruler', '🌱': 'ruler', '🌿': 'sprout', '🤝': 'shake', '👥': 'users', '👪': 'users', '🚫': 'ban', '🩺': 'heart', '💬': 'chat', '👀': 'eye', '🛑': 'stop', '🟢': 'dot dg', '🟡': 'dot dy', '🔴': 'dot dr' };
     var css = '.ic{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.18em;overflow:hidden;white-space:nowrap;text-indent:-100em;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}' +
-        '.ic-star,.ic-sparkle{color:#8a5a00}.ic-dg{background:#2e7d32}.ic-dy{background:#f2a900}.ic-dr{background:#c62828}' +
-        '.ic-palm{background:#0f766e}' +
+        '.ic-star,.ic-sparkle{color:#9a5b13}.ic-dg{background:#2e7d32}.ic-dy{background:#f2a900}.ic-dr{background:#c62828}' +
+        '.ic-palm{background:#b5532c}' +
         // module tiles and navigation get their own colour; buttons keep the text colour so they stay readable
-        '.ht-card .ic-lock,.menu-card .ic-lock{background:#c2410c}.ht-card .ic-hand,.menu-card .ic-hand{background:#2e7d32}.ht-card .ic-smile,.menu-card .ic-smile{background:#b45309}.ht-card .ic-sprout,.menu-card .ic-sprout{background:#0f766e}.ht-card .ic-shake,.menu-card .ic-shake{background:#6d28d9}' +
-        '.ht-card .ic,.menu-card .ic{width:1.45em;height:1.45em;vertical-align:-.3em}nav .ic-home{background:#0f766e}nav .ic-clip{background:#1d4ed8}nav .ic-lifebuoy{background:#c62828}nav .ic-users{background:#6d28d9}' +
-        '#crumbs .ic-home,#msiCrumbs .ic-home{background:#0f766e}';
+        '.ht-card .ic-lock,.menu-card .ic-lock{background:#c2410c}.ht-card .ic-hand,.menu-card .ic-hand{background:#2e7d32}.ht-card .ic-smile,.menu-card .ic-smile{background:#b45309}.ht-card .ic-ruler,.menu-card .ic-ruler{background:#b5532c}.ht-card .ic-shake,.menu-card .ic-shake{background:#8d4e85}' +
+        '.ht-card .ic,.menu-card .ic{width:1.45em;height:1.45em;vertical-align:-.3em}nav .ic-home{background:#b5532c}nav .ic-clip{background:#9a5b13}nav .ic-lifebuoy{background:#c62828}nav .ic-users{background:#8d4e85}' +
+        '#crumbs .ic-home,#msiCrumbs .ic-home{background:#b5532c}';
     Object.keys(P).forEach(function(n) {
         var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + P[n] + '</svg>';
         css += '.ic-' + n + '{--m:url("data:image/svg+xml,' + encodeURIComponent(svg) + '")}';

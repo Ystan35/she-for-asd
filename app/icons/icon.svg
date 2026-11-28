@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" rx="112" fill="#285d4f"/>
-  <circle cx="256" cy="256" r="196" fill="#edf3e9"/>
-  <path d="M256 124c-64 0-116 42-116 96 0 28 14 54 38 72-18 14-34 33-42 54h240c-8-21-24-40-42-54 24-18 38-44 38-72 0-54-52-96-116-96z" fill="#dce8cd"/>
-  <path d="M126 356c38 0 46-18 82-18s46 18 82 18 46-18 82-18 46 18 76 18" fill="none" stroke="#285d4f" stroke-width="22" stroke-linecap="round"/>
-  <path d="M256 144v150" stroke="#285d4f" stroke-width="20" stroke-linecap="round"/>
-  <path d="M256 176c-42 0-76-14-92-44 42-14 72 0 92 44z" fill="#285d4f"/>
-  <path d="M256 176c42 0 76-14 92-44-42-14-72 0-92 44z" fill="#3a7d6a"/>
-  <path d="M256 208c-36-26-74 4-46 38 14 16 32 30 46 42 14-12 32-26 46-42 28-34-10-64-46-38z" fill="#ffb347"/>
+  <rect width="512" height="512" rx="112" fill="#b5532c"/>
+  <circle cx="256" cy="256" r="196" fill="#fbf6ee"/>
+  <circle cx="348" cy="148" r="34" fill="#ffb347"/>
+  <path d="M132 342c36-40 76-58 124-58s88 18 124 58z" fill="#f3dcc1"/>
+  <polygon points="256,154 166,232 346,232" fill="#b5532c"/>
+  <rect x="192" y="232" width="128" height="92" rx="12" fill="#fffdf9" stroke="#933f1e" stroke-width="14"/>
+  <path d="M126 356c38 0 46-18 82-18s46 18 82 18 46-18 82-18 46 18 76 18" fill="none" stroke="#933f1e" stroke-width="22" stroke-linecap="round"/>
+  <path d="M256 254c-22-18-48 2-28 24 9 10 20 18 28 26 8-8 19-16 28-26 20-22-6-42-28-24z" fill="#ffb347"/>
 </svg>

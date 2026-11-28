@@ -214,7 +214,7 @@
         }
         document.querySelectorAll('#gamePlayHost .g-confirm').forEach(function(x) { x.classList.remove('g-confirm'); x.dataset.uxOk = ''; });
         btn.dataset.uxOk = '1'; btn.classList.add('g-confirm');
-        var h = el('gameHint'); if (h) { h.textContent = t('gamesConfirm'); h.style.color = '#285d4f'; h.style.fontWeight = '800'; }
+        var h = el('gameHint'); if (h) { h.textContent = t('gamesConfirm'); h.style.color = '#b5532c'; h.style.fontWeight = '800'; }
         speak(t('gamesConfirm'));
     }
 
@@ -226,7 +226,7 @@
     function speakBtn(text) {
         var b = document.createElement('button');
         b.type = 'button'; b.textContent = '🔊'; b.setAttribute('aria-label', t('msiListen'));
-        b.style.cssText = 'min-width:48px;min-height:48px;border:1px solid #e3e7df;border-radius:50%;background:white;font-size:20px;cursor:pointer;box-shadow:0 2px 6px rgba(41,62,56,.08);flex:none;';
+        b.style.cssText = 'min-width:48px;min-height:48px;border:1px solid #e7dac8;border-radius:50%;background:white;font-size:20px;cursor:pointer;box-shadow:0 2px 6px rgba(60,42,30,.08);flex:none;';
         b.onclick = function(e) { e.stopPropagation(); speak(text); };
         return b;
     }
@@ -239,10 +239,10 @@
         listFor(listModule).forEach(function(g) {
             var b = document.createElement('button');
             b.type = 'button'; b.className = 'game-card'; b.setAttribute('aria-label', t(g.titleKey));
-            b.style.cssText = 'display:flex;align-items:center;gap:14px;min-height:68px;padding:14px 18px;border:none;border-radius:16px;background:white;font-size:16px;font-weight:700;color:#293e38;text-align:left;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.08);';
+            b.style.cssText = 'display:flex;align-items:center;gap:14px;min-height:68px;padding:14px 18px;border:none;border-radius:16px;background:white;font-size:16px;font-weight:700;color:#3c2a1e;text-align:left;cursor:pointer;box-shadow:0 4px 12px rgba(60,42,30,.08);';
             var i = document.createElement('span'); i.className = 'msi-badge-slot msi-badge-slot-sm'; i.innerHTML = gameIcon(g, 46);
             var textWrap = document.createElement('span'); textWrap.style.cssText = 'flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;';
-            var s = document.createElement('span'); s.className = 'game-title'; s.textContent = t(g.titleKey); s.style.cssText = 'font-weight:700;color:#293e38;';
+            var s = document.createElement('span'); s.className = 'game-title'; s.textContent = t(g.titleKey); s.style.cssText = 'font-weight:700;color:#3c2a1e;';
             var st = stat(g.id), tiersDone = [1, 2, 3].filter(function(lv) { return st.tiers && st.tiers[lv]; }).length;
             var meta = document.createElement('span');
             meta.className = 'game-meta' + (st.clean >= 2 ? ' done' : '');
@@ -253,9 +253,9 @@
             b.onclick = function() { open(g.id); };
             host.appendChild(b);
         });
-        var det = document.createElement('details'); det.id = 'gamesOptions'; det.style.cssText = 'margin-top:18px;color:#37474F;';
+        var det = document.createElement('details'); det.id = 'gamesOptions'; det.style.cssText = 'margin-top:18px;color:#4d3829;';
         var sum = document.createElement('summary'); sum.textContent = t('gamesOptions'); sum.style.cssText = 'cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;';
-        var fs = document.createElement('fieldset'); fs.style.cssText = 'border:2px solid #C8E6C9;border-radius:12px;padding:10px 14px;';
+        var fs = document.createElement('fieldset'); fs.style.cssText = 'border:2px solid #e7dac8;border-radius:12px;padding:10px 14px;';
         var lg = document.createElement('legend'); lg.textContent = t('gamesRewardLabel'); fs.appendChild(lg);
         Object.keys(REWARD).forEach(function(k) {
             var lab = document.createElement('label'), rd = document.createElement('input');
@@ -271,9 +271,26 @@
     var seenNow = {};
     function seen(id) { if (seenNow[id]) return true; try { return !!JSON.parse(localStorage.getItem('msi_watched') || '{}')[id]; } catch (e) { return false; } }
     function setSeen(id) { seenNow[id] = 1; try { var o = JSON.parse(localStorage.getItem('msi_watched') || '{}'); o[id] = 1; localStorage.setItem('msi_watched', JSON.stringify(o)); } catch (e) {} }
-    var mem = {};
+    var mem = {}, HISTORY_KEY = 'msi_game_history';
     function load(k) { if (mem[k]) return mem[k]; try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch (e) { return {}; } }
     function save(k, o) { mem[k] = o; try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} }
+    function loadHistory() {
+        try {
+            var raw = localStorage.getItem(HISTORY_KEY);
+            if (raw) {
+                var parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) { mem[HISTORY_KEY] = parsed; return parsed; }
+            }
+        } catch (e) {}
+        return Array.isArray(mem[HISTORY_KEY]) ? mem[HISTORY_KEY] : [];
+    }
+    function pushHistory(entry) {
+        var list = loadHistory().slice();
+        list.push(entry);
+        if (list.length > 200) list = list.slice(-200);
+        mem[HISTORY_KEY] = list;
+        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list)); } catch (e) {}
+    }
     function stat(id) { var o = load('msi_games')[id] || {}; return { plays: o.plays || 0, clean: o.clean || 0, real: !!o.real, tiers: o.tiers || {} }; }
     function setStat(id, f) { var all = load('msi_games'), o = all[id] || {}; f(o); all[id] = o; save('msi_games', all); }
     function level(id) { var c = stat(id).clean; return c >= 2 ? 'none' : c >= 1 ? 'rule' : 'help'; }
@@ -297,10 +314,10 @@
     function practiceCard(g) {
         var rk = RULE[g.id], d = document.createElement('div');
         if (!rk) return d;
-        d.id = 'gamePractice'; d.style.cssText = 'max-width:520px;margin:20px auto 0;padding:14px 16px;background:white;border:2px dashed #285d4f;border-radius:14px;text-align:left;';
-        var h = document.createElement('div'); h.textContent = t('gamesPracticeH'); h.style.cssText = 'font-weight:800;color:#285d4f;margin-bottom:6px;';
-        var pp = document.createElement('p'); pp.textContent = t('p_' + rk); pp.style.cssText = 'margin:0 0 10px;font-size:15px;color:#37474F;line-height:1.5;';
-        var lab = document.createElement('label'); lab.style.cssText = 'display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;color:#37474F;cursor:pointer;';
+        d.id = 'gamePractice'; d.style.cssText = 'max-width:520px;margin:20px auto 0;padding:14px 16px;background:white;border:2px dashed #b5532c;border-radius:14px;text-align:left;';
+        var h = document.createElement('div'); h.textContent = t('gamesPracticeH'); h.style.cssText = 'font-weight:800;color:#b5532c;margin-bottom:6px;';
+        var pp = document.createElement('p'); pp.textContent = t('p_' + rk); pp.style.cssText = 'margin:0 0 10px;font-size:15px;color:#4d3829;line-height:1.5;';
+        var lab = document.createElement('label'); lab.style.cssText = 'display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;color:#4d3829;cursor:pointer;';
         var cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'gamePracticeDone'; cb.checked = stat(g.id).real; cb.style.cssText = 'width:24px;height:24px;';
         cb.onchange = function() { setStat(g.id, function(o) { o.real = cb.checked; }); };
         lab.appendChild(cb); lab.appendChild(document.createTextNode(t('gamesPracticeDone')));
@@ -314,18 +331,36 @@
         if (!play.recorded) {
             play.recorded = 1;
             var clean = !Object.keys(play.wrong).some(function(k) { return play.wrong[k]; });
+            var total = (play.round && play.round.items && play.round.items.length) || 0;
+            var wrongItems = 0, wrongTaps = 0;
+            Object.keys(play.wrong || {}).forEach(function(k) {
+                var n = Number(play.wrong[k]) || 0;
+                if (n > 0) { wrongItems++; wrongTaps += n; }
+            });
+            var acc = total ? Math.round(Math.max(0, total - wrongItems) / total * 100) : (clean ? 100 : 0);
             setStat(play.g.id, function(o) {
                 o.plays = (o.plays || 0) + 1;
                 if (clean) o.clean = (o.clean || 0) + 1;
                 o.tiers = o.tiers || {};
                 o.tiers[play.tier] = true;
             });
+            pushHistory({
+                t: Date.now(),
+                id: play.g.id,
+                mod: play.g.module,
+                tier: play.tier,
+                items: total,
+                wrong: wrongTaps,
+                clean: clean,
+                acc: acc
+            });
             paintTierBar();
+            if (window.msiRenderPortalAnalytics) window.msiRenderPortalAnalytics();
         }
         var g = play.g;
-        var h = document.createElement('div'); h.textContent = REWARD[reward()] + ' ' + t('gamesDone'); h.style.cssText = 'font-size:24px;font-weight:800;color:#285d4f;margin:16px 0 8px;';
+        var h = document.createElement('div'); h.textContent = REWARD[reward()] + ' ' + t('gamesDone'); h.style.cssText = 'font-size:24px;font-weight:800;color:#b5532c;margin:16px 0 8px;';
         var congrats = document.createElement('p');
-        congrats.textContent = t('gamesCongrats'); congrats.style.cssText = 'font-size:17px;font-weight:700;color:#293e38;margin:0 0 14px;';
+        congrats.textContent = t('gamesCongrats'); congrats.style.cssText = 'font-size:17px;font-weight:700;color:#3c2a1e;margin:0 0 14px;';
         r.appendChild(h);
         r.appendChild(speakBtn(t('gamesDone') + ' ' + t('gamesCongrats')));
         r.appendChild(congrats);
@@ -341,7 +376,7 @@
         function btn(id, label, primary, fn) {
             var b = document.createElement('button'); b.id = id; b.type = 'button'; b.textContent = label; b.onclick = fn;
             b.style.cssText = 'min-height:48px;padding:12px 24px;border-radius:14px;font-size:16px;font-weight:700;cursor:pointer;' +
-                (primary ? 'border:none;background:#285d4f;color:white;' : 'border:2px solid #285d4f;background:white;color:#285d4f;');
+                (primary ? 'border:none;background:#b5532c;color:white;' : 'border:2px solid #b5532c;background:white;color:#b5532c;');
             return b;
         }
         var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:12px;flex-wrap:wrap;justify-content:center;';
@@ -378,7 +413,7 @@
                 var hintEl = el('gameHint'), rk = RULE[p.g.id], rule = rk ? ' ' + t(rk) : '';
                 var say = step === 'hint' ? (rk ? t('gamesTry') + rule : t('gamesHint')) : step === 'correct' ? t('gamesYes') : t('gamesReveal') + rule;
                 var msg = (step === 'hint' ? '' : '✓ ') + say;
-                hintEl.textContent = msg; hintEl.style.color = step === 'hint' ? '#37474F' : '#2E7D32'; hintEl.style.fontWeight = '800';
+                hintEl.textContent = msg; hintEl.style.color = step === 'hint' ? '#4d3829' : '#2E7D32'; hintEl.style.fontWeight = '800';
                 if (!(step === 'correct' && Object.keys(p.done).length + 1 >= p.round.items.length)) speak(say);
                 if (step !== 'hint') {
                     p.done[id] = 1;
@@ -429,19 +464,19 @@
             var due = round.steps.filter(function(s) { return !play.done[s]; })[0];
             var card = due && host.querySelector('.order-card[data-id="' + due + '"]');
             if (card) card.classList.add('g-example-pulse');
-            hintEl.textContent = t('gamesExOrder'); hintEl.style.color = '#285d4f'; hintEl.style.fontWeight = '800';
+            hintEl.textContent = t('gamesExOrder'); hintEl.style.color = '#b5532c'; hintEl.style.fontWeight = '800';
             speak(t('gamesExOrder'));
         } else if (g.type === 'match') {
             var pic = host.querySelector('.match-pic:not(.done)');
             var lbl = pic && host.querySelector('.match-label[data-id="' + pic.dataset.id + '"]');
             if (pic) pic.classList.add('g-example-pulse');
             if (lbl) lbl.classList.add('g-example-pulse');
-            hintEl.textContent = t('gamesExMatch'); hintEl.style.color = '#285d4f'; hintEl.style.fontWeight = '800';
+            hintEl.textContent = t('gamesExMatch'); hintEl.style.color = '#b5532c'; hintEl.style.fontWeight = '800';
             speak(t('gamesExMatch'));
         } else if (g.type === 'pick') {
             var rc = host.querySelector('.pick-choice[data-right="1"]');
             if (rc) rc.classList.add('g-example-pulse');
-            hintEl.textContent = t('gamesExPick'); hintEl.style.color = '#285d4f'; hintEl.style.fontWeight = '800';
+            hintEl.textContent = t('gamesExPick'); hintEl.style.color = '#b5532c'; hintEl.style.fontWeight = '800';
             speak(t('gamesExPick'));
         } else if (g.type === 'meter') {
             var sc = round.scenes.filter(function(s) { return !play.done[s.id]; })[0];
@@ -449,7 +484,7 @@
             var tl = sc && host.querySelector('.meter-tool[data-right="1"]');
             if (sz) sz.classList.add('g-example-pulse');
             if (tl) tl.classList.add('g-example-pulse');
-            hintEl.textContent = t('gamesExMeter'); hintEl.style.color = '#285d4f'; hintEl.style.fontWeight = '800';
+            hintEl.textContent = t('gamesExMeter'); hintEl.style.color = '#b5532c'; hintEl.style.fontWeight = '800';
             speak(t('gamesExMeter'));
         }
     }
@@ -473,7 +508,7 @@
         var rk = RULE[p.g.id];
         if (rk) {
             var rb = document.createElement('button'); rb.id = 'gameRuleBtn'; rb.type = 'button'; rb.textContent = '? ' + t('gamesRule');
-            rb.onclick = function() { var h = el('gameHint'); h.textContent = t(rk); h.style.color = '#37474F'; h.style.fontWeight = '800'; speak(t(rk)); };
+            rb.onclick = function() { var h = el('gameHint'); h.textContent = t(rk); h.style.color = '#4d3829'; h.style.fontWeight = '800'; speak(t(rk)); };
             pr.appendChild(rb);
         }
         var eb = document.createElement('button'); eb.id = 'gameExampleBtn'; eb.type = 'button'; eb.textContent = '👀 ' + t('gamesExample');
@@ -507,7 +542,8 @@
         games: games, templates: templates, nextStep: nextStep, register: register, listFor: listFor, open: open,
         current: function() { return play && play.g; },
         stat: stat, setStat: setStat, level: level,
-        forget: function() { mem = {}; ['msi_games', 'msi_recent', 'msi_reward'].forEach(function(k) { try { localStorage.removeItem(k); } catch (e) {} }); },
+        history: function() { return loadHistory().slice(); },
+        forget: function() { mem = {}; ['msi_games', 'msi_recent', 'msi_reward', 'msi_game_history'].forEach(function(k) { try { localStorage.removeItem(k); } catch (e) {} }); },
         hintMs: { help: 3000, rule: 6000 },
         title: function(id, plain) {
             var g = find(id); if (!g) return id;
@@ -534,7 +570,7 @@
     var st = document.createElement('style');
     st.textContent = '@keyframes gshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}' +
         '@keyframes gpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}.g-shake{animation:gshake .35s}.g-pulse{animation:gpulse .8s 2}' +
-        '.match-pic.done img{opacity:.35}.sort-card.g-wrong,.match-label.g-wrong{outline:5px solid #7986CB}.sort-card,.match-pic,.match-label,.order-card{position:relative}.order-card.g-wrong{outline:5px solid #7986CB}.sort-card.done::after,.match-pic.done::after{content:"✓";position:absolute;top:4px;right:10px;font-size:34px;font-weight:900;color:#2E7D32}';
+        '.match-pic.done img{opacity:.35}.sort-card.g-wrong,.match-label.g-wrong{outline:5px solid #b08d6a}.sort-card,.match-pic,.match-label,.order-card{position:relative}.order-card.g-wrong{outline:5px solid #b08d6a}.sort-card.done::after,.match-pic.done::after{content:"✓";position:absolute;top:4px;right:10px;font-size:34px;font-weight:900;color:#2E7D32}';
     st.textContent += '@media(min-width:900px){#gamePlayHost{max-width:780px!important}.g-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important}.sort-card img,.match-pic img{height:170px!important}.sort-bucket{max-width:none}}';
     st.textContent += 'body.g-playing #calmBtn{top:12px!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;min-height:48px!important;padding:8px 16px!important;font-size:14px!important;}body.g-playing #gamePlayPage{padding-top:68px!important;}';
     var origShow = window.showPage;
@@ -612,10 +648,10 @@
     var BUCKET = {
         green: ['🟢', '#2E7D32', 'sortGreen'], yellow: ['🟡', '#F9A825', 'sortYellow'], red: ['🔴', '#E53935', 'sortRed'],
         friendly: ['🤝', '#2E7D32', 'sortFriendly'], caring: ['🤗', '#1565C0', 'sortCaring'], medical: ['🩺', '#7B1FA2', 'sortMedical'], harmful: ['🚫', '#C62828', 'sortHarmful'],
-        public: ['👥', '#285d4f', 'placePublic'], private: ['🔒', '#6A1B9A', 'placePrivate'],
-        sweat: ['💦', '#285d4f', 'changeSweat'], height: ['📏', '#2E7D32', 'changeHeight'], strong: ['💪', '#6A1B9A', 'changeStrong'],
-        acne: ['🫧', '#00695C', 'changeAcne'], hair: ['🌱', '#AD1457', 'changeHair'],
-        family: ['👪', '#2E7D32', 'peopleFamily'], friend: ['🧑‍🤝‍🧑', '#285d4f', 'peopleFriend'], classmate: ['🎒', '#00695C', 'peopleClassmate'], teacher: ['🧑‍🏫', '#6A1B9A', 'peopleTeacher'], delivery: ['📦', '#5D4037', 'peopleDelivery'],
+        public: ['👥', '#8a5a2b', 'placePublic'], private: ['🔒', '#6A1B9A', 'placePrivate'],
+        sweat: ['💦', '#9a5b13', 'changeSweat'], height: ['📏', '#2E7D32', 'changeHeight'], strong: ['💪', '#6A1B9A', 'changeStrong'],
+        acne: ['🫧', '#b5532c', 'changeAcne'], hair: ['✂️', '#AD1457', 'changeHair'],
+        family: ['👪', '#2E7D32', 'peopleFamily'], friend: ['🧑‍🤝‍🧑', '#b5532c', 'peopleFriend'], classmate: ['🎒', '#9a5b13', 'peopleClassmate'], teacher: ['🧑‍🏫', '#6A1B9A', 'peopleTeacher'], delivery: ['📦', '#5D4037', 'peopleDelivery'],
         happy: ['😊', '#F9A825', 'feelHappy'], sad: ['😢', '#1565C0', 'feelSad'], angry: ['😠', '#C62828', 'feelAngry'], scared: ['😨', '#6A1B9A', 'feelScared']
     };
 
@@ -626,16 +662,16 @@
         var card = document.createElement('div');
         card.className = 'sort-card' + (api.isDone(c.image) ? ' done' : '');
         card.dataset.id = c.image; card.dataset.answer = c.answer;
-        card.style.cssText = 'position:relative;display:block;width:100%;padding:8px;border:1px solid #e3e7df;border-radius:14px;background:white;margin-bottom:12px;';
+        card.style.cssText = 'position:relative;display:block;width:100%;padding:8px;border:1px solid #e7dac8;border-radius:14px;background:white;margin-bottom:12px;';
         var img = document.createElement('img');
         img.src = imgSrc(c.image); img.alt = c.captionKey ? (t(c.captionKey) + ' — ' + t('gamesPicture') + ' ' + (idx + 1)) : (t('gamesPicture') + ' ' + (idx + 1));
         img.style.cssText = 'display:block;width:100%;max-height:min(38vh,300px);object-fit:contain;';
         card.appendChild(img);
-        if (c.captionKey) { var cap = document.createElement('div'); cap.textContent = t(c.captionKey); cap.style.cssText = 'text-align:center;font-size:18px;font-weight:800;color:#293e38;margin-top:6px;'; card.appendChild(cap); }
+        if (c.captionKey) { var cap = document.createElement('div'); cap.textContent = t(c.captionKey); cap.style.cssText = 'text-align:center;font-size:18px;font-weight:800;color:#3c2a1e;margin-top:6px;'; card.appendChild(cap); }
         var list = document.createElement('div'); list.style.cssText = 'display:flex;flex-direction:column;gap:10px;';
         var next = document.createElement('button');
         next.type = 'button'; next.textContent = t('pickNext') + ' ›'; next.id = 'sortNext';
-        next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:#285d4f;color:white;font-size:16px;font-weight:700;cursor:pointer;';
+        next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:#b5532c;color:white;font-size:16px;font-weight:700;cursor:pointer;';
         next.onclick = function() { updateDots(); el('gameHint').textContent = ''; round.cur = null; window.scrollTo(0, 0); host.innerHTML = ''; templates.sort(host, round, api); };
         var btns = {};
         round.buckets.forEach(function(k) {
@@ -655,7 +691,7 @@
                         el('gameHint').textContent = cq;
                         if (step === 'hint' || round.cards.some(function(x) { return !api.isDone(x.image); })) speak(cq);
                     }
-                    if (step === 'hint') { b.dataset.out = '1'; b.style.opacity = '.5'; b.style.borderColor = '#7986CB'; card.classList.add('g-wrong'); return; }
+                    if (step === 'hint') { b.dataset.out = '1'; b.style.opacity = '.5'; b.style.borderColor = '#b08d6a'; card.classList.add('g-wrong'); return; }
                     if (!step) return;
                     card.classList.remove('g-wrong'); card.classList.add('done');
                     var rb = btns[c.answer]; rb.style.borderColor = '#fff'; rb.style.boxShadow = '0 0 0 4px #2E7D32';
@@ -676,7 +712,7 @@
             });
             next.textContent = t('gamesGotIt') + ' ›'; next.style.display = 'block'; setTimeout(function() { next.focus(); }, 0);
             var hw = el('gameHint'), rk2 = RULE[round.gid];
-            hw.textContent = t('gamesWatch') + (rk2 ? ' ' + t(rk2) : ''); hw.style.color = '#37474F'; hw.style.fontWeight = '800';
+            hw.textContent = t('gamesWatch') + (rk2 ? ' ' + t(rk2) : ''); hw.style.color = '#4d3829'; hw.style.fontWeight = '800';
             speak(hw.textContent);
             next.onclick = function() { setSeen(round.gid); round.watching = false; round.cur = null; el('gameHint').textContent = ''; host.innerHTML = ''; templates.sort(host, round, api); var f = host.querySelector('.sort-bucket'); if (f) f.focus(); };
         }
@@ -686,7 +722,7 @@
             round.ht = setTimeout(function() {
                 if (currentPage !== 'gamePlay' || api.isDone(c.image) || round.cur !== c.image) return;
                 if (lv === 'help') { btns[c.answer].classList.add('g-pulse'); btns[c.answer].style.boxShadow = '0 0 0 4px #2E7D32'; }
-                else { var hh = el('gameHint'); hh.textContent = t(RULE[round.gid]); hh.style.color = '#37474F'; hh.style.fontWeight = '800'; }
+                else { var hh = el('gameHint'); hh.textContent = t(RULE[round.gid]); hh.style.color = '#4d3829'; hh.style.fontWeight = '800'; }
             }, msiGames.hintMs[lv]);
         }
         host.classList.add('g-pickhost'); host.appendChild(card); host.appendChild(list); host.appendChild(next);
@@ -748,7 +784,7 @@
     });
 
     register({
-        id: '4-1-change', module: 4, type: 'sort', titleKey: 'game41Title', icon: '🌱',
+        id: '4-1-change', module: 4, type: 'sort', titleKey: 'game41Title', icon: '📏',
         build: function(tier) {
             var lv = tier || 1;
             var pairs = [{ id: '4.1 sweat.jpg', key: 'sweat' }, { id: '4.1 height.jpg', key: 'height' }, { id: '4.1 strength.jpg', key: 'strong' }];
@@ -929,7 +965,7 @@
         function card(id) {
             var b = document.createElement('button');
             b.type = 'button'; b.className = 'order-card'; b.dataset.id = id; b.setAttribute('aria-label', t(round.labels[id]));
-            b.style.cssText = 'flex:1 1 116px;min-width:110px;max-width:180px;min-height:146px;padding:8px;border:none;border-radius:14px;background:white;cursor:pointer;font-size:14px;font-weight:700;color:#293e38;';
+            b.style.cssText = 'flex:1 1 116px;min-width:110px;max-width:180px;min-height:146px;padding:8px;border:none;border-radius:14px;background:white;cursor:pointer;font-size:14px;font-weight:700;color:#3c2a1e;';
             b.innerHTML = '<img src="' + imgSrc(id) + '" alt="" style="width:100%;height:96px;object-fit:contain;border-radius:8px;"><div></div>';
             b.lastChild.textContent = t(round.labels[id]);
             b.onclick = function() {
@@ -963,6 +999,140 @@
         host.appendChild(cue); host.appendChild(slotsEl); host.appendChild(tray);
     };
 
+    // ---- Visual Option Representations (.opt-viz) for ASD Clarity ----
+    function vizSvg(body) {
+        return '<svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true" focusable="false">' + body + '</svg>';
+    }
+    var VIZ = {
+        // Facial expressions (3-1a-match, all levels)
+        faceHappy: vizSvg('<circle cx="24" cy="24" r="20" fill="#FFE082" stroke="#8a4f12" stroke-width="2.2"/><circle cx="17" cy="20" r="2.6" fill="#3c2a1e"/><circle cx="31" cy="20" r="2.6" fill="#3c2a1e"/><path d="M15 28c2.6 5.2 15.4 5.2 18 0" fill="none" stroke="#3c2a1e" stroke-width="3" stroke-linecap="round"/><circle cx="12.5" cy="25" r="2.6" fill="#F48FB1" opacity=".6"/><circle cx="35.5" cy="25" r="2.6" fill="#F48FB1" opacity=".6"/>'),
+        faceSad: vizSvg('<circle cx="24" cy="24" r="20" fill="#CFE2F3" stroke="#3B5B82" stroke-width="2.2"/><path d="M13 17l6 2M35 17l-6 2" stroke="#2C3E50" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="22" r="2.5" fill="#2C3E50"/><circle cx="31" cy="22" r="2.5" fill="#2C3E50"/><path d="M16 34c3-4.5 13-4.5 16 0" fill="none" stroke="#2C3E50" stroke-width="3" stroke-linecap="round"/><path d="M16 26c-1.5 2.4-1.5 4.2 0 4.6 1.5.4 1.5-2.2 0-4.6z" fill="#42A5F5"/>'),
+        faceAngry: vizSvg('<circle cx="24" cy="24" r="20" fill="#F8C6BF" stroke="#A63228" stroke-width="2.2"/><path d="M12 16l8 4M36 16l-8 4" stroke="#5A1C16" stroke-width="2.8" stroke-linecap="round"/><circle cx="17.5" cy="22" r="2.5" fill="#5A1C16"/><circle cx="30.5" cy="22" r="2.5" fill="#5A1C16"/><path d="M16 33c3-4 13-4 16 0" fill="none" stroke="#5A1C16" stroke-width="3" stroke-linecap="round"/>'),
+        faceScared: vizSvg('<circle cx="24" cy="24" r="20" fill="#E3D4EF" stroke="#6B3FA0" stroke-width="2.2"/><path d="M13 16c2.5-2 5-2 7 0M28 16c2-2 4.5-2 7 0" fill="none" stroke="#3c2a1e" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="21" r="3.4" fill="#fff" stroke="#3c2a1e" stroke-width="1.6"/><circle cx="31" cy="21" r="3.4" fill="#fff" stroke="#3c2a1e" stroke-width="1.6"/><circle cx="17" cy="21" r="1.5" fill="#3c2a1e"/><circle cx="31" cy="21" r="1.5" fill="#3c2a1e"/><ellipse cx="24" cy="32" rx="4.2" ry="5" fill="#3c2a1e"/>'),
+        faceTired: vizSvg('<circle cx="24" cy="24" r="20" fill="#EFE4D6" stroke="#6f5846" stroke-width="2.2"/><path d="M13 21c2 2 5 2 7 0M28 21c2 2 5 2 7 0" fill="none" stroke="#3c2a1e" stroke-width="2.6" stroke-linecap="round"/><path d="M18 32h12" stroke="#3c2a1e" stroke-width="2.8" stroke-linecap="round"/><path d="M33 10h5l-5 5h5" fill="none" stroke="#6f5846" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'),
+
+        // Trusted adult roles (2-3-match)
+        roleMomDad: vizSvg('<circle cx="17" cy="17" r="6" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="1.8"/><path d="M8 38c0-6 4-10 9-10s9 4 9 10z" fill="#d97b3e" stroke="#3c2a1e" stroke-width="1.8"/><circle cx="31" cy="16" r="6" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="1.8"/><path d="M22 38c0-6 4-10 9-10s9 4 9 10z" fill="#6f5846" stroke="#3c2a1e" stroke-width="1.8"/><path d="M24 27l-2.4-2.2a2.2 2.2 0 0 1 3.1-3.1L24 22.4l.3-.7a2.2 2.2 0 0 1 3.1 3.1z" fill="#C62828"/>'),
+        roleTeacher: vizSvg('<rect x="6" y="7" width="36" height="20" rx="3" fill="#fffdf9" stroke="#6f5846" stroke-width="2"/><path d="M11 14h16M11 19h11" stroke="#b5532c" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="26" r="6" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="1.8"/><path d="M12 42c0-6 5-10 12-10s12 4 12 10z" fill="#b5532c" stroke="#3c2a1e" stroke-width="1.8"/>'),
+        rolePolice: vizSvg('<path d="M15 14l9-4 9 4v3H15z" fill="#3b5b82" stroke="#1e293b" stroke-width="1.8"/><circle cx="24" cy="13" r="2" fill="#F9A825"/><circle cx="24" cy="22" r="6" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="1.8"/><path d="M12 41c0-6 5-10 12-10s12 4 12 10z" fill="#3b5b82" stroke="#1e293b" stroke-width="1.8"/><polygon points="29,34 31,37 29,40 27,37" fill="#F9A825"/>'),
+        roleDoctor: vizSvg('<circle cx="24" cy="17" r="6.5" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="1.8"/><path d="M12 41c0-6.5 5-11 12-11s12 4.5 12 11z" fill="#fff" stroke="#3c2a1e" stroke-width="1.8"/><path d="M18 31v5a6 6 0 0 0 12 0v-5" fill="none" stroke="#6f5846" stroke-width="2.2" stroke-linecap="round"/><circle cx="30" cy="36" r="2.2" fill="#b5532c"/><path d="M22 8h4v4h-4z" fill="#C62828"/>'),
+        roleFamily: vizSvg('<circle cx="13" cy="18" r="5" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="1.6"/><path d="M6 37c0-5 3-8 7-8s7 3 7 8z" fill="#d97b3e" stroke="#3c2a1e" stroke-width="1.6"/><circle cx="35" cy="18" r="5" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="1.6"/><path d="M28 37c0-5 3-8 7-8s7 3 7 8z" fill="#8a5a2b" stroke="#3c2a1e" stroke-width="1.6"/><circle cx="24" cy="24" r="4.5" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="1.6"/><path d="M17 41c0-4.5 3-7.5 7-7.5s7 3 7 7.5z" fill="#b5532c" stroke="#3c2a1e" stroke-width="1.6"/>'),
+
+        // Concrete action illustrations (pick & meter — realistic neutral/literal colors so right choice is not leaked by green tint)
+        stopOctagon: vizSvg('<polygon points="17,6 31,6 42,17 42,31 31,42 17,42 6,31 6,17" fill="#C62828" stroke="#fff" stroke-width="2"/><text x="24" y="28" text-anchor="middle" font-size="11" font-weight="800" font-family="sans-serif" fill="#fff">NO</text>'),
+        stopHand: vizSvg('<path d="M16 25V12a2.2 2.2 0 0 1 4.4 0v10M20.4 22V9.5a2.2 2.2 0 0 1 4.4 0V22M24.8 22V11a2.2 2.2 0 0 1 4.4 0v11M29.2 24V15a2.2 2.2 0 0 1 4.4 0v13c0 6.5-4.5 11-10.5 11h-2c-5 0-8.5-3.5-10-8.2l-1.8-5.5a2.1 2.1 0 0 1 3.9-1.4L16 25z" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="2" stroke-linejoin="round"/>'),
+        hugAction: vizSvg('<circle cx="17" cy="14" r="5" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="1.8"/><circle cx="31" cy="14" r="5" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="1.8"/><path d="M9 39c0-7 4-11 9-11h12c5 0 9 4 9 11z" fill="#E6A972" stroke="#3c2a1e" stroke-width="1.8"/><path d="M13 26c4 4 10 5 14 2M35 26c-4 4-10 5-14 2" fill="none" stroke="#3c2a1e" stroke-width="2" stroke-linecap="round"/>'),
+        quietMouth: vizSvg('<circle cx="24" cy="24" r="18" fill="#F5DFC6" stroke="#3c2a1e" stroke-width="2"/><circle cx="18" cy="20" r="2.2" fill="#3c2a1e"/><circle cx="30" cy="20" r="2.2" fill="#3c2a1e"/><path d="M18 30h12" stroke="#3c2a1e" stroke-width="2.5" stroke-linecap="round"/><rect x="22" y="24" width="4" height="14" rx="2" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="1.8"/>'),
+        hitFist: vizSvg('<rect x="13" y="16" width="22" height="19" rx="6" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="2"/><path d="M18 16v9M24 16v9M30 16v9" stroke="#3c2a1e" stroke-width="1.8"/><path d="M8 12l4 3M40 12l-4 3M24 6v5" stroke="#b5532c" stroke-width="2.4" stroke-linecap="round"/>'),
+        tellAdult: vizSvg('<circle cx="14" cy="24" r="5.5" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="1.8"/><path d="M7 42c0-5 3-8 7-8s7 3 7 8z" fill="#d97b3e" stroke="#3c2a1e" stroke-width="1.8"/><circle cx="34" cy="17" r="6" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="1.8"/><path d="M25 42c0-7 4-11 9-11s9 4 9 11z" fill="#6f5846" stroke="#3c2a1e" stroke-width="1.8"/><path d="M17 11h12a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-5l-4 3v-3h-3a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3z" fill="#fffdf9" stroke="#3c2a1e" stroke-width="1.8"/>'),
+        closedDoor: vizSvg('<rect x="12" y="6" width="24" height="36" rx="2.5" fill="#C88A55" stroke="#3c2a1e" stroke-width="2"/><rect x="16" y="10" width="16" height="11" rx="1" fill="#E3B282" stroke="#3c2a1e" stroke-width="1.4"/><circle cx="31" cy="25" r="2.3" fill="#F9A825" stroke="#3c2a1e" stroke-width="1.2"/><rect x="28" y="29" width="6" height="5" rx="1" fill="#3c2a1e"/>'),
+        openDoor: vizSvg('<rect x="10" y="6" width="28" height="36" rx="2" fill="#FFFDF9" stroke="#3c2a1e" stroke-width="2"/><polygon points="10,6 25,11 25,37 10,42" fill="#C88A55" stroke="#3c2a1e" stroke-width="1.8"/><circle cx="31" cy="21" r="3" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="1.4"/><circle cx="31" cy="21" r="1" fill="#3c2a1e"/>'),
+        noSecret: vizSvg('<rect x="7" y="11" width="20" height="14" rx="4" fill="#fffdf9" stroke="#3c2a1e" stroke-width="1.8"/><path d="M12 18h10" stroke="#b5532c" stroke-width="2.2" stroke-linecap="round"/><circle cx="33" cy="21" r="6" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="1.8"/><path d="M23 41c0-6 4-9 10-9s10 3 10 9z" fill="#8a5a2b" stroke="#3c2a1e" stroke-width="1.8"/>'),
+        keepSecret: vizSvg('<circle cx="24" cy="24" r="17" fill="#E8DDD0" stroke="#6f5846" stroke-width="2"/><rect x="14" y="26" width="20" height="10" rx="2" fill="#8a5a2b" stroke="#3c2a1e" stroke-width="1.6"/><path d="M18 26v-4a6 6 0 0 1 12 0v4" fill="none" stroke="#3c2a1e" stroke-width="2.2"/>'),
+        breathe: vizSvg('<circle cx="15" cy="23" r="8" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="1.8"/><circle cx="16.5" cy="21" r="1.4" fill="#3c2a1e"/><path d="M23 23c4 0 7-4 11-4a3.5 3.5 0 0 1 0 7H23M23 27c5 0 9 3 13 3a3 3 0 0 1 0 6" fill="none" stroke="#4A90C2" stroke-width="2.6" stroke-linecap="round"/>'),
+        calmSpeak: vizSvg('<path d="M8 12h24a4 4 0 0 1 4 4v11a4 4 0 0 1-4 4H19l-7 6v-6H8a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z" fill="#fffdf9" stroke="#3c2a1e" stroke-width="2"/><path d="M12 19h16M12 24h11" stroke="#b5532c" stroke-width="2.4" stroke-linecap="round"/>'),
+        waitTurn: vizSvg('<circle cx="24" cy="24" r="17" fill="#fffdf9" stroke="#3c2a1e" stroke-width="2.2"/><path d="M24 13v11l7 4" fill="none" stroke="#b5532c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>'),
+        quietSpot: vizSvg('<path d="M9 36h30M13 36V23a11 11 0 0 1 22 0v13" fill="#F6EAD9" stroke="#3c2a1e" stroke-width="2"/><circle cx="24" cy="24" r="5" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="1.6"/><path d="M17 36c0-4 3-6 7-6s7 2 7 6z" fill="#8a5a2b" stroke="#3c2a1e" stroke-width="1.6"/>'),
+        grabHand: vizSvg('<path d="M9 28l9-8 4 3 4-4 5 5-4 4 4 4-8 8z" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="2" stroke-linejoin="round"/><rect x="27" y="10" width="12" height="12" rx="3" fill="#d97b3e" stroke="#3c2a1e" stroke-width="1.8"/><path d="M19 13l5 5" stroke="#b5532c" stroke-width="2.4" stroke-linecap="round"/>'),
+        yellShout: vizSvg('<circle cx="17" cy="24" r="11" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="2"/><ellipse cx="21" cy="28" rx="3.5" ry="4.5" fill="#3c2a1e"/><path d="M31 15l8-4M33 24h9M31 33l8 4" stroke="#b5532c" stroke-width="2.8" stroke-linecap="round"/>'),
+        runAway: vizSvg('<circle cx="27" cy="12" r="4.5" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="1.8"/><path d="M23 18l-4 10 8 4-2 9M25 20l9 2M19 28l-8 7" fill="none" stroke="#3c2a1e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 17h7M6 23h7" stroke="#6f5846" stroke-width="2" stroke-linecap="round"/>'),
+        senses5: vizSvg('<circle cx="24" cy="24" r="17" fill="#FFFDF9" stroke="#3c2a1e" stroke-width="2"/><circle cx="24" cy="24" r="7" fill="#4A90C2" stroke="#3c2a1e" stroke-width="1.8"/><circle cx="24" cy="24" r="2.8" fill="#3c2a1e"/><text x="24" y="13" text-anchor="middle" font-size="9" font-weight="800" fill="#b5532c">5·4·3</text>'),
+        walkNo: vizSvg('<circle cx="19" cy="12" r="4.2" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="1.8"/><path d="M18 17v11l-5 11M18 28l6 11M18 20l-6 5M18 20l7 3" fill="none" stroke="#3c2a1e" stroke-width="2.6" stroke-linecap="round"/><path d="M29 14l9-4v14l-9-4z" fill="#d97b3e" stroke="#3c2a1e" stroke-width="1.6"/>'),
+        candy: vizSvg('<rect x="15" y="17" width="18" height="14" rx="7" fill="#E57373" stroke="#3c2a1e" stroke-width="2"/><polygon points="15,24 7,17 7,31" fill="#FFB74D" stroke="#3c2a1e" stroke-width="1.8"/><polygon points="33,24 41,17 41,31" fill="#FFB74D" stroke="#3c2a1e" stroke-width="1.8"/>'),
+        pullArm: vizSvg('<path d="M8 26h17l4-5 5 5-5 5H8z" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="2" stroke-linejoin="round"/><path d="M36 14l6 10-6 10" fill="none" stroke="#b5532c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'),
+        sadPlay: vizSvg('<circle cx="24" cy="24" r="17" fill="#E8DDD0" stroke="#3c2a1e" stroke-width="2"/><circle cx="18" cy="21" r="2.2" fill="#3c2a1e"/><circle cx="30" cy="21" r="2.2" fill="#3c2a1e"/><path d="M17 33c3-3.5 11-3.5 14 0" fill="none" stroke="#3c2a1e" stroke-width="2.6" stroke-linecap="round"/>'),
+        houseAddr: vizSvg('<polygon points="24,8 7,22 41,22" fill="#d97b3e" stroke="#3c2a1e" stroke-width="2" stroke-linejoin="round"/><rect x="12" y="22" width="24" height="18" fill="#FFFDF9" stroke="#3c2a1e" stroke-width="2"/><rect x="20" y="28" width="8" height="12" fill="#C88A55" stroke="#3c2a1e" stroke-width="1.6"/>'),
+        pokeFinger: vizSvg('<path d="M9 22h24a3 3 0 0 1 0 6H21l-1 7c0 2-2 3-5 3H9z" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="2" stroke-linejoin="round"/><path d="M39 18l3-3M40 25h4M39 32l3 3" stroke="#b5532c" stroke-width="2.2" stroke-linecap="round"/>'),
+        askTalk: vizSvg('<circle cx="15" cy="18" r="5" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="1.8"/><path d="M8 38c0-5 3-9 7-9s7 4 7 9z" fill="#d97b3e" stroke="#3c2a1e" stroke-width="1.8"/><circle cx="33" cy="18" r="5" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="1.8"/><path d="M26 38c0-5 3-9 7-9s7 4 7 9z" fill="#8a5a2b" stroke="#3c2a1e" stroke-width="1.8"/><rect x="17" y="7" width="14" height="9" rx="3" fill="#fffdf9" stroke="#3c2a1e" stroke-width="1.6"/>'),
+        followClose: vizSvg('<circle cx="17" cy="15" r="5" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="1.8"/><path d="M10 38c0-6 3-10 7-10s7 4 7 10z" fill="#6f5846" stroke="#3c2a1e" stroke-width="1.8"/><circle cx="31" cy="16" r="5" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="1.8"/><path d="M24 38c0-6 3-10 7-10s7 4 7 10z" fill="#b5532c" stroke="#3c2a1e" stroke-width="1.8"/>'),
+        sofaLiving: vizSvg('<rect x="8" y="21" width="32" height="13" rx="4" fill="#d97b3e" stroke="#3c2a1e" stroke-width="2"/><rect x="12" y="14" width="24" height="9" rx="3" fill="#E6A972" stroke="#3c2a1e" stroke-width="1.8"/><path d="M12 34v5M36 34v5" stroke="#3c2a1e" stroke-width="2.4" stroke-linecap="round"/>'),
+        publicShower: vizSvg('<circle cx="14" cy="18" r="4.5" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="1.6"/><path d="M8 38c0-5 2.5-8 6-8s6 3 6 8z" fill="#6f5846" stroke="#3c2a1e" stroke-width="1.6"/><circle cx="25" cy="18" r="4.5" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="1.6"/><path d="M19 38c0-5 2.5-8 6-8s6 3 6 8z" fill="#d97b3e" stroke="#3c2a1e" stroke-width="1.6"/><circle cx="36" cy="18" r="4.5" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="1.6"/><path d="M30 38c0-5 2.5-8 6-8s6 3 6 8z" fill="#8a5a2b" stroke="#3c2a1e" stroke-width="1.6"/>'),
+        classroom: vizSvg('<rect x="8" y="10" width="32" height="18" rx="2" fill="#5D725B" stroke="#3c2a1e" stroke-width="2"/><rect x="11" y="32" width="12" height="8" rx="1" fill="#C88A55" stroke="#3c2a1e" stroke-width="1.6"/><rect x="25" y="32" width="12" height="8" rx="1" fill="#C88A55" stroke="#3c2a1e" stroke-width="1.6"/>'),
+        tidyDesk: vizSvg('<rect x="8" y="25" width="32" height="5" rx="1.5" fill="#C88A55" stroke="#3c2a1e" stroke-width="1.8"/><path d="M12 30v10M36 30v10" stroke="#3c2a1e" stroke-width="2.2"/><rect x="13" y="10" width="22" height="15" rx="2" fill="#FFFDF9" stroke="#3c2a1e" stroke-width="1.8"/><circle cx="24" cy="16" r="3" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="1.2"/><path d="M19 24c0-3 2-5 5-5s5 2 5 5z" fill="#d97b3e"/>'),
+        messyPajama: vizSvg('<rect x="9" y="10" width="30" height="28" rx="4" fill="#E8DDD0" stroke="#3c2a1e" stroke-width="2"/><path d="M14 20l6-5 6 5M24 28l9-5" stroke="#6f5846" stroke-width="2.4" stroke-linecap="round"/><rect x="13" y="28" width="9" height="6" rx="1" fill="#d97b3e" transform="rotate(-12 17 31)"/>'),
+        noPhotoShield: vizSvg('<path d="M24 6l15 6v12c0 9-6.5 15.5-15 18C15.5 39.5 9 33 9 24V12z" fill="#FFFDF9" stroke="#3c2a1e" stroke-width="2"/><rect x="17" y="19" width="14" height="10" rx="2" fill="#6f5846"/><circle cx="24" cy="24" r="2.5" fill="#fff"/><path d="M15 31l18-14" stroke="#C62828" stroke-width="2.8" stroke-linecap="round"/>'),
+        sendPhone: vizSvg('<rect x="15" y="7" width="18" height="34" rx="3" fill="#FFFDF9" stroke="#3c2a1e" stroke-width="2"/><rect x="18" y="12" width="12" height="19" fill="#CFE2F3" stroke="#3c2a1e" stroke-width="1.2"/><circle cx="24" cy="35" r="1.8" fill="#3c2a1e"/><path d="M35 16l6-4v8z" fill="#b5532c"/>'),
+        shopAisle: vizSvg('<rect x="8" y="11" width="32" height="27" rx="2" fill="#FFFDF9" stroke="#3c2a1e" stroke-width="2"/><path d="M8 20h32M8 29h32" stroke="#6f5846" stroke-width="1.8"/><rect x="12" y="14" width="6" height="5" fill="#d97b3e"/><rect x="21" y="14" width="6" height="5" fill="#F9A825"/><rect x="30" y="23" width="6" height="5" fill="#8a5a2b"/>'),
+        showerSoap: vizSvg('<path d="M14 14c0-4 4-6 10-6v4H18" fill="none" stroke="#6f5846" stroke-width="2.6" stroke-linecap="round"/><polygon points="20,12 28,12 31,17 17,17" fill="#C88A55" stroke="#3c2a1e" stroke-width="1.6"/><path d="M20 22v5M24 21v7M28 22v5M19 32v4M25 31v5M29 32v4" stroke="#42A5F5" stroke-width="2.4" stroke-linecap="round"/>'),
+        dirtyShirt: vizSvg('<path d="M15 11l5-3h8l5 3 6 7-5 4-3-3v20H17V19l-3 3-5-4z" fill="#D7C3AE" stroke="#3c2a1e" stroke-width="2" stroke-linejoin="round"/><circle cx="22" cy="24" r="2.8" fill="#795548"/><circle cx="28" cy="30" r="2.2" fill="#795548"/>'),
+        washFace: vizSvg('<circle cx="24" cy="22" r="13" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="2"/><circle cx="19" cy="20" r="1.8" fill="#3c2a1e"/><circle cx="29" cy="20" r="1.8" fill="#3c2a1e"/><path d="M19 27c2.5 2.5 7.5 2.5 10 0" fill="none" stroke="#3c2a1e" stroke-width="2"/><circle cx="14" cy="29" r="4" fill="#E3F2FD" stroke="#42A5F5" stroke-width="1.4"/><circle cx="34" cy="29" r="4" fill="#E3F2FD" stroke="#42A5F5" stroke-width="1.4"/>'),
+        pinchPimple: vizSvg('<circle cx="24" cy="23" r="13" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="2"/><circle cx="24" cy="23" r="2.8" fill="#C62828"/><path d="M10 34l9-7M38 34l-9-7" stroke="#3c2a1e" stroke-width="2.6" stroke-linecap="round"/>'),
+        coldWater: vizSvg('<path d="M10 14h20v6H10z" fill="#B0BEC5" stroke="#3c2a1e" stroke-width="1.8"/><path d="M27 20v3" stroke="#3c2a1e" stroke-width="3"/><path d="M27 26c-4 5-5 8-5 10.5a5 5 0 0 0 10 0c0-2.5-1-5.5-5-10.5z" fill="#42A5F5" stroke="#1E88E5" stroke-width="1.6"/>'),
+        dirtySkip: vizSvg('<circle cx="24" cy="24" r="17" fill="#EFE4D6" stroke="#6f5846" stroke-width="2"/><path d="M14 24h20" stroke="#6f5846" stroke-width="3" stroke-linecap="round"/>'),
+        padCare: vizSvg('<rect x="17" y="8" width="14" height="32" rx="7" fill="#FFFDF9" stroke="#AD1457" stroke-width="2"/><path d="M15 19h18M15 29h18" stroke="#F48FB1" stroke-width="2" stroke-linecap="round"/><rect x="20" y="13" width="8" height="22" rx="4" fill="#FCE4EC"/>'),
+        padInUndies: vizSvg('<path d="M9 14h30v7l-9 18H18L9 21z" fill="#FCE4EC" stroke="#3c2a1e" stroke-width="2" stroke-linejoin="round"/><rect x="20" y="17" width="8" height="19" rx="4" fill="#FFFDF9" stroke="#AD1457" stroke-width="1.8"/>'),
+        padOutside: vizSvg('<path d="M13 10h22v29h-8l-3-13-3 13h-8z" fill="#90A4AE" stroke="#3c2a1e" stroke-width="2" stroke-linejoin="round"/><rect x="19" y="15" width="10" height="17" rx="4" fill="#FFFDF9" stroke="#C62828" stroke-width="1.8" transform="rotate(14 24 23)"/>'),
+        washHandsSoap: vizSvg('<circle cx="19" cy="25" r="7" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="1.8"/><circle cx="29" cy="25" r="7" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="1.8"/><circle cx="17" cy="14" r="3.5" fill="#E3F2FD" stroke="#42A5F5" stroke-width="1.5"/><circle cx="25" cy="11" r="4.5" fill="#E3F2FD" stroke="#42A5F5" stroke-width="1.5"/><circle cx="32" cy="15" r="3" fill="#E3F2FD" stroke="#42A5F5" stroke-width="1.5"/>'),
+        cleanUndies: vizSvg('<path d="M9 14h30v7l-9 17H18L9 21z" fill="#FFFDF9" stroke="#3c2a1e" stroke-width="2" stroke-linejoin="round"/><path d="M9 17h30" stroke="#42A5F5" stroke-width="2.5"/><path d="M36 10l2 3 3-1-2 3 2 2-3 0-1 3-2-2-3 0 2-3-2-2 3 1z" fill="#F9A825"/>'),
+        calmTellWet: vizSvg('<rect x="8" y="25" width="22" height="12" rx="2" fill="#FFFDF9" stroke="#3c2a1e" stroke-width="1.8"/><circle cx="34" cy="16" r="5.5" fill="#F4C7A1" stroke="#3c2a1e" stroke-width="1.8"/><path d="M27 38c0-5 3-8 7-8s7 3 7 8z" fill="#d97b3e" stroke="#3c2a1e" stroke-width="1.8"/><rect x="9" y="10" width="14" height="9" rx="3" fill="#fffdf9" stroke="#3c2a1e" stroke-width="1.6"/>'),
+        oldPadWeek: vizSvg('<rect x="17" y="10" width="14" height="28" rx="6" fill="#D7C3AE" stroke="#6f5846" stroke-width="2"/><path d="M12 14l24 20M36 14L12 34" stroke="#6f5846" stroke-width="2.4" stroke-linecap="round"/>')
+    };
+
+    var KEY_VIZ = {
+        pickSayNoMove: 'walkNo', pickHug: 'hugAction', pickFreeze: 'quietMouth',
+        pickStop: 'stopHand', pickKeep: 'hugAction', pickHit: 'hitFist',
+        pickTellAdult: 'tellAdult', pickPushBack: 'hitFist', pickNothing: 'quietMouth',
+        pickCloseTell: 'closedDoor', pickKeepChanging: 'openDoor',
+        pickNoSecret: 'noSecret', pickKeepSecret: 'keepSecret', pickStepAway: 'walkNo',
+        calmBreathTell: 'breathe', calmGrab: 'grabHand', calmHit: 'hitFist',
+        calmBreathAsk: 'tellAdult', calmYell: 'yellShout', calmRun: 'runAway',
+        calmBreathOk: 'calmSpeak', calmGrabSnack: 'grabHand',
+        calmBreathApologise: 'calmSpeak', calmBreakBack: 'hitFist',
+        calmBreathLine: 'calmSpeak', calmPushLine: 'grabHand',
+        calmBreathTurn: 'waitTurn', calmSnatch: 'grabHand',
+        calmBreathSafe: 'breathe', calmThrowToy: 'hitFist',
+        calmBreathQuiet: 'quietSpot', calmScreamShop: 'yellShout',
+        calmBreathBreak: 'breathe', calmHideAllDay: 'hitFist',
+        bndNoThanks: 'walkNo', bndTake: 'candy', bndGo: 'followClose',
+        bndStopTell: 'stopHand', bndFight: 'pullArm', bndQuiet: 'quietMouth',
+        bndNoKind: 'calmSpeak', bndHit: 'hitFist', bndForce: 'sadPlay',
+        bndNoHand: 'stopHand', bndHoldForce: 'grabHand',
+        bndNoShareInfo: 'noPhotoShield', bndTellAddr: 'houseAddr',
+        bndAcceptNo: 'calmSpeak', bndForcePlay: 'grabHand',
+        bndStopNow: 'stopOctagon', bndTouchMore: 'pokeFinger',
+        bndTooTight: 'askTalk', bndSayNothing: 'quietMouth',
+        bndAskBack: 'tellAdult', bndTakeBackHit: 'hitFist',
+        privCloseDoor: 'closedDoor', privOpenDoor: 'openDoor', privLiving: 'sofaLiving',
+        privShowerAlone: 'showerSoap', privShowerPublic: 'publicShower',
+        privBedroom: 'closedDoor', privClassroom: 'classroom',
+        privAskPrivate: 'askTalk', privDinnerTable: 'yellShout',
+        privTidyDesk: 'tidyDesk', privMessyRoom: 'messyPajama',
+        privNoPhoto: 'noPhotoShield', privSendOne: 'sendPhone',
+        privFittingRoom: 'closedDoor', privShopAisle: 'shopAisle',
+        privLockStall: 'closedDoor', privWaitOutside: 'openDoor',
+        careShowerSoap: 'showerSoap', careStaySweaty: 'dirtyShirt', careHidePad: 'keepSecret',
+        careWashFace: 'washFace', careSqueezePimple: 'pinchPimple', careHotWater: 'dirtySkip',
+        careTalkCalm: 'breathe', careShoutBreak: 'hitFist',
+        careUsePad: 'padCare', careSkipPad: 'dirtySkip',
+        carePadCenter: 'padInUndies', carePadOutside: 'padOutside',
+        carePadWash: 'washHandsSoap', carePadNever: 'oldPadWeek',
+        careSameUndies: 'dirtyShirt', careWetCalm: 'calmTellWet',
+        careWetHide: 'keepSecret', careWetIgnore: 'dirtyShirt',
+        careColdWater: 'coldWater', careCleanUndies: 'cleanUndies',
+        conAskFirst: 'askTalk', conGrabHand: 'grabHand', conPushIn: 'grabHand',
+        conRespectStop: 'stopHand', conPullHand: 'pullArm', conPokeBack: 'pokeFinger',
+        conAskJoin: 'askTalk', conGiveSpace: 'stopOctagon',
+        conNoPolite: 'calmSpeak', conForceHug: 'hugAction',
+        conStopAdult: 'tellAdult', conPullBack: 'pullArm',
+        conAskBorrow: 'askTalk', conSnatchPencil: 'grabHand',
+        conStepBack: 'quietSpot', conFollowCloser: 'followClose',
+        conAskAlways: 'askTalk', conHugSurprise: 'runAway',
+        meterToolAsk: 'calmSpeak', meterToolBreathe: 'breathe',
+        meterToolAdult: 'tellAdult', meterToolSenses: 'senses5',
+        meterToolYell: 'yellShout', meterToolHide: 'quietMouth'
+    };
+
+    function choiceVizHtml(item) {
+        if (item && item.thumb) {
+            return '<span class="opt-viz" aria-hidden="true"><img src="' + imgSrc(item.thumb) + '" alt=""></span>';
+        }
+        var vk = item && (item.viz || KEY_VIZ[item.key]);
+        if (vk && VIZ[vk]) {
+            return '<span class="opt-viz" aria-hidden="true">' + VIZ[vk] + '</span>';
+        }
+        return '<span class="opt-viz" aria-hidden="true">' + VIZ.calmSpeak + '</span>';
+    }
+
     // ---- Match: bidirectional tap (picture <-> label) ----
     msiGamesAddStrings({
         en: {
@@ -971,8 +1141,8 @@
             game23Title: 'Who can I tell?',
             game31aTitle: 'Emotion Matching', matchEmotionPrompt: 'Match each facial expression with its feeling name.', feelTired: 'Tired',
             game41bTitle: 'Body Change & What Helps', match41bPrompt: 'Match each body change with what helps you stay healthy.',
-            m4Sweat: 'Sweating → Take a shower', m4Acne: 'Pimples → Wash face gently', m4Sleep: 'Tired → Rest in clean pajamas',
-            m4Eat: 'Hungry → Wash hands before eating', m4Toilet: 'Using toilet → Wash hands with soap'
+            m4Sweat: 'Take a shower', m4Acne: 'Wash face gently', m4Sleep: 'Rest in clean pajamas',
+            m4Eat: 'Wash hands before eating', m4Toilet: 'Wash hands with soap'
         },
         my: {
             matchPrompt: 'Siapa yang boleh saya beritahu? Sentuh gambar dan siapa orang itu.',
@@ -980,8 +1150,8 @@
             game23Title: 'Siapa boleh saya beritahu?',
             game31aTitle: 'Padanan Emosi', matchEmotionPrompt: 'Padankan setiap ekspresi wajah dengan nama perasaannya.', feelTired: 'Penat',
             game41bTitle: 'Perubahan Badan & Cara Menjaga', match41bPrompt: 'Padankan perubahan badan dengan cara menjaga kesihatan.',
-            m4Sweat: 'Berpeluh → Mandi dengan bersih', m4Acne: 'Jerawat → Cuci muka dengan lembut', m4Sleep: 'Penat → Pakai baju tidur dan rehat',
-            m4Eat: 'Makan → Cuci tangan sebelum makan', m4Toilet: 'Guna tandas → Cuci tangan dengan sabun'
+            m4Sweat: 'Mandi dengan bersih', m4Acne: 'Cuci muka dengan lembut', m4Sleep: 'Pakai baju tidur dan rehat',
+            m4Eat: 'Cuci tangan sebelum makan', m4Toilet: 'Cuci tangan dengan sabun'
         },
         zh: {
             matchPrompt: '我可以告诉谁？点图片和对应的身份。',
@@ -989,8 +1159,8 @@
             game23Title: '我可以告诉谁？',
             game31aTitle: '情绪配对', matchEmotionPrompt: '把每张表情图片和对应的情绪名字配对起来。', feelTired: '累了',
             game41bTitle: '身体变化与好习惯', match41bPrompt: '把身体变化和对应的照顾方法配对起来。',
-            m4Sweat: '出汗 → 洗个澡', m4Acne: '长痘痘 → 轻轻洗脸', m4Sleep: '困了 → 穿干净睡衣休息',
-            m4Eat: '吃饭前 → 先洗手', m4Toilet: '上厕所后 → 用肥皂洗手'
+            m4Sweat: '洗个澡', m4Acne: '轻轻洗脸', m4Sleep: '穿干净睡衣休息',
+            m4Eat: '吃饭前先洗手', m4Toilet: '用肥皂洗手'
         }
     });
 
@@ -1021,7 +1191,8 @@
             pics[picId].classList.add('done');
             labels[picId].classList.add('done'); labels[picId].style.opacity = '.6';
             selectedPic = null; selectedLbl = null;
-            if (labels[picId].textContent.indexOf('✓') < 0) labels[picId].textContent = '✓ ' + labels[picId].textContent;
+            var txtEl = labels[picId].querySelector('.opt-txt');
+            if (txtEl && txtEl.textContent.indexOf('✓') < 0) txtEl.textContent = '✓ ' + txtEl.textContent;
             if (step === 'reveal') labels[picId].classList.add('g-pulse', 'revealed');
         }
 
@@ -1035,8 +1206,8 @@
                 if (api.isDone(p.id)) return;
                 if (selectedLbl) { tryPair(p.id, selectedLbl.id); return; }
                 clearMarks();
-                selectedPic = p; b.style.outline = '4px solid #285d4f'; b.setAttribute('aria-pressed', 'true');
-                el('gameHint').textContent = t('matchPickWord'); el('gameHint').style.color = '#285d4f';
+                selectedPic = p; b.style.outline = '4px solid #b5532c'; b.setAttribute('aria-pressed', 'true');
+                el('gameHint').textContent = t('matchPickWord'); el('gameHint').style.color = '#b5532c';
             };
             pics[p.id] = b; picsEl.appendChild(b);
         });
@@ -1047,15 +1218,16 @@
             var b = document.createElement('button');
             b.type = 'button'; b.className = 'match-label' + (api.isDone(id) ? ' done' : '');
             b.dataset.id = id; b.setAttribute('aria-label', t(p.labelKey)); b.setAttribute('aria-pressed', 'false');
-            b.style.cssText = 'flex:1;min-height:56px;padding:8px 14px;border-radius:14px;background:white;font-size:16px;font-weight:700;color:#293e38;cursor:pointer;text-align:left;';
-            b.textContent = (api.isDone(id) ? '✓ ' : '') + (p.icon ? p.icon + ' ' : '') + t(p.labelKey);
+            b.style.cssText = 'flex:1;display:flex;align-items:center;gap:12px;min-height:68px;padding:8px 14px;border-radius:14px;background:white;font-size:16px;font-weight:700;color:#3c2a1e;cursor:pointer;text-align:left;';
+            b.innerHTML = choiceVizHtml(p) + '<span class="opt-txt"></span>';
+            b.querySelector('.opt-txt').textContent = (api.isDone(id) ? '✓ ' : '') + t(p.labelKey);
             b.onclick = function() {
                 if (api.isDone(id)) return;
                 if (selectedPic) { tryPair(selectedPic.id, id); return; }
                 clearMarks();
-                selectedLbl = p; b.style.outline = '4px solid #285d4f'; b.setAttribute('aria-pressed', 'true');
+                selectedLbl = p; b.style.outline = '4px solid #b5532c'; b.setAttribute('aria-pressed', 'true');
                 speak(t(p.labelKey));
-                el('gameHint').textContent = t('matchPickPic'); el('gameHint').style.color = '#285d4f';
+                el('gameHint').textContent = t('matchPickPic'); el('gameHint').style.color = '#b5532c';
             };
             labels[id] = b; row.appendChild(b); row.appendChild(speakBtn(t(p.labelKey))); labEl.appendChild(row);
             if (api.isDone(id)) { b.style.opacity = '.6'; }
@@ -1069,12 +1241,12 @@
         build: function(tier) {
             var lv = tier || 1;
             var pairs = [
-                { id: '2.4 tell mom.jpg', labelKey: 'matchMom' },
-                { id: '2.2 teacher.jpg', labelKey: 'matchTeacher' },
-                { id: '2.4 tell police.jpg', labelKey: 'matchPolice' },
-                { id: '2.2 doctor.jpg', labelKey: 'matchDoctor' }
+                { id: '2.4 tell mom.jpg', labelKey: 'matchMom', viz: 'roleMomDad' },
+                { id: '2.2 teacher.jpg', labelKey: 'matchTeacher', viz: 'roleTeacher' },
+                { id: '2.4 tell police.jpg', labelKey: 'matchPolice', viz: 'rolePolice' },
+                { id: '2.2 doctor.jpg', labelKey: 'matchDoctor', viz: 'roleDoctor' }
             ];
-            if (lv >= 3) pairs.push({ id: '5.1 family.jpg', labelKey: 'matchFamily' });
+            if (lv >= 3) pairs.push({ id: '5.1 family.jpg', labelKey: 'matchFamily', viz: 'roleFamily' });
             var ids = pairs.map(function(p) { return p.id; });
             return { promptKey: 'matchPrompt', items: ids, pairs: shuffle(pairs.slice()), labelOrder: shuffle(ids.slice()) };
         }
@@ -1085,7 +1257,7 @@
         build: function(tier) {
             var lv = tier || 1;
             var LABELS = { happy: 'feelHappy', sad: 'feelSad', angry: 'feelAngry', scared: 'feelScared', tired: 'feelTired' };
-            var ICONS = { happy: '😊', sad: '😢', angry: '😠', scared: '😨' };
+            var VIZ_MAP = { happy: 'faceHappy', sad: 'faceSad', angry: 'faceAngry', scared: 'faceScared', tired: 'faceTired' };
             var pairs;
             if (lv >= 3) {
                 var varied = draw('3-1a-match-3', {
@@ -1095,7 +1267,7 @@
                     scared: ['3.1 scared 6.jpg', '3.1 scared 2.jpg'],
                     tired: ['3.2 tired.jpg']
                 }, 1);
-                pairs = varied.map(function(c) { return { id: c.image, labelKey: LABELS[c.answer] }; });
+                pairs = varied.map(function(c) { return { id: c.image, labelKey: LABELS[c.answer], viz: VIZ_MAP[c.answer] }; });
             } else if (lv === 2) {
                 var mid = draw('3-1a-match-2', {
                     happy: ['3.1 happy 1.jpg', '3.1 happy 4.jpg', '3.1 happy 5.jpg'],
@@ -1103,12 +1275,12 @@
                     angry: ['3.1 angry 1.jpg', '3.1 angry 6.jpg', '3.1 angry 7.jpg'],
                     scared: ['3.1 scared 1.jpg', '3.1 scared 3.jpg', '3.1 scared 4.jpg']
                 }, 1);
-                pairs = mid.map(function(c) { return { id: c.image, labelKey: LABELS[c.answer], icon: ICONS[c.answer] }; });
+                pairs = mid.map(function(c) { return { id: c.image, labelKey: LABELS[c.answer], viz: VIZ_MAP[c.answer] }; });
             } else {
                 pairs = [
-                    { id: '3.1 happy 1.jpg', labelKey: 'feelHappy', icon: '😊' },
-                    { id: '3.1 sad 1.jpg', labelKey: 'feelSad', icon: '😢' },
-                    { id: '3.1 angry 1.jpg', labelKey: 'feelAngry', icon: '😠' }
+                    { id: '3.1 happy 1.jpg', labelKey: 'feelHappy', viz: 'faceHappy' },
+                    { id: '3.1 sad 1.jpg', labelKey: 'feelSad', viz: 'faceSad' },
+                    { id: '3.1 angry 1.jpg', labelKey: 'feelAngry', viz: 'faceAngry' }
                 ];
             }
             var ids = pairs.map(function(p) { return p.id; });
@@ -1121,12 +1293,12 @@
         build: function(tier) {
             var lv = tier || 1;
             var pairs = [
-                { id: '4.1 sweat.jpg', labelKey: 'm4Sweat' },
-                { id: '4.1 acne.jpg', labelKey: 'm4Acne' },
-                { id: '4.1 sleep.jpg', labelKey: 'm4Sleep' }
+                { id: '4.1 sweat.jpg', labelKey: 'm4Sweat', thumb: '4.2 shower.jpg' },
+                { id: '4.1 acne.jpg', labelKey: 'm4Acne', thumb: '4.2 wash face.jpg' },
+                { id: '4.1 sleep.jpg', labelKey: 'm4Sleep', thumb: '4.2 pajamas.jpg' }
             ];
-            if (lv >= 2) pairs.push({ id: '4.1 eat.jpg', labelKey: 'm4Eat' });
-            if (lv >= 3) pairs.push({ id: '4.2 toilet.jpg', labelKey: 'm4Toilet' });
+            if (lv >= 2) pairs.push({ id: '4.1 eat.jpg', labelKey: 'm4Eat', thumb: '4.2 wash hand.jpg' });
+            if (lv >= 3) pairs.push({ id: '4.2 toilet.jpg', labelKey: 'm4Toilet', thumb: '4.2 h3.jpg' });
             var ids = pairs.map(function(p) { return p.id; });
             return { promptKey: 'match41bPrompt', items: ids, pairs: shuffle(pairs.slice()), labelOrder: shuffle(ids.slice()) };
         }
@@ -1476,14 +1648,14 @@
         var sc = round.scenes.filter(function(s) { return !api.isDone(s.id); })[0] || round.scenes[round.scenes.length - 1];
         var img = document.createElement('img');
         img.src = imgSrc(sc.id); img.alt = '';
-        img.style.cssText = 'display:block;width:100%;max-height:260px;object-fit:contain;border-radius:14px;background:white;border:1px solid #e3e7df;margin-bottom:12px;';
+        img.style.cssText = 'display:block;width:100%;max-height:260px;object-fit:contain;border-radius:14px;background:white;border:1px solid #e7dac8;margin-bottom:12px;';
         var q = document.createElement('div');
-        q.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;font-weight:700;color:#293e38;text-align:center;margin-bottom:12px;';
+        q.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;font-weight:700;color:#3c2a1e;text-align:center;margin-bottom:12px;';
         var qt = document.createElement('span'); qt.textContent = t(sc.sceneKey); q.appendChild(qt); q.appendChild(speakBtn(t(sc.sceneKey)));
         var list = document.createElement('div'); list.style.cssText = 'display:flex;flex-direction:column;gap:10px;';
         var next = document.createElement('button');
         next.type = 'button'; next.textContent = t('pickNext') + ' ›'; next.id = 'pickNext';
-        next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:#285d4f;color:white;font-size:16px;font-weight:700;cursor:pointer;';
+        next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:#b5532c;color:white;font-size:16px;font-weight:700;cursor:pointer;';
         next.onclick = function() { updateDots(); el('gameHint').textContent = ''; window.scrollTo(0, 0); host.innerHTML = ''; templates.pick(host, round, api); };
         var els = {};
         sc.choices.forEach(function(c) {
@@ -1491,18 +1663,20 @@
             b.type = 'button'; b.className = 'pick-choice'; b.dataset.key = c.key;
             if (c.right) b.dataset.right = '1';
             b.setAttribute('aria-label', t(c.key));
-            b.style.cssText = 'display:flex;align-items:center;gap:12px;min-height:60px;padding:12px 16px;border-radius:14px;background:white;font-size:16px;font-weight:700;color:#293e38;text-align:left;cursor:pointer;';
-            b.textContent = c.icon + ' ' + t(c.key);
+            b.style.cssText = 'display:flex;align-items:center;gap:12px;min-height:68px;padding:8px 14px;border-radius:14px;background:white;font-size:16px;font-weight:700;color:#3c2a1e;text-align:left;cursor:pointer;';
+            b.innerHTML = choiceVizHtml(c) + '<span class="opt-txt"></span>';
+            b.querySelector('.opt-txt').textContent = (api.isDone(sc.id) && c.right ? '✓ ' : '') + t(c.key);
             b.onclick = function() {
                 if (api.isDone(sc.id)) return;
                 withConfirm(b, function() {
                     var step = api.answer(sc.id, !!c.right);
-                    if (step === 'hint' || step === 'reveal') { b.style.borderColor = '#7986CB'; b.style.background = '#E8EAF6'; }
+                    if (step === 'hint' || step === 'reveal') { b.style.borderColor = '#b08d6a'; b.style.background = '#f6ead9'; }
                     if (step === 'hint') return;
                     if (!step) return;
                     var rb = els[sc.choices.filter(function(x) { return x.right; })[0].key];
                     rb.style.borderColor = '#43A047'; rb.style.background = '#E8F5E9';
-                    if (rb.textContent.indexOf('✓') < 0) rb.textContent = '✓ ' + rb.textContent;
+                    var txtEl = rb.querySelector('.opt-txt');
+                    if (txtEl && txtEl.textContent.indexOf('✓') < 0) txtEl.textContent = '✓ ' + txtEl.textContent;
                     if (step === 'reveal') rb.classList.add('g-pulse');
                     rb.scrollIntoView({ block: 'center', behavior: 'auto' });
                     if (round.scenes.some(function(s) { return !api.isDone(s.id); })) next.style.display = 'block';
@@ -1562,8 +1736,8 @@
         ],
         3: [
             ['3.2 throw.jpg', 'calmS7', ['calmBreathSafe', '🌬️'], [['calmThrowToy', '💥'], ['calmHit', '👊']]],
-            ['3.3 yell.jpg', 'calmS8', ['calmBreathQuiet', '🌿'], [['calmScreamShop', '😫'], ['calmRun', '🏃']]],
-            ['3.2 alone 2.jpg', 'calmS9', ['calmBreathBreak', '🌿'], [['calmHideAllDay', '💥'], ['calmYell', '😫']]]
+            ['3.3 yell.jpg', 'calmS8', ['calmBreathQuiet', '🧘'], [['calmScreamShop', '😫'], ['calmRun', '🏃']]],
+            ['3.2 alone 2.jpg', 'calmS9', ['calmBreathBreak', '🧘'], [['calmHideAllDay', '💥'], ['calmYell', '😫']]]
         ]
     });
 
@@ -1646,7 +1820,7 @@
         ],
         3: [
             ['3.3 toy ask.jpg', 'conS7', ['conAskBorrow', '💬'], [['conSnatchPencil', '🤲'], ['conPushIn', '💥']]],
-            ['3.2 alone 1.jpg', 'conS8', ['conStepBack', '🌿'], [['conFollowCloser', '😟'], ['conPokeBack', '👉']]],
+            ['3.2 alone 1.jpg', 'conS8', ['conStepBack', '🧘'], [['conFollowCloser', '😟'], ['conPokeBack', '👉']]],
             ['2.1 hug.jpg', 'conS9', ['conAskAlways', '🤝'], [['conHugSurprise', '🏃'], ['conGrabHand', '🤲']]]
         ]
     });
@@ -1696,9 +1870,9 @@
 
         var img = document.createElement('img');
         img.src = imgSrc(sc.id); img.alt = '';
-        img.style.cssText = 'display:block;width:100%;max-height:260px;object-fit:contain;border-radius:14px;background:white;border:1px solid #e3e7df;margin-bottom:12px;';
+        img.style.cssText = 'display:block;width:100%;max-height:260px;object-fit:contain;border-radius:14px;background:white;border:1px solid #e7dac8;margin-bottom:12px;';
         var q = document.createElement('div');
-        q.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;font-weight:700;color:#293e38;text-align:center;margin-bottom:12px;';
+        q.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;font-weight:700;color:#3c2a1e;text-align:center;margin-bottom:12px;';
         var qt = document.createElement('span'); qt.textContent = t(sc.sceneKey); q.appendChild(qt); q.appendChild(speakBtn(t(sc.sceneKey)));
 
         var deck = document.createElement('div');
@@ -1710,7 +1884,7 @@
 
         var next = document.createElement('button');
         next.type = 'button'; next.id = 'meterNext'; next.textContent = t('pickNext') + ' ›';
-        next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:#285d4f;color:white;font-size:16px;font-weight:700;cursor:pointer;';
+        next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:#b5532c;color:white;font-size:16px;font-weight:700;cursor:pointer;';
         next.onclick = function() { updateDots(); el('gameHint').textContent = ''; window.scrollTo(0, 0); host.innerHTML = ''; templates.meter(host, round, api); };
 
         var sizeBtns = {};
@@ -1724,7 +1898,7 @@
                 '<i style="height:8px" class="' + (sz >= 1 ? 'on s' + sz : '') + '"></i>' +
                 '<i style="height:14px" class="' + (sz >= 2 ? 'on s' + sz : '') + '"></i>' +
                 '<i style="height:20px" class="' + (sz >= 3 ? 'on s' + sz : '') + '"></i></span>';
-            b.innerHTML = bars + '<span>' + (step1Ok && sc.size === sz ? '✓ ' : '') + t(key) + '</span>';
+            b.innerHTML = bars + '<span class="opt-txt">' + (step1Ok && sc.size === sz ? '✓ ' : '') + t(key) + '</span>';
             if (step1Ok && sc.size === sz) b.classList.add('ok');
             b.onclick = function() {
                 if (round.sizeDone[sc.id] || api.isDone(sc.id)) return;
@@ -1747,7 +1921,7 @@
                             el('gameHint').textContent = t('gamesReveal') + ' ' + t('meterStep2'); el('gameHint').style.color = '#2E7D32'; el('gameHint').style.fontWeight = '800';
                             speak(t('gamesReveal') + ' ' + t('meterStep2'));
                         } else {
-                            el('gameHint').textContent = t('gamesTry') + ' ' + t('r34m'); el('gameHint').style.color = '#37474F'; el('gameHint').style.fontWeight = '800';
+                            el('gameHint').textContent = t('gamesTry') + ' ' + t('r34m'); el('gameHint').style.color = '#4d3829'; el('gameHint').style.fontWeight = '800';
                             speak(t('gamesTry') + ' ' + t('r34m'));
                         }
                     }
@@ -1763,7 +1937,8 @@
             b.type = 'button'; b.className = 'meter-btn meter-tool'; b.dataset.key = tl.key;
             if (tl.right) b.dataset.right = '1';
             b.setAttribute('aria-label', t(tl.key));
-            b.textContent = tl.icon + ' ' + t(tl.key);
+            b.innerHTML = choiceVizHtml(tl) + '<span class="opt-txt"></span>';
+            b.querySelector('.opt-txt').textContent = (api.isDone(sc.id) && tl.right ? '✓ ' : '') + t(tl.key);
             b.onclick = function() {
                 if (!round.sizeDone[sc.id] || api.isDone(sc.id)) return;
                 withConfirm(b, function() {
@@ -1772,7 +1947,8 @@
                     if (step === 'hint' || !step) return;
                     var rb = toolBtns[sc.tools.filter(function(x) { return x.right; })[0].key];
                     rb.classList.add('ok');
-                    if (rb.textContent.indexOf('✓') < 0) rb.textContent = '✓ ' + rb.textContent;
+                    var txtEl = rb.querySelector('.opt-txt');
+                    if (txtEl && txtEl.textContent.indexOf('✓') < 0) txtEl.textContent = '✓ ' + txtEl.textContent;
                     if (step === 'reveal') rb.classList.add('g-pulse');
                     if (round.scenes.some(function(s) { return !api.isDone(s.id); })) next.style.display = 'block';
                 });
@@ -1801,11 +1977,11 @@
                 ],
                 2: [
                     ['3.3 broken.jpg', 'meterS4', 2, ['meterToolAsk', '💬'], [['meterToolYell', '💥'], ['meterToolHide', '🤐']]],
-                    ['3.3 market.jpg', 'meterS5', 2, ['meterToolSenses', '🌿'], [['meterToolYell', '😫'], ['meterToolHide', '🤐']]],
+                    ['3.3 market.jpg', 'meterS5', 2, ['meterToolSenses', '👁️'], [['meterToolYell', '😫'], ['meterToolHide', '🤐']]],
                     ['2.2 push.jpg', 'meterS6', 3, ['meterToolAdult', '🛡️'], [['meterToolYell', '💥'], ['meterToolHide', '🤐']]]
                 ],
                 3: [
-                    ['3.2 heart beat.jpg', 'meterS7', 2, ['meterToolSenses', '🌿'], [['meterToolYell', '😫'], ['meterToolHide', '🤐']]],
+                    ['3.2 heart beat.jpg', 'meterS7', 2, ['meterToolSenses', '👁️'], [['meterToolYell', '😫'], ['meterToolHide', '🤐']]],
                     ['3.3 upset.jpg', 'meterS8', 1, ['meterToolBreathe', '🌬️'], [['meterToolYell', '💥'], ['meterToolHide', '🤐']]],
                     ['3.2 throw.jpg', 'meterS9', 3, ['meterToolAdult', '🧑‍🏫'], [['meterToolYell', '💥'], ['meterToolHide', '🤐']]]
                 ]

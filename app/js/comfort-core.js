@@ -3,21 +3,21 @@
     var KEY = 'msiUx';
     var S = { en: {
         calm: '🌿 Calm', calmT: 'Take a break', calmD: 'Nothing is lost. Breathe with the circle.', inh: 'Breathe in', exh: 'Breathe out', ready: "I'm ready", quiet: 'Softer screen', loud: 'Normal colours',
-        plan: 'Activity {n} of {t} · then a break', lesson: 'Lesson {n} of {t} in this topic', lessonShort: 'Lesson {n} of {t}', extra: 'Extra activity', brT: 'Great work!', brD: 'You did {n} activities. Time for a break.', brCalm: 'Calm break', brMore: 'One more activity', brMore3: 'Three more activities', brDone: "I'm finished",
+        plan: 'Activity {n} of {t} · then a break', lesson: 'Page {n} of {t} in this lesson', lessonShort: 'Page {n} of {t}', extra: 'Extra activity', brT: 'Great work!', brD: 'You did {n} activities. Time for a break.', brCalm: 'Calm break', brMore: 'One more activity', brMore3: 'Three more activities', brDone: "I'm finished",
         moodT: 'How do I feel right now?', moodSkip: 'Skip', moodBig: 'That is a big feeling. Do you want a calm break first?', moodGo: 'Keep going', endT: 'How do I feel now?',
         faces: ['Very good', 'Good', 'Okay', 'Worried', 'Upset'], confirm: '✓ This one?',
         cT: 'Comfort and routine', cD: 'Settings that make the app predictable and calm. Changes apply at once.', cPlan: 'Activities before a break', off: 'Off', cMood: 'Ask how I feel when I start', cConf: 'Ask me to confirm my answer', cSoft: 'Softer colours', cBig: 'Larger text and pictures',
         cHint: 'Show hints after mistakes (the right picture gets an outline)', cLevel: 'Help level', cLevelD: 'Adjusts by itself: 1 = most help, 3 = none.', cReset: 'Start with most help', cFelt: 'How I felt (latest)', cAuto: 'Read new pages aloud by themselves' },
     my: {
         calm: '🌿 Tenang', calmT: 'Berehat sebentar', calmD: 'Tiada apa yang hilang. Bernafas bersama bulatan.', inh: 'Tarik nafas', exh: 'Hembus nafas', ready: 'Saya sudah bersedia', quiet: 'Skrin lebih lembut', loud: 'Warna biasa',
-        plan: 'Aktiviti {n} daripada {t} · kemudian rehat', lesson: 'Pelajaran {n} daripada {t} dalam topik ini', lessonShort: 'Pelajaran {n} daripada {t}', extra: 'Aktiviti tambahan', brT: 'Bagus!', brD: 'Anda telah buat {n} aktiviti. Masa untuk berehat.', brCalm: 'Rehat tenang', brMore: 'Satu lagi aktiviti', brMore3: 'Tiga aktiviti lagi', brDone: 'Saya sudah selesai',
+        plan: 'Aktiviti {n} daripada {t} · kemudian rehat', lesson: 'Halaman {n} daripada {t} dalam pelajaran ini', lessonShort: 'Halaman {n} daripada {t}', extra: 'Aktiviti tambahan', brT: 'Bagus!', brD: 'Anda telah buat {n} aktiviti. Masa untuk berehat.', brCalm: 'Rehat tenang', brMore: 'Satu lagi aktiviti', brMore3: 'Tiga aktiviti lagi', brDone: 'Saya sudah selesai',
         moodT: 'Bagaimana perasaan saya sekarang?', moodSkip: 'Langkau', moodBig: 'Perasaan itu kuat. Mahu rehat tenang dahulu?', moodGo: 'Teruskan', endT: 'Bagaimana perasaan saya sekarang?',
         faces: ['Sangat baik', 'Baik', 'Biasa', 'Risau', 'Kecewa'], confirm: '✓ Yang ini?',
         cT: 'Keselesaan dan rutin', cD: 'Tetapan yang menjadikan aplikasi tenang dan boleh dijangka. Perubahan berlaku serta-merta.', cPlan: 'Aktiviti sebelum rehat', off: 'Mati', cMood: 'Tanya perasaan saya semasa bermula', cConf: 'Minta saya sahkan jawapan', cSoft: 'Warna lebih lembut', cBig: 'Teks dan gambar lebih besar',
         cHint: 'Tunjuk petunjuk selepas kesilapan (gambar yang betul diberi garis)', cLevel: 'Tahap bantuan', cLevelD: 'Melaras sendiri: 1 = paling banyak bantuan, 3 = tiada.', cReset: 'Mula dengan bantuan paling banyak', cFelt: 'Perasaan saya (terkini)', cAuto: 'Baca halaman baharu dengan kuat secara automatik' },
     zh: {
         calm: '🌿 平静', calmT: '休息一下', calmD: '什么都不会丢失。跟着圆圈一起呼吸。', inh: '吸气', exh: '呼气', ready: '我准备好了', quiet: '柔和画面', loud: '正常颜色',
-        plan: '第 {n} 个活动，共 {t} 个 · 然后休息', lesson: '本主题第 {n} 课，共 {t} 课', lessonShort: '第 {n} 课，共 {t} 课', extra: '额外活动', brT: '做得好！', brD: '你完成了 {n} 个活动。该休息了。', brCalm: '平静休息', brMore: '再做一个', brMore3: '再做三个', brDone: '我完成了',
+        plan: '第 {n} 个活动，共 {t} 个 · 然后休息', lesson: '本课第 {n} 页，共 {t} 页', lessonShort: '第 {n} / {t} 页', extra: '额外活动', brT: '做得好！', brD: '你完成了 {n} 个活动。该休息了。', brCalm: '平静休息', brMore: '再做一个', brMore3: '再做三个', brDone: '我完成了',
         moodT: '我现在感觉怎么样？', moodSkip: '跳过', moodBig: '这是很强烈的感觉。要先平静地休息一下吗？', moodGo: '继续', endT: '我现在感觉怎么样？',
         faces: ['很好', '好', '一般', '担心', '难过'], confirm: '✓ 是这个吗？',
         cT: '舒适与日常安排', cD: '让应用更可预测、更平静的设置。更改立即生效。', cPlan: '休息前的活动数', off: '关闭', cMood: '开始时询问我的感受', cConf: '让我确认答案', cSoft: '柔和颜色', cBig: '更大的文字和图片',
@@ -103,23 +103,38 @@
     function paintBtn() { calmBtn.textContent = L().calm; calmBtn.setAttribute('aria-label', L().calmT); }
     paintBtn();
 
-    // ---------- lesson position strip ----------
+    // ---------- lesson page progress strip ----------
     var strip = el('div', { id: 'planStrip', role: 'status' }); strip.style.display = 'none'; document.body.appendChild(strip);
-    function topicPos() {
-        var id = window.__msiTopic, D = window.subModulesData; if (!id || !D) return null;
-        for (var m in D) { var it = D[m].items || [], i = it.findIndex(function(x) { return x.id === id; }); if (i > -1 && it.length > 1) return { i: i, t: it.length }; }
+    function lessonPagePos(lp) {
+        var sp = window.msiSubPages; if (!sp) return null;
+        var candidates = [];
+        if (typeof window.currentPage === 'string' && window.currentPage) candidates.push(window.currentPage);
+        if (lp && candidates.indexOf(lp) === -1) candidates.push(lp);
+        var keys = Object.keys(sp);
+        for (var c = 0; c < candidates.length; c++) {
+            var pid = candidates[c];
+            for (var m = 0; m < keys.length; m++) {
+                var arr = sp[keys[m]] || [];
+                for (var j = 0; j < arr.length; j++) {
+                    var p = arr[j];
+                    if (p === pid || p.replace(/Page(\d*)$/, '$1') === pid) {
+                        return arr.length > 1 ? { i: j, t: arr.length } : null;
+                    }
+                }
+            }
+        }
         return null;
     }
     function paintStrip() {
-        var lp = lessonPage(), tp = topicPos();
+        var lp = lessonPage(), pos = lp ? lessonPagePos(lp) : null;
         calmBtn.style.display = lp ? 'block' : 'none';
-        if (!lp || !tp) { strip.style.display = 'none'; return; }
+        if (!lp || !pos) { strip.style.display = 'none'; return; }
         strip.innerHTML = '';
-        var d = el('span', { class: 'ux-dots', role: 'img', 'aria-label': fmt(L().lesson, { n: tp.i + 1, t: tp.t }) });
-        for (var k = 0; k < tp.t; k++) d.appendChild(el('i', k <= tp.i ? { class: 'on' } : {}));
-        var lab = el('span', { class: 'ux-lab', 'aria-hidden': 'true' }, fmt(L().lessonShort, { n: tp.i + 1, t: tp.t }));
+        var d = el('span', { class: 'ux-dots', role: 'img', 'aria-label': fmt(L().lesson, { n: pos.i + 1, t: pos.t }) });
+        for (var k = 0; k < pos.t; k++) d.appendChild(el('i', k <= pos.i ? { class: 'on' } : {}));
+        var lab = el('span', { class: 'ux-lab', 'aria-hidden': 'true' }, fmt(L().lessonShort, { n: pos.i + 1, t: pos.t }));
         strip.appendChild(lab); strip.appendChild(d);
-        strip.style.display = 'block';
+        strip.style.display = 'inline-flex';
     }
     function faceRow(id, onPick) {
         var t = L(), row = el('div', { class: 'ux-faces', role: 'group', 'aria-label': t.moodT });

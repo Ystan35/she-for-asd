@@ -59,8 +59,10 @@ function msiUpdateSelfLock() {
     if (!msiSelfUser()) { if (el) el.style.display = 'none'; return; }
     if (!el) {
         el = document.createElement('div'); el.id = 'selfLock'; el.className = 'pr-card';
-        var first = page.querySelector('.portal-card');
-        if (first && first.parentNode) first.parentNode.insertBefore(el, first); else page.appendChild(el);
+        var colRight = document.getElementById('portalColRight'), grid = document.getElementById('portalCardsGrid');
+        if (colRight) colRight.insertBefore(el, colRight.firstChild);
+        else if (grid && grid.parentNode) grid.parentNode.insertBefore(el, grid);
+        else page.appendChild(el);
     }
     var t = MSI_LOCK_TXT[currentLang] || MSI_LOCK_TXT.en;
     el.style.display = '';

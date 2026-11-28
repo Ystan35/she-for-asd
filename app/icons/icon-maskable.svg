@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" fill="#285d4f"/>
-  <circle cx="256" cy="256" r="154" fill="#edf3e9"/>
-  <path d="M164 334c28 0 34-14 60-14s34 14 60 14 34-14 60-14 26 14 48 14" fill="none" stroke="#285d4f" stroke-width="18" stroke-linecap="round"/>
-  <path d="M256 164v124" stroke="#285d4f" stroke-width="18" stroke-linecap="round"/>
-  <path d="M256 192c-34 0-62-12-74-36 34-12 58 0 74 36z" fill="#285d4f"/>
-  <path d="M256 192c34 0 62-12 74-36-34-12-58 0-74 36z" fill="#3a7d6a"/>
-  <path d="M256 218c-28-20-58 4-36 30 11 13 25 24 36 33 11-9 25-20 36-33 22-26-8-50-36-30z" fill="#ffb347"/>
+  <rect width="512" height="512" fill="#b5532c"/>
+  <circle cx="256" cy="256" r="154" fill="#fbf6ee"/>
+  <circle cx="326" cy="176" r="24" fill="#ffb347"/>
+  <path d="M164 324c28-30 58-44 92-44s64 14 92 44z" fill="#f3dcc1"/>
+  <polygon points="256,176 184,238 328,238" fill="#b5532c"/>
+  <rect x="206" y="238" width="100" height="72" rx="10" fill="#fffdf9" stroke="#933f1e" stroke-width="12"/>
+  <path d="M164 334c28 0 34-14 60-14s34 14 60 14 34-14 60-14 26 14 48 14" fill="none" stroke="#933f1e" stroke-width="18" stroke-linecap="round"/>
+  <path d="M256 254c-18-14-38 2-22 19 7 8 16 14 22 21 6-7 15-13 22-21 16-17-4-33-22-19z" fill="#ffb347"/>
 </svg>

@@ -711,18 +711,26 @@ async function appTests() {
         if (nx && nx.style.display !== 'none') nx.click();
       }
       const meterFinished = document.getElementById('gameResult').textContent.includes('⭐');
-      // Emotion Matching (3-1a-match) across 3 progressive levels
+      // Emotion Matching (3-1a-match) across 3 progressive levels (all levels keep visual SVG expressions)
       msiGames.open('3-1a-match', 1);
       const emT1Count = document.querySelectorAll('.match-pic').length;
-      const emT1HasIcon = /😊|😢|😠/.test(document.querySelector('.match-label').textContent);
+      const emT1HasViz = [...document.querySelectorAll('.match-label')].every((x) => !!x.querySelector('.opt-viz svg'));
       msiGames.open('3-1a-match', 2);
       const emT2Count = document.querySelectorAll('.match-pic').length;
       msiGames.open('3-1a-match', 3);
-      const emT3Labels = [...document.querySelectorAll('.match-label')].map((x) => x.textContent.trim());
-      const emT3NoIcon = emT3Labels.every((s) => !/[😊😢😠😨]/.test(s));
+      const emT3Labels = [...document.querySelectorAll('.match-label')];
+      const emT3HasViz = emT3Labels.every((x) => !!x.querySelector('.opt-viz svg') && !/[😊😢😠😨]/.test(x.textContent));
       [...document.querySelectorAll('.match-pic')].forEach((p) => { p.click(); document.querySelector('.match-label[data-id="' + p.dataset.id + '"]').click(); });
       const emDone = document.getElementById('gameResult').textContent.includes('⭐') && !!msiGames.stat('3-1a-match').tiers[3];
-      return { counts, t1DiffT3: t1Prompt !== t3Prompt, tierHeightsOk, bidirMatched, meterFinished, emT1Count, emT1HasIcon, emT2Count, emT3Count: emT3Labels.length, emT3NoIcon, emDone };
+      // Verify visual options (.opt-viz svg/img) across pick, meter, and 4-1b-care
+      msiGames.open('4-1b-care', 3);
+      const careHasThumbs = [...document.querySelectorAll('.match-label')].every((x) => !!x.querySelector('.opt-viz img'));
+      msiGames.open('2-4-pick', 1);
+      const pickHasViz = [...document.querySelectorAll('.pick-choice')].every((x) => !!x.querySelector('.opt-viz svg'));
+      msiGames.open('3-4-meter', 2);
+      const meterHasViz = [...document.querySelectorAll('.meter-size')].every((x) => !!x.querySelector('.meter-bars')) &&
+        [...document.querySelectorAll('.meter-tool')].every((x) => !!x.querySelector('.opt-viz svg'));
+      return { counts, t1DiffT3: t1Prompt !== t3Prompt, tierHeightsOk, bidirMatched, meterFinished, emT1Count, emT1HasViz, emT2Count, emT3Count: emT3Labels.length, emT3HasViz, emDone, careHasThumbs, pickHasViz, meterHasViz };
     });
     eq(r.counts.m1, ['1-1-privacy', '1-2-order', '1-2-place']);
     eq(r.counts.m3, ['3-1-face', '3-1a-match', '3-2-body', '3-3-pick', '3-4-meter', '3-5-calm']);
@@ -733,9 +741,12 @@ async function appTests() {
     ok(r.bidirMatched, 'label-first bidirectional match succeeds');
     ok(r.meterFinished, 'Calm Meter completes all 3 scenes with star');
     eq([r.emT1Count, r.emT2Count, r.emT3Count], [3, 4, 5]);
-    ok(r.emT1HasIcon, 'Emotion Matching Level 1 shows visual emoji scaffold');
-    ok(r.emT3NoIcon, 'Emotion Matching Level 3 removes emoji scaffold');
+    ok(r.emT1HasViz, 'Emotion Matching Level 1 shows visual SVG expressions');
+    ok(r.emT3HasViz, 'Emotion Matching Level 3 keeps visual SVG expressions with no raw emojis');
     ok(r.emDone, 'Emotion Matching completes Level 3 and updates tier stat');
+    ok(r.careHasThumbs, '4-1b-care shows uniform photo thumbnails in options');
+    ok(r.pickHasViz, 'pick options show visual SVG illustrations');
+    ok(r.meterHasViz, 'Calm Meter shows bars on sizes and visual SVGs on calm tools');
     noErrors();
   });
 
@@ -828,6 +839,7 @@ async function appTests() {
 
   await test('Breadcrumbs: every page shows where the child is, in en and zh; earlier steps are links', async () => {
     const crumb = () => page.evaluate(() => document.getElementById('msiCrumbs').innerText.replace(/\s+/g, ' ').trim());
+    const pill = () => page.evaluate(() => { const s = document.getElementById('planStrip'); return s && getComputedStyle(s).display !== 'none' ? s.innerText.replace(/\s+/g, ' ').trim() : ''; });
     await page.evaluate(() => showPage('contents')); ok((await crumb()).endsWith('Contents'), await crumb());
     await page.evaluate(() => renderSubModules(5)); ok((await crumb()).includes('People and Boundaries'), await crumb());
     await page.evaluate(() => msiGames.open('5-1-touch'));
@@ -835,9 +847,13 @@ async function appTests() {
     await page.evaluate(() => [...document.querySelectorAll('#msiCrumbs button')].find((b) => b.textContent === 'Games').click());
     eq(await page.evaluate(() => getComputedStyle(document.getElementById('gamesListPage')).display), 'block', 'Games crumb opens the games list');
     await page.evaluate(() => { const sub = Object.keys(msiSubPages).find((x) => msiSubPages[x].length > 1); showPage(msiSubPages[sub][1].replace(/Page(\d*)$/, '$1')); });
-    ok(/Page 2 of \d+$/.test(await crumb()), await crumb());
-    await page.evaluate(() => updateLanguage('zh')); ok(/第 2 \/ \d+$/.test(await crumb()), await crumb());
+    ok(/Public or Private Place\?$/.test(await crumb()) || !/Page \d+ of \d+/.test(await crumb()), await crumb());
+    eq(await page.evaluate(() => getComputedStyle(document.getElementById('msiStepInfo')).display), 'none', 'redundant top step info is hidden');
+    ok(/Page 2 of \d+$/.test(await pill()), await pill());
+    await page.evaluate(() => updateLanguage('zh')); ok(/第 2 \/ \d+ 页$/.test(await pill()), await pill());
     await page.evaluate(() => updateLanguage('en'));
+    await page.evaluate(() => showPage('typesOfTouch'));
+    eq(await pill(), '', 'single-page lesson hides bottom progress pill');
     eq(await page.evaluate(() => [...document.querySelectorAll('[id$="Page"]')].filter((p) => p.style.display !== 'none' && p.offsetHeight > 0).length > 0), true);
     noErrors();
   });
@@ -885,6 +901,42 @@ async function appTests() {
     });
     ok(!r.missing, 'game exists'); eq(r.n, 4); eq(r.buckets, ['friendly', 'caring', 'medical', 'harmful']); eq(r.answers, ['caring', 'friendly', 'harmful', 'medical']);
     ok(Object.values(r.langs).every((a) => a.length === 4 && a.every((x) => x.length > 2 && !/undefined/.test(x))), 'labels set in every language');
+    noErrors();
+  });
+
+  await test('Parent Portal D3 analytics: Emotion Matching and module trends render and filter across languages', async () => {
+    const playMatch = async (tier) => {
+      await page.evaluate((lv) => { msiGames.open('3-1a-match', lv); }, tier);
+      const ids = await page.evaluate(() => [...document.querySelectorAll('#gamePlayHost .match-pic')].map((el) => el.dataset.id));
+      for (const id of ids) {
+        await page.evaluate((k) => {
+          document.querySelector('#gamePlayHost .match-pic[data-id="' + k + '"]').click();
+          document.querySelector('#gamePlayHost .match-label[data-id="' + k + '"]').click();
+        }, id);
+      }
+    };
+    await playMatch(1);
+    await playMatch(2);
+    const hist = await page.evaluate(() => msiGames.history().filter((h) => h.id === '3-1a-match'));
+    eq(hist.length, 2, 'two Emotion Matching sessions recorded');
+    eq(hist[0].acc, 100); eq(hist[1].tier, 2);
+
+    await page.evaluate(() => showPage('parentPortal'));
+    await page.waitForTimeout(150);
+    ok(await page.evaluate(() => !!document.querySelector('#portalWorkspace > #portalAnalyticsCard')), 'analytics card mounted inside portalWorkspace');
+    ok(await page.evaluate(() => document.querySelectorAll('#portalAnalyticsCard svg.pa-trend-svg .pa-dot').length >= 2), 'trend SVG plots session dots');
+    ok(await page.evaluate(() => !!document.querySelector('#portalAnalyticsCard svg.pa-trend-svg path.pa-line')), 'trend line path rendered');
+    eq(await page.evaluate(() => document.querySelectorAll('#portalAnalyticsCard svg.pa-mod-svg .pa-bar').length), 6, 'module + Emotion Matching bars rendered');
+
+    await page.click('#portalAnalyticsCard .pa-tab[data-filter="3-1a-match"]');
+    eq(await page.evaluate(() => document.querySelector('#portalAnalyticsCard .pa-tab[data-filter="3-1a-match"]').getAttribute('aria-pressed')), 'true');
+    eq(await page.evaluate(() => document.querySelectorAll('#portalAnalyticsCard svg.pa-trend-svg .pa-dot').length), 2, 'filtered to Emotion Matching runs');
+
+    await page.evaluate(() => updateLanguage('zh'));
+    ok((await page.textContent('#paTitle')).includes('趋势'), 'Chinese title rendered');
+    await page.evaluate(() => updateLanguage('my'));
+    ok((await page.textContent('#paTitle')).includes('Trend'), 'Malay title rendered');
+    await page.evaluate(() => { updateLanguage('en'); document.querySelector('#portalAnalyticsCard .pa-tab[data-filter="all"]').click(); });
     noErrors();
   });
 

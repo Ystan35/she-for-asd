@@ -4,7 +4,7 @@
     var BACKUP_KEYS = [
         'msiProfile', 'msiTopics', 'msiVoice', 'msiUseRec', 'msiProgress',
         'msiFocus', 'msiUx', 'msiHelpPeople', 'msiIdle', 'msiFx',
-        'msi_games', 'msi_reward', 'msi_watched', 'msi_recent'
+        'msi_games', 'msi_reward', 'msi_watched', 'msi_recent', 'msi_game_history'
     ];
 
     var STR = {
@@ -463,7 +463,7 @@
 
     // ---------- 5. Parent Portal card + Report Print/Backup bar ----------
     function renderPortalCard() {
-        var portal = document.getElementById('parentPortal');
+        var portal = document.getElementById('portalColRight') || document.getElementById('parentPortal');
         if (!portal) return;
         var w = L();
         var card = document.getElementById('offlineBackupCard');
