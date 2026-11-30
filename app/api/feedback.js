@@ -351,7 +351,18 @@ async function checkAdminRateLimit(req, res, cfg) {
   const win = Math.floor(Date.now() / ADMIN_WINDOW_MS);
   const rlKey = 'msi:admin_rl:' + ip + ':' + win;
 
-  if (memAdminCheck(ip, false) > ADMIN_FAIL_LIMIT) {
+  let failsBefore = memAdminCheck(ip, false);
+  if (cfg) {
+    try {
+      const out = await redis(cfg, [['GET', rlKey]]);
+      const remote = Number(out && out[0] && out[0].result);
+      if (Number.isFinite(remote) && remote > failsBefore) {
+        failsBefore = remote;
+        adminFailCache.set(ip, { win, count: failsBefore });
+      }
+    } catch (e) {}
+  }
+  if (failsBefore >= ADMIN_FAIL_LIMIT) {
     res.status(429).json({ error: 'Too many failed attempts. Please wait a few minutes.' });
     return false;
   }
@@ -361,7 +372,10 @@ async function checkAdminRateLimit(req, res, cfg) {
   if (cfg) {
     try {
       const out = await redis(cfg, [['INCR', rlKey], ['EXPIRE', rlKey, String(Math.ceil(ADMIN_WINDOW_MS / 1000) + 60)]]);
-      if (out[0] && typeof out[0].result === 'number') fails = Math.max(fails, out[0].result);
+      if (out[0] && typeof out[0].result === 'number') {
+        fails = Math.max(fails, out[0].result);
+        adminFailCache.set(ip, { win, count: fails });
+      }
     } catch (e) {}
   }
   if (fails > ADMIN_FAIL_LIMIT) {

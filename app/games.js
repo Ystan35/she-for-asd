@@ -542,6 +542,7 @@
             var ico = IMG[g.id] ? '<img class="msi-badge-img" src="' + IMG[g.id] + '" width="26" height="26" alt="" aria-hidden="true" style="vertical-align:-5px;margin-right:4px;">' : (window.msiBadgeIcon ? window.msiBadgeIcon('game-' + g.id, 26) + ' ' : (g.icon + ' '));
             return ico + t0;
         },
+        activeModule: function() { return listModule; },
         showList: function(m) { listModule = Number(m); showPage('gamesList'); },
         renderList: renderList, renderPlay: renderPlay,
         backFromList: function() { renderSubModules(listModule); },

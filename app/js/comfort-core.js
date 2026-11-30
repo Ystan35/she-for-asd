@@ -24,14 +24,53 @@
         cHint: '答错后显示提示（正确的图片会加边框）', cLevel: '帮助级别', cLevelD: '会自动调整：1 = 帮助最多，3 = 无帮助。', cReset: '从最多帮助开始', cFelt: '我的感受（最近）', cAuto: '进入新页面时自动朗读' } };
     function L() { return S[window.currentLang] || S.en; }
     var FACES = ['😀', '🙂', '😐', '😟', '😣'];
-    function get() {
+    function cleanUx(v) {
         var d = { hints: false, plan: 3, mood: false, confirm: false, soft: false, big: false, autoRead: true, level: 3, streak: 0, moods: [] };
-        try { var v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v) for (var k in v) d[k] = v[k]; } catch (e) {}
+        if (!v || typeof v !== 'object' || Array.isArray(v)) return d;
+        d.hints = v.hints === true;
+        var p = (typeof v.plan === 'number' || (typeof v.plan === 'string' && /^\d+$/.test(v.plan.trim()))) ? parseInt(v.plan, 10) : NaN;
+        d.plan = Number.isFinite(p) ? Math.min(20, Math.max(0, p)) : 3;
+        d.mood = v.mood === true;
+        d.confirm = v.confirm === true;
+        d.soft = v.soft === true;
+        d.big = v.big === true;
+        d.autoRead = v.autoRead !== false;
+        var lv = (typeof v.level === 'number' || (typeof v.level === 'string' && /^\d+$/.test(v.level.trim()))) ? parseInt(v.level, 10) : NaN;
+        d.level = Number.isFinite(lv) ? Math.min(3, Math.max(1, lv)) : 3;
+        var st = (typeof v.streak === 'number' || (typeof v.streak === 'string' && /^\d+$/.test(v.streak.trim()))) ? parseInt(v.streak, 10) : NaN;
+        d.streak = Number.isFinite(st) ? Math.max(0, st) : 0;
+        if (Array.isArray(v.moods)) {
+            d.moods = v.moods.filter(function(m) {
+                var mv = m && typeof m === 'object' && !Array.isArray(m) ? parseInt(m.v, 10) : NaN;
+                return Number.isFinite(mv) && mv >= 1 && mv <= 5;
+            }).slice(-60).map(function(m) {
+                var mv = parseInt(m.v, 10);
+                var mt = Number(m.t);
+                return { v: mv, w: (m.w === 'start' || m.w === 'end') ? m.w : 'start', t: Number.isFinite(mt) && mt > 0 ? mt : Date.now() };
+            });
+        }
         return d;
     }
+    function escHtml(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch) {
+            return ch === '&' ? '&amp;' : ch === '<' ? '&lt;' : ch === '>' ? '&gt;' : ch === '"' ? '&quot;' : '&#39;';
+        });
+    }
+    function get() {
+        try { return cleanUx(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) { return cleanUx(null); }
+    }
     window.msiAutoRead = function() { return get().autoRead !== false; };
-    function put(u) { try { localStorage.setItem(KEY, JSON.stringify(u)); } catch (e) {} }
-    function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) {} return null; }
+    function put(u) { try { localStorage.setItem(KEY, JSON.stringify(cleanUx(u))); } catch (e) {} }
+    var ssMem = {};
+    function ss(k, v) {
+        if (v === undefined) {
+            try { var r = sessionStorage.getItem(k); if (r !== null) return r; } catch (e) {}
+            return Object.prototype.hasOwnProperty.call(ssMem, k) ? ssMem[k] : null;
+        }
+        ssMem[k] = String(v);
+        try { sessionStorage.setItem(k, v); } catch (e) {}
+        return null;
+    }
     function el(tag, attrs, html) { var e = document.createElement(tag); for (var k in (attrs || {})) e.setAttribute(k, attrs[k]); if (html != null) e.innerHTML = html; return e; }
     function calmMotion() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
     function fmt(s, o) { return s.replace(/\{(\w+)\}/g, function(m, k) { return o[k]; }); }
@@ -229,11 +268,19 @@
         var u = get(), t = L(), c = document.getElementById('comfortCard');
         if (!c) { c = el('div', { id: 'comfortCard', class: 'pr-card' }); var a = portal.querySelector('label[for="focusToggle"]'); if (a) a.parentNode.insertBefore(c, a); else portal.appendChild(c); }
         function chk(id, on, label) { return '<label class="ux-set"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '><span>' + label + '</span></label>'; }
-        var felt = (u.moods || []).slice(-7).map(function(m) { return '<span title="' + new Date(m.t).toLocaleDateString() + '">' + FACES[m.v - 1] + '</span>'; }).join(' ') || '—';
+        var felt = (Array.isArray(u.moods) ? u.moods : []).slice(-7).map(function(m) {
+            var face = m && FACES[m.v - 1];
+            if (!face) return '';
+            var dStr = '';
+            try { dStr = new Date(m.t).toLocaleDateString(); } catch (e) {}
+            return '<span title="' + escHtml(dStr) + '">' + face + '</span>';
+        }).filter(Boolean).join(' ') || '—';
         c.innerHTML = '<h2 class="pr-h2">🌿 ' + t.cT + '</h2><p style="margin:6px 0 12px;">' + t.cD + '</p>' +
             chk('uxMood', u.mood, t.cMood) + chk('uxConf', u.confirm, t.cConf) + chk('uxSoft', u.soft, t.cSoft) + chk('uxBig', u.big, t.cBig) + chk('uxAuto', u.autoRead !== false, t.cAuto) + chk('uxHints', u.hints, t.cHint) +
-            '<p class="ux-lvl"><b>' + t.cLevel + ': ' + u.level + '</b> <small>' + t.cLevelD + '</small> <button type="button" id="uxReset">' + t.cReset + '</button></p>' +
+            '<p class="ux-lvl"><b></b> <small>' + t.cLevelD + '</small> <button type="button" id="uxReset">' + t.cReset + '</button></p>' +
             '<p class="ux-felt"><b>' + t.cFelt + ':</b> ' + felt + '</p>';
+        var lvlEl = c.querySelector('.ux-lvl b');
+        if (lvlEl) lvlEl.textContent = t.cLevel + ': ' + u.level;
         function save(fn) { var v = get(); fn(v); put(v); applyComfort(); help(); paintStrip(); }
         document.getElementById('uxMood').onchange = function() { var b = this.checked; save(function(v) { v.mood = b; }); };
         document.getElementById('uxConf').onchange = function() { var b = this.checked; save(function(v) { v.confirm = b; }); };
@@ -262,7 +309,7 @@
     document.addEventListener('keydown', function(e) {
         if (e.key !== 'Escape') return;
         var d = [calm, mood].filter(function(x) { return x.hasAttribute('data-msi-open'); })[0]; if (!d) return;
-        e.stopImmediatePropagation(); e.preventDefault(); if (d === calm) closeCalm(); else { ss('msiMoodAsked', '1'); closeDlg(mood); }
+        e.stopImmediatePropagation(); e.preventDefault(); if (d === calm) closeCalm(); else closeDlg(mood);
     }, true);
     document.addEventListener('keydown', function(e) {   // keep Tab inside whichever dialog is open
         if (e.key !== 'Tab') return;

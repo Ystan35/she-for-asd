@@ -1,8 +1,5 @@
 var breathingActive = false;
-var breathingInterval = null;
 var breathingTimer = null;
-var currentPhase = 'idle';
-var phaseCount = 0;
 
 var breathPhases = [
     { phase: 'inhale', duration: 4000, scale: 1.8, textKey: 'breatheIn' },
@@ -111,9 +108,6 @@ function updateGroundingPage() {
     document.querySelectorAll('.playText').forEach(function(el) {
         el.textContent = t.play || 'Play';
     });
-    
-    // Auto-play subtitle when language changes
-    setTimeout(function() { (window.msiAutoSpeak || speak)(t.groundingSubtitle); }, 300);
 }
 
 function goToHairChanges() {
@@ -321,12 +315,14 @@ function initHandWashingQuiz() {
     
     var images = Array.from(container.querySelectorAll('.draggable-img'));
     
-    // Fisher-Yates shuffle
+    // Unbiased Fisher-Yates shuffle
     for (var i = images.length - 1; i > 0; i--) {
         var j = Math.floor(Math.random() * (i + 1));
-        container.insertBefore(images[i], images[j]);
-        images = Array.from(container.querySelectorAll('.draggable-img'));
+        var tmp = images[i];
+        images[i] = images[j];
+        images[j] = tmp;
     }
+    images.forEach(function(img) { container.appendChild(img); });
     
     // Clear feedback
     var fb = document.getElementById('quizFeedback');
@@ -460,12 +456,14 @@ function initToothBrushingQuiz() {
     
     var images = Array.from(container.querySelectorAll('.tooth-draggable-img'));
     
-    // Fisher-Yates shuffle
+    // Unbiased Fisher-Yates shuffle
     for (var i = images.length - 1; i > 0; i--) {
         var j = Math.floor(Math.random() * (i + 1));
-        container.insertBefore(images[i], images[j]);
-        images = Array.from(container.querySelectorAll('.tooth-draggable-img'));
+        var tmp = images[i];
+        images[i] = images[j];
+        images[j] = tmp;
     }
+    images.forEach(function(img) { container.appendChild(img); });
     
     // Clear feedback
     var fb = document.getElementById('toothQuizFeedback');
@@ -578,12 +576,14 @@ function initShowerQuiz() {
     
     var images = Array.from(container.querySelectorAll('.shower-draggable-img'));
     
-    // Fisher-Yates shuffle
+    // Unbiased Fisher-Yates shuffle
     for (var i = images.length - 1; i > 0; i--) {
         var j = Math.floor(Math.random() * (i + 1));
-        container.insertBefore(images[i], images[j]);
-        images = Array.from(container.querySelectorAll('.shower-draggable-img'));
+        var tmp = images[i];
+        images[i] = images[j];
+        images[j] = tmp;
     }
+    images.forEach(function(img) { container.appendChild(img); });
     
     // Clear feedback
     var fb = document.getElementById('showerQuizFeedback');
@@ -838,9 +838,15 @@ function speakVoiceAfter() {
     speak(t.voiceAfterText || '');
 }
 
+var activeVoiceAudio = null;
 function playAudio(filename) {
+    if (activeVoiceAudio) {
+        try { activeVoiceAudio.pause(); activeVoiceAudio.currentTime = 0; } catch (e) {}
+    }
     var audio = new Audio(filename);
-    audio.play();
+    activeVoiceAudio = audio;
+    var p = audio.play();
+    if (p && typeof p.catch === 'function') p.catch(function() {});
 }
 
 function goToNextVoiceChange() {

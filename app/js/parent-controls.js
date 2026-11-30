@@ -246,7 +246,7 @@
 
     // ---------- Recorded voice (IndexedDB) ----------
     var db = null, recURL = {};
-    var useRec = load(REC_ON_KEY, true), recMode = false;
+    var useRec = load(REC_ON_KEY, true), recMode = false, testingVoice = false;
     function normText(text) { return String(text || '').replace(/\s+/g, ' ').trim(); }
     function key(text) { return currentLang + '|' + normText(text); }
     function findKey(text) {
@@ -321,7 +321,7 @@
     window.speak = function(text, onEnd) {
         if (!text) return;
         var k = findKey(text);
-        if (recMode && !recStarting && !(mediaRec && mediaRec.state === 'recording')) showRecBar(normText(text));
+        if (recMode && !testingVoice && !recStarting && !(mediaRec && mediaRec.state === 'recording')) showRecBar(normText(text));
         if (useRec && recURL[k]) {
             if (origCancel) origCancel();
             player.pause();
@@ -779,7 +779,7 @@
         document.getElementById('vStartRec').onclick = startRecording;
         document.getElementById('vPitch').oninput = function() { voiceCfg.pitch = parseFloat(this.value); store(VOICE_KEY, voiceCfg); };
         document.getElementById('vRate').oninput = function() { voiceCfg.rate = parseFloat(this.value); store(VOICE_KEY, voiceCfg); };
-        document.getElementById('vTest').onclick = function() { var u = useRec; useRec = false; speak(x.testLine); useRec = u; };
+        document.getElementById('vTest').onclick = function() { var u = useRec; useRec = false; testingVoice = true; try { speak(x.testLine); } finally { testingVoice = false; useRec = u; } };
         document.getElementById('vReset').onclick = function() { voiceCfg.pitch = 1; voiceCfg.rate = 0.9; delete voiceCfg.voices[currentLang]; store(VOICE_KEY, voiceCfg); renderVoicePage(); };
         document.getElementById('vRecMode').onchange = function() {
             recMode = this.checked; barText = '';

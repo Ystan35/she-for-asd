@@ -229,11 +229,16 @@
     // ---- Speech queue for long contextual audio descriptions ----
     var queueToken = 0;
     var pollTimer = null;
+    var gapUntil = 0;
+
+    function isReadingSpeech() {
+        return !!(window.msiIsSpeaking && msiIsSpeaking()) || Date.now() < gapUntil;
+    }
 
     function stripEmoji(s) {
         return String(s || '')
             .replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, ' ')
-            .replace(/[\u2600-\u27BF\uFE0E\uFE0F]/g, ' ')
+            .replace(/[\u2600-\u27BF\uFE0E\uFE0F\u200D]/g, ' ')
             .replace(/[←→‹›▶⏹🔊🗺️✓✔✗]/g, ' ')
             .replace(/\s+/g, ' ')
             .trim();
@@ -292,11 +297,26 @@
         var pageAtStart = window.currentPage;
         var idx = 0;
         function next() {
-            if (tok !== queueToken || window.currentPage !== pageAtStart) return;
-            if (idx >= chunks.length) { syncReadBtn(); return; }
+            if (tok !== queueToken || window.currentPage !== pageAtStart) {
+                gapUntil = 0;
+                syncReadBtn();
+                return;
+            }
+            if (idx >= chunks.length) {
+                gapUntil = 0;
+                syncReadBtn();
+                return;
+            }
+            gapUntil = 0;
             var line = chunks[idx++];
             speak(line, function() {
-                if (tok !== queueToken || window.currentPage !== pageAtStart) return;
+                if (tok !== queueToken || window.currentPage !== pageAtStart) {
+                    gapUntil = 0;
+                    syncReadBtn();
+                    return;
+                }
+                gapUntil = Date.now() + 250;
+                syncReadBtn();
                 setTimeout(next, 120);
             });
             syncReadBtn();
@@ -306,6 +326,7 @@
 
     function stopAllSpeech() {
         queueToken++;
+        gapUntil = 0;
         if (window.msiStopSpeech) window.msiStopSpeech();
         else if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
         syncReadBtn();
@@ -504,7 +525,8 @@
             '4-1-change': 'r41', '4-1a-hygiene': 'r41a', '4-1b-care': 'r41b', '4-2-care': 'r42c',
             '5-1-people': 'r51', '5-1-touch': 'r53', '5-2-pick': 'r52', '5-3-consent': 'r53c'
         };
-        var mod = (window.currentModuleId && Number(currentModuleId)) || 2;
+        var mod = (window.msiGames && msiGames.activeModule && Number(msiGames.activeModule())) ||
+            (window.currentModuleId && Number(currentModuleId)) || 2;
         var list = (window.msiGames && msiGames.listFor) ? msiGames.listFor(mod) : [];
         var cards = [].slice.call(host.querySelectorAll('.game-card'));
         cards.forEach(function(card, idx) {
@@ -634,14 +656,14 @@
     function syncReadBtn() {
         if (!readBtn) return;
         var w = L();
-        var speaking = !!(window.msiIsSpeaking && msiIsSpeaking());
+        var speaking = isReadingSpeech();
         readBtn.textContent = speaking ? w.stopAudio : w.hearPage;
         readBtn.setAttribute('aria-pressed', speaking ? 'true' : 'false');
         readBtn.classList.toggle('speaking', speaking);
         readBtn.style.display = '';
         if (speaking && !pollTimer) {
             pollTimer = setInterval(function() {
-                if (!(window.msiIsSpeaking && msiIsSpeaking())) {
+                if (!isReadingSpeech()) {
                     clearInterval(pollTimer);
                     pollTimer = null;
                     syncReadBtn();
@@ -654,7 +676,7 @@
     }
 
     function toggleReadPage() {
-        if (window.msiIsSpeaking && msiIsSpeaking()) {
+        if (isReadingSpeech()) {
             stopAllSpeech();
             return;
         }
@@ -715,13 +737,12 @@
         showPage(pageName.replace(/Page(\d*)$/, '$1'));
     }
 
-    function renderMap() {
+    function renderMap(focusMod) {
         buildMapModal();
         var w = L(), l = lang();
         modal.setAttribute('aria-label', w.mapTitle);
         var mods = visibleModuleIds();
         if (mods.indexOf(selectedMod) < 0) selectedMod = mods[0] || 1;
-        var modEmojis = { 1: '🔒', 2: '✋', 3: '😊', 4: '📏', 5: '🤝' };
         var topicInfo = findTopicInfo(window.currentPage);
         // the module the child is actually in right now (not just the one expanded in the map)
         var curMod = (window.currentModuleId && Number(currentModuleId)) ||
@@ -791,7 +812,7 @@
                 sb.className = 'msi-map-step' + (idx === topicInfo.index ? ' active' : '');
                 if (idx === topicInfo.index) sb.setAttribute('aria-current', 'page');
                 sb.textContent = (idx + 1);
-                sb.setAttribute('aria-label', w.pageWord + ' ' + (idx + 1) + ' / ' + topicInfo.total);
+                sb.setAttribute('aria-label', w.stepCount.replace('{n}', idx + 1).replace('{t}', topicInfo.total));
                 sb.onclick = function() { openPageBySubId(pgName); };
                 sRow.appendChild(sb);
             });
@@ -814,11 +835,12 @@
             var go = document.createElement('button');
             go.type = 'button';
             go.className = 'msi-map-go';
+            go.setAttribute('data-map-mod', String(mid));
             go.innerHTML = '<span class="msi-map-ico" aria-hidden="true"><img class="msi-badge-img" src="icon-mod-' + mid + '.png" width="38" height="38" alt=""></span><span class="msi-map-lbl">' + mTitle + '</span>';
             go.setAttribute('aria-pressed', mid === selectedMod ? 'true' : 'false');
             go.onclick = function() {
                 selectedMod = mid;
-                renderMap();
+                renderMap(mid);
             };
             var sp = makeSpeakBtn(mTitle, function() {
                 speak(mTitle + (mDesc ? '. ' + mDesc : ''));
@@ -887,6 +909,10 @@
 
         modal.innerHTML = '';
         modal.appendChild(card);
+        if (focusMod != null) {
+            var targetBtn = card.querySelector('[data-map-mod="' + focusMod + '"]');
+            if (targetBtn) targetBtn.focus();
+        }
     }
 
     var mapOpener = null;
@@ -984,6 +1010,7 @@
     if (typeof origShow === 'function') {
         window.showPage = function(id) {
             queueToken++;
+            gapUntil = 0;
             var r = origShow.apply(this, arguments);
             if (id === 'contents') enhanceModuleCards();
             if (id === 'welcome') enhanceHomeTopics();

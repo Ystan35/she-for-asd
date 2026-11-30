@@ -1,5 +1,5 @@
 // Service Worker for My Safety Island — enables offline classroom/home use
-var CACHE_NAME = 'msi-offline-v9';
+var CACHE_NAME = 'msi-offline-v10';
 var FALLBACK_CORE = [
   './',
   'test-mini13.html',
@@ -26,16 +26,20 @@ self.addEventListener('install', function(event) {
         if (manifest && Array.isArray(manifest.core)) {
           list = ['./'].concat(manifest.core);
         }
-        return caches.open(CACHE_NAME).then(function(cache) {
-          var failures = 0;
-          return Promise.all(list.map(function(rel) {
-            return cache.add(toUrl(rel)).catch(function() { failures++; return null; });
-          })).then(function() {
-            if (failures > 0) {
-              return caches.delete(CACHE_NAME).then(function() {
-                throw new Error('Core offline cache incomplete');
-              });
-            }
+        var fetched = [];
+        return Promise.all(list.map(function(rel) {
+          var u = toUrl(rel);
+          return fetch(new Request(u, { cache: 'reload' })).then(function(res) {
+            if (!res || !res.ok) throw new Error('Core offline cache incomplete');
+            fetched.push({ url: u, response: res });
+          });
+        })).then(function() {
+          return caches.open(CACHE_NAME).then(function(cache) {
+            return Promise.all(fetched.map(function(item) {
+              return cache.put(item.url, item.response);
+            })).catch(function(err) {
+              return caches.delete(CACHE_NAME).then(function() { throw err; });
+            });
           });
         });
       })

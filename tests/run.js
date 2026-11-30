@@ -30,6 +30,7 @@ function fakeRedis() {
     const [cmd, key, ...a] = c;
     switch (cmd) {
       case 'PING': return 'PONG';
+      case 'GET': return counters[key] !== undefined ? String(counters[key]) : null;
       case 'INCR': counters[key] = (counters[key] || 0) + 1; return counters[key];
       case 'EXPIRE': return 1;
       case 'LPUSH': (lists[key] = lists[key] || []).unshift(a[0]); return lists[key].length;
@@ -194,6 +195,42 @@ async function apiTests() {
     let last;
     for (let i = 0; i < 11; i++) last = await request(port, 'GET', undefined, { 'x-admin-key': 'wrong-' + i });
     eq(last.status, 429);
+  });
+  await test('H3 cross-instance admin lockout: fresh instance sharing Redis rejects even valid key after 10 failures', async () => {
+    // Wait out window or test from a fresh IP on handler1 then switch to fresh require handler2
+    let r = null;
+    for (let i = 0; i < 10; i++) {
+      r = await request(port, 'GET', undefined, { 'x-admin-key': 'bad-' + i, 'x-vercel-forwarded-for': '203.0.113.55' });
+      // Note: fake proxy header ignored unless TRUST_PROXY=1 / VERCEL=1; enable temporarily for multi-IP isolation
+    }
+    const prevVercel = process.env.VERCEL;
+    process.env.VERCEL = '1';
+    try {
+      for (let i = 0; i < 10; i++) {
+        const resp = await request(port, 'GET', undefined, { 'x-admin-key': 'bad-' + i, 'x-vercel-forwarded-for': '203.0.113.77' });
+        eq(resp.status, 401, 'attempt ' + (i + 1) + ' should be 401');
+      }
+      // Simulate a cold second serverless instance (fresh in-memory Map, shared Redis)
+      const modPath = require.resolve(path.join(ROOT, 'app', 'api', 'feedback.js'));
+      delete require.cache[modPath];
+      const handler2 = require(modPath);
+      const srv2 = http.createServer((req, res) => {
+        res.status = (c) => { res.statusCode = c; return res; };
+        res.json = (o) => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(o)); };
+        req.query = Object.fromEntries(new URL(req.url, 'http://x').searchParams);
+        handler2(req, res).catch((e) => { res.statusCode = 500; res.end(e.message); });
+      });
+      await new Promise((res) => srv2.listen(0, res));
+      try {
+        const port2 = srv2.address().port;
+        const lockedRight = await request(port2, 'GET', undefined, { ...team, 'x-vercel-forwarded-for': '203.0.113.77' });
+        eq(lockedRight.status, 429, 'second instance must honor shared Redis lockout even on valid key');
+      } finally {
+        srv2.close();
+      }
+    } finally {
+      if (prevVercel === undefined) delete process.env.VERCEL; else process.env.VERCEL = prevVercel;
+    }
   });
   await test('Other methods are 405', async () => { eq((await request(port, 'DELETE')).status, 405); });
 
@@ -1483,19 +1520,196 @@ async function appTests() {
     await p12Page.waitForSelector('#vUseRec', { state: 'visible' });
     await p12Page.uncheck('#vUseRec');
     eq(await p12Page.evaluate(() => localStorage.getItem('msiUseRec')), 'false', 'msiUseRec saved as false');
-    await p12Page.reload();
-    await p12Page.waitForTimeout(400);
+    await p12Page.reload({ waitUntil: 'load' });
+    await p12Page.waitForFunction(() => typeof showPage === 'function');
     await p12Page.evaluate(() => showPage('parentVoice'));
     await p12Page.waitForSelector('#vUseRec', { state: 'visible' });
     eq(await p12Page.isChecked('#vUseRec'), false, 'msiUseRec=false must remain unchecked after reload');
     await p12Ctx.close();
 
-    // 5. P11a & P3: team.html has labelled input + 44px touch targets; sw.js cleans partial cache on failure
+    // 5. P11a & P3: team.html has labelled input + 44px touch targets; sw.js pre-fetches before mutating new v10 cache
     const teamHtml = fs.readFileSync(path.join(ROOT, 'app', 'team.html'), 'utf8');
     ok(/<label[^>]+for="key"/.test(teamHtml) && /aria-label="[^"]+"/.test(teamHtml), 'team.html key input has label & aria-label');
     ok(/\.tab\s*\{\s*min-height:\s*44px/.test(teamHtml) && /\.actions a,\s*\.actions button\s*\{\s*min-height:\s*44px/.test(teamHtml), 'team.html tabs and action buttons >= 44px');
     const swSrc = fs.readFileSync(path.join(ROOT, 'app', 'sw.js'), 'utf8');
-    ok(/failures\s*>\s*0/.test(swSrc) && /caches\.delete\(CACHE_NAME\)/.test(swSrc), 'sw.js aborts incomplete install instead of discarding old cache');
+    ok(/msi-offline-v10/.test(swSrc) && /fetched\.push/.test(swSrc) && swSrc.indexOf('fetch(new Request') < swSrc.indexOf('caches.open(CACHE_NAME)'), 'sw.js uses v10 and fetches core assets before opening Cache Storage');
+  });
+
+  await test('Parts 4-7 & final hardening: msiUx XSS/moods guard (P122/P112), IDB abort (P123), blocked sessionStorage (P104), game rules module (P65), grounding single audio (P93), Voice Test/ARIA/scroll fixes', async () => {
+    // 1. P122 & P112: backup validation blocks bad moods and sanitizes XSS level; direct storage payload safely clamped on Parent Portal
+    const uxSec = await vp.evaluate(() => {
+      window.__uxXss = 0;
+      const badMoods = msiOfflineBackup.validateBackup({
+        app: 'MySafetyIsland', version: 1,
+        localStorage: { msiUx: JSON.stringify({ moods: 'abc' }) },
+        photos: {}, recordings: {}
+      });
+      const prepXss = msiOfflineBackup.validateBackup({
+        app: 'MySafetyIsland', version: 1,
+        localStorage: { msiUx: JSON.stringify({ level: '<img src=x onerror="window.__uxXss=1">', plan: 999, moods: [{ v: 2, t: 1700000000000 }, { v: 99 }] }) },
+        photos: {}, recordings: {}
+      });
+      // Inject directly into localStorage as worst-case defense check
+      localStorage.setItem('msiUx', JSON.stringify({ level: '<img src=x onerror="window.__uxXss=1">', moods: 'abc' }));
+      showPage('parentPortal');
+      const lvlText = (document.querySelector('#comfortCard .ux-lvl b') || {}).textContent || '';
+      localStorage.removeItem('msiUx');
+      return {
+        badMoods,
+        sanitizedUx: prepXss && JSON.parse(prepXss.localStorage.msiUx),
+        lvlText,
+        xssFired: window.__uxXss
+      };
+    });
+    eq(uxSec.badMoods, null, 'non-array msiUx.moods backup rejected');
+    eq(uxSec.sanitizedUx.level, 3, 'XSS level normalized to 3');
+    eq(uxSec.sanitizedUx.plan, 20, 'plan clamped to max 20');
+    eq(uxSec.sanitizedUx.moods.length, 1, 'invalid mood entry dropped');
+    ok(uxSec.lvlText.endsWith(': 3'), 'portal renders clamped level: ' + uxSec.lvlText);
+    eq(uxSec.xssFired, 0, 'crafted msiUx must not execute script');
+
+    // 2. P123: mid-write idbRestore error aborts tx instead of committing empty clear()
+    const idbAbortOk = await vp.evaluate(async () => {
+      const openVoiceDb = () => new Promise((resolve, reject) => {
+        const req = indexedDB.open('msiVoice', 1);
+        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains('rec')) req.result.createObjectStore('rec'); };
+        req.onerror = () => reject(req.error);
+        req.onsuccess = () => resolve(req.result);
+      });
+      const db = await openVoiceDb();
+      await new Promise((resolve) => {
+        const tx = db.transaction('rec', 'readwrite');
+        tx.objectStore('rec').put({ blob: new Blob(['audio'], { type: 'audio/webm' }), t: Date.now() }, 'keep-rec');
+        tx.oncomplete = () => { db.close(); resolve(); };
+      });
+      const origPut = IDBObjectStore.prototype.put;
+      IDBObjectStore.prototype.put = function() { throw new Error('forced mid-write failure'); };
+      let okRes = true;
+      try {
+        okRes = await msiOfflineBackup.restoreFromObject({
+          app: 'MySafetyIsland', version: 1,
+          localStorage: {},
+          photos: {},
+          recordings: { 'new-rec': { kind: 'rec', t: 1000, dataUrl: 'data:audio/webm;base64,GkXf' } }
+        });
+      } finally {
+        IDBObjectStore.prototype.put = origPut;
+      }
+      const db2 = await openVoiceDb();
+      const keys = await new Promise((resolve) => {
+        const r = db2.transaction('rec', 'readonly').objectStore('rec').getAllKeys();
+        r.onsuccess = () => { db2.close(); resolve(r.result); };
+      });
+      return { okRes, keys };
+    });
+    eq(idbAbortOk.okRes, false, 'failed IDB write reports failure');
+    ok(idbAbortOk.keys.includes('keep-rec'), 'aborted restore keeps existing recording: ' + JSON.stringify(idbAbortOk.keys));
+
+    // 3. P104: blocked sessionStorage does not loop #moodStart when pressing Skip
+    const moodCtx = await browser.newContext({ viewport: { width: 375, height: 800 } });
+    await moodCtx.addInitScript(() => {
+      localStorage.setItem('msiProfile', JSON.stringify({ role: 'parent', child: 'girl', voice: 'female', setupDone: true }));
+      localStorage.setItem('msiUx', JSON.stringify({ mood: true, level: 3 }));
+      Object.defineProperty(window, 'sessionStorage', {
+        get() { return { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } }; }
+      });
+    });
+    const mp = await moodCtx.newPage();
+    await mp.goto('file://' + APP_FILE);
+    await mp.waitForTimeout(300);
+    await mp.click('#startBtn');
+    await mp.waitForSelector('#moodStart[data-msi-open="1"]', { state: 'visible' });
+    await mp.click('#mdSkip');
+    await mp.waitForTimeout(200);
+    eq(await mp.evaluate(() => currentPage), 'contents', 'Skip enters contents even when sessionStorage throws');
+    eq(await mp.isVisible('#moodStart'), false, '#moodStart must stay closed');
+    await moodCtx.close();
+
+    // 4. P65, P98, P93, P50, P29, P46
+    const p4Res = await vp.evaluate(() => {
+      // P65: opening Module 4 games list while currentModuleId = 1 speaks Module 4 game rule
+      currentModuleId = 1;
+      msiGames.showList(4);
+      const spoken = [];
+      const origSpeak = window.speak;
+      window.speak = function(txt) { spoken.push(String(txt || '')); };
+      try {
+        const spBtn = document.querySelector('#gamesList .msi-game-row .msi-card-speak');
+        if (spBtn) spBtn.click();
+      } finally {
+        window.speak = origSpeak;
+      }
+
+      // P98: openSubModule('2-1') updates currentModuleId to 2
+      openSubModule('2-1');
+      const modAfterOpen = currentModuleId;
+
+      // P93: goToGroundingPage speaks groundingSubtitle once (not twice)
+      const groundingLines = [];
+      const origAuto = window.msiAutoSpeak;
+      const origSpeak2 = window.speak;
+      const origSetTimeout = window.setTimeout;
+      const queuedTimers = [];
+      window.setTimeout = function(fn, ms) { queuedTimers.push({ fn, ms }); return 0; };
+      window.msiAutoSpeak = function(txt) { groundingLines.push(String(txt || '')); };
+      window.speak = function(txt) { groundingLines.push(String(txt || '')); };
+      try {
+        goToGroundingPage();
+        queuedTimers.forEach((t) => { try { t.fn(); } catch (e) {} });
+      } finally {
+        window.setTimeout = origSetTimeout;
+        window.msiAutoSpeak = origAuto;
+        window.speak = origSpeak2;
+      }
+
+      // P50: Voice Test in Recording Mode does not open #recBar
+      showPage('parentVoice');
+      const vRecMode = document.getElementById('vRecMode');
+      if (vRecMode && !vRecMode.checked) { vRecMode.checked = true; vRecMode.onchange(); }
+      document.getElementById('vTest').click();
+      const recBarIdleText = (document.querySelector('#recBar .rb-text') || {}).textContent || '';
+      const recOpenWithTestLine = recBarIdleText.includes('Hello! Let us learn together today.');
+      if (vRecMode && vRecMode.checked) { vRecMode.checked = false; vRecMode.onchange(); }
+
+      // P29: parentPhotos ARIA checked/selected states
+      showPage('parentPhotos');
+      const statBtn = document.querySelector('#parentPhotosBody [data-pstat="all"]');
+      const modTab = document.querySelector('#phModTabs [data-pmod="all"]');
+
+      // P46: updating child element text inside feedback panel triggers answer-scroll role=status assignment
+      const mainEl = document.querySelector('main');
+      const fakePanel = document.createElement('div');
+      fakePanel.id = 'testP46Feedback';
+      const fakeChild = document.createElement('span');
+      fakePanel.appendChild(fakeChild);
+      mainEl.appendChild(fakePanel);
+      fakeChild.textContent = 'Good job child mutation';
+
+      return {
+        gameRuleSpoken: spoken[0] || '',
+        expectedRule: (window.translations && translations[currentLang] && translations[currentLang].r41) || 'Spot what grows and changes as you grow up',
+        modAfterOpen,
+        groundingCount: groundingLines.filter((l) => l === (translations[currentLang].groundingSubtitle || '')).length,
+        recOpenWithTestLine,
+        photoChecked: statBtn && statBtn.getAttribute('aria-checked'),
+        photoTabSelected: modTab && modTab.getAttribute('aria-selected'),
+        fakePanel
+      };
+    });
+    await vp.waitForTimeout(280);
+    const p46Role = await vp.evaluate(() => {
+      const p = document.getElementById('testP46Feedback');
+      const role = p ? p.getAttribute('role') : null;
+      if (p) p.remove();
+      return role;
+    });
+    ok(p4Res.gameRuleSpoken.includes(p4Res.expectedRule), 'P65 spoke Module 4 rule (' + p4Res.expectedRule + '), got: ' + p4Res.gameRuleSpoken);
+    eq(p4Res.modAfterOpen, 2, 'P98 currentModuleId updated to 2');
+    eq(p4Res.groundingCount, 1, 'P93 groundingSubtitle must be spoken once, got ' + p4Res.groundingCount);
+    eq(p4Res.recOpenWithTestLine, false, 'P50 Voice Test must not show recording bar prompt');
+    eq(p4Res.photoChecked, 'true', 'P29 photo filter radio has aria-checked');
+    eq(p4Res.photoTabSelected, 'true', 'P29 photo module tab has aria-selected');
+    eq(p46Role, 'status', 'P46 child text update must trigger answer-scroll reveal on parent panel');
   });
 
   await browser.close();

@@ -237,7 +237,7 @@
         if (!('caches' in window) || !isHttp()) { cb(null); return; }
         Promise.all([
             fetch('offline-assets.json').then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }),
-            caches.open('msi-offline-v9')
+            caches.open('msi-offline-v10')
         ]).then(function(res) {
             var manifest = res[0], cache = res[1];
             if (!manifest) { cb(null); return; }
@@ -270,7 +270,7 @@
             .then(function(r) { return r.json(); })
             .then(function(manifest) {
                 var files = ['./'].concat(manifest.core || [], manifest.media || []);
-                return caches.open('msi-offline-v9').then(function(cache) {
+                return caches.open('msi-offline-v10').then(function(cache) {
                     var idx = 0, okCount = 0;
                     function worker() {
                         if (idx >= files.length) return Promise.resolve();
@@ -400,6 +400,38 @@
         return JSON.stringify(clean);
     }
 
+    function sanitizeUxJson(raw) {
+        var parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Invalid msiUx');
+        var p = (typeof parsed.plan === 'number' || (typeof parsed.plan === 'string' && /^\d+$/.test(parsed.plan.trim()))) ? parseInt(parsed.plan, 10) : NaN;
+        var lv = (typeof parsed.level === 'number' || (typeof parsed.level === 'string' && /^\d+$/.test(parsed.level.trim()))) ? parseInt(parsed.level, 10) : NaN;
+        var st = (typeof parsed.streak === 'number' || (typeof parsed.streak === 'string' && /^\d+$/.test(parsed.streak.trim()))) ? parseInt(parsed.streak, 10) : NaN;
+        var moods = [];
+        if (parsed.moods !== undefined) {
+            if (!Array.isArray(parsed.moods)) throw new Error('Invalid msiUx moods');
+            moods = parsed.moods.filter(function(m) {
+                var mv = m && typeof m === 'object' && !Array.isArray(m) ? parseInt(m.v, 10) : NaN;
+                return Number.isFinite(mv) && mv >= 1 && mv <= 5;
+            }).slice(-60).map(function(m) {
+                var mv = parseInt(m.v, 10);
+                var mt = Number(m.t);
+                return { v: mv, w: (m.w === 'start' || m.w === 'end') ? m.w : 'start', t: Number.isFinite(mt) && mt > 0 ? mt : Date.now() };
+            });
+        }
+        return JSON.stringify({
+            hints: parsed.hints === true,
+            plan: Number.isFinite(p) ? Math.min(20, Math.max(0, p)) : 3,
+            mood: parsed.mood === true,
+            confirm: parsed.confirm === true,
+            soft: parsed.soft === true,
+            big: parsed.big === true,
+            autoRead: parsed.autoRead !== false,
+            level: Number.isFinite(lv) ? Math.min(3, Math.max(1, lv)) : 3,
+            streak: Number.isFinite(st) ? Math.max(0, st) : 0,
+            moods: moods
+        });
+    }
+
     function validateAndPrepareBackup(data) {
         if (!data || typeof data !== 'object' || Array.isArray(data) ||
             data.app !== 'MySafetyIsland' || data.version !== 1 ||
@@ -414,6 +446,8 @@
             if (typeof rawVal !== 'string') return null;
             if (k === 'msiVoice') {
                 try { ls[k] = sanitizeVoiceJson(rawVal); } catch (e) { return null; }
+            } else if (k === 'msiUx') {
+                try { ls[k] = sanitizeUxJson(rawVal); } catch (e) { return null; }
             } else if (JSON_OBJECT_KEYS[k]) {
                 try {
                     var parsed = JSON.parse(rawVal);
@@ -479,8 +513,10 @@
                 req.onsuccess = function() {
                     var db = req.result;
                     if (!db.objectStoreNames.contains(storeName)) { db.close(); resolve({ ok: false }); return; }
+                    var tx = null;
                     try {
-                        var tx = db.transaction(storeName, 'readwrite'), st = tx.objectStore(storeName);
+                        tx = db.transaction(storeName, 'readwrite');
+                        var st = tx.objectStore(storeName);
                         var done = false;
                         function finish(res) {
                             if (done) return;
@@ -496,6 +532,7 @@
                             st.put(entry.value, entry.key);
                         });
                     } catch (err) {
+                        try { if (tx) tx.abort(); } catch (e) {}
                         try { db.close(); } catch (e) {}
                         resolve({ ok: false, error: err });
                     }

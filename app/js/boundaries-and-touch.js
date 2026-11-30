@@ -1280,6 +1280,8 @@ function speakSkillStep(stepNum, textId) {
 
 function openSubModule(subId) {
     currentSubModuleId = subId;
+    var modFromSub = parseInt(String(subId).split('-')[0], 10);
+    if (modFromSub) currentModuleId = modFromSub;
     
     if (subId === '1-1') {
         // Show gender selection modal first
@@ -1613,7 +1615,9 @@ function showSparkleFeedback(partKey, text) {
     document.getElementById('feedbackIcon').textContent = '🔒';
     document.getElementById('feedbackPopupText').textContent = sparklesTrans[currentLang][partKey] || sparklesTrans[currentLang].private;
     document.getElementById('feedbackLabel').textContent = sparklesTrans[currentLang].private || 'Private';
-    document.getElementById('feedbackPopup').style.display = 'block';
+    var pop = document.getElementById('feedbackPopup');
+    pop.classList.remove('is-clue');
+    pop.style.display = 'block';
     
     speak(text);
     // stays until the child taps Got it
@@ -1623,7 +1627,9 @@ function showSparkleFeedbackPublic(partKey, text) {
     document.getElementById('feedbackIcon').textContent = '🌿';
     document.getElementById('feedbackPopupText').textContent = sparklesTrans[currentLang][partKey] || partKey.charAt(0).toUpperCase() + partKey.slice(1);
     document.getElementById('feedbackLabel').textContent = sparklesTrans[currentLang].public || 'Public';
-    document.getElementById('feedbackPopup').style.display = 'block';
+    var pop = document.getElementById('feedbackPopup');
+    pop.classList.remove('is-clue');
+    pop.style.display = 'block';
     
     speak(text);
     // stays until the child taps Got it
@@ -1631,7 +1637,6 @@ function showSparkleFeedbackPublic(partKey, text) {
 
 // Event Listeners
 document.getElementById('startBtn').addEventListener('click', function() { 
-    console.log('Start button clicked'); 
     showPage('contents'); 
 });
 document.getElementById('homeBtn').addEventListener('click', function() { showPage('welcome'); });

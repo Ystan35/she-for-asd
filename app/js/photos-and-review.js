@@ -313,10 +313,11 @@
     previewModal.setAttribute('aria-labelledby', 'phPrevTitle');
     document.body.appendChild(previewModal);
 
-    var pState = { name: '', img: null, mode: 'crop', objUrl: '' };
+    var pState = { name: '', img: null, mode: 'crop', objUrl: '', pendingUrl: '' };
     function closePreview() {
         previewModal.classList.remove('active');
         if (pState.objUrl) { URL.revokeObjectURL(pState.objUrl); pState.objUrl = ''; }
+        if (pState.pendingUrl) { URL.revokeObjectURL(pState.pendingUrl); pState.pendingUrl = ''; }
         pState.img = null;
     }
     window.msiClosePhotoPreview = closePreview;
@@ -344,15 +345,19 @@
     }
     function openPreview(file, name) {
         var x = X();
-        if (pState.objUrl) URL.revokeObjectURL(pState.objUrl);
+        if (pState.objUrl) { URL.revokeObjectURL(pState.objUrl); pState.objUrl = ''; }
+        if (pState.pendingUrl) { URL.revokeObjectURL(pState.pendingUrl); pState.pendingUrl = ''; }
         var u = URL.createObjectURL(file);
+        pState.pendingUrl = u;
         var im = new Image();
         im.onload = function() {
-            pState = { name: name, img: im, mode: 'crop', objUrl: u };
+            if (pState.pendingUrl !== u) { URL.revokeObjectURL(u); return; }
+            pState = { name: name, img: im, mode: 'crop', objUrl: u, pendingUrl: '' };
             renderPreviewModal();
             previewModal.classList.add('active');
         };
         im.onerror = function() {
+            if (pState.pendingUrl === u) pState.pendingUrl = '';
             URL.revokeObjectURL(u);
             msiToast(x.loadErr, null, 3);
         };
@@ -458,8 +463,8 @@
                 '<div class="ph-head">' +
                     '<div><h2 class="pr-h2" style="margin-bottom:2px;">' + x.list + '</h2><div id="phSummary" class="pr-muted" style="font-size:13.5px;"></div></div>' +
                     '<div class="seg ph-status-seg" role="radiogroup">' +
-                        '<button type="button" class="seg-btn' + (activeStatus === 'all' ? ' on show' : '') + '" data-pstat="all">' + x.filterAll + '</button>' +
-                        '<button type="button" class="seg-btn' + (activeStatus === 'replaced' ? ' on show' : '') + '" data-pstat="replaced">' + x.filterReplaced + '</button>' +
+                        '<button type="button" role="radio" aria-checked="' + (activeStatus === 'all') + '" class="seg-btn' + (activeStatus === 'all' ? ' on show' : '') + '" data-pstat="all">' + x.filterAll + '</button>' +
+                        '<button type="button" role="radio" aria-checked="' + (activeStatus === 'replaced') + '" class="seg-btn' + (activeStatus === 'replaced' ? ' on show' : '') + '" data-pstat="replaced">' + x.filterReplaced + '</button>' +
                     '</div>' +
                 '</div>' +
                 '<div id="phModTabs" class="ph-tabs" role="tablist"></div>' +
@@ -481,9 +486,9 @@
 
         var tabsEl = document.getElementById('phModTabs');
         if (tabsEl) {
-            var tabHtml = '<button type="button" class="ph-tab' + (activeMod === 'all' ? ' on' : '') + '" data-pmod="all">' + x.modAll + '</button>';
+            var tabHtml = '<button type="button" role="tab" aria-selected="' + (activeMod === 'all') + '" class="ph-tab' + (activeMod === 'all' ? ' on' : '') + '" data-pmod="all">' + x.modAll + '</button>';
             Object.keys(x.mods).forEach(function(m) {
-                tabHtml += '<button type="button" class="ph-tab' + (activeMod === m ? ' on' : '') + '" data-pmod="' + m + '">' + x.mods[m] + '</button>';
+                tabHtml += '<button type="button" role="tab" aria-selected="' + (activeMod === m) + '" class="ph-tab' + (activeMod === m ? ' on' : '') + '" data-pmod="' + m + '">' + x.mods[m] + '</button>';
             });
             tabsEl.innerHTML = tabHtml;
             tabsEl.querySelectorAll('[data-pmod]').forEach(function(b) {

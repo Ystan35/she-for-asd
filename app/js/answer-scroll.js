@@ -9,6 +9,14 @@
     function clsOf(el) { return typeof el.className === 'string' ? el.className : (el.getAttribute && el.getAttribute('class') || ''); }
     function visible(el) { return !!el && el.offsetParent !== null && el.getBoundingClientRect().height > 0; }
     function isPanel(el) { return el.nodeType === 1 && main.contains(el) && FB.test((el.id || '') + ' ' + clsOf(el)) && !/btn|button|text|image|content|label/i.test(el.id || '') && el.tagName !== 'BUTTON'; }
+    function panelOf(el) {
+        var cur = el && el.nodeType === 3 ? el.parentElement : el;
+        while (cur && cur !== document.body) {
+            if (isPanel(cur)) return cur;
+            cur = cur.parentElement;
+        }
+        return null;
+    }
     function nextButton(panel) {
         var page = panel.closest('main > div[id]') || main;
         var list = [].slice.call(page.querySelectorAll('button')).filter(function(b) {
@@ -44,12 +52,12 @@
     }
     new MutationObserver(function(list) {
         list.forEach(function(m) {
-            var el = m.target;
-            if (!isPanel(el)) return;
+            var el = panelOf(m.target);
+            if (!el) return;
             var now = visible(el) && el.textContent.trim().length > 0, was = seen.get(el) === true;
             seen.set(el, now);
             if (now && !was) last = el;
         });
         if (last) { clearTimeout(timer); timer = setTimeout(function() { var p = last; last = null; reveal(p); }, 220); }
-    }).observe(document.body, { attributes: true, attributeFilter: ['style', 'class', 'hidden'], childList: true, subtree: true });
+    }).observe(document.body, { attributes: true, attributeFilter: ['style', 'class', 'hidden'], childList: true, characterData: true, subtree: true });
 })();
