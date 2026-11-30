@@ -302,7 +302,7 @@
     :is(body, main) > :is([id$="Page"], [id$="Page2"], [id$="Page3"], [id$="Page4"])[style*="overflow: hidden"], :is(body, main) > :is([id$="Page"], [id$="Page2"], [id$="Page3"], [id$="Page4"])[style*="overflow-y: auto"] { overflow-x: clip !important; overflow-y: auto !important; }
     :is(body, main) > :is([id$="Page"], [id$="Page2"], [id$="Page3"], [id$="Page4"])[style*="min-height: 100vh"]:not([style*="height: calc"]):not([style*="position: fixed"]) { overflow-y: visible !important; }
     /* Back stays reachable while scrolling */
-    .pr-back, #main-content > div[id]:not(#welcome):not(#setupWizard):not(#recBar):not(#feedbackPopup):not(#genderSelectModal):not([id*="Modal"]):not([id*="opup"]) > button:first-child { position: fixed !important; top: calc(var(--crumbs-h, 56px) + 10px); z-index: 850; }
+    .pr-back, #backFromToiletBtn, #backFromShowerBtn, #backFromUnderwearBtn, #backFromDiscussBtn, #backFromPictureBtn, #backFromVideoBtn, #main-content > div[id]:not(#welcome):not(#setupWizard):not(#recBar):not(#feedbackPopup):not(#genderSelectModal):not([id*="Modal"]):not([id*="opup"]) > button:first-child { position: fixed !important; top: calc(var(--crumbs-h, 56px) + 10px); z-index: 850; }
     .pr-done { display: block; margin: 18px auto 0; min-height: 50px; padding: 0 36px; border: none; border-radius: 26px; background: linear-gradient(145deg, #3a833e, #37833a); color: white; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(67,160,71,0.35); }
     .mt-close { background: none; border: none; color: #B0BEC5; font-size: 18px; min-width: 36px; min-height: 36px; cursor: pointer; border-radius: 8px; }
     .mt-close:hover { color: white; background: rgba(255,255,255,0.1); }

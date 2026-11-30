@@ -192,14 +192,32 @@
         if (right) { u.streak++; if (u.streak >= 2 && u.level < 3) { u.level++; u.streak = 0; } } else { u.streak = 0; if (u.level > 1) u.level--; }
         put(u);
     }
-    function clearPending() { [].forEach.call(document.querySelectorAll('.ux-pending'), function(c) { c.classList.remove('ux-pending'); var b = c.querySelector('.ux-ok'); if (b) b.remove(); }); }
+    function clearPending() {
+        [].forEach.call(document.querySelectorAll('.ux-pending'), function(c) { c.classList.remove('ux-pending'); });
+        [].forEach.call(document.querySelectorAll('.ux-ok'), function(b) { b.remove(); });
+    }
     window.addEventListener('click', function(e) {   // on window so it runs before the progress tracker's document listener
         var card = e.target.closest && e.target.closest('.situation-card, [id^="socialScenario"][id$="OptionA"], [id^="socialScenario"][id$="OptionB"]');
         if (!card || !card.id || !cards().length || cards().indexOf(card) === -1) return;
         if (e.target.closest('button') && !e.target.closest('.ux-ok')) return;   // the speaker buttons keep working
         if (get().confirm && !card.hasAttribute('data-ux-yes')) {
             e.stopImmediatePropagation(); e.preventDefault();
-            if (!card.classList.contains('ux-pending')) { clearPending(); card.classList.add('ux-pending'); var ok = el('button', { type: 'button', class: 'ux-ok' }, L().confirm); card.appendChild(ok); ok.focus(); return; }
+            if (!card.classList.contains('ux-pending')) {
+                clearPending();
+                card.classList.add('ux-pending');
+                var ok = el('button', { type: 'button', class: 'ux-ok' }, L().confirm);
+                ok.onclick = function() {
+                    card.setAttribute('data-ux-yes', '1');
+                    clearPending();
+                    card.click();
+                    card.removeAttribute('data-ux-yes');
+                };
+                var row = card.parentNode;
+                if (row && row.parentNode) row.parentNode.insertBefore(ok, row.nextSibling);
+                else document.body.appendChild(ok);
+                ok.focus();
+                return;
+            }
             card.setAttribute('data-ux-yes', '1'); clearPending(); card.click(); card.removeAttribute('data-ux-yes'); return;
         }
         record(card);

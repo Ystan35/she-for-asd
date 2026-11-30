@@ -1,5 +1,6 @@
 var breathingActive = false;
 var breathingInterval = null;
+var breathingTimer = null;
 var currentPhase = 'idle';
 var phaseCount = 0;
 
@@ -20,13 +21,12 @@ function toggleBreathing() {
         startBreathingCycle();
     } else {
         breathingActive = false;
-        btnText.textContent = translations[currentLang].startBtn || 'Start';
-        btn.style.background = 'linear-gradient(145deg, #7E57C2, #5E35B1)';
         stopBreathingCycle();
     }
 }
 
 function startBreathingCycle() {
+    clearTimeout(breathingTimer);
     var phaseIndex = 0;
     
     function runPhase() {
@@ -40,7 +40,8 @@ function startBreathingCycle() {
         flower.style.transform = 'scale(' + p.scale + ')';
         
         // Next phase
-        setTimeout(function() {
+        clearTimeout(breathingTimer);
+        breathingTimer = setTimeout(function() {
             if (!breathingActive) return;
             phaseIndex = (phaseIndex + 1) % breathPhases.length;
             runPhase();
@@ -51,9 +52,18 @@ function startBreathingCycle() {
 }
 
 function stopBreathingCycle() {
+    clearTimeout(breathingTimer);
+    breathingTimer = null;
     var flower = document.getElementById('breathingFlower');
-    flower.style.transition = 'transform 0.3s ease-in-out';
-    flower.style.transform = 'scale(1)';
+    if (flower) {
+        flower.style.transition = 'transform 0.3s ease-in-out';
+        flower.style.transform = 'scale(1)';
+    }
+    var btn = document.getElementById('startStopBtn');
+    var btnText = document.getElementById('startStopText');
+    var t = translations[currentLang] || {};
+    if (btnText) btnText.textContent = t.startBtn || 'Start';
+    if (btn) btn.style.background = 'linear-gradient(145deg, #7E57C2, #5E35B1)';
 }
 
 function updateDeepBreathingPage() {
@@ -65,8 +75,8 @@ function updateDeepBreathingPage() {
     document.getElementById('nextToGroundingText').textContent = t.nextBtn || 'Next';
     
     // Reset breathing state
-    stopBreathingCycle();
     breathingActive = false;
+    stopBreathingCycle();
     document.getElementById('breathingFlower').style.transform = 'scale(1)';
 }
 
@@ -851,11 +861,24 @@ function updateGirlPasswordModal() {
     setPassCancelText(t);
 }
 
+function noParentPasswordMessage() {
+    var msg = {
+        en: 'A parent or guardian must set a password in Parent Portal first.',
+        my: 'Ibu bapa atau penjaga perlu menetapkan kata laluan di Portal Ibu Bapa dahulu.',
+        zh: '需要家长或监护人先在家长中心设置密码。'
+    };
+    return msg[currentLang] || msg.en;
+}
+
 function verifyVoiceNextPassword() {
     var password = document.getElementById('voiceNextPassword').value;
     if (!msiPwHas()) {
-        // no parent password yet: ask the parent to set one first (the gate stays under it), then continue
-        msiOpenSetPassword(function() { document.getElementById('voiceNextPasswordModal').style.display = 'none'; showPage('wetDream'); });
+        if (window.msiSelfUser && msiSelfUser()) {
+            document.getElementById('voiceNextPasswordModal').style.display = 'none';
+            showPage('wetDream');
+            return;
+        }
+        document.getElementById('voiceNextPassError').textContent = noParentPasswordMessage();
         return;
     }
     msiPwCheck(password).then(function(ok) {
@@ -887,7 +910,12 @@ function showGirlPasswordModal() {
 function verifyGirlPassword() {
     var password = document.getElementById('girlPassword').value;
     if (!msiPwHas()) {
-        msiOpenSetPassword(function() { document.getElementById('girlPasswordModal').style.display = 'none'; showPage('breastDevelopment'); });
+        if (window.msiSelfUser && msiSelfUser()) {
+            document.getElementById('girlPasswordModal').style.display = 'none';
+            showPage('breastDevelopment');
+            return;
+        }
+        document.getElementById('girlPassError').textContent = noParentPasswordMessage();
         return;
     }
     msiPwCheck(password).then(function(ok) {

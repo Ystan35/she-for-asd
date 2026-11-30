@@ -190,13 +190,21 @@
 
     // ---------- Congratulations when a topic is finished ----------
     var bypass = false;
-    var cg = document.createElement('div'); cg.id = 'congratsModal'; cg.className = 'modal-overlay'; document.body.appendChild(cg);
+    var cg = document.createElement('div');
+    cg.id = 'congratsModal';
+    cg.className = 'modal-overlay';
+    cg.setAttribute('role', 'dialog');
+    cg.setAttribute('aria-modal', 'true');
+    cg.setAttribute('aria-labelledby', 'cgTitle');
+    document.body.appendChild(cg);
     function showCongrats(subId, btn, after) {
         var x = X(), title = subTitle(subId, true);
-        cg.innerHTML = '<div class="modal cg"><div class="cg-burst">🎉⭐🎉</div><h2>' + x.cgTitle + '</h2><p></p>' +
-            '<button id="cgBack">' + x.cgBack + '</button><button id="cgStay" class="cg-stay">' + x.cgStay + '</button></div>';
+        cg.innerHTML = '<div class="modal cg"><div class="cg-burst" aria-hidden="true">🎉⭐🎉</div><h2 id="cgTitle">' + x.cgTitle + '</h2><p></p>' +
+            '<button type="button" id="cgBack">' + x.cgBack + '</button><button type="button" id="cgStay" class="cg-stay">' + x.cgStay + '</button></div>';
         cg.querySelector('p').textContent = fmt(x.cgText, { t: title });
         cg.classList.add('active');
+        var backBtn = document.getElementById('cgBack');
+        if (backBtn) setTimeout(function() { backBtn.focus(); }, 30);
         speak(x.cgTitle + ' ' + fmt(x.cgText, { t: title }));
         document.getElementById('cgBack').onclick = function() {
             cg.classList.remove('active');

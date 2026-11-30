@@ -555,8 +555,7 @@
             readBtn.type = 'button';
             readBtn.className = 'msi-assist-btn msi-assist-read';
             readBtn.addEventListener('click', toggleReadPage);
-            // "Hear page" was removed from the bar: the button only appears to stop ongoing speech
-            readBtn.style.display = 'none';
+            readBtn.textContent = L().hearPage;
 
             stepInfo = document.createElement('span');
             stepInfo.id = 'msiStepInfo';
@@ -636,11 +635,10 @@
         if (!readBtn) return;
         var w = L();
         var speaking = !!(window.msiIsSpeaking && msiIsSpeaking());
-        // the hidden read button doubles as the visible Stop control while speech plays
-        readBtn.textContent = w.stopAudio;
+        readBtn.textContent = speaking ? w.stopAudio : w.hearPage;
         readBtn.setAttribute('aria-pressed', speaking ? 'true' : 'false');
         readBtn.classList.toggle('speaking', speaking);
-        readBtn.style.display = speaking ? '' : 'none';
+        readBtn.style.display = '';
         if (speaking && !pollTimer) {
             pollTimer = setInterval(function() {
                 if (!(window.msiIsSpeaking && msiIsSpeaking())) {

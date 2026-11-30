@@ -67,7 +67,15 @@
         var svg = document.getElementById('rcSvg');
         svg.innerHTML = h;
         svg.setAttribute('aria-label', name(step));
-        svg.querySelectorAll('[data-ring]').forEach(function(c) { c.onclick = function() { show(+c.getAttribute('data-ring'), true); }; });
+        svg.querySelectorAll('[data-ring]').forEach(function(c) {
+            c.onclick = function() { show(+c.getAttribute('data-ring'), true); };
+            c.onkeydown = function(e) {
+                if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+                    e.preventDefault();
+                    show(+c.getAttribute('data-ring'), true);
+                }
+            };
+        });
     }
     function line(i) { return name(i) + '. ' + X().who[i] + ' ' + X().touch[i]; }
     function show(i, speakIt) {

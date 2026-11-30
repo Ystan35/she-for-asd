@@ -73,6 +73,7 @@
 
     // (e) names for buttons, inputs and images
     function labelButton(b) {
+        if (b.tagName === 'BUTTON' && !b.hasAttribute('type')) b.setAttribute('type', 'button');
         if (b.hasAttribute('data-slot')) { labelSlot(b); return; }
         if (b.tagName === 'IMG' && (b.getAttribute('alt') || '').trim()) { b.setAttribute('aria-label', b.getAttribute('alt').trim()); b.setAttribute('data-msi-lbl', '1'); return; }
         if (b.hasAttribute('data-msi-lbl')) { b.removeAttribute('aria-label'); }

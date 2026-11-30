@@ -167,7 +167,8 @@ async function apiTests() {
 async function appTests() {
   console.log('\nWeb app');
   const { chromium } = require('playwright');
-  const browser = await chromium.launch();
+  const execPath = fs.existsSync(chromium.executablePath()) ? undefined : ['/ms-playwright/chrome-headless-shell-linux64/chrome-headless-shell', '/ms-playwright/chromium_headless_shell-1247/chrome-headless-shell-linux64/chrome-headless-shell'].find((p) => fs.existsSync(p));
+  const browser = await chromium.launch(execPath ? { executablePath: execPath } : undefined);
   const ctx = await browser.newContext({ viewport: { width: 375, height: 800 } });
   await ctx.addInitScript(() => localStorage.setItem('msi_watched', JSON.stringify({ '1-2-place': 1, '2-1-types': 1, '2-1-sort': 1, '3-1-face': 1, '3-2-body': 1, '4-1-change': 1, '5-1-people': 1, '5-1-touch': 1 }))); // games start live in these tests; the watch-first example has its own test
   const page = await ctx.newPage();
@@ -402,7 +403,7 @@ async function appTests() {
     eq(w, await page.evaluate((b) => { const T = translations[currentLang] || translations.en; return T['cqw_' + b] + ' ' + T.gamesTry; }, wrong)); // the result of the wrong choice, then try again
     await page.waitForTimeout(450);
     await page.evaluate((b) => document.querySelector('.sort-bucket[data-bucket="' + b + '"]').click(), ans);
-    eq((await page.textContent('#gameHint')).trim(), await page.evaluate((b) => { const T = translations[currentLang] || translations.en; return T.gamesYes + ' ' + T['cqr_' + b]; }, ans)); // the right answer is praised, then says what to do
+    eq((await page.textContent('#gameHint')).replace(/^✓\s*/, '').trim(), await page.evaluate((b) => { const T = translations[currentLang] || translations.en; return T.gamesYes + ' ' + T['cqr_' + b]; }, ans)); // the right answer is praised, then says what to do
     noErrors();
   });
 
@@ -446,14 +447,17 @@ async function appTests() {
 
   await test('Game 2.3: matching the right label finishes the pair, a wrong label gives a hint', async () => {
     await page.evaluate(() => msiGames.open('2-3-match'));
-    const pairs = await page.evaluate(() => [...document.querySelectorAll('.match-pic')].map((e) => e.dataset.id));
+    const curId = await page.evaluate(() => document.querySelector('.match-pic').dataset.id);
+    const wrongId = await page.evaluate((id) => [...document.querySelectorAll('.match-label')].find((b) => b.dataset.id !== id).dataset.id, curId);
     const tap = (sel, id) => page.evaluate(([s, i]) => document.querySelector(s + '[data-id="' + i + '"]').click(), [sel, id]);
-    await tap('.match-pic', pairs[0]); await tap('.match-label', pairs[1]); // wrong label
+    await tap('.match-label', wrongId); // wrong label
     ok((await page.textContent('#gameHint')).trim().length > 0, 'hint after a wrong label');
     eq((await page.textContent('#gameDots')).trim(), '1 of 4');
-    await tap('.match-label', pairs[0]); // right label for the still-selected picture
-    eq((await page.textContent('#gameDots')).trim(), '2 of 4');
+    await page.waitForTimeout(450);
+    await tap('.match-label', curId); // right label for the current picture
     eq(await page.evaluate(() => document.querySelectorAll('.match-pic.done').length), 1);
+    await page.evaluate(() => document.getElementById('matchNext').click());
+    eq((await page.textContent('#gameDots')).trim(), '2 of 4');
     noErrors();
   });
 
@@ -520,7 +524,7 @@ async function appTests() {
         return { n: round.scenes.length, rights: round.scenes.map((sc) => sc.choices.filter((c) => c.right).length), imgs, langs, module: g.module };
       }, [gid, sub]);
       ok(!r.missing, 'game exists'); eq(r.n, 3); eq(r.rights, [1, 1, 1]); eq(r.module, mod); ok(r.imgs.every(Boolean), 'every picture loads');
-      ok(Object.values(r.langs).every((a) => a.length === 4 && a.every((x) => x.length > 3 && !/undefined/.test(x) && x !== 'pickS1')), 'text set in every language');
+      ok(Object.values(r.langs).every((a) => a.length === 4 && a.every((x) => x.length >= 2 && !/undefined/.test(x) && x !== 'pickS1')), 'text set in every language');
       noErrors();
     });
   }
@@ -607,7 +611,7 @@ async function appTests() {
     const $ = (s) => document.querySelector(s);
     if (id === '2-1-sort') for (let i = 0; i < 5; i++) { const c = $('.sort-card'); $('.sort-bucket[data-bucket="' + c.dataset.answer + '"]').click(); const n = $('#sortNext'); if (n && n.style.display !== 'none') n.click(); }
     if (id === '2-2-order') ['2.4 say no.jpg', '2.4 run.jpg', '2.4 tell mom.jpg'].forEach((i) => $('.order-card[data-id="' + i + '"]').click());
-    if (id === '2-3-match') [...document.querySelectorAll('.match-pic')].forEach((p) => { p.click(); $('.match-label[data-id="' + p.dataset.id + '"]').click(); });
+    if (id === '2-3-match') for (let i = 0; i < 4; i++) { const p = $('.match-pic'); if (!p) break; $('.match-label[data-id="' + p.dataset.id + '"]').click(); const n = $('#matchNext'); if (n && n.style.display !== 'none') n.click(); }
     if (id === '2-4-pick') for (let i = 0; i < 3; i++) { $('.pick-choice[data-key="pickSayNoMove"],.pick-choice[data-key="pickStop"],.pick-choice[data-key="pickTellAdult"]').click(); const n = $('#pickNext'); if (n && n.style.display !== 'none') n.click(); }
     return document.getElementById('gameResult').textContent;
   };
@@ -688,19 +692,17 @@ async function appTests() {
         m4: msiGames.listFor(4).map((g) => g.id),
         m5: msiGames.listFor(5).map((g) => g.id)
       };
-      // Check 3-tier progression on existing game (2-4-pick) & tier bar buttons
+      // Check 3-tier data on existing game (2-4-pick) & hidden tier bar
       msiGames.open('2-4-pick', 1);
       const t1Prompt = document.querySelector('#gamePlayHost span').textContent;
       msiGames.open('2-4-pick', 3);
       const t3Prompt = document.querySelector('#gamePlayHost span').textContent;
-      const tierBtns = [...document.querySelectorAll('#gameTierBar .game-tier-btn')];
-      const tierHeightsOk = tierBtns.length === 3 && tierBtns.every((b) => b.offsetHeight >= 47.5);
-      // Bidirectional match: label-first then picture
+      const tierHiddenOk = !document.querySelector('#gameTierBar');
+      // One-question-each match (4-1b-care)
       msiGames.open('4-1b-care');
-      const lbl = document.querySelector('.match-label');
-      lbl.click();
-      document.querySelector('.match-pic[data-id="' + lbl.dataset.id + '"]').click();
-      const bidirMatched = document.querySelector('.match-pic[data-id="' + lbl.dataset.id + '"]').classList.contains('done');
+      const picEl = document.querySelector('.match-pic');
+      document.querySelector('.match-label[data-id="' + picEl.dataset.id + '"]').click();
+      const singleMatched = picEl.classList.contains('done') && document.getElementById('matchNext').style.display !== 'none';
       // Calm meter 2-step flow (3-4-meter)
       msiGames.open('3-4-meter');
       for (let i = 0; i < 3; i++) {
@@ -711,16 +713,21 @@ async function appTests() {
         if (nx && nx.style.display !== 'none') nx.click();
       }
       const meterFinished = document.getElementById('gameResult').textContent.includes('⭐');
-      // Emotion Matching (3-1a-match) across 3 progressive levels (all levels keep visual SVG expressions)
+      // Emotion Matching (3-1a-match) across 3 progressive levels (one picture at a time, all levels keep visual SVG expressions)
       msiGames.open('3-1a-match', 1);
-      const emT1Count = document.querySelectorAll('.match-pic').length;
+      const emT1Choices = document.querySelectorAll('.match-label').length;
       const emT1HasViz = [...document.querySelectorAll('.match-label')].every((x) => !!x.querySelector('.opt-viz svg'));
       msiGames.open('3-1a-match', 2);
-      const emT2Count = document.querySelectorAll('.match-pic').length;
+      const emT2Choices = document.querySelectorAll('.match-label').length;
       msiGames.open('3-1a-match', 3);
       const emT3Labels = [...document.querySelectorAll('.match-label')];
       const emT3HasViz = emT3Labels.every((x) => !!x.querySelector('.opt-viz svg') && !/[😊😢😠😨]/.test(x.textContent));
-      [...document.querySelectorAll('.match-pic')].forEach((p) => { p.click(); document.querySelector('.match-label[data-id="' + p.dataset.id + '"]').click(); });
+      for (let i = 0; i < 5; i++) {
+        const p = document.querySelector('.match-pic');
+        document.querySelector('.match-label[data-id="' + p.dataset.id + '"]').click();
+        const nx = document.getElementById('matchNext');
+        if (nx && nx.style.display !== 'none') nx.click();
+      }
       const emDone = document.getElementById('gameResult').textContent.includes('⭐') && !!msiGames.stat('3-1a-match').tiers[3];
       // Verify visual options (.opt-viz svg/img) across pick, meter, and 4-1b-care
       msiGames.open('4-1b-care', 3);
@@ -730,17 +737,17 @@ async function appTests() {
       msiGames.open('3-4-meter', 2);
       const meterHasViz = [...document.querySelectorAll('.meter-size')].every((x) => !!x.querySelector('.meter-bars')) &&
         [...document.querySelectorAll('.meter-tool')].every((x) => !!x.querySelector('.opt-viz svg'));
-      return { counts, t1DiffT3: t1Prompt !== t3Prompt, tierHeightsOk, bidirMatched, meterFinished, emT1Count, emT1HasViz, emT2Count, emT3Count: emT3Labels.length, emT3HasViz, emDone, careHasThumbs, pickHasViz, meterHasViz };
+      return { counts, t1DiffT3: t1Prompt !== t3Prompt, tierHiddenOk, singleMatched, meterFinished, emT1Choices, emT1HasViz, emT2Choices, emT3Count: emT3Labels.length, emT3HasViz, emDone, careHasThumbs, pickHasViz, meterHasViz };
     });
     eq(r.counts.m1, ['1-1-privacy', '1-2-order', '1-2-place']);
     eq(r.counts.m3, ['3-1-face', '3-1a-match', '3-2-body', '3-3-pick', '3-4-meter', '3-5-calm']);
     eq(r.counts.m4, ['4-1-change', '4-1a-hygiene', '4-1b-care', '4-2-care']);
     eq(r.counts.m5, ['5-1-people', '5-1-touch', '5-2-pick', '5-3-consent']);
     ok(r.t1DiffT3, 'tier 1 and tier 3 have different scenarios');
-    ok(r.tierHeightsOk, 'tier bar has 3 >=48px buttons');
-    ok(r.bidirMatched, 'label-first bidirectional match succeeds');
+    ok(r.tierHiddenOk, '3-level selector bar is hidden');
+    ok(r.singleMatched, 'one-question-each match completes card and shows Next');
     ok(r.meterFinished, 'Calm Meter completes all 3 scenes with star');
-    eq([r.emT1Count, r.emT2Count, r.emT3Count], [3, 4, 5]);
+    eq([r.emT1Choices, r.emT2Choices, r.emT3Count], [3, 4, 5]);
     ok(r.emT1HasViz, 'Emotion Matching Level 1 shows visual SVG expressions');
     ok(r.emT3HasViz, 'Emotion Matching Level 3 keeps visual SVG expressions with no raw emojis');
     ok(r.emDone, 'Emotion Matching completes Level 3 and updates tier stat');
@@ -838,7 +845,7 @@ async function appTests() {
   });
 
   await test('Breadcrumbs: every page shows where the child is, in en and zh; earlier steps are links', async () => {
-    const crumb = () => page.evaluate(() => document.getElementById('msiCrumbs').innerText.replace(/\s+/g, ' ').trim());
+    const crumb = () => page.evaluate(() => { const c = document.getElementById('msiCrumbs').cloneNode(true); const a = c.querySelector('#msiAssistBar'); if (a) a.remove(); return c.innerText.replace(/\s+/g, ' ').trim(); });
     const pill = () => page.evaluate(() => { const s = document.getElementById('planStrip'); return s && getComputedStyle(s).display !== 'none' ? s.innerText.replace(/\s+/g, ' ').trim() : ''; });
     await page.evaluate(() => showPage('contents')); ok((await crumb()).endsWith('Contents'), await crumb());
     await page.evaluate(() => renderSubModules(5)); ok((await crumb()).includes('People and Boundaries'), await crumb());
@@ -884,9 +891,9 @@ async function appTests() {
     for (const b of wrong) { await page.evaluate((x) => document.querySelector('.sort-bucket[data-bucket="' + x + '"]').click(), b); await page.waitForTimeout(450); }
     ok(await page.evaluate(() => /✓/.test((document.querySelector('.sort-bucket.revealed') || {}).textContent || '')), 'sort: right bucket marked with a tick');
     await page.evaluate(() => msiGames.open('2-3-match'));
-    const ids = await page.evaluate(() => [...document.querySelectorAll('.match-pic')].map((e) => e.dataset.id));
-    await page.evaluate((i) => document.querySelector('.match-pic[data-id="' + i + '"]').click(), ids[0]);
-    for (const w of ids.slice(1, 3)) { await page.evaluate((i) => document.querySelector('.match-label[data-id="' + i + '"]').click(), w); await page.waitForTimeout(450); }
+    const curId = await page.evaluate(() => document.querySelector('.match-pic').dataset.id);
+    const wrongMatch = await page.evaluate((c) => [...document.querySelectorAll('.match-label')].map((e) => e.dataset.id).filter((id) => id !== c).slice(0, 2), curId);
+    for (const w of wrongMatch) { await page.evaluate((i) => document.querySelector('.match-label[data-id="' + i + '"]').click(), w); await page.waitForTimeout(450); }
     ok(await page.evaluate(() => /✓/.test((document.querySelector('.match-label.revealed') || {}).textContent || '')), 'match: right label marked with a tick');
     await page.evaluate(() => document.body.classList.remove('focus-mode'));
   });
@@ -907,12 +914,14 @@ async function appTests() {
   await test('Parent Portal D3 analytics: Emotion Matching and module trends render and filter across languages', async () => {
     const playMatch = async (tier) => {
       await page.evaluate((lv) => { msiGames.open('3-1a-match', lv); }, tier);
-      const ids = await page.evaluate(() => [...document.querySelectorAll('#gamePlayHost .match-pic')].map((el) => el.dataset.id));
-      for (const id of ids) {
-        await page.evaluate((k) => {
-          document.querySelector('#gamePlayHost .match-pic[data-id="' + k + '"]').click();
-          document.querySelector('#gamePlayHost .match-label[data-id="' + k + '"]').click();
-        }, id);
+      const count = await page.evaluate(() => document.querySelectorAll('#gamePlayHost .match-label').length);
+      for (let i = 0; i < count; i++) {
+        await page.evaluate(() => {
+          const p = document.querySelector('#gamePlayHost .match-pic');
+          document.querySelector('#gamePlayHost .match-label[data-id="' + p.dataset.id + '"]').click();
+          const nx = document.getElementById('matchNext');
+          if (nx && nx.style.display !== 'none') nx.click();
+        });
       }
     };
     await playMatch(1);

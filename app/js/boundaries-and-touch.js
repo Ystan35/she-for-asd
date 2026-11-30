@@ -105,8 +105,8 @@ function updatePracticePage() {
     loadQuestion(false);
     
     // Auto-play subtitle first, then question after 800ms
-    setTimeout(function() { speak(t.practiceSubtitle); }, 500);
-    setTimeout(function() { speak(translations[currentLang][shuffledQuestions[0].textKey] || ''); }, 4000);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(t.practiceSubtitle); }, 500);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang][shuffledQuestions[0].textKey] || ''); }, 4000);
 }
 
 function loadQuestion(playAudio) {
@@ -125,7 +125,7 @@ function loadQuestion(playAudio) {
     
     // Auto-play question only if playAudio is true
     if (playAudio !== false) {
-        setTimeout(function() { speak(t[q.textKey] || ''); }, 300);
+        setTimeout(function() { (window.msiAutoSpeak || speak)(t[q.textKey] || ''); }, 300);
     }
 }
 
@@ -215,7 +215,7 @@ function updateBoundariesRulesPage() {
     loadBoundariesQuestion();
     
     // Auto-play subtitle first, then first question after subtitle ends
-    setTimeout(function() { speak(t.boundariesSubtitle, function() { speak(t[boundariesQuestions[0].questionKey] || ''); }); }, 500);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(t.boundariesSubtitle, function() { (window.msiAutoSpeak || speak)(t[boundariesQuestions[0].questionKey] || ''); }); }, 500);
 }
 
 function speakBoundariesQuestion() {
@@ -901,7 +901,7 @@ function updateEmotionAngryPage() {
     
     // Auto-play subtitle
     setTimeout(function() { 
-        speak(t.emotionAngrySubtitle || "When we feel angry, we will......"); 
+        (window.msiAutoSpeak || speak)(t.emotionAngrySubtitle || "When we feel angry, we will......"); 
     }, 500);
 }
 
@@ -927,7 +927,7 @@ function updateEmotionScaredPage() {
     
     // Auto-play subtitle
     setTimeout(function() { 
-        speak(t.emotionScaredSubtitle || "When we feel scared, we will......"); 
+        (window.msiAutoSpeak || speak)(t.emotionScaredSubtitle || "When we feel scared, we will......"); 
     }, 500);
 }
 
@@ -1384,20 +1384,21 @@ function renderPracticeMode(gender) {
     var svg = document.getElementById('practiceBodySvg');
     var t = translations[currentLang];
     
+    var spotWord = currentLang === 'zh' ? '位置' : currentLang === 'my' ? 'Tempat' : 'Spot';
     if (gender === 'boy') {
         // Boy practice mode - only private parts are clickable (initially invisible)
         svg.innerHTML = `
             <!-- Private parts only - initially invisible -->
-            <circle data-part="mouth" data-is-private="true" cx="155" cy="120" r="25" fill="#FF4444" fill-opacity="0" cursor="pointer"/>
-            <circle data-part="shorts" data-is-private="true" cx="155" cy="280" r="35" fill="#FF4444" fill-opacity="0" cursor="pointer"/>
+            <circle data-part="mouth" data-is-private="true" role="button" tabindex="0" aria-label="${spotWord} 1" cx="155" cy="120" r="25" fill="#FF4444" fill-opacity="0" cursor="pointer"/>
+            <circle data-part="shorts" data-is-private="true" role="button" tabindex="0" aria-label="${spotWord} 2" cx="155" cy="280" r="35" fill="#FF4444" fill-opacity="0" cursor="pointer"/>
         `;
     } else {
         // Girl practice mode - only private parts are clickable (initially invisible)
         svg.innerHTML = `
             <!-- Private parts only - initially invisible -->
-            <circle data-part="mouth" data-is-private="true" cx="155" cy="130" r="25" fill="#FF4444" fill-opacity="0" cursor="pointer"/>
-            <circle data-part="breast" data-is-private="true" cx="155" cy="180" r="30" fill="#FF4444" fill-opacity="0" cursor="pointer"/>
-            <circle data-part="shorts" data-is-private="true" cx="155" cy="280" r="35" fill="#FF4444" fill-opacity="0" cursor="pointer"/>
+            <circle data-part="mouth" data-is-private="true" role="button" tabindex="0" aria-label="${spotWord} 1" cx="155" cy="130" r="25" fill="#FF4444" fill-opacity="0" cursor="pointer"/>
+            <circle data-part="breast" data-is-private="true" role="button" tabindex="0" aria-label="${spotWord} 2" cx="155" cy="180" r="30" fill="#FF4444" fill-opacity="0" cursor="pointer"/>
+            <circle data-part="shorts" data-is-private="true" role="button" tabindex="0" aria-label="${spotWord} 3" cx="155" cy="280" r="35" fill="#FF4444" fill-opacity="0" cursor="pointer"/>
         `;
     }
     
@@ -1434,10 +1435,12 @@ function renderPracticeMode(gender) {
                 this.setAttribute('fill-opacity', '0.5');
                 
                 // Show correct feedback popup - using the full text with correct language
+                var fbPop = document.getElementById('feedbackPopup');
+                fbPop.classList.remove('is-clue');
                 document.getElementById('feedbackIcon').textContent = '✅';
                 document.getElementById('feedbackPopupText').textContent = text;
                 document.getElementById('feedbackLabel').textContent = '';
-                document.getElementById('feedbackPopup').style.display = 'block';
+                fbPop.style.display = 'block';
                 speak(text);
             }
             
@@ -1465,80 +1468,80 @@ function renderBody(gender) {
         // Add red sparkle points for mouth (top - center/head area) and shorts area on left image
         svg.innerHTML = `
             <!-- Top sparkle - Mouth (head area, center) -->
-            <circle id="mouthSparkle" cx="155" cy="120" r="12" fill="#FF4444" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
+            <circle id="mouthSparkle" cx="155" cy="120" r="12" fill="#FF4444" opacity="0.7" class="bp-sparkle"/>
             <circle cx="155" cy="120" r="6" pointer-events="none" fill="#FF8888"/>
             
             <!-- Bottom sparkle - Shorts area -->
-            <circle id="shortsSparkle" cx="155" cy="280" r="12" fill="#FF4444" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
+            <circle id="shortsSparkle" cx="155" cy="280" r="12" fill="#FF4444" opacity="0.7" class="bp-sparkle"/>
             <circle cx="155" cy="280" r="6" pointer-events="none" fill="#FF8888"/>
         `;
         
         // Add green sparkle points for public body parts on right image (right side only)
         svgPublic.innerHTML = `
             <!-- Head sparkle -->
-            <circle id="headSparkle" cx="155" cy="50" r="12" fill="#357a38" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
+            <circle id="headSparkle" cx="155" cy="50" r="12" fill="#357a38" opacity="0.7" class="bp-sparkle"/>
             <circle cx="155" cy="50" r="6" pointer-events="none" fill="#81C784"/>
             
             <!-- Right Shoulder sparkle -->
-            <circle id="shoulderSparkle" cx="195" cy="155" r="12" fill="#357a38" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
+            <circle id="shoulderSparkle" cx="195" cy="155" r="12" fill="#357a38" opacity="0.7" class="bp-sparkle"/>
             <circle cx="195" cy="155" r="6" pointer-events="none" fill="#81C784"/>
             
             <!-- Right Arm sparkle -->
-            <circle id="armSparkle" cx="205" cy="200" r="12" fill="#357a38" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
+            <circle id="armSparkle" cx="205" cy="200" r="12" fill="#357a38" opacity="0.7" class="bp-sparkle"/>
             <circle cx="205" cy="200" r="6" pointer-events="none" fill="#81C784"/>
             
             <!-- Right Hand sparkle -->
-            <circle id="handSparkle" cx="205" cy="260" r="12" fill="#357a38" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
+            <circle id="handSparkle" cx="205" cy="260" r="12" fill="#357a38" opacity="0.7" class="bp-sparkle"/>
             <circle cx="205" cy="260" r="6" pointer-events="none" fill="#81C784"/>
             
             <!-- Right Calf sparkle -->
-            <circle id="calfSparkle" cx="190" cy="320" r="12" fill="#357a38" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
+            <circle id="calfSparkle" cx="190" cy="320" r="12" fill="#357a38" opacity="0.7" class="bp-sparkle"/>
             <circle cx="190" cy="320" r="6" pointer-events="none" fill="#81C784"/>
             
             <!-- Right Foot sparkle -->
-            <circle id="footSparkle" cx="195" cy="380" r="12" fill="#357a38" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
+            <circle id="footSparkle" cx="195" cy="380" r="12" fill="#357a38" opacity="0.7" class="bp-sparkle"/>
             <circle cx="195" cy="380" r="6" pointer-events="none" fill="#81C784"/>
         `;
     } else {
         // Girl sparkle points
         svg.innerHTML = `
             <!-- Top sparkle - Mouth (head area, center) -->
-            <circle id="girlMouthSparkle" cx="155" cy="130" r="12" fill="#FF4444" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
+            <circle id="girlMouthSparkle" cx="155" cy="130" r="12" fill="#FF4444" opacity="0.7" class="bp-sparkle"/>
             <circle cx="155" cy="130" r="6" pointer-events="none" fill="#FF8888"/>
             
             <!-- Middle sparkle - Breasts area -->
-            <circle id="breastSparkle" cx="155" cy="180" r="12" fill="#FF4444" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
+            <circle id="breastSparkle" cx="155" cy="180" r="12" fill="#FF4444" opacity="0.7" class="bp-sparkle"/>
             <circle cx="155" cy="180" r="6" pointer-events="none" fill="#FF8888"/>
             
             <!-- Bottom sparkle - Shorts area -->
-            <circle id="girlShortsSparkle" cx="155" cy="280" r="12" fill="#FF4444" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
+            <circle id="girlShortsSparkle" cx="155" cy="280" r="12" fill="#FF4444" opacity="0.7" class="bp-sparkle"/>
             <circle cx="155" cy="280" r="6" pointer-events="none" fill="#FF8888"/>
         `;
         
         // Add green sparkle points for public body parts on right image (girl)
         svgPublic.innerHTML = `
             <!-- Head sparkle -->
-            <circle id="girlHeadSparkle" cx="155" cy="50" r="12" fill="#357a38" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
+            <circle id="girlHeadSparkle" cx="155" cy="50" r="12" fill="#357a38" opacity="0.7" class="bp-sparkle"/>
             <circle cx="155" cy="50" r="6" pointer-events="none" fill="#81C784"/>
             
             <!-- Right Shoulder sparkle -->
-            <circle id="girlShoulderSparkle" cx="195" cy="155" r="12" fill="#357a38" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
+            <circle id="girlShoulderSparkle" cx="195" cy="155" r="12" fill="#357a38" opacity="0.7" class="bp-sparkle"/>
             <circle cx="195" cy="155" r="6" pointer-events="none" fill="#81C784"/>
             
             <!-- Right Arm sparkle -->
-            <circle id="girlArmSparkle" cx="205" cy="200" r="12" fill="#357a38" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
+            <circle id="girlArmSparkle" cx="205" cy="200" r="12" fill="#357a38" opacity="0.7" class="bp-sparkle"/>
             <circle cx="205" cy="200" r="6" pointer-events="none" fill="#81C784"/>
             
             <!-- Right Hand sparkle -->
-            <circle id="girlHandSparkle" cx="205" cy="260" r="12" fill="#357a38" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
+            <circle id="girlHandSparkle" cx="205" cy="260" r="12" fill="#357a38" opacity="0.7" class="bp-sparkle"/>
             <circle cx="205" cy="260" r="6" pointer-events="none" fill="#81C784"/>
             
             <!-- Right Calf sparkle -->
-            <circle id="girlCalfSparkle" cx="190" cy="320" r="12" fill="#357a38" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
+            <circle id="girlCalfSparkle" cx="190" cy="320" r="12" fill="#357a38" opacity="0.7" class="bp-sparkle"/>
             <circle cx="190" cy="320" r="6" pointer-events="none" fill="#81C784"/>
             
             <!-- Right Foot sparkle -->
-            <circle id="girlFootSparkle" cx="195" cy="380" r="12" fill="#357a38" opacity="0.7" style="animation: sparkle 1.5s ease-in-out infinite; cursor: pointer;"/>
+            <circle id="girlFootSparkle" cx="195" cy="380" r="12" fill="#357a38" opacity="0.7" class="bp-sparkle"/>
             <circle cx="195" cy="380" r="6" pointer-events="none" fill="#81C784"/>
         `;
     }

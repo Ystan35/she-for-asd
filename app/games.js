@@ -8,7 +8,7 @@
         en: {
             changeStrong: 'Getting stronger', gamesTry: 'Try again.', gamesRule: 'Rule', gamesExample: 'Example',
             gamesWatch: 'Watch first. The answer is shown for you.', gamesGotIt: 'Got it',
-            gamesExOrder: 'Example: Step 1 goes in box 1 first.', gamesExMatch: 'Example: Tap a picture and its matching word.',
+            gamesExOrder: 'Example: Step 1 goes in box 1 first.', gamesExMatch: 'Example: Look at the picture, then tap what matches.',
             gamesExPick: 'Example: Look at the picture, then tap the safe choice.', gamesExMeter: 'Example: First pick how big the feeling is, then pick what helps.',
             tier1: 'Level 1 · Simple', tier2: 'Level 2 · Medium', tier3: 'Level 3 · Challenge',
             tierNext: 'Try Level {n}', tierBarLabel: 'Difficulty level', tierSummary: '{n} of 3 levels',
@@ -43,7 +43,7 @@
         my: {
             changeStrong: 'Makin kuat', gamesTry: 'Cuba lagi.', gamesRule: 'Peraturan', gamesExample: 'Contoh',
             gamesWatch: 'Tengok dulu. Jawapan ditunjukkan untuk anda.', gamesGotIt: 'Faham',
-            gamesExOrder: 'Contoh: Langkah 1 masuk ke kotak 1 dahulu.', gamesExMatch: 'Contoh: Sentuh gambar dan perkataan yang sepadan.',
+            gamesExOrder: 'Contoh: Langkah 1 masuk ke kotak 1 dahulu.', gamesExMatch: 'Contoh: Lihat gambar, kemudian sentuh padanan yang betul.',
             gamesExPick: 'Contoh: Lihat gambar, kemudian sentuh pilihan yang selamat.', gamesExMeter: 'Contoh: Pilih saiz perasaan dahulu, kemudian pilih alat tenang.',
             tier1: 'Tahap 1 · Mudah', tier2: 'Tahap 2 · Sederhana', tier3: 'Tahap 3 · Cabaran',
             tierNext: 'Cuba Tahap {n}', tierBarLabel: 'Tahap kesukaran', tierSummary: '{n} daripada 3 tahap',
@@ -78,7 +78,7 @@
         zh: {
             changeStrong: '变强壮', gamesTry: '再试一次。', gamesRule: '规则', gamesExample: '示范',
             gamesWatch: '先看一看。答案已经为你标出来了。', gamesGotIt: '明白了',
-            gamesExOrder: '示范：第 1 步先放进第 1 个框。', gamesExMatch: '示范：点一张图片和它对应的词。',
+            gamesExOrder: '示范：第 1 步先放进第 1 个框。', gamesExMatch: '示范：先看图片，再点对应的答案。',
             gamesExPick: '示范：先看图，再点安全的做法。', gamesExMeter: '示范：先选感觉有多大，再选冷静方法。',
             tier1: '第 1 关 · 简单', tier2: '第 2 关 · 中等', tier3: '第 3 关 · 挑战',
             tierNext: '试试第 {n} 关', tierBarLabel: '难度关卡', tierSummary: '已完成 {n} / 3 关',
@@ -262,7 +262,11 @@
             meta.textContent = st.clean >= 2 ? ('✓ ' + t('gamesMastered')) : st.plays ? t('gamesPlayed') : t('gamesNew');
             textWrap.appendChild(s); textWrap.appendChild(meta);
             b.appendChild(i); b.appendChild(textWrap);
-            b.onclick = function() { open(g.id); };
+            b.onclick = function() {
+                var cur = stat(g.id), tiers = cur.tiers || {};
+                var nextLv = !tiers[1] ? 1 : !tiers[2] ? 2 : !tiers[3] ? 3 : ((cur.plays || 0) % 3) + 1;
+                open(g.id, nextLv);
+            };
             host.appendChild(b);
         });
         var det = document.createElement('details'); det.id = 'gamesOptions'; det.style.cssText = 'margin-top:18px;color:#4d3829;';
@@ -392,7 +396,7 @@
             return b;
         }
         var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:12px;flex-wrap:wrap;justify-content:center;';
-        row.appendChild(btn('gameAgain', t('gamesAgain'), true, function() { open(g.id, play.tier); }));
+        row.appendChild(btn('gameAgain', t('gamesAgain'), true, function() { open(g.id, (play.tier % 3) + 1); }));
         row.appendChild(btn('gameToModule', t('gamesToModule'), false, function() { renderSubModules(g.module); }));
         r.appendChild(row); r.appendChild(practiceCard(g));
         speak(t('gamesDone') + ' ' + t('gamesCongrats'));
@@ -655,7 +659,7 @@
         var next = document.createElement('button');
         next.type = 'button'; next.textContent = t('pickNext') + ' ›'; next.id = 'sortNext';
         next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:#b5532c;color:white;font-size:16px;font-weight:700;cursor:pointer;';
-        next.onclick = function() { updateDots(); setHint('', ''); round.cur = null; window.scrollTo(0, 0); host.innerHTML = ''; templates.sort(host, round, api); };
+        next.onclick = function() { updateDots(); setHint('', ''); round.cur = null; window.scrollTo(0, 0); host.innerHTML = ''; templates.sort(host, round, api); var fb = host.querySelector('.sort-bucket'); if (fb) fb.focus(); };
         var btns = {};
         round.buckets.forEach(function(k) {
             var d = BUCKET[k], row = document.createElement('div'), b = document.createElement('button');
@@ -664,9 +668,9 @@
             b.style.cssText = 'flex:1;min-height:60px;border:3px solid transparent;border-radius:14px;background:' + d[1] + ';color:' + (d[1] === '#F9A825' ? '#212121' : 'white') + ';font-size:17px;font-weight:800;cursor:pointer;';
             b.textContent = d[0] + ' ' + t(d[2]);
             b.onclick = function() {
-                if (round.watching || api.isDone(c.image) || b.dataset.out) return;
+                if (round.watching) { if (k === c.answer) next.click(); return; }
+                if (api.isDone(c.image) || b.dataset.out) return;
                 withConfirm(b, function() {
-                    speak(t(d[2]));
                     var step = api.answer(c.image, c.answer === k);
                     if (step && T_CQ[k]) {
                         clearTimeout(round.ht);
@@ -760,7 +764,8 @@
             var counts = lv >= 3 ? [['green', 2], ['yellow', 3], ['red', 2]] : lv === 2 ? [['green', 2], ['yellow', 2], ['red', 2]] : [['green', 2], ['yellow', 2], ['red', 1]];
             var pool = [];
             counts.forEach(function(k) {
-                pool = pool.concat(shuffle(scenarioData.filter(function(s) { return s.answer === k[0] && set[k[0]].indexOf(s.image) >= 0; })).slice(0, k[1]));
+                var items = (set[k[0]] || []).map(function(img) { return { image: img, answer: k[0] }; });
+                pool = pool.concat(shuffle(items).slice(0, k[1]));
             });
             return { promptKey: 'sortPrompt', items: pool.map(function(s) { return s.image; }), cards: shuffle(pool), buckets: ['green', 'yellow', 'red'] };
         }
@@ -959,15 +964,15 @@
             };
             return b;
         }
-        function place(id, b) { slotEl[id].appendChild(b); b.classList.add('done'); b.style.pointerEvents = 'none'; paintCue(); }
+        function place(id, b) { slotEl[id].appendChild(b); b.classList.add('done'); b.disabled = true; b.tabIndex = -1; b.style.pointerEvents = 'none'; paintCue(); }
         function tap(id, b) {
             var due = round.steps.filter(function(s) { return !api.isDone(s); })[0];
             if (!due) return;
             var step = api.answer(due, id === due);
             tray.querySelectorAll('.order-card').forEach(function(x) { x.style.outline = ''; x.classList.remove('g-wrong', 'g-example-pulse'); });
             if (step === 'hint') { b.classList.add('g-wrong'); }
-            else if (step === 'correct') place(id, b);
-            else if (step === 'reveal') { var r = tray.querySelector('[data-id="' + due + '"]'); if (r) { place(due, r); r.classList.add('g-pulse'); } }
+            else if (step === 'correct') { place(id, b); var nx = tray.querySelector('.order-card:not([disabled])'); if (nx) nx.focus(); }
+            else if (step === 'reveal') { var r = tray.querySelector('[data-id="' + due + '"]'); if (r) { place(due, r); r.classList.add('g-pulse'); } var nx2 = tray.querySelector('.order-card:not([disabled])'); if (nx2) nx2.focus(); }
         }
         round.steps.forEach(function(id, i) {
             var s = document.createElement('div');
@@ -1190,6 +1195,8 @@
             window.scrollTo(0, 0);
             host.innerHTML = '';
             templates.match(host, round, api);
+            var ml = host.querySelector('.match-label:not([disabled])');
+            if (ml) ml.focus();
         };
 
         round.labelOrder.forEach(function(id) {
@@ -1202,7 +1209,7 @@
             b.className = 'match-label' + (isRightDone ? ' done' : '');
             b.dataset.id = id;
             b.setAttribute('aria-label', t(p.labelKey));
-            if (done) b.setAttribute('aria-disabled', 'true');
+            if (done) { b.disabled = true; b.setAttribute('aria-disabled', 'true'); }
             b.style.cssText = 'flex:1;display:flex;align-items:center;gap:12px;min-height:72px;padding:8px 14px;border-radius:14px;background:white;font-size:16px;font-weight:700;color:#3c2a1e;cursor:pointer;text-align:left;';
             b.innerHTML = choiceVizHtml(p) + '<span class="opt-txt"></span>';
             b.querySelector('.opt-txt').textContent = (isRightDone ? '✓ ' : '') + t(p.labelKey);
@@ -1219,8 +1226,10 @@
                     if (!step) return;
                     Object.keys(labels).forEach(function(k) {
                         labels[k].classList.remove('g-example-pulse');
+                        labels[k].disabled = true;
                         labels[k].setAttribute('aria-disabled', 'true');
                     });
+                    picEl.classList.remove('g-example-pulse');
                     picEl.classList.add('done');
                     var rb = labels[curPair.id];
                     rb.classList.remove('g-wrong');
@@ -1380,9 +1389,9 @@
                 ? ['4.2 s1.jpg', '4.2 s2.jpg', '4.2 s3.jpg', '4.2 s4.jpg', '4.2 s5.jpg', '4.2 s6.jpg']
                 : lv === 2
                     ? ['4.2 b1.jpg', '4.2 b2.jpg', '4.2 b4.jpg', '4.2 b6.jpg', '4.2 b7.jpg']
-                    : ['4.2 h1.1.jpg', '4.2 h2.1.jpg', '4.2 h3.jpg', '4.2 h6.jpg'];
+                    : ['4.2 h1.1.jpg', '4.2 h2.1.jpg', '4.2 h3.jpg', '4.2 h4.jpg', '4.2 h5.jpg', '4.2 h6.jpg'];
             var labels = {
-                '4.2 h1.1.jpg': 'o4h1', '4.2 h2.1.jpg': 'o4h2', '4.2 h3.jpg': 'o4h3', '4.2 h6.jpg': 'o4h6',
+                '4.2 h1.1.jpg': 'o4h1', '4.2 h2.1.jpg': 'o4h2', '4.2 h3.jpg': 'o4h3', '4.2 h4.jpg': 'o4h4', '4.2 h5.jpg': 'o4h5', '4.2 h6.jpg': 'o4h6',
                 '4.2 b1.jpg': 'o4b1', '4.2 b2.jpg': 'o4b2', '4.2 b4.jpg': 'o4b4', '4.2 b6.jpg': 'o4b6', '4.2 b7.jpg': 'o4b7',
                 '4.2 s1.jpg': 'o4s1', '4.2 s2.jpg': 'o4s2', '4.2 s3.jpg': 'o4s3', '4.2 s4.jpg': 'o4s4', '4.2 s5.jpg': 'o4s5', '4.2 s6.jpg': 'o4s6'
             };
@@ -1400,8 +1409,8 @@
             calmS4: 'My water bottle broke by accident. What do I do?', calmS5: 'Someone cuts in front of me in line. What do I do?', calmS6: 'A classmate is playing with the toy car I want. What do I do?',
             calmS7: 'I feel so angry I want to throw something. What do I do?', calmS8: 'I feel like shouting loudly inside a shop. What do I do?', calmS9: 'Everything feels too loud and I feel overwhelmed. What do I do?',
             calmBreathTell: 'Take a deep breath and tell a teacher', calmGrab: 'Grab it back', calmHit: 'Hit them',
-            calmBreathAsk: 'Take a deep breath and ask for help', calmYell: 'Yell loudly', calmRun: 'Run away',
-            calmBreathOk: 'Take a deep breath and say OK', calmGrabSnack: 'Grab the snack',
+            calmBreathAsk: 'Breathe slowly and ask for help', calmYell: 'Yell loudly', calmRun: 'Run away',
+            calmBreathOk: 'Pause, take a breath, and say OK', calmGrabSnack: 'Grab the snack',
             calmBreathApologise: 'Take a deep breath and say "Please be careful"', calmBreakBack: 'Break their things too',
             calmBreathLine: 'Say calmly "Excuse me, I was here first"', calmPushLine: 'Push them out of line',
             calmBreathTurn: 'Wait and ask "Can I play next?"', calmSnatch: 'Snatch the toy away',
@@ -1657,7 +1666,7 @@
     templates.pick = function(host, round, api) {
         var sc = round.scenes.filter(function(s) { return !api.isDone(s.id); })[0] || round.scenes[round.scenes.length - 1];
         var img = document.createElement('img');
-        img.src = imgSrc(sc.id); img.alt = '';
+        img.src = imgSrc(sc.id); img.alt = t(sc.sceneKey);
         img.style.cssText = 'display:block;width:100%;max-height:260px;object-fit:contain;border-radius:14px;background:white;border:1px solid #e7dac8;margin-bottom:12px;';
         var q = document.createElement('div');
         q.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;font-weight:700;color:#3c2a1e;text-align:center;margin-bottom:12px;';
@@ -1666,7 +1675,7 @@
         var next = document.createElement('button');
         next.type = 'button'; next.textContent = t('pickNext') + ' ›'; next.id = 'pickNext';
         next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:#b5532c;color:white;font-size:16px;font-weight:700;cursor:pointer;';
-        next.onclick = function() { updateDots(); setHint('', ''); window.scrollTo(0, 0); host.innerHTML = ''; templates.pick(host, round, api); };
+        next.onclick = function() { updateDots(); setHint('', ''); window.scrollTo(0, 0); host.innerHTML = ''; templates.pick(host, round, api); var pc = host.querySelector('.pick-choice'); if (pc) pc.focus(); };
         var els = {};
         sc.choices.forEach(function(c) {
             var b = document.createElement('button');
@@ -1689,7 +1698,7 @@
                     if (txtEl && txtEl.textContent.indexOf('✓') < 0) txtEl.textContent = '✓ ' + txtEl.textContent;
                     if (step === 'reveal') rb.classList.add('g-pulse');
                     rb.scrollIntoView({ block: 'center', behavior: 'auto' });
-                    if (round.scenes.some(function(s) { return !api.isDone(s.id); })) next.style.display = 'block';
+                    if (round.scenes.some(function(s) { return !api.isDone(s.id); })) { next.style.display = 'block'; next.focus(); }
                 });
             };
             var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;align-items:center;';
@@ -1791,7 +1800,9 @@
         if (lv === 1) {
             return [
                 ['4.1 sweat.jpg', 'careN1', ['careShowerSoap', '🚿'], [['careStaySweaty', '👕'], ['careHidePad', '🤐']]],
-                ['4.1 acne.jpg', 'careN2', ['careWashFace', '🧼'], [['careSqueezePimple', '🤏'], ['careHotWater', '🙈']]],
+                isGirl()
+                    ? ['4.4 p1.jpg', 'careG1', ['careUsePad', '💗'], [['careHidePad', '🤐'], ['careSkipPad', '🙈']]]
+                    : ['4.3 wet 1.jpg', 'careB1', ['careWetCalm', '💬'], [['careWetHide', '😟'], ['careWetIgnore', '💧']]],
                 ['4.1 mood.jpg', 'careN3', ['careTalkCalm', '🌬️'], [['careShoutBreak', '💥'], ['careHidePad', '🤐']]]
             ];
         }
@@ -1879,7 +1890,7 @@
         var step1Ok = !!round.sizeDone[sc.id];
 
         var img = document.createElement('img');
-        img.src = imgSrc(sc.id); img.alt = '';
+        img.src = imgSrc(sc.id); img.alt = t(sc.sceneKey);
         img.style.cssText = 'display:block;width:100%;max-height:260px;object-fit:contain;border-radius:14px;background:white;border:1px solid #e7dac8;margin-bottom:12px;';
         var q = document.createElement('div');
         q.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;font-weight:700;color:#3c2a1e;text-align:center;margin-bottom:12px;';
@@ -1895,7 +1906,7 @@
         var next = document.createElement('button');
         next.type = 'button'; next.id = 'meterNext'; next.textContent = t('pickNext') + ' ›';
         next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:#b5532c;color:white;font-size:16px;font-weight:700;cursor:pointer;';
-        next.onclick = function() { updateDots(); setHint('', ''); window.scrollTo(0, 0); host.innerHTML = ''; templates.meter(host, round, api); };
+        next.onclick = function() { updateDots(); setHint('', ''); window.scrollTo(0, 0); host.innerHTML = ''; templates.meter(host, round, api); var ms = host.querySelector('.meter-size'); if (ms) ms.focus(); };
 
         var sizeBtns = {};
         [1, 2, 3].forEach(function(sz) {
@@ -1919,6 +1930,7 @@
                         toolsEl.classList.remove('locked');
                         setHint('✓ ' + t('gamesYes') + ' ' + t('meterStep2'), 'ok');
                         speak(t('gamesYes') + ' ' + t('meterStep2'));
+                        var mt = toolsEl.querySelector('.meter-tool'); if (mt) mt.focus();
                     } else {
                         var w = round.sizeWrong[sc.id] || 0;
                         round.sizeWrong[sc.id] = w + 1;
@@ -1930,6 +1942,7 @@
                             toolsEl.classList.remove('locked');
                             setHint('✓ ' + t('gamesReveal') + ' ' + t('meterStep2'), 'ok');
                             speak(t('gamesReveal') + ' ' + t('meterStep2'));
+                            var mt2 = toolsEl.querySelector('.meter-tool'); if (mt2) mt2.focus();
                         } else {
                             setHint(t('gamesTry') + ' ' + t('r34m'), 'hint');
                             speak(t('gamesTry') + ' ' + t('r34m'));
@@ -1960,7 +1973,7 @@
                     var txtEl = rb.querySelector('.opt-txt');
                     if (txtEl && txtEl.textContent.indexOf('✓') < 0) txtEl.textContent = '✓ ' + txtEl.textContent;
                     if (step === 'reveal') rb.classList.add('g-pulse');
-                    if (round.scenes.some(function(s) { return !api.isDone(s.id); })) next.style.display = 'block';
+                    if (round.scenes.some(function(s) { return !api.isDone(s.id); })) { next.style.display = 'block'; next.focus(); }
                 });
             };
             toolBtns[tl.key] = b; row.appendChild(b); row.appendChild(speakBtn(t(tl.key))); toolsEl.appendChild(row);

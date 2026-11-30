@@ -395,7 +395,7 @@ function loadCurrentScenario() {
     document.getElementById('scenarioText').textContent = text;
     
     // Auto-play scenario text
-    setTimeout(function() { speak(text); }, 500);
+    setTimeout(function() { (window.msiAutoSpeak || speak)(text); }, 500);
 }
 
 function selectAnswer(answer) {
@@ -464,10 +464,12 @@ function showFeedback(partKey, isPrivate) {
     var partName = bt.parts[partKey] || partKey;
     var typeText = isPrivate ? bt.private : bt.public;
     
+    var fbPop = document.getElementById('feedbackPopup');
+    fbPop.classList.remove('is-clue');
     document.getElementById('feedbackIcon').textContent = isPrivate ? '🔒' : '🌟';
     document.getElementById('feedbackPopupText').textContent = partName;
     document.getElementById('feedbackLabel').textContent = typeText;
-    document.getElementById('feedbackPopup').style.display = 'block';
+    fbPop.style.display = 'block';
     
     speak(partName + '. ' + typeText);
     // stays until the child taps Got it
@@ -1239,7 +1241,7 @@ function showPage(pageId) {
         document.getElementById('videoPage').style.display = 'none';
         // Auto-play the question
         var t = translations[currentLang];
-        speak(t.discussQuestion);
+        (window.msiAutoSpeak || speak)(t.discussQuestion);
     }
     else if (pageId === 'picture') { 
         document.getElementById('situationsPage').style.display = 'none';
@@ -1251,7 +1253,7 @@ function showPage(pageId) {
         document.getElementById('videoPage').style.display = 'none';
         // Auto-play the question
         var t = translations[currentLang];
-        speak(t.pictureQuestion);
+        (window.msiAutoSpeak || speak)(t.pictureQuestion);
     }
     else if (pageId === 'video') { 
         document.getElementById('situationsPage').style.display = 'none';
@@ -1263,7 +1265,7 @@ function showPage(pageId) {
         document.getElementById('videoPage').style.display = 'block';
         // Auto-play the question
         var t = translations[currentLang];
-        speak(t.videoQuestion);
+        (window.msiAutoSpeak || speak)(t.videoQuestion);
     }
     else if (pageId === 'typesOfTouch') { 
         document.getElementById('typesOfTouchPage').style.display = 'block';

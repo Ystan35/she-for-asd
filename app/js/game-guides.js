@@ -228,8 +228,8 @@
             var g = c.parentNode; if (seen.indexOf(g) !== -1) return; seen.push(g);
             var cards = g.querySelectorAll(':scope > .situation-card');
             if (cards.length !== 2) return;
-            var flip = Math.random() < 0.5;
-            cards[0].style.order = flip ? 2 : 1; cards[1].style.order = flip ? 1 : 2;
+            cards[0].style.order = ''; cards[1].style.order = '';
+            if (Math.random() < 0.5) g.appendChild(cards[0]);
         });
     }
     window.showPage = function() { var r = os.apply(this, arguments); shuffle(); return r; };
@@ -416,11 +416,11 @@
             var row = box.firstElementChild; if (!row) return;
             var cards = [].filter.call(row.children, function(c) { return /Option[AB]$/.test(c.id); });
             if (cards.length !== 2) return;
-            var flip = Math.random() < 0.5;
-            cards.forEach(function(c, i) {
-                var pos = flip ? 1 - i : i;
-                c.style.order = pos;
-                var head = c.firstElementChild; if (head) head.textContent = pos === 0 ? 'A' : 'B';   // the letter names the position, the click still knows the card
+            cards.forEach(function(c) { c.style.order = ''; });
+            if (Math.random() < 0.5) row.appendChild(cards[0]);
+            var ordered = [].filter.call(row.children, function(c) { return /Option[AB]$/.test(c.id); });
+            ordered.forEach(function(c, i) {
+                var head = c.firstElementChild; if (head) head.textContent = i === 0 ? 'A' : 'B';   // the letter names the position, the click still knows the card
             });
         });
     }

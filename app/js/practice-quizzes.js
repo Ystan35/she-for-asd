@@ -9,11 +9,13 @@
     count.style.cssText = 'text-align: center; margin-top: 12px; font-size: 16px; font-weight: 700; color: #C62828;';
     document.getElementById('practiceImageContainer').parentNode.appendChild(count);
     function showCount() { count.textContent = T().found.replace('{n}', Object.keys(found).length).replace('{t}', total); }
-    function popup(icon, text) {
+    function popup(icon, text, isClue) {
+        var pop = document.getElementById('feedbackPopup');
+        pop.classList.toggle('is-clue', !!isClue);
         document.getElementById('feedbackIcon').textContent = icon;
         document.getElementById('feedbackPopupText').textContent = text;
         document.getElementById('feedbackLabel').textContent = '';
-        document.getElementById('feedbackPopup').style.display = 'block';
+        pop.style.display = 'block';
     }
     var orig = window.renderPracticeMode;
     window.renderPracticeMode = function() {
@@ -44,8 +46,7 @@
         if (e.target.closest('circle[data-part]')) return;
         e.stopPropagation(); // the page-wide tap handler would close the popup straight away
         var text = translations[currentLang].wrongFeedback;
-        popup('🤔', text);
-        if (window.msiChime) msiChime('wrong');
+        popup('💡', text, true);
         speak(text);
     });
     var origLang = window.updateLanguage;
