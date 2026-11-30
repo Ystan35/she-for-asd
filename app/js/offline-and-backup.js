@@ -229,7 +229,7 @@
         if (!('caches' in window) || !isHttp()) { cb(null); return; }
         Promise.all([
             fetch('offline-assets.json').then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }),
-            caches.open('msi-offline-v7')
+            caches.open('msi-offline-v8')
         ]).then(function(res) {
             var manifest = res[0], cache = res[1];
             if (!manifest) { cb(null); return; }
@@ -262,7 +262,7 @@
             .then(function(r) { return r.json(); })
             .then(function(manifest) {
                 var files = ['./'].concat(manifest.core || [], manifest.media || []);
-                return caches.open('msi-offline-v7').then(function(cache) {
+                return caches.open('msi-offline-v8').then(function(cache) {
                     var idx = 0, okCount = 0;
                     function worker() {
                         if (idx >= files.length) return Promise.resolve();

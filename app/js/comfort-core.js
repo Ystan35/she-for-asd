@@ -64,7 +64,7 @@
         d.style.display = 'none'; d.removeAttribute('data-msi-open');
         var op = openers ? openers.get(d) : lastOpener;
         if (openers) openers.delete(d);
-        if (op && op.isConnected && op.offsetParent !== null) { try { op.focus(); } catch (e) {} }
+        if (op && op.isConnected && op.getClientRects().length > 0) { try { op.focus(); } catch (e) {} }
     }
     function shell(id, label) { var d = el('div', { id: id, role: 'dialog', 'aria-modal': 'true', 'aria-label': label, class: 'ux-dlg' }); d.style.display = 'none'; document.body.appendChild(d); return d; }
 

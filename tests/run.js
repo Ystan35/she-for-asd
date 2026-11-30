@@ -1075,6 +1075,231 @@ async function appTests() {
     ok(await vp.evaluate(async () => (await msiSha256Js('abc')) === 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'), 'sha256 fallback');
   });
 
+  // ---- Offline PWA manifest & cache version sync ----
+  await test('Offline PWA: offline-assets.json covers all local code and media assets and matches sw.js cache version', async () => {
+    const dir = path.join(ROOT, 'app');
+    const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'offline-assets.json'), 'utf8'));
+    const listed = new Set([...(manifest.core || []), ...(manifest.media || [])]);
+    const missingOnDisk = [...listed].filter((f) => !fs.existsSync(path.join(dir, f)));
+    eq(missingOnDisk, [], 'entries in offline-assets.json must exist on disk');
+
+    const html = fs.readFileSync(APP_FILE, 'utf8');
+    const localFiles = [...html.matchAll(/(?:src|href)="((?:js|css|vendor|icons)\/[^"]+|[\w-]+\.(?:js|css|webmanifest))"/g)].map((m) => m[1]);
+    const missingCore = localFiles.filter((f) => !listed.has(f));
+    eq(missingCore, [], 'HTML local script/link/manifest files must be in offline-assets.json');
+
+    const src = appSource();
+    const mediaRefs = new Set([...src.matchAll(/['"(]([^'"()<>\n\\]+\.(?:jpg|jpeg|png|m4a|mp3|svg|ttf))['")]/gi)].map((m) => m[1]).filter((f) => !/^(https?:|data:)/.test(f)).map((f) => f.replace(/^\.\//, '')));
+    const missingMedia = [...mediaRefs].filter((f) => !listed.has(f) && (fs.existsSync(path.join(dir, f)) || fs.existsSync(path.join(dir, 'girl', f))));
+    eq(missingMedia, [], 'media/font/icon refs must be in offline-assets.json');
+
+    const swCache = (fs.readFileSync(path.join(dir, 'sw.js'), 'utf8').match(/msi-offline-v\d+/) || [])[0];
+    const backupCaches = [...fs.readFileSync(path.join(dir, 'js', 'offline-and-backup.js'), 'utf8').matchAll(/msi-offline-v\d+/g)].map((m) => m[0]);
+    ok(swCache && backupCaches.length >= 2 && backupCaches.every((c) => c === swCache), 'sw.js (' + swCache + ') and offline-and-backup.js (' + backupCaches.join(',') + ') must use identical cache version');
+  });
+
+  // ---- Keyboard navigation, Tab focus traps & ARIA controls ----
+  await test('Keyboard: #enterPasswordModal traps Tab/Shift+Tab inside the dialog', async () => {
+    await withProfile({ role: 'parent', child: 'girl', voice: 'female', setupDone: true }, 'abcd');
+    await vp.click('#parentBtn');
+    await vp.waitForSelector('#enterPasswordModal.active', { state: 'visible' });
+    await vp.waitForTimeout(120);
+    const meta = await vp.evaluate(() => {
+      const m = document.getElementById('enterPasswordModal');
+      return { role: m.getAttribute('role'), modal: m.getAttribute('aria-modal'), open: m.getAttribute('data-msi-open') };
+    });
+    eq(meta, { role: 'dialog', modal: 'true', open: '1' });
+    const trace = [];
+    for (let i = 0; i < 6; i++) {
+      await vp.keyboard.press('Tab');
+      trace.push(await vp.evaluate(() => {
+        const m = document.getElementById('enterPasswordModal');
+        return m.contains(document.activeElement) ? (document.activeElement.id || document.activeElement.tagName) : 'ESCAPED:' + (document.activeElement && document.activeElement.id);
+      }));
+    }
+    ok(trace.every((x) => !x.startsWith('ESCAPED:')), 'Tab escaped modal: ' + trace.join(', '));
+    await vp.keyboard.press('Shift+Tab');
+    ok(await vp.evaluate(() => document.getElementById('enterPasswordModal').contains(document.activeElement)), 'Shift+Tab stayed inside modal');
+    await vp.fill('#enterPassword', 'abcd');
+    await vp.keyboard.press('Enter');
+    await vp.waitForTimeout(450);
+    eq(await vp.evaluate(() => currentPage), 'parentPortal');
+  });
+
+  await test('Keyboard: Calm modal traps Tab, closes on Escape, and restores focus to #calmBtn', async () => {
+    await vp.evaluate(() => showPage('greenLight'));
+    await vp.waitForSelector('#calmBtn', { state: 'visible' });
+    await vp.focus('#calmBtn');
+    await vp.keyboard.press('Enter');
+    await vp.waitForSelector('#calmNow[data-msi-open="1"]', { state: 'visible' });
+    await vp.waitForTimeout(80);
+    const meta = await vp.evaluate(() => {
+      const d = document.getElementById('calmNow');
+      return { role: d.getAttribute('role'), modal: d.getAttribute('aria-modal'), inside: d.contains(document.activeElement) };
+    });
+    eq(meta, { role: 'dialog', modal: 'true', inside: true });
+    for (let i = 0; i < 4; i++) {
+      await vp.keyboard.press('Tab');
+      ok(await vp.evaluate(() => document.getElementById('calmNow').contains(document.activeElement)), 'Tab stayed inside #calmNow');
+    }
+    await vp.keyboard.press('Shift+Tab');
+    ok(await vp.evaluate(() => document.getElementById('calmNow').contains(document.activeElement)), 'Shift+Tab stayed inside #calmNow');
+    await vp.keyboard.press('Escape');
+    await vp.waitForTimeout(100);
+    ok(!(await vp.isVisible('#calmNow')), '#calmNow closed on Escape');
+    eq(await vp.evaluate(() => document.activeElement && document.activeElement.id), 'calmBtn', 'focus restored to #calmBtn');
+  });
+
+  await test('Keyboard: non-button cards, SVG body hotspots, and mini-games work via Tab/Enter and have ARIA labels', async () => {
+    await vp.evaluate(() => showPage('contents'));
+    await vp.waitForTimeout(100);
+    await vp.focus('#contents .menu-card[data-module="1"]');
+    await vp.keyboard.press('Enter');
+    await vp.waitForTimeout(200);
+    eq(await vp.evaluate(() => getComputedStyle(document.getElementById('subModulePage')).display), 'block', 'Enter on menu-card opened Module 1');
+
+    await vp.evaluate(() => { openSubModule('1-1'); });
+    await vp.waitForTimeout(200);
+    const spots = await vp.evaluate(() => {
+      const els = [...document.querySelectorAll('#bodySvg circle[id$="Sparkle"], #bodySvgPublic circle[id$="Sparkle"]')];
+      return els.map((e) => ({ id: e.id, role: e.getAttribute('role'), tab: e.getAttribute('tabindex'), label: (e.getAttribute('aria-label') || '').trim() }));
+    });
+    ok(spots.length > 0 && spots.every((s) => s.role === 'button' && s.tab === '0' && s.label.length > 0), 'all SVG body hotspots accessible: ' + JSON.stringify(spots));
+
+    await vp.evaluate(() => { localStorage.setItem('msi_watched', JSON.stringify({ '2-4-pick': 1 })); msiGames.open('2-4-pick'); });
+    await vp.waitForTimeout(100);
+    await vp.focus('#gamePlayPage .pick-choice[data-right="1"]');
+    await vp.keyboard.press('Enter');
+    await vp.waitForTimeout(100);
+    ok(await vp.evaluate(() => document.getElementById('pickNext').style.display !== 'none'), 'Enter on pick-choice answered and revealed Next');
+  });
+
+  // ---- Desktop viewport (1280x800) layout, overflow & overlap checks ----
+  await test('Desktop (1280x800): Setup Wizard, main views, games, My Circles, and Parent Portal render without overflow or nav overlap', async () => {
+    const dCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await dCtx.addInitScript(() => localStorage.setItem('msi_watched', JSON.stringify({ '1-2-place': 1, '2-1-types': 1, '2-1-sort': 1, '3-1-face': 1, '3-2-body': 1, '4-1-change': 1, '5-1-people': 1, '5-1-touch': 1 })));
+    const dp = await dCtx.newPage();
+    const dErrors = [];
+    dp.on('pageerror', (e) => dErrors.push(e.message));
+    dp.on('dialog', (d) => d.dismiss().catch(() => {}));
+    await dp.goto('file://' + APP_FILE);
+    await dp.waitForTimeout(700);
+
+    // Setup wizard unobstructed and no horizontal overflow at 1280x800
+    ok(await dp.isVisible('#setupWizard'), 'desktop setup wizard visible');
+    await dp.click('.sw-grid .sw-opt >> nth=0');
+    await dp.waitForSelector('#swStart', { state: 'visible' });
+    const wizOverlap = await dp.evaluate(() => {
+      const btn = document.getElementById('swStart');
+      btn.scrollIntoView({ block: 'center' });
+      const b = btn.getBoundingClientRect();
+      const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+      return { overflow: document.documentElement.scrollWidth > window.innerWidth + 1, okHit: !!hit && (hit.id === 'swStart' || btn.contains(hit)) };
+    });
+    eq(wizOverlap, { overflow: false, okHit: true }, 'desktop #swStart must not overflow or be covered by <nav>');
+
+    await dp.fill('#swPass', 'abcd');
+    await dp.fill('#swPass2', 'abcd');
+    await dp.click('.sw-opt >> nth=0');
+    await dp.press('#swPass2', 'Enter');
+    await dp.waitForTimeout(450);
+    eq(await dp.evaluate(() => currentPage), 'parentPortal');
+
+    // Audit key pages in en and zh at 1280x800
+    const checkLayout = async (label, checkSel) => {
+      const res = await dp.evaluate((sel) => {
+        const overflow = document.documentElement.scrollWidth > window.innerWidth + 1;
+        const el = sel ? document.querySelector(sel) : null;
+        let boxOk = true, obscured = false;
+        if (sel) {
+          if (!el) boxOk = false;
+          else {
+            el.scrollIntoView({ block: 'center' });
+            const r = el.getBoundingClientRect();
+            boxOk = r.width > 10 && r.height > 10 && r.right <= window.innerWidth + 1;
+            const nav = document.querySelector('body > nav');
+            if (nav && getComputedStyle(nav).display !== 'none') {
+              const nr = nav.getBoundingClientRect();
+              const overlapY = Math.min(r.bottom, nr.bottom) - Math.max(r.top, nr.top);
+              const overlapX = Math.min(r.right, nr.right) - Math.max(r.left, nr.left);
+              if (overlapY > 2 && overlapX > 2) obscured = true;
+            }
+          }
+        }
+        return { overflow, boxOk, obscured };
+      }, checkSel);
+      eq(res, { overflow: false, boxOk: true, obscured: false }, 'desktop layout issue on ' + label);
+    };
+
+    for (const lang of ['en', 'zh']) {
+      await dp.evaluate((l) => updateLanguage(l), lang);
+      await dp.evaluate(() => showPage('welcome'));
+      await checkLayout('welcome-' + lang, '#homeTopics .ht-grid');
+      await dp.evaluate(() => showPage('contents'));
+      await checkLayout('contents-' + lang, '#contents .menu-card');
+      await dp.evaluate(() => renderSubModules(2));
+      await checkLayout('subModule2-' + lang, '#gamesCard');
+      await dp.evaluate(() => showPage('relationshipCategorisation'));
+      await checkLayout('myCircles-' + lang, '#rcSvg');
+      await dp.evaluate(() => showPage('progressReport'));
+      await checkLayout('progressReport-' + lang, '#progressReportBody button');
+      await dp.evaluate(() => showPage('parentPortal'));
+      await checkLayout('parentPortal-' + lang, '#portalAnalyticsCard svg.pa-mod-svg');
+      for (const gid of ['2-1-sort', '2-3-match', '3-1a-match', '3-4-meter']) {
+        await dp.evaluate((id) => msiGames.open(id), gid);
+        await checkLayout('game-' + gid + '-' + lang, '#gamePlayHost');
+      }
+    }
+    eq(dErrors, [], 'desktop runtime errors');
+    await dCtx.close();
+  });
+
+  await test('Responsive navigation & floating controls: laptop uses left sidebar and #calmBtn/#planStrip never overlap <nav> or each other (desktop 1280x800 & mobile 375x800)', async () => {
+    const overlap = (a, b) => Math.min(a.right, b.right) > Math.max(a.left, b.left) + 1 && Math.min(a.bottom, b.bottom) > Math.max(a.top, b.top) + 1;
+    // Desktop 1280x800
+    const dCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const dp = await dCtx.newPage();
+    await dp.addInitScript(() => localStorage.setItem('msiProfile', JSON.stringify({ role: 'parent', child: 'girl', voice: 'female', setupDone: true })));
+    await dp.goto('file://' + APP_FILE);
+    await dp.waitForTimeout(500);
+    await dp.evaluate(() => {
+      const sub = Object.keys(msiSubPages).find((x) => msiSubPages[x].length > 1);
+      showPage(msiSubPages[sub][1].replace(/Page(\d*)$/, '$1'));
+    });
+    await dp.waitForSelector('#planStrip', { state: 'visible' });
+    await dp.waitForSelector('#calmBtn', { state: 'visible' });
+    const dRects = await dp.evaluate(() => {
+      const box = (el) => { const r = el.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }; };
+      return { nav: box(document.querySelector('body > nav')), calm: box(document.getElementById('calmBtn')), plan: box(document.getElementById('planStrip')) };
+    });
+    ok(dRects.nav.left === 0 && dRects.nav.width <= 260 && dRects.nav.height >= 700, 'desktop <nav> must be a left sidebar, got ' + JSON.stringify(dRects.nav));
+    ok(!overlap(dRects.calm, dRects.nav), 'desktop #calmBtn must not overlap <nav>');
+    ok(!overlap(dRects.plan, dRects.nav), 'desktop #planStrip must not overlap <nav>');
+    ok(!overlap(dRects.calm, dRects.plan), 'desktop #calmBtn must not overlap #planStrip');
+    await dCtx.close();
+
+    // Mobile 375x800 across all 3 languages
+    await vp.evaluate(() => {
+      const sub = Object.keys(msiSubPages).find((x) => msiSubPages[x].length > 1);
+      showPage(msiSubPages[sub][1].replace(/Page(\d*)$/, '$1'));
+    });
+    await vp.waitForSelector('#planStrip', { state: 'visible' });
+    await vp.waitForSelector('#calmBtn', { state: 'visible' });
+    for (const lang of ['en', 'my', 'zh']) {
+      await vp.evaluate((l) => updateLanguage(l), lang);
+      await vp.waitForTimeout(100);
+      const mRects = await vp.evaluate(() => {
+        const box = (el) => { const r = el.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }; };
+        return { nav: box(document.querySelector('body > nav')), calm: box(document.getElementById('calmBtn')), plan: box(document.getElementById('planStrip')) };
+      });
+      ok(mRects.nav.bottom >= 798 && mRects.nav.height <= 120, 'mobile <nav> must be a bottom bar in ' + lang + ', got ' + JSON.stringify(mRects.nav));
+      ok(mRects.calm.bottom <= mRects.nav.top + 1, 'mobile #calmBtn must sit strictly above <nav> in ' + lang + ': ' + JSON.stringify({ calm: mRects.calm, nav: mRects.nav }));
+      ok(mRects.plan.bottom <= mRects.nav.top + 1, 'mobile #planStrip must sit strictly above <nav> in ' + lang + ': ' + JSON.stringify({ plan: mRects.plan, nav: mRects.nav }));
+      ok(!overlap(mRects.calm, mRects.plan), 'mobile #calmBtn must not overlap #planStrip in ' + lang + ': ' + JSON.stringify({ calm: mRects.calm, plan: mRects.plan }));
+    }
+    await vp.evaluate(() => updateLanguage('en'));
+  });
+
   await browser.close();
 }
 

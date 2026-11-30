@@ -62,6 +62,7 @@
     "js/home-cards.js",
     "js/lesson-page-handlers.js",
     "js/my-circles.js",
+    "js/offline-and-backup.js",
     "js/parent-analytics.js",
     "js/parent-controls.js",
     "js/parent-password.js",
