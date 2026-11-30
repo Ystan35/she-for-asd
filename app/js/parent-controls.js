@@ -81,8 +81,36 @@
               statusRec: '已录制', statusTts: '系统语音', savedTag: '已保存', recordingLive: '录音中' }
     };
     function T() { return TXT[currentLang] || TXT.en; }
-    function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+    function load(k, d) {
+        try {
+            var raw = localStorage.getItem(k);
+            if (raw === null) return d;
+            var val = JSON.parse(raw);
+            return (val === null || val === undefined) ? d : val;
+        } catch (e) { return d; }
+    }
     function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    function escHtml(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch) {
+            return ch === '&' ? '&amp;' : ch === '<' ? '&lt;' : ch === '>' ? '&gt;' : ch === '"' ? '&quot;' : '&#39;';
+        });
+    }
+    function cleanVoiceCfg(raw) {
+        var o = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+        var p = Number(o.pitch), r = Number(o.rate);
+        var voices = {};
+        if (o.voices && typeof o.voices === 'object' && !Array.isArray(o.voices)) {
+            Object.keys(o.voices).forEach(function(lk) {
+                if (typeof o.voices[lk] === 'string') voices[lk] = o.voices[lk];
+            });
+        }
+        return {
+            pitch: Number.isFinite(p) ? Math.min(1.6, Math.max(0.5, p)) : 1,
+            rate: Number.isFinite(r) ? Math.min(1.3, Math.max(0.5, r)) : 0.9,
+            voices: voices,
+            gender: (o.gender === 'female' || o.gender === 'male') ? o.gender : undefined
+        };
+    }
 
     // ---------- Topic visibility ----------
     var topics = load(TOPIC_KEY, {});
@@ -168,9 +196,10 @@
             h += '<div class="pr-card"><h2 class="pr-h2">' + (t[md.titleKey] || md.title) + '</h2>';
             md.items.forEach(function(it) {
                 var m = msiTopicMode(it.id);
-                h += '<div class="pr-item"><div class="pr-name">' + it.icon + ' ' + (t[it.titleKey] || it.title) + '</div><div class="seg" role="radiogroup">' +
+                var safeId = String(it.id).replace(/[^a-zA-Z0-9_-]/g, '');
+                h += '<div class="pr-item"><div class="pr-name">' + it.icon + ' ' + escHtml(t[it.titleKey] || it.title) + '</div><div class="seg" role="radiogroup">' +
                     (msiSelfUser() ? ['show', 'hide'] : ['show', 'guided', 'hide']).map(function(v) {
-                        return '<button type="button" role="radio" aria-checked="' + (m === v) + '" class="seg-btn' + (m === v ? ' on ' + v : '') + '" onclick="msiSetTopic(\'' + it.id + '\',\'' + v + '\')">' +
+                        return '<button type="button" role="radio" aria-checked="' + (m === v) + '" class="seg-btn' + (m === v ? ' on ' + v : '') + '" onclick="msiSetTopic(\'' + safeId + '\',\'' + v + '\')">' +
                             (v === 'show' ? '👁 ' : v === 'guided' ? '👨‍👩‍👧 ' : '🚫 ') + x[v] + '</button>';
                     }).join('') + '</div></div>';
             });
@@ -185,10 +214,10 @@
     };
 
     // ---------- Voice settings ----------
-    var voiceCfg = load(VOICE_KEY, { pitch: 1, rate: 0.9, voices: {} });
+    var voiceCfg = cleanVoiceCfg(load(VOICE_KEY, null));
     function langPrefix() { return currentLang === 'zh' ? 'zh' : currentLang === 'my' ? 'ms' : 'en'; }
     function langVoices() {
-        var all = ('speechSynthesis' in window) ? speechSynthesis.getVoices() : [];
+        var all = ('speechSynthesis' in window && window.speechSynthesis) ? window.speechSynthesis.getVoices() : [];
         var p = langPrefix();
         var list = all.filter(function(v) { return v.lang.toLowerCase().indexOf(p) === 0; });
         if (p === 'ms' && !list.length) list = all.filter(function(v) { return v.lang.toLowerCase().indexOf('id') === 0; }); // Indonesian is close to Malay
@@ -207,11 +236,11 @@
         return match || vs[0] || null; // any voice in the right language beats an English voice reading Malay/Chinese
     };
     window.msiVoiceCfg = function() {
-        var pitch = voiceCfg.pitch;
-        // No matching male/female voice on this device: shift the pitch instead
+        var cfg = cleanVoiceCfg(voiceCfg), pitch = cfg.pitch;
+        // No matching male/female voice on this device (or gender unknown): shift the pitch instead
         var cur = msiVoiceFor(), cg = cur ? voiceGender(cur.name) : null;
-        if (voiceCfg.gender && (!cur || (cg && cg !== voiceCfg.gender))) pitch = Math.max(0.1, Math.min(2, pitch * (voiceCfg.gender === 'female' ? 1.25 : 0.75)));
-        return { rate: voiceCfg.rate, pitch: pitch, gender: voiceCfg.gender };
+        if (cfg.gender && (!cur || cg !== cfg.gender)) pitch = Math.max(0.1, Math.min(2, pitch * (cfg.gender === 'female' ? 1.25 : 0.75)));
+        return { rate: cfg.rate, pitch: pitch, gender: cfg.gender };
     };
     window.msiSetVoiceGender = function(g) { voiceCfg.gender = g; voiceCfg.voices = {}; store(VOICE_KEY, voiceCfg); };
 
@@ -230,57 +259,88 @@
         if (!('indexedDB' in window)) return;
         try {
             var r = indexedDB.open('msiVoice', 1);
-            r.onupgradeneeded = function() { r.result.createObjectStore('rec'); };
+            r.onupgradeneeded = function() {
+                if (!r.result.objectStoreNames.contains('rec')) r.result.createObjectStore('rec');
+            };
+            r.onerror = function() { db = null; };
             r.onsuccess = function() { db = r.result; cb(); };
         } catch (e) {}
     }
     function tx(mode) { return db.transaction('rec', mode).objectStore('rec'); }
     function loadAll() {
-        var st = tx('readonly'), req = st.openCursor();
-        req.onsuccess = function() {
-            var c = req.result;
-            if (!c) { refreshVoicePage(); return; }
-            recURL[c.key] = URL.createObjectURL(c.value.blob);
-            c.continue();
-        };
+        try {
+            var st = tx('readonly'), req = st.openCursor();
+            req.onerror = function() {};
+            req.onsuccess = function() {
+                var c = req.result;
+                if (!c) { refreshVoicePage(); return; }
+                if (c.value && c.value.blob) recURL[c.key] = URL.createObjectURL(c.value.blob);
+                c.continue();
+            };
+        } catch (e) {}
     }
     function saveRec(k, blob) {
-        if (recURL[k]) URL.revokeObjectURL(recURL[k]);
-        recURL[k] = URL.createObjectURL(blob);
-        if (db) tx('readwrite').put({ blob: blob, t: Date.now() }, k);
+        var prev = recURL[k];
+        var nextUrl = URL.createObjectURL(blob);
+        recURL[k] = nextUrl;
+        if (prev) URL.revokeObjectURL(prev);
+        if (!db) {
+            if (window.msiToast) msiToast(T().micError, null, 3);
+            return;
+        }
+        try {
+            var t = db.transaction('rec', 'readwrite');
+            t.onerror = t.onabort = function() {
+                if (window.msiToast) msiToast(T().micError, null, 3);
+            };
+            t.objectStore('rec').put({ blob: blob, t: Date.now() }, k);
+        } catch (e) {
+            if (window.msiToast) msiToast(T().micError, null, 3);
+        }
     }
     function delRec(k) {
         if (player && !player.paused) player.pause();
         if (recURL[k]) URL.revokeObjectURL(recURL[k]);
         delete recURL[k];
-        if (db) tx('readwrite').delete(k);
+        if (!db) return;
+        try {
+            var t = db.transaction('rec', 'readwrite');
+            t.onerror = t.onabort = function() {};
+            t.objectStore('rec').delete(k);
+        } catch (e) {}
     }
     openDB(loadAll);
 
     var player = new Audio();
     window.msiVoicePlaying = function() { return !player.paused; };
-    var origCancel = speechSynthesis && speechSynthesis.cancel ? speechSynthesis.cancel.bind(speechSynthesis) : null;
-    if (origCancel) speechSynthesis.cancel = function() { player.pause(); origCancel(); };
+    var hasTTS = ('speechSynthesis' in window) && window.speechSynthesis;
+    var origCancel = hasTTS && typeof window.speechSynthesis.cancel === 'function' ? window.speechSynthesis.cancel.bind(window.speechSynthesis) : null;
+    if (origCancel) window.speechSynthesis.cancel = function() { player.pause(); origCancel(); };
 
     var origSpeak = window.speak;
     window.speak = function(text, onEnd) {
         if (!text) return;
         var k = findKey(text);
-        if (recMode) showRecBar(normText(text));
+        if (recMode && !recStarting && !(mediaRec && mediaRec.state === 'recording')) showRecBar(normText(text));
         if (useRec && recURL[k]) {
             if (origCancel) origCancel();
             player.pause();
             player.src = recURL[k];
-            player.onended = function() {
+            var finished = false;
+            var notifyEnd = function() {
+                if (finished) return;
+                finished = true;
                 if (window.msiNotifySpeech) window.msiNotifySpeech();
                 if (typeof onEnd === 'function') onEnd();
             };
+            player.onended = notifyEnd;
+            player.onerror = notifyEnd;
             player.onpause = function() {
                 if (window.msiNotifySpeech) window.msiNotifySpeech();
             };
             player.play().then(function() {
                 if (window.msiNotifySpeech) window.msiNotifySpeech();
-            }).catch(function() {});
+            }).catch(notifyEnd);
             return;
         }
         return origSpeak.apply(this, arguments);
@@ -379,6 +439,7 @@
         }, 1000);
     }
     function showRecBar(text, returnPage) {
+        if (recStarting || (mediaRec && mediaRec.state === 'recording')) return;
         barText = normText(text);
         if (returnPage) barReturnPage = returnPage;
         document.getElementById('recBar').style.display = 'block';
@@ -414,13 +475,14 @@
         renderRecBar();
     }
     function startCapture(text) {
-        if (recStarting) return;
+        if (recStarting || (mediaRec && mediaRec.state === 'recording')) return;
         if (!navigator.mediaDevices || !window.MediaRecorder) { msiAlert(T().micError); return; }
-        barText = normText(text);
-        if (!barText) return;
+        var recText = normText(text);
+        if (!recText) return;
+        barText = recText;
         if (origCancel) origCancel();
         player.pause();
-        var k = key(barText);
+        var k = key(recText);
         recStarting = true;
         navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream) {
             recStarting = false;
@@ -429,28 +491,49 @@
                 return;
             }
             chunks = [];
-            mediaRec = new MediaRecorder(stream);
-            mediaRec.ondataavailable = function(e) { if (e.data && e.data.size) chunks.push(e.data); };
-            mediaRec.onstop = function() {
+            var stopTracks = function() { stream.getTracks().forEach(function(tr) { tr.stop(); }); };
+            try {
+                mediaRec = new MediaRecorder(stream);
+                mediaRec.ondataavailable = function(e) { if (e.data && e.data.size) chunks.push(e.data); };
+                mediaRec.onerror = function() {
+                    stopRecTimer();
+                    stopTracks();
+                    mediaRec = null;
+                    chunks = [];
+                    retakePending = false;
+                    renderRecBar();
+                    msiAlert(T().micError);
+                };
+                mediaRec.onstop = function() {
+                    stopRecTimer();
+                    stopTracks();
+                    var shouldRetake = retakePending;
+                    retakePending = false;
+                    var mime = (mediaRec && mediaRec.mimeType) || 'audio/webm';
+                    if (!shouldRetake && chunks.length) {
+                        saveRec(k, new Blob(chunks, { type: mime }));
+                    }
+                    mediaRec = null;
+                    chunks = [];
+                    if (shouldRetake && recText && recMode) {
+                        startCapture(recText);
+                        return;
+                    }
+                    renderRecBar();
+                    refreshVoicePage();
+                };
+                mediaRec.start();
+                startRecTimer();
+                renderRecBar();
+            } catch (err) {
                 stopRecTimer();
-                stream.getTracks().forEach(function(tr) { tr.stop(); });
-                var shouldRetake = retakePending;
-                retakePending = false;
-                if (!shouldRetake && chunks.length) {
-                    saveRec(k, new Blob(chunks, { type: mediaRec.mimeType || 'audio/webm' }));
-                }
+                stopTracks();
                 mediaRec = null;
                 chunks = [];
-                if (shouldRetake && barText && recMode) {
-                    startCapture(barText);
-                    return;
-                }
+                retakePending = false;
                 renderRecBar();
-                refreshVoicePage();
-            };
-            mediaRec.start();
-            startRecTimer();
-            renderRecBar();
+                msiAlert(T().micError);
+            }
         }).catch(function() {
             recStarting = false;
             retakePending = false;
@@ -479,7 +562,9 @@
             player.pause();
             player.src = recURL[k];
             player.onended = function() { if (window.msiNotifySpeech) window.msiNotifySpeech(); };
-            player.play().catch(function() {});
+            player.onerror = function() { if (window.msiNotifySpeech) window.msiNotifySpeech(); };
+            player.onpause = null;
+            player.play().catch(function() { if (window.msiNotifySpeech) window.msiNotifySpeech(); });
         } else if (origSpeak) {
             origSpeak(clean);
         }
@@ -526,8 +611,8 @@
         zh: { name: { en: '英语', my: '马来语', zh: '中文' }, msg: '此设备没有{l}语音，因此由{using}朗读课程，听起来可能不自然。解决方法：Android：设置 → 无障碍 → 文字转语音 → Google → 安装语音数据 → {l}。iPhone/iPad：设置 → 辅助功能 → 朗读内容 → 声音 → {l}。或在下方录制您自己的声音。', id: '印尼语语音（与马来语相近）', other: '其他语言的语音' }
     };
     function noVoiceNote() {
-        if (!('speechSynthesis' in window) || !speechSynthesis.getVoices().length) return '';
-        var p = langPrefix(), all = speechSynthesis.getVoices();
+        if (!('speechSynthesis' in window) || !window.speechSynthesis || !window.speechSynthesis.getVoices().length) return '';
+        var p = langPrefix(), all = window.speechSynthesis.getVoices();
         if (all.some(function(v) { return v.lang.toLowerCase().indexOf(p) === 0; })) return '';
         var n = NOVOICE[currentLang] || NOVOICE.en, usingId = p === 'ms' && langVoices().length;
         return '<div class="v-warn">⚠️ ' + n.msg.replace(/\{l\}/g, n.name[currentLang]).replace('{using}', usingId ? n.id : n.other) + '</div>';
@@ -536,13 +621,14 @@
     // ---------- Voice page ----------
     var vcMod = 'all', vcStatus = 'all';
     function renderVoicePage() {
+        voiceCfg = cleanVoiceCfg(voiceCfg);
         var t = translations[currentLang], x = T();
         var vs = langVoices(), sel = voiceCfg.voices[currentLang] || '';
         var g = voiceCfg.gender, tag = function(v) { var vg = voiceGender(v.name); return vg === 'female' ? ' · ' + x.fTag : vg === 'male' ? ' · ' + x.mTag : ''; };
         vs = vs.slice().sort(function(a, b) { return (voiceGender(b.name) === g) - (voiceGender(a.name) === g); });
         var autoV = (function() { var keep = voiceCfg.voices[currentLang]; voiceCfg.voices[currentLang] = ''; var v = msiVoiceFor(); voiceCfg.voices[currentLang] = keep; return v; })();
-        var opts = '<option value="">' + x.auto + (autoV ? ': ' + autoV.name : (g ? ' (' + (g === 'female' ? x.fTag : x.mTag) + ')' : '')) + '</option>' + vs.map(function(v) {
-            return '<option value="' + v.name.replace(/"/g, '&quot;') + '"' + (v.name === sel ? ' selected' : '') + '>' + v.name + tag(v) + '</option>';
+        var opts = '<option value="">' + x.auto + (autoV ? ': ' + escHtml(autoV.name) : (g ? ' (' + (g === 'female' ? x.fTag : x.mTag) + ')' : '')) + '</option>' + vs.map(function(v) {
+            return '<option value="' + escHtml(v.name) + '"' + (v.name === sel ? ' selected' : '') + '>' + escHtml(v.name) + tag(v) + '</option>';
         }).join('');
 
         var allMine = Object.keys(recURL).filter(function(k) { return k.indexOf(currentLang + '|') === 0; });
@@ -552,12 +638,12 @@
         var hasOther = checklist.some(function(it) { return it.mod === 'other'; });
         if (vcMod === 'other' && !hasOther) vcMod = 'all';
 
-        var modTabsHtml = '<button type="button" class="ph-tab' + (vcMod === 'all' ? ' on' : '') + '" data-vmod="all">' + x.modAll + '</button>';
+        var modTabsHtml = '<button type="button" role="tab" aria-selected="' + (vcMod === 'all') + '" class="ph-tab' + (vcMod === 'all' ? ' on' : '') + '" data-vmod="all">' + x.modAll + '</button>';
         Object.keys(x.mods).forEach(function(m) {
-            modTabsHtml += '<button type="button" class="ph-tab' + (vcMod === m ? ' on' : '') + '" data-vmod="' + m + '">' + x.mods[m] + '</button>';
+            modTabsHtml += '<button type="button" role="tab" aria-selected="' + (vcMod === m) + '" class="ph-tab' + (vcMod === m ? ' on' : '') + '" data-vmod="' + m + '">' + x.mods[m] + '</button>';
         });
         if (hasOther) {
-            modTabsHtml += '<button type="button" class="ph-tab' + (vcMod === 'other' ? ' on' : '') + '" data-vmod="other">' + x.modOther + '</button>';
+            modTabsHtml += '<button type="button" role="tab" aria-selected="' + (vcMod === 'other') + '" class="ph-tab' + (vcMod === 'other' ? ' on' : '') + '" data-vmod="other">' + x.modOther + '</button>';
         }
 
         var h = '<button type="button" class="pr-back" onclick="showPage(\'parentPortal\')">← ' + (t.back || 'Back') + '</button>' +
@@ -578,9 +664,9 @@
                 '<div><h3 class="vc-title">' + x.checklistTitle + '</h3>' +
                 '<div class="pr-muted vc-sum">' + x.checklistSummary.replace('{n}', keyDone).replace('{t}', keyList.length).replace('{all}', allMine.length) + '</div></div>' +
                 '<div class="seg vc-status-seg" role="radiogroup">' +
-                    '<button type="button" class="seg-btn' + (vcStatus === 'all' ? ' on show' : '') + '" data-vstat="all">' + x.filterAll + '</button>' +
-                    '<button type="button" class="seg-btn' + (vcStatus === 'todo' ? ' on show' : '') + '" data-vstat="todo">' + x.filterTodo + '</button>' +
-                    '<button type="button" class="seg-btn' + (vcStatus === 'done' ? ' on show' : '') + '" data-vstat="done">' + x.filterDone + '</button>' +
+                    '<button type="button" role="radio" aria-checked="' + (vcStatus === 'all') + '" class="seg-btn' + (vcStatus === 'all' ? ' on show' : '') + '" data-vstat="all">' + x.filterAll + '</button>' +
+                    '<button type="button" role="radio" aria-checked="' + (vcStatus === 'todo') + '" class="seg-btn' + (vcStatus === 'todo' ? ' on show' : '') + '" data-vstat="todo">' + x.filterTodo + '</button>' +
+                    '<button type="button" role="radio" aria-checked="' + (vcStatus === 'done') + '" class="seg-btn' + (vcStatus === 'done' ? ' on show' : '') + '" data-vstat="done">' + x.filterDone + '</button>' +
                 '</div>' +
             '</div>' +
             '<div class="ph-tabs vc-tabs" role="tablist">' + modTabsHtml + '</div>' +
@@ -676,10 +762,11 @@
             });
         }
 
-        document.querySelectorAll('[data-vstat]').forEach(function(b) {
+        var vb = document.getElementById('parentVoiceBody');
+        vb.querySelectorAll('[data-vstat]').forEach(function(b) {
             b.onclick = function() { var y = window.scrollY; vcStatus = b.getAttribute('data-vstat'); renderVoicePage(); window.scrollTo(0, y); };
         });
-        document.querySelectorAll('[data-vmod]').forEach(function(b) {
+        vb.querySelectorAll('[data-vmod]').forEach(function(b) {
             b.onclick = function() { var y = window.scrollY; vcMod = b.getAttribute('data-vmod'); renderVoicePage(); window.scrollTo(0, y); };
         });
         document.getElementById('vSel').onchange = function() {
@@ -693,7 +780,7 @@
         document.getElementById('vPitch').oninput = function() { voiceCfg.pitch = parseFloat(this.value); store(VOICE_KEY, voiceCfg); };
         document.getElementById('vRate').oninput = function() { voiceCfg.rate = parseFloat(this.value); store(VOICE_KEY, voiceCfg); };
         document.getElementById('vTest').onclick = function() { var u = useRec; useRec = false; speak(x.testLine); useRec = u; };
-        document.getElementById('vReset').onclick = function() { voiceCfg = { pitch: 1, rate: 0.9, voices: {}, gender: voiceCfg.gender }; store(VOICE_KEY, voiceCfg); renderVoicePage(); };
+        document.getElementById('vReset').onclick = function() { voiceCfg.pitch = 1; voiceCfg.rate = 0.9; delete voiceCfg.voices[currentLang]; store(VOICE_KEY, voiceCfg); renderVoicePage(); };
         document.getElementById('vRecMode').onchange = function() {
             recMode = this.checked; barText = '';
             var bar = document.getElementById('recBar');
@@ -711,7 +798,7 @@
             window.scrollTo(0, y);
         }
     }
-    if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = refreshVoicePage;
+    if ('speechSynthesis' in window && window.speechSynthesis) window.speechSynthesis.onvoiceschanged = refreshVoicePage;
 
     // ---------- Page wiring ----------
     var EXTRA = { parentTopics: ['parentTopicsPage', renderTopicsPage], parentVoice: ['parentVoicePage', renderVoicePage] };

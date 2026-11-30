@@ -37,7 +37,8 @@ function fakeRedis() {
       case 'LRANGE': return (lists[key] || []).slice(+a[0], +a[1] + 1);
       case 'LLEN': return (lists[key] || []).length;
       case 'HSET': (hashes[key] = hashes[key] || {})[a[0]] = a[1]; return 1;
-      case 'HDEL': if (hashes[key]) delete hashes[key][a[0]]; return 1;
+      case 'HDEL': if (hashes[key]) a.forEach((f) => delete hashes[key][f]); return 1;
+      case 'HMGET': return a.map((f) => (hashes[key] && Object.prototype.hasOwnProperty.call(hashes[key], f) ? hashes[key][f] : null));
       case 'HGETALL': return Object.entries(hashes[key] || {}).flat();
       default: throw new Error('fake redis: unsupported ' + cmd);
     }
@@ -96,10 +97,22 @@ async function apiTests() {
     const list = await request(port, 'GET', undefined, team);
     ok(list.body.items.some((i) => i.comment === 'More colours please'), 'message listed');
   });
-  await test('Control characters are stripped and long text is cut to 2000', async () => {
+  await test('Control characters are stripped, newlines kept, and long text is cut to 2000', async () => {
     await request(port, 'POST', { comment: 'a\u0000b\nc' + 'x'.repeat(3000) });
-    const it = (await request(port, 'GET', undefined, team)).body.items.find((i) => i.comment.startsWith('a b c'));
+    const it = (await request(port, 'GET', undefined, team)).body.items.find((i) => i.comment.startsWith('a b\nc'));
     ok(it, 'found'); eq(it.comment.length, 2000);
+  });
+  await test('Multi-byte UTF-8 characters split across streamed chunks decode cleanly', async () => {
+    const payload = Buffer.from(JSON.stringify({ comment: '课程很有用👍😊' }), 'utf8');
+    const splitAt = payload.indexOf(Buffer.from('用', 'utf8')) + 1; // split mid-character
+    await new Promise((resolve, reject) => {
+      const q = http.request({ port, method: 'POST', path: '/api/feedback', headers: { 'content-type': 'application/json' } }, (res) => { res.resume(); res.on('end', resolve); });
+      q.on('error', reject);
+      q.write(payload.subarray(0, splitAt));
+      setTimeout(() => { q.write(payload.subarray(splitAt)); q.end(); }, 15);
+    });
+    const it = (await request(port, 'GET', undefined, team)).body.items.find((i) => i.comment.includes('课程很有用'));
+    ok(it && it.comment === '课程很有用👍😊', 'UTF-8 preserved: ' + (it && it.comment));
   });
   await test('Unknown kind falls back to general; bad rating is ignored', async () => {
     await request(port, 'POST', { kind: 'hack', rating: 'sideways', comment: 'kindcheck' });
@@ -118,8 +131,10 @@ async function apiTests() {
   });
   await test('Multi-address or malformed contact cannot be replied to', async () => {
     await request(port, 'POST', { comment: 'multimail', contact: 'a@x.com,evil@y.com' });
-    const it = (await request(port, 'GET', undefined, team)).body.items.find((i) => i.comment === 'multimail');
-    eq(it.canReply, false);
+    await request(port, 'POST', { comment: 'badmail', contact: 'a,b@c..com' });
+    const items = (await request(port, 'GET', undefined, team)).body.items;
+    eq(items.find((i) => i.comment === 'multimail').canReply, false);
+    eq(items.find((i) => i.comment === 'badmail').canReply, false);
   });
   await test('Reply: needs team key; fails cleanly when email is not set up', async () => {
     const list = (await request(port, 'GET', undefined, team)).body.items;
@@ -135,27 +150,49 @@ async function apiTests() {
     eq((await request(port, 'POST', { action: 'replied', id }, team)).status, 200);
     ok((await request(port, 'GET', undefined, team)).body.items.find((i) => i.id === id).repliedAt, 'repliedAt set');
     await request(port, 'POST', { action: 'replied', id, undo: true }, team);
-    ok(!(await request(port, 'GET', undefined, team)).body.items.find((i) => i.id === id).repliedAt, 'repliedAt cleared');
+    const after = (await request(port, 'GET', undefined, team)).body.items.find((i) => i.id === id);
+    ok(!after.repliedAt && !after.reply, 'repliedAt and reply cleared');
   });
   await test('Setup check reports storage working and email not set up', async () => {
     const r = await request(port, 'GET', undefined, team).then(() => new Promise((res) => {
       http.get({ port, path: '/api/feedback?check=1', headers: team }, (x) => { let t = ''; x.on('data', (c) => t += c); x.on('end', () => res(JSON.parse(t))); });
     }));
-    eq(r.storage, true); eq(r.email, false);
+    eq(r.storage, true); eq(r.storageMode, 'redis'); eq(r.email, false);
   });
-  await test('Oversized body gets an answer instead of hanging', async () => {
+  await test('Missing Redis returns 503 on POST/GET and check reports unconfigured', async () => {
+    const prevUrl = process.env.KV_REST_API_URL, prevTok = process.env.KV_REST_API_TOKEN;
+    delete process.env.KV_REST_API_URL; delete process.env.KV_REST_API_TOKEN;
+    try {
+      eq((await request(port, 'POST', { comment: 'no-redis' })).status, 503);
+      eq((await request(port, 'GET', undefined, team)).status, 503);
+      const chk = await new Promise((res) => {
+        http.get({ port, path: '/api/feedback?check=1', headers: team }, (x) => { let t = ''; x.on('data', (c) => t += c); x.on('end', () => res(JSON.parse(t))); });
+      });
+      eq(chk.storage, false); eq(chk.storageMode, 'unconfigured');
+    } finally {
+      process.env.KV_REST_API_URL = prevUrl; process.env.KV_REST_API_TOKEN = prevTok;
+    }
+  });
+  await test('Oversized body gets 413 instead of hanging', async () => {
     const t = Date.now();
-    await new Promise((resolve) => {
-      const q = http.request({ port, method: 'POST', headers: { 'content-type': 'application/json' } }, (res) => { res.resume(); resolve(); });
-      q.on('error', () => resolve());
+    const status = await new Promise((resolve) => {
+      const q = http.request({ port, method: 'POST', headers: { 'content-type': 'application/json' } }, (res) => { res.resume(); resolve(res.statusCode); });
+      q.on('error', () => resolve(0));
       q.write('{"comment":"' + 'a'.repeat(30000) + '"}'); q.end();
     });
     ok(Date.now() - t < 3000, 'took too long');
+    eq(status, 413, 'oversized payload returns 413');
   });
-  await test('Rate limit: the 11th message from one address in a minute is 429', async () => {
-    const h = { 'x-forwarded-for': '9.9.9.9' };
+  await test('Rate limit: the 11th message from one address in a minute is 429 and X-Forwarded-For cannot bypass it', async () => {
     let last;
-    for (let i = 0; i < 11; i++) last = await request(port, 'POST', { comment: 'rl' + i }, h);
+    for (let i = 0; i < 6; i++) last = await request(port, 'POST', { comment: 'rl' + i }, { 'x-forwarded-for': '9.9.9.' + i });
+    eq(last.status, 429);
+    const spoofed = await request(port, 'POST', { comment: 'spoof' }, { 'x-forwarded-for': '1.2.3.4' });
+    eq(spoofed.status, 429, 'spoofed X-Forwarded-For must not bypass direct-server rate limit');
+  });
+  await test('Admin rate limit: repeated wrong x-admin-key attempts trigger 429', async () => {
+    let last;
+    for (let i = 0; i < 11; i++) last = await request(port, 'GET', undefined, { 'x-admin-key': 'wrong-' + i });
     eq(last.status, 429);
   });
   await test('Other methods are 405', async () => { eq((await request(port, 'DELETE')).status, 405); });
@@ -1298,6 +1335,167 @@ async function appTests() {
       ok(!overlap(mRects.calm, mRects.plan), 'mobile #calmBtn must not overlap #planStrip in ' + lang + ': ' + JSON.stringify({ calm: mRects.calm, plan: mRects.plan }));
     }
     await vp.evaluate(() => updateLanguage('en'));
+  });
+
+  await test('Review fixes: breadcrumb toggle >= 44px, SW excludes team.html, and rejected feedback shows error without clearing input', async () => {
+    // Verify sw.js excludes team.html
+    const swText = fs.readFileSync(path.join(ROOT, 'app', 'sw.js'), 'utf8');
+    ok(/team/.test(swText), 'sw.js explicitly skips caching team.html');
+
+    // Verify breadcrumb toggle >= 44px
+    await vp.evaluate(() => renderSubModules(2));
+    await vp.waitForSelector('#msiCrumbs .crumb-toggle', { state: 'visible' });
+    const toggleBox = await vp.evaluate(() => {
+      const r = document.querySelector('#msiCrumbs .crumb-toggle').getBoundingClientRect();
+      return { w: r.width, h: r.height };
+    });
+    ok(toggleBox.w >= 44 && toggleBox.h >= 44, 'crumb-toggle must be >= 44x44px, got ' + JSON.stringify(toggleBox));
+
+    // Verify rejected HTTP 400 feedback shows server error toast and preserves textarea text
+    await vp.evaluate(() => {
+      showPage('parentFeedback');
+      window.__origFetch = window.fetch;
+      window.fetch = () => Promise.resolve(new Response(JSON.stringify({ error: 'Rejected by server' }), { status: 400, headers: { 'Content-Type': 'application/json' } }));
+    });
+    await vp.fill('#fbText', 'Keep my comment please');
+    await vp.click('#fbSend');
+    await vp.waitForTimeout(150);
+    const res = await vp.evaluate(() => {
+      window.fetch = window.__origFetch;
+      const toast = document.querySelector('.msi-toast');
+      return { val: document.getElementById('fbText').value, toast: toast ? toast.textContent : '' };
+    });
+    eq(res.val, 'Keep my comment please', 'rejected feedback preserves textarea text');
+    ok(res.toast.includes('Rejected by server') && !res.toast.includes('Thank you'), 'toast must show rejection, got: ' + res.toast);
+  });
+
+  await test('Parts 1-3 regression: backup validation rejects corrupted/XSS/SVG backups without wiping data, msiUseRec=false persists, review draft preserved, team.html accessible', async () => {
+    // 1. P1/P2/P5b/P32: Seed IndexedDB photo + localStorage, attempt bad restores (corrupted base64, SVG, crafted msiVoice XSS)
+    const backupCheck = await vp.evaluate(async () => {
+      const openDb = () => new Promise((resolve, reject) => {
+        const req = indexedDB.open('msiPhotos', 1);
+        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains('p')) req.result.createObjectStore('p'); };
+        req.onerror = () => reject(req.error);
+        req.onsuccess = () => resolve(req.result);
+      });
+      const countPhotos = async () => {
+        const db = await openDb();
+        return new Promise((resolve) => {
+          const r = db.transaction('p', 'readonly').objectStore('p').getAllKeys();
+          r.onsuccess = () => { db.close(); resolve(r.result); };
+        });
+      };
+      const db = await openDb();
+      await new Promise((resolve) => {
+        const tx = db.transaction('p', 'readwrite');
+        tx.objectStore('p').put(new Blob(['ok1'], { type: 'image/png' }), 'keep-me.png');
+        tx.oncomplete = () => { db.close(); resolve(); };
+      });
+      localStorage.setItem('msiTopics', JSON.stringify({ '1-2': 'show' }));
+      const origVoice = JSON.stringify({ pitch: 1, rate: 0.9, voices: {} });
+      localStorage.setItem('msiVoice', origVoice);
+
+      const goodPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+      const badB64Res = await msiOfflineBackup.restoreFromObject({
+        app: 'MySafetyIsland', version: 1,
+        localStorage: { msiTopics: JSON.stringify({ '1-2': 'hide' }) },
+        photos: { 'p1.png': { kind: 'blob', dataUrl: goodPng }, 'bad.png': { kind: 'blob', dataUrl: 'data:image/png;base64,@@@NOT_B64@@@' } },
+        recordings: {}
+      });
+      const svgRes = await msiOfflineBackup.restoreFromObject({
+        app: 'MySafetyIsland', version: 1,
+        localStorage: { msiTopics: JSON.stringify({ '1-2': 'hide' }) },
+        photos: { 'evil.svg': { kind: 'blob', dataUrl: 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=' } },
+        recordings: {}
+      });
+      const xssPrepared = msiOfflineBackup.validateBackup({
+        app: 'MySafetyIsland', version: 1,
+        localStorage: { msiVoice: JSON.stringify({ pitch: '1"><img src=x onerror=alert(1)>', rate: 99, gender: '<script>', voices: { en: 'Samantha' } }) },
+        photos: {}, recordings: {}
+      });
+      return {
+        badB64Res, svgRes,
+        keysAfterBad: await countPhotos(),
+        topicsAfterBad: JSON.parse(localStorage.getItem('msiTopics')),
+        sanitizedVoice: xssPrepared && JSON.parse(xssPrepared.localStorage.msiVoice)
+      };
+    });
+    eq(backupCheck.badB64Res, false, 'corrupted base64 backup must be rejected');
+    eq(backupCheck.svgRes, false, 'SVG image backup must be rejected');
+    eq(backupCheck.keysAfterBad, ['keep-me.png'], 'existing photo must not be wiped on invalid restore');
+    eq(backupCheck.topicsAfterBad, { '1-2': 'show' }, 'existing localStorage must not be overwritten on invalid restore');
+    eq(backupCheck.sanitizedVoice, { pitch: 1, rate: 1.3, voices: { en: 'Samantha' } }, 'crafted msiVoice pitch/rate/gender must be sanitized');
+
+    // 2. P17: Review Mode preserves typed draft comment across 👍/👎 taps
+    await vp.evaluate(() => {
+      document.querySelectorAll('.msi-toast .mt-close').forEach((b) => b.click());
+      showPage('parentFeedback');
+      document.getElementById('fbReview').click();
+    });
+    await vp.waitForSelector('#reviewBar .rv-comment', { state: 'visible' });
+    await vp.fill('#reviewBar .rv-comment', 'Draft still here');
+    await vp.click('#reviewBar .rv-up');
+    eq(await vp.inputValue('#reviewBar .rv-comment'), 'Draft still here', 'comment retained after thumbs-up');
+    await vp.click('#reviewBar .rv-down');
+    eq(await vp.inputValue('#reviewBar .rv-comment'), 'Draft still here', 'comment retained after thumbs-down');
+    await vp.click('#reviewBar .rv-fin');
+
+    // 3. P14: Offline queue serialized flush does not double-send or drop mid-flight queued messages
+    const qRes = await vp.evaluate(async () => {
+      localStorage.setItem('msiFeedbackQueue', JSON.stringify([{ comment: 'first' }]));
+      const sent = [];
+      let releaseFirst;
+      const firstGate = new Promise((r) => { releaseFirst = r; });
+      const origFetch = window.fetch;
+      window.fetch = async (url, opts) => {
+        const body = JSON.parse(opts.body);
+        sent.push(body.comment);
+        if (body.comment === 'first') await firstGate;
+        return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      };
+      try {
+        window.dispatchEvent(new Event('online'));
+        window.dispatchEvent(new Event('online')); // duplicate trigger while first is in flight
+        await new Promise((r) => setTimeout(r, 30));
+        // Enqueue a second message while first flush is still in flight
+        const q = JSON.parse(localStorage.getItem('msiFeedbackQueue'));
+        q.push({ comment: 'second' });
+        localStorage.setItem('msiFeedbackQueue', JSON.stringify(q));
+        releaseFirst();
+        await new Promise((r) => setTimeout(r, 150));
+        return { sent, remaining: JSON.parse(localStorage.getItem('msiFeedbackQueue')) };
+      } finally {
+        window.fetch = origFetch;
+      }
+    });
+    eq(qRes.sent, ['first', 'second'], 'queue must send first and second exactly once');
+    eq(qRes.remaining, [], 'queue must be empty after draining');
+
+    // 4. P12: Saved false for "Play my recordings" (msiUseRec) must persist across page reload
+    const p12Ctx = await browser.newContext({ viewport: { width: 375, height: 800 } });
+    await p12Ctx.addInitScript(() => {
+      if (!localStorage.getItem('msiProfile')) localStorage.setItem('msiProfile', JSON.stringify({ role: 'parent', child: 'girl', voice: 'female', setupDone: true }));
+    });
+    const p12Page = await p12Ctx.newPage();
+    await p12Page.goto('file://' + APP_FILE);
+    await p12Page.waitForTimeout(400);
+    await p12Page.evaluate(() => showPage('parentVoice'));
+    await p12Page.waitForSelector('#vUseRec', { state: 'visible' });
+    await p12Page.uncheck('#vUseRec');
+    eq(await p12Page.evaluate(() => localStorage.getItem('msiUseRec')), 'false', 'msiUseRec saved as false');
+    await p12Page.reload();
+    await p12Page.waitForTimeout(400);
+    await p12Page.evaluate(() => showPage('parentVoice'));
+    await p12Page.waitForSelector('#vUseRec', { state: 'visible' });
+    eq(await p12Page.isChecked('#vUseRec'), false, 'msiUseRec=false must remain unchecked after reload');
+    await p12Ctx.close();
+
+    // 5. P11a & P3: team.html has labelled input + 44px touch targets; sw.js cleans partial cache on failure
+    const teamHtml = fs.readFileSync(path.join(ROOT, 'app', 'team.html'), 'utf8');
+    ok(/<label[^>]+for="key"/.test(teamHtml) && /aria-label="[^"]+"/.test(teamHtml), 'team.html key input has label & aria-label');
+    ok(/\.tab\s*\{\s*min-height:\s*44px/.test(teamHtml) && /\.actions a,\s*\.actions button\s*\{\s*min-height:\s*44px/.test(teamHtml), 'team.html tabs and action buttons >= 44px');
+    const swSrc = fs.readFileSync(path.join(ROOT, 'app', 'sw.js'), 'utf8');
+    ok(/failures\s*>\s*0/.test(swSrc) && /caches\.delete\(CACHE_NAME\)/.test(swSrc), 'sw.js aborts incomplete install instead of discarding old cache');
   });
 
   await browser.close();

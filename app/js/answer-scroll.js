@@ -6,8 +6,9 @@
     var FB = /feedback|explanation|congrat/i, WRONG = /wrong|incorrect|try/i;
     var NEXT = /next|continue|finish|done|seterusnya|teruskan|selesai|下一|继续|完成|→/i, BACK = /back|kembali|返回|←/i;
     var seen = new WeakMap(), timer = null, last = null;
+    function clsOf(el) { return typeof el.className === 'string' ? el.className : (el.getAttribute && el.getAttribute('class') || ''); }
     function visible(el) { return !!el && el.offsetParent !== null && el.getBoundingClientRect().height > 0; }
-    function isPanel(el) { return el.nodeType === 1 && main.contains(el) && FB.test(el.id + ' ' + el.className) && !/btn|button|text|image|content|label/i.test(el.id) && el.tagName !== 'BUTTON'; }
+    function isPanel(el) { return el.nodeType === 1 && main.contains(el) && FB.test((el.id || '') + ' ' + clsOf(el)) && !/btn|button|text|image|content|label/i.test(el.id || '') && el.tagName !== 'BUTTON'; }
     function nextButton(panel) {
         var page = panel.closest('main > div[id]') || main;
         var list = [].slice.call(page.querySelectorAll('button')).filter(function(b) {
@@ -20,7 +21,7 @@
     // 'ok' only when we are sure: a flag set by the answer handler, or a dedicated "...Feedback" panel that has its own "...WrongFeedback" twin
     function outcome(p) {
         if (p.dataset.result) return p.dataset.result;
-        if (WRONG.test(p.id + ' ' + p.className)) return 'wrong';
+        if (WRONG.test((p.id || '') + ' ' + clsOf(p))) return 'wrong';
         return document.getElementById(p.id.replace(/Feedback$/, 'WrongFeedback')) && /Feedback$/.test(p.id) ? 'ok' : 'unknown';
     }
     function scroller(el) {
@@ -50,5 +51,5 @@
             if (now && !was) last = el;
         });
         if (last) { clearTimeout(timer); timer = setTimeout(function() { var p = last; last = null; reveal(p); }, 220); }
-    }).observe(document.body, { attributes: true, attributeFilter: ['style', 'class', 'hidden'], subtree: true });
+    }).observe(document.body, { attributes: true, attributeFilter: ['style', 'class', 'hidden'], childList: true, subtree: true });
 })();

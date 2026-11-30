@@ -157,7 +157,7 @@
     .rb-btns button.rb-del { background: #fef2f2; border-color: #ef9a9a; color: #b71c1c; }
     .rb-btns button:disabled { opacity: 0.45; cursor: default; }
     /* First-run setup */
-    #setupWizard { position: fixed; inset: 0; z-index: 950; overflow-y: auto; padding: 70px 16px 30px; background: linear-gradient(180deg, #E3F2FD 0%, #BBDEFB 100%); box-sizing: border-box; }
+    #setupWizard { position: fixed; inset: 0; z-index: 1500; overflow-y: auto; padding: 70px 16px 30px; background: linear-gradient(180deg, #E3F2FD 0%, #BBDEFB 100%); box-sizing: border-box; }
     .sw-card { max-width: 440px; margin: 0 auto; background: white; border-radius: 24px; padding: 26px 22px; box-shadow: 0 10px 40px rgba(0,0,0,0.12); }
     .sw-h1 { color: #1565C0; font-size: 24px; text-align: center; margin: 8px 0; }
     .sw-desc { color: #607D8B; font-size: 14px; text-align: center; line-height: 1.5; margin: 0 0 18px; }
@@ -285,7 +285,7 @@
         :is(body, main) > div[id] > p:not(.pr-sub) { font-size: 14px !important; margin-bottom: 8px !important; }
         .draggable-img, .tooth-draggable-img, .shower-draggable-img { width: 56px !important; height: 56px !important; }
         .drop-zone, .tooth-drop-zone, .shower-drop-zone { max-width: 70px; }
-        nav { padding-top: 6px !important; padding-bottom: 6px !important; }
+        body > nav { padding-top: 6px !important; padding-bottom: 6px !important; }
     }
     /* Toast */
     .msi-toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 100px; z-index: 3000; background: #263238; color: white; border-radius: 14px; padding: 12px 14px 16px; display: flex; align-items: center; gap: 12px; max-width: min(92vw, 520px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); font-size: 14px; overflow: hidden; box-sizing: border-box; }

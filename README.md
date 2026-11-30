@@ -4,7 +4,7 @@
 
 My Safety Island is a web app that teaches autistic (ASD) children about body safety, emotions, puberty and relationships. It uses short, picture-led lessons with voice-over, gentle quizzes and parent controls. It works on phones, tablets and laptops in **English, Bahasa Melayu and Chinese**.
 
-The app is a single HTML page with its images and audio. It has no server, no build step and no sign-up.
+The app is a static web app (`app/test-mini13.html` with modular JS/CSS, offline service worker, images, and audio) plus an optional serverless feedback API (`/api/feedback`). No sign-up is required.
 
 ---
 
@@ -42,7 +42,7 @@ The app is a single HTML page with its images and audio. It has no server, no bu
 
 ## Privacy
 
-Everything stays **on the device that uses the app**. Nothing is sent to a server.
+Learning progress, profiles, and parent voice recordings stay **on the device that uses the app**. Nothing from the child's lessons is sent to a server unless a parent chooses to submit feedback or a page review in **Parent Portal → Feedback** (which sends only the message, optional reply email, page, language, app version, and screen size to `/api/feedback`).
 
 | Data | Where it is stored |
 |------|--------------------|
@@ -141,10 +141,16 @@ To see the first-run setup again, clear the site data in the browser (Settings �
 ```
 .
 ├── README.md
-├── vercel.json                 # redirect when deploying from the repo root
+├── server.js                   # Express server for local/container hosting
+├── vercel.json                 # redirect & headers when deploying from the repo root
 ├── api/feedback.js             # forwards to app/api/feedback.js when Root Directory is empty
 └── app/
-    ├── test-mini13.html        # the whole app (HTML, CSS, JavaScript, all three languages)
+    ├── test-mini13.html        # main app entry point (HTML, translations, core views)
+    ├── css/app.css             # base responsive styles
+    ├── new-ui.css              # warm storybook UI theme & desktop sidebar layout
+    ├── js/                     # modular lesson, comfort, analytics, audio & offline modules
+    ├── games.js, crumbs.js     # mini-games engine and breadcrumb navigation
+    ├── icons.js, sw.js         # visual icons and offline PWA service worker
     ├── team.html               # Team inbox (team key required; not linked from the app)
     ├── package.json            # nodemailer, used to send reply emails through Gmail
     ├── vercel.json             # serves the app at "/" when Root Directory = "app"

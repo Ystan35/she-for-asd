@@ -102,7 +102,8 @@
     var deferredPrompt = null;
     var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
         window.navigator.standalone === true;
-    var isIOS = /iphone|ipad|ipod/.test((window.navigator.userAgent || '').toLowerCase());
+    var ua = (window.navigator.userAgent || '').toLowerCase();
+    var isIOS = /iphone|ipad|ipod/.test(ua) || (window.navigator.platform === 'MacIntel' && (window.navigator.maxTouchPoints || 0) > 1);
     var isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
 
     window.addEventListener('beforeinstallprompt', function(e) {
@@ -223,13 +224,20 @@
 
     // ---------- 3. Full Offline Media Pre-cache ----------
     var offlineStatusText = '';
+    var backupStatusText = '';
     var cachingBusy = false;
+
+    function escHtml(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch) {
+            return ch === '&' ? '&amp;' : ch === '<' ? '&lt;' : ch === '>' ? '&gt;' : ch === '"' ? '&quot;' : '&#39;';
+        });
+    }
 
     function countCachedAssets(cb) {
         if (!('caches' in window) || !isHttp()) { cb(null); return; }
         Promise.all([
             fetch('offline-assets.json').then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }),
-            caches.open('msi-offline-v8')
+            caches.open('msi-offline-v9')
         ]).then(function(res) {
             var manifest = res[0], cache = res[1];
             if (!manifest) { cb(null); return; }
@@ -262,7 +270,7 @@
             .then(function(r) { return r.json(); })
             .then(function(manifest) {
                 var files = ['./'].concat(manifest.core || [], manifest.media || []);
-                return caches.open('msi-offline-v8').then(function(cache) {
+                return caches.open('msi-offline-v9').then(function(cache) {
                     var idx = 0, okCount = 0;
                     function worker() {
                         if (idx >= files.length) return Promise.resolve();
@@ -281,13 +289,20 @@
                     var workers = [];
                     for (var w = 0; w < 6; w++) workers.push(worker());
                     return Promise.all(workers).then(function() {
-                        offlineStatusText = L().offlineReady.replace('{n}', okCount).replace('{t}', files.length);
+                        if (okCount === 0) {
+                            offlineStatusText = L().offlineFail;
+                        } else if (okCount < files.length) {
+                            offlineStatusText = L().offlineReady.replace('{n}', okCount).replace('{t}', files.length) + ' — ' + L().offlineFail;
+                        } else {
+                            offlineStatusText = L().offlineReady.replace('{n}', okCount).replace('{t}', files.length);
+                        }
                         if (st) st.textContent = offlineStatusText;
                     });
                 });
             })
             .catch(function() {
-                if (st) st.textContent = L().offlineFail;
+                offlineStatusText = L().offlineFail;
+                if (st) st.textContent = offlineStatusText;
             })
             .finally(function() { cachingBusy = false; });
     }
@@ -337,51 +352,166 @@
         });
     }
 
-    function dataUrlToBlob(dataUrl) {
+    function dataUrlToBlob(dataUrl, allowPrefix) {
         if (typeof dataUrl !== 'string' || dataUrl.indexOf('data:') !== 0) return null;
         var parts = dataUrl.split(',');
-        if (parts.length !== 2) return null;
-        var m = parts[0].match(/^data:([^;]+);base64$/i);
+        if (parts.length !== 2 || !parts[1]) return null;
+        var m = parts[0].match(/^data:([^;,]+)(?:;[^,]+)*;base64$/i);
         if (!m) return null;
-        var mime = m[1];
-        if (!/^(image|audio)\//i.test(mime)) return null;
-        var bin = atob(parts[1]), arr = new Uint8Array(bin.length);
-        for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-        return new Blob([arr], { type: mime });
+        var mime = m[1].toLowerCase();
+        var allowedImage = /^image\/(jpeg|jpg|png|webp|gif|bmp)$/.test(mime);
+        var allowedAudio = /^audio\/[a-z0-9.+-]+$/.test(mime);
+        if (allowPrefix === 'image' && !allowedImage) return null;
+        if (allowPrefix === 'audio' && !allowedAudio) return null;
+        if (!allowedImage && !allowedAudio) return null;
+        try {
+            var bin = atob(parts[1]), arr = new Uint8Array(bin.length);
+            for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            return new Blob([arr], { type: mime });
+        } catch (e) {
+            return null;
+        }
     }
 
-    function idbRestore(dbName, storeName, entries) {
+    var JSON_OBJECT_KEYS = {
+        msiProfile: 1, msiTopics: 1, msiVoice: 1, msiProgress: 1,
+        msi_games: 1, msi_watched: 1, msi_recent: 1, msi_game_history: 1
+    };
+    function isSafeKey(k) {
+        return typeof k === 'string' && k.length > 0 && k !== '__proto__' && k !== 'constructor' && k !== 'prototype';
+    }
+    function sanitizeVoiceJson(raw) {
+        var parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Invalid msiVoice');
+        var p = Number(parsed.pitch), r = Number(parsed.rate);
+        var clean = {
+            pitch: Number.isFinite(p) ? Math.min(1.6, Math.max(0.5, p)) : 1,
+            rate: Number.isFinite(r) ? Math.min(1.3, Math.max(0.5, r)) : 0.9,
+            voices: {}
+        };
+        if (parsed.gender === 'female' || parsed.gender === 'male') clean.gender = parsed.gender;
+        if (parsed.voices && typeof parsed.voices === 'object' && !Array.isArray(parsed.voices)) {
+            Object.keys(parsed.voices).forEach(function(langKey) {
+                if (isSafeKey(langKey) && typeof parsed.voices[langKey] === 'string') {
+                    clean.voices[langKey] = parsed.voices[langKey].slice(0, 200);
+                }
+            });
+        }
+        return JSON.stringify(clean);
+    }
+
+    function validateAndPrepareBackup(data) {
+        if (!data || typeof data !== 'object' || Array.isArray(data) ||
+            data.app !== 'MySafetyIsland' || data.version !== 1 ||
+            !data.localStorage || typeof data.localStorage !== 'object' || Array.isArray(data.localStorage)) {
+            return null;
+        }
+        var ls = {};
+        for (var i = 0; i < BACKUP_KEYS.length; i++) {
+            var k = BACKUP_KEYS[i];
+            if (!Object.prototype.hasOwnProperty.call(data.localStorage, k)) continue;
+            var rawVal = data.localStorage[k];
+            if (typeof rawVal !== 'string') return null;
+            if (k === 'msiVoice') {
+                try { ls[k] = sanitizeVoiceJson(rawVal); } catch (e) { return null; }
+            } else if (JSON_OBJECT_KEYS[k]) {
+                try {
+                    var parsed = JSON.parse(rawVal);
+                    if (parsed === null || typeof parsed !== 'object') return null;
+                    ls[k] = JSON.stringify(parsed);
+                } catch (e) { return null; }
+            } else {
+                try {
+                    JSON.parse(rawVal);
+                } catch (e) {
+                    if (k === 'msiUseRec') return null;
+                }
+                ls[k] = rawVal;
+            }
+        }
+
+        function decodeMap(src, allowPrefix, expectRec) {
+            if (src === undefined || src === null) return [];
+            if (typeof src !== 'object' || Array.isArray(src)) return null;
+            var keys = Object.keys(src), list = [];
+            for (var j = 0; j < keys.length; j++) {
+                var keyName = keys[j];
+                if (!isSafeKey(keyName)) return null;
+                var item = src[keyName];
+                if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
+                var blob = dataUrlToBlob(item.dataUrl, allowPrefix);
+                if (!blob) return null;
+                if (expectRec && item.kind === 'rec') {
+                    list.push({ key: keyName, value: { blob: blob, t: Number(item.t) || Date.now() } });
+                } else if (!expectRec && item.kind !== 'rec') {
+                    list.push({ key: keyName, value: blob });
+                } else if (expectRec) {
+                    list.push({ key: keyName, value: { blob: blob, t: Number(item.t) || Date.now() } });
+                } else {
+                    return null;
+                }
+            }
+            return list;
+        }
+
+        var photoEntries = decodeMap(data.photos, 'image', false);
+        if (!photoEntries) return null;
+        var recEntries = decodeMap(data.recordings, 'audio', true);
+        if (!recEntries) return null;
+
+        return { localStorage: ls, photos: photoEntries, recordings: recEntries };
+    }
+
+    function idbRestore(dbName, storeName, preparedEntries) {
         return new Promise(function(resolve) {
-            if (!('indexedDB' in window) || !entries || typeof entries !== 'object') { resolve(); return; }
+            if (!preparedEntries) { resolve({ ok: true }); return; }
+            if (!('indexedDB' in window)) {
+                resolve({ ok: preparedEntries.length === 0 });
+                return;
+            }
             try {
                 var req = indexedDB.open(dbName, 1);
                 req.onupgradeneeded = function() {
                     if (!req.result.objectStoreNames.contains(storeName)) req.result.createObjectStore(storeName);
                 };
-                req.onerror = function() { resolve(); };
+                req.onerror = function() { resolve({ ok: false, error: req.error }); };
+                req.onblocked = function() { resolve({ ok: false, error: 'blocked' }); };
                 req.onsuccess = function() {
                     var db = req.result;
-                    if (!db.objectStoreNames.contains(storeName)) { db.close(); resolve(); return; }
-                    var tx = db.transaction(storeName, 'readwrite'), st = tx.objectStore(storeName);
-                    st.clear();
-                    Object.keys(entries).forEach(function(k) {
-                        var item = entries[k];
-                        if (!item || typeof item !== 'object') return;
-                        var blob = dataUrlToBlob(item.dataUrl);
-                        if (!blob) return;
-                        if (item.kind === 'rec') st.put({ blob: blob, t: Number(item.t) || Date.now() }, k);
-                        else st.put(blob, k);
-                    });
-                    tx.oncomplete = function() { db.close(); resolve(); };
-                    tx.onerror = function() { db.close(); resolve(); };
+                    if (!db.objectStoreNames.contains(storeName)) { db.close(); resolve({ ok: false }); return; }
+                    try {
+                        var tx = db.transaction(storeName, 'readwrite'), st = tx.objectStore(storeName);
+                        var done = false;
+                        function finish(res) {
+                            if (done) return;
+                            done = true;
+                            try { db.close(); } catch (e) {}
+                            resolve(res);
+                        }
+                        tx.oncomplete = function() { finish({ ok: true }); };
+                        tx.onerror = function() { finish({ ok: false, error: tx.error }); };
+                        tx.onabort = function() { finish({ ok: false, error: tx.error || 'aborted' }); };
+                        st.clear();
+                        preparedEntries.forEach(function(entry) {
+                            st.put(entry.value, entry.key);
+                        });
+                    } catch (err) {
+                        try { db.close(); } catch (e) {}
+                        resolve({ ok: false, error: err });
+                    }
                 };
-            } catch (e) { resolve(); }
+            } catch (e) { resolve({ ok: false, error: e }); }
         });
+    }
+
+    function setBackupStatus(st, msg) {
+        backupStatusText = msg;
+        if (st) st.textContent = msg;
     }
 
     function exportBackup(statusEl) {
         var st = statusEl || document.getElementById('msiBackupStatus');
-        if (st) st.textContent = L().exporting;
+        setBackupStatus(st, L().exporting);
         var ls = {};
         BACKUP_KEYS.forEach(function(k) {
             try {
@@ -409,39 +539,45 @@
             a.click();
             document.body.removeChild(a);
             setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
-            if (st) {
-                st.textContent = L().exportDone
-                    .replace('{p}', Object.keys(photos).length)
-                    .replace('{r}', Object.keys(recordings).length);
-            }
+            setBackupStatus(st, L().exportDone
+                .replace('{p}', Object.keys(photos).length)
+                .replace('{r}', Object.keys(recordings).length));
         });
+    }
+
+    function showInvalidBackup(st) {
+        setBackupStatus(st, L().restoreInvalid);
+        if (window.msiNotice) msiNotice(L().restoreInvalid);
     }
 
     function restoreBackupFromFile(file, statusEl) {
         var st = statusEl || document.getElementById('msiBackupStatus');
         if (!file) return;
         var fr = new FileReader();
+        fr.onerror = function() { showInvalidBackup(st); };
         fr.onload = function() {
             var data = null;
             try { data = JSON.parse(String(fr.result || '')); } catch (e) { data = null; }
-            if (!data || data.app !== 'MySafetyIsland' || data.version !== 1 || typeof data.localStorage !== 'object') {
-                if (window.msiNotice) msiNotice(L().restoreInvalid);
-                else if (st) st.textContent = L().restoreInvalid;
+            var prepared = validateAndPrepareBackup(data);
+            if (!prepared) {
+                showInvalidBackup(st);
                 return;
             }
             var applyRestore = function() {
-                BACKUP_KEYS.forEach(function(k) {
-                    try {
-                        if (Object.prototype.hasOwnProperty.call(data.localStorage, k) && typeof data.localStorage[k] === 'string') {
-                            localStorage.setItem(k, data.localStorage[k]);
-                        }
-                    } catch (e) {}
-                });
                 Promise.all([
-                    idbRestore('msiPhotos', 'p', data.photos),
-                    idbRestore('msiVoice', 'rec', data.recordings)
-                ]).then(function() {
-                    if (st) st.textContent = L().restoreDone;
+                    idbRestore('msiPhotos', 'p', prepared.photos),
+                    idbRestore('msiVoice', 'rec', prepared.recordings)
+                ]).then(function(results) {
+                    if (!results[0].ok || !results[1].ok) {
+                        showInvalidBackup(st);
+                        return;
+                    }
+                    Object.keys(prepared.localStorage).forEach(function(k) {
+                        try {
+                            localStorage.setItem(k, prepared.localStorage[k]);
+                        } catch (e) {}
+                    });
+                    setBackupStatus(st, L().restoreDone);
                     setTimeout(function() { location.reload(); }, 700);
                 });
             };
@@ -482,8 +618,8 @@
             '<button type="button" id="msiExportBackupBtn" class="msi-ob-btn">⬇️ ' + w.exportBtn + '</button>' +
             '<button type="button" id="msiRestoreBackupBtn" class="msi-ob-btn">📂 ' + w.restoreBtn + '</button>' +
             '</div>' +
-            '<div id="msiOfflineStatus" class="msi-ob-status" role="status">' + (offlineStatusText || (isHttp() ? '' : w.offlineUnsupported)) + '</div>' +
-            '<div id="msiBackupStatus" class="msi-ob-status" role="status"></div>' +
+            '<div id="msiOfflineStatus" class="msi-ob-status" role="status">' + escHtml(offlineStatusText || (isHttp() ? '' : w.offlineUnsupported)) + '</div>' +
+            '<div id="msiBackupStatus" class="msi-ob-status" role="status">' + escHtml(backupStatusText) + '</div>' +
             '<p class="msi-ob-note">' + w.backupNote + '</p>';
 
         document.getElementById('msiPortalInstallBtn').onclick = triggerInstall;
@@ -552,14 +688,20 @@
     window.msiOfflineBackup = {
         keys: BACKUP_KEYS,
         exportBackup: exportBackup,
+        validateBackup: validateAndPrepareBackup,
         restoreFromObject: function(data) {
-            if (!data || data.app !== 'MySafetyIsland' || data.version !== 1 || typeof data.localStorage !== 'object') return false;
-            BACKUP_KEYS.forEach(function(k) {
-                if (Object.prototype.hasOwnProperty.call(data.localStorage, k) && typeof data.localStorage[k] === 'string') {
-                    localStorage.setItem(k, data.localStorage[k]);
-                }
+            var prepared = validateAndPrepareBackup(data);
+            if (!prepared) return false;
+            return Promise.all([
+                idbRestore('msiPhotos', 'p', prepared.photos),
+                idbRestore('msiVoice', 'rec', prepared.recordings)
+            ]).then(function(results) {
+                if (!results[0].ok || !results[1].ok) return false;
+                Object.keys(prepared.localStorage).forEach(function(k) {
+                    try { localStorage.setItem(k, prepared.localStorage[k]); } catch (e) {}
+                });
+                return true;
             });
-            return true;
         }
     };
 

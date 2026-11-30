@@ -45,7 +45,8 @@
             savePhoto: 'Save photo',
             chooseAnother: 'Choose another',
             cancel: 'Cancel',
-            loadErr: 'Could not open that photo. Please try another image.'
+            loadErr: 'Could not open that photo. Please try another image.',
+            saveErr: 'Could not save photo on this device.'
         },
         my: {
             card: 'Foto saya', title: 'Guna foto anda sendiri',
@@ -80,7 +81,8 @@
             savePhoto: 'Simpan foto',
             chooseAnother: 'Pilih lain',
             cancel: 'Batal',
-            loadErr: 'Tidak dapat membuka foto itu. Sila cuba gambar lain.'
+            loadErr: 'Tidak dapat membuka foto itu. Sila cuba gambar lain.',
+            saveErr: 'Tidak dapat menyimpan foto pada peranti ini.'
         },
         zh: {
             card: '我的照片', title: '使用您自己的照片',
@@ -115,7 +117,8 @@
             savePhoto: '保存照片',
             chooseAnother: '重选照片',
             cancel: '取消',
-            loadErr: '无法打开该照片，请换一张图片重试。'
+            loadErr: '无法打开该照片，请换一张图片重试。',
+            saveErr: '无法在此设备上保存该照片。'
         }
     };
     function X() { return TX[currentLang] || TX.en; }
@@ -182,19 +185,42 @@
             };
         };
     } catch (e) {}
-    function put(name, blob) {
-        if (urls[name]) URL.revokeObjectURL(urls[name]);
-        urls[name] = URL.createObjectURL(blob);
-        if (db) store('readwrite').put(blob, name);
-        applyAll();
-        if (photoMode) renderBar();
+    function put(name, blob, cb) {
+        if (!db) { if (cb) cb(false); return; }
+        try {
+            var tx = db.transaction('p', 'readwrite');
+            tx.oncomplete = function() {
+                if (urls[name]) URL.revokeObjectURL(urls[name]);
+                urls[name] = URL.createObjectURL(blob);
+                applyAll();
+                if (photoMode) renderBar();
+                if (cb) cb(true);
+            };
+            tx.onerror = tx.onabort = function() { if (cb) cb(false); };
+            tx.objectStore('p').put(blob, name);
+        } catch (e) {
+            if (cb) cb(false);
+        }
     }
-    function del(name) {
+    function del(name, cb) {
         if (urls[name]) URL.revokeObjectURL(urls[name]);
         delete urls[name];
-        if (db) store('readwrite').delete(name);
-        applyAll();
-        if (photoMode) renderBar();
+        if (!db) {
+            applyAll();
+            if (photoMode) renderBar();
+            if (cb) cb(true);
+            return;
+        }
+        try {
+            var tx = db.transaction('p', 'readwrite');
+            tx.oncomplete = function() { applyAll(); if (photoMode) renderBar(); if (cb) cb(true); };
+            tx.onerror = tx.onabort = function() { applyAll(); if (photoMode) renderBar(); if (cb) cb(false); };
+            tx.objectStore('p').delete(name);
+        } catch (e) {
+            applyAll();
+            if (photoMode) renderBar();
+            if (cb) cb(false);
+        }
     }
     window.msiPhotoFor = function(name) { return urls[name] || null; };
 
@@ -217,6 +243,10 @@
                 img.style.objectFit = 'cover';
             }
         } else {
+            if (img.dataset.orig) {
+                delete img.dataset.orig;
+                img.style.objectFit = '';
+            }
             var want = window.msiGenderSrc ? msiGenderSrc(name) : name;
             if (img.getAttribute('src') !== want) img.setAttribute('src', want);
         }
@@ -295,7 +325,7 @@
         var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
         if (!w || !h) return;
         if (mode === 'crop') {
-            var out = Math.min(maxEdge, Math.max(480, Math.min(w, h)));
+            var out = Math.min(maxEdge, Math.max(120, Math.min(w, h)));
             canvas.width = out; canvas.height = out;
             var side = Math.min(w, h);
             var sx = (w - side) / 2, sy = (h - side) / 2;
@@ -303,7 +333,7 @@
             ctx.fillRect(0, 0, out, out);
             ctx.drawImage(img, sx, sy, side, side, 0, 0, out, out);
         } else {
-            var s = maxEdge;
+            var s = Math.min(maxEdge, Math.max(120, Math.max(w, h)));
             canvas.width = s; canvas.height = s;
             ctx.fillStyle = '#fbf6ee';
             ctx.fillRect(0, 0, s, s);
@@ -352,15 +382,20 @@
         previewModal.querySelectorAll('[data-pmode]').forEach(function(b) {
             b.onclick = function() { pState.mode = b.getAttribute('data-pmode'); renderPreviewModal(); };
         });
-        document.getElementById('phPrevSave').onclick = function() {
+        var saveBtn = document.getElementById('phPrevSave');
+        saveBtn.onclick = function() {
+            if (!pState.img || saveBtn.disabled) return;
+            saveBtn.disabled = true;
             var name = pState.name, hadBefore = !!urls[name];
             var out = document.createElement('canvas');
             drawFramed(out, pState.img, pState.mode, 800);
             out.toBlob(function(blob) {
                 closePreview();
-                if (!blob) return;
-                put(name, blob);
-                msiToast(X().saved, hadBefore ? null : function() { del(name); });
+                if (!blob) { msiToast(X().saveErr, null, 4); return; }
+                put(name, blob, function(ok) {
+                    if (ok) msiToast(X().saved, hadBefore ? null : function() { del(name); });
+                    else msiToast(X().saveErr, null, 4);
+                });
             }, 'image/jpeg', 0.86);
         };
         document.getElementById('phPrevRepick').onclick = function() { target = pState.name; picker.click(); };
@@ -551,7 +586,7 @@
     var TX = {
         en: { card: 'Feedback', title: 'Send feedback', desc: 'Tell us what works and what to improve. We use it to update the lessons.',
               cats: ['General feedback', 'Complaint', 'Bug (something is not working)', 'Idea', 'Lesson content', 'Other'], catLbl: 'About', comment: 'Your message', contact: 'Email (optional, only if you want a reply)',
-              send: 'Send', sent: 'Thank you! Feedback sent.', queued: 'Saved. It will be sent when you are online.', empty: 'Please write a message first.',
+              send: 'Send', sent: 'Thank you! Feedback sent.', queued: 'Saved. It will be sent when you are online.', failed: 'Could not send feedback. Please check your message.', empty: 'Please write a message first.',
               privacy: 'We receive your message, the page and language. No child information or photos are sent.',
               review: 'Review lessons page by page', reviewDesc: 'Turn on Review Mode, then go through the lessons. A bar at the bottom asks if each page is clear.',
               reviewStart: '🔎 Start Review Mode', clear: 'Was this page clear?', commentPh: 'What could be better? (optional)', finish: 'Finish',
@@ -559,7 +594,7 @@
               total: 'messages', noItems: 'No feedback yet.', all: 'All', pageOnly: 'Page reviews', generalOnly: 'General' },
         my: { card: 'Maklum balas', title: 'Hantar maklum balas', desc: 'Beritahu kami apa yang berkesan dan apa yang perlu diperbaiki. Kami gunakannya untuk mengemas kini pelajaran.',
               cats: ['Maklum balas umum', 'Aduan', 'Pepijat (sesuatu tidak berfungsi)', 'Idea', 'Kandungan pelajaran', 'Lain-lain'], catLbl: 'Tentang', comment: 'Mesej anda', contact: 'E-mel (pilihan, jika mahu balasan)',
-              send: 'Hantar', sent: 'Terima kasih! Maklum balas dihantar.', queued: 'Disimpan. Akan dihantar apabila dalam talian.', empty: 'Sila tulis mesej dahulu.',
+              send: 'Hantar', sent: 'Terima kasih! Maklum balas dihantar.', queued: 'Disimpan. Akan dihantar apabila dalam talian.', failed: 'Tidak dapat menghantar maklum balas. Sila semak mesej anda.', empty: 'Sila tulis mesej dahulu.',
               privacy: 'Kami menerima mesej anda, halaman dan bahasa. Tiada maklumat anak atau foto dihantar.',
               review: 'Semak pelajaran halaman demi halaman', reviewDesc: 'Hidupkan Mod Semakan, kemudian lalui pelajaran. Bar di bawah akan bertanya sama ada setiap halaman jelas.',
               reviewStart: '🔎 Mula Mod Semakan', clear: 'Adakah halaman ini jelas?', commentPh: 'Apa yang boleh diperbaiki? (pilihan)', finish: 'Selesai',
@@ -567,7 +602,7 @@
               total: 'mesej', noItems: 'Belum ada maklum balas.', all: 'Semua', pageOnly: 'Semakan halaman', generalOnly: 'Umum' },
         zh: { card: '意见反馈', title: '发送反馈', desc: '告诉我们哪些有用、哪些需要改进。我们会据此更新课程。',
               cats: ['一般反馈', '投诉', '错误（某些功能无法使用）', '建议', '课程内容', '其他'], catLbl: '关于', comment: '您的留言', contact: '电子邮件（可选，需要回复时填写）',
-              send: '发送', sent: '谢谢！反馈已发送。', queued: '已保存，联网后会自动发送。', empty: '请先写下留言。',
+              send: '发送', sent: '谢谢！反馈已发送。', queued: '已保存，联网后会自动发送。', failed: '无法发送反馈，请检查您的留言内容。', empty: '请先写下留言。',
               privacy: '我们会收到您的留言、页面和语言。不会发送任何孩子信息或照片。',
               review: '逐页检查课程', reviewDesc: '开启检查模式，然后浏览课程。底部会询问每一页是否清楚。',
               reviewStart: '🔎 开始检查模式', clear: '这一页清楚吗？', commentPh: '哪里可以更好？（可选）', finish: '完成',
@@ -583,16 +618,51 @@
     function saveQueue(q) { try { localStorage.setItem(QKEY, JSON.stringify(q.slice(-50))); } catch (e) {} }
     function post(item) {
         return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(item) })
-            .then(function(r) { if (!r.ok && r.status !== 400) throw new Error(r.status); return r.ok; });
+            .then(function(r) {
+                if (r.ok) return { ok: true };
+                if (r.status === 400 || r.status === 413) {
+                    return r.json().catch(function() { return {}; }).then(function(d) {
+                        return { ok: false, rejected: true, error: (d && d.error) || '' };
+                    });
+                }
+                throw new Error(r.status);
+            });
     }
     function send(item, done) {
         item.lang = currentLang; item.version = version(); item.device = device();
-        post(item).then(function() { done(true); flush(); }).catch(function() { var q = queue(); q.push(item); saveQueue(q); done(false); });
+        post(item).then(function(res) {
+            if (res && res.ok) { done('sent'); flush(); }
+            else done('rejected', res && res.error);
+        }).catch(function() {
+            var q = queue(); q.push(item); saveQueue(q); done('queued');
+        });
     }
+    var flushing = false;
     function flush() {
-        var q = queue(); if (!q.length) return;
-        var item = q.shift();
-        post(item).then(function() { saveQueue(q); flush(); }).catch(function() {});
+        if (flushing) return;
+        var q = queue();
+        if (!q.length) return;
+        flushing = true;
+        var item = q[0];
+        post(item).then(function(res) {
+            if (res && (res.ok || res.rejected)) {
+                var latest = queue();
+                var sentJson = JSON.stringify(item);
+                if (latest.length && JSON.stringify(latest[0]) === sentJson) {
+                    latest.shift();
+                } else {
+                    var idx = latest.findIndex(function(x) { return JSON.stringify(x) === sentJson; });
+                    if (idx !== -1) latest.splice(idx, 1);
+                }
+                saveQueue(latest);
+                flushing = false;
+                if (latest.length) flush();
+            } else {
+                flushing = false;
+            }
+        }).catch(function() {
+            flushing = false;
+        });
     }
     window.addEventListener('online', flush);
     setTimeout(flush, 3000);
@@ -617,20 +687,27 @@
         var x = X(), info = currentPageInfo();
         if (!info || /^parent|progressReport/.test(info.id)) { bar.style.display = 'none'; return; }
         bar.style.display = 'block';
+        var prevInput = bar.querySelector('.rv-comment');
+        var draft = (info.id !== lastPage) ? '' : (prevInput ? prevInput.value : '');
         if (info.id !== lastPage) { rating = ''; lastPage = info.id; }
         bar.innerHTML = '<div class="rv-top"><b>🔎 ' + x.clear + '</b><button class="rv-fin">✓ ' + x.finish + '</button></div>' +
             '<div class="rv-page"></div>' +
             '<div class="rv-row"><button class="rv-up' + (rating === 'up' ? ' on' : '') + '" aria-label="Yes">👍</button><button class="rv-down' + (rating === 'down' ? ' on' : '') + '" aria-label="No">👎</button>' +
             '<input class="rv-comment" type="text" maxlength="500"><button class="rv-send">' + x.send + '</button></div>';
         bar.querySelector('.rv-page').textContent = info.title;
-        bar.querySelector('.rv-comment').placeholder = x.commentPh;
+        var commentInput = bar.querySelector('.rv-comment');
+        commentInput.placeholder = x.commentPh;
+        commentInput.value = draft;
         bar.querySelector('.rv-up').onclick = function() { rating = 'up'; renderBar(); };
         bar.querySelector('.rv-down').onclick = function() { rating = 'down'; renderBar(); bar.querySelector('.rv-comment').focus(); };
         bar.querySelector('.rv-fin').onclick = stopReview;
         bar.querySelector('.rv-send').onclick = function() {
             var c = bar.querySelector('.rv-comment').value.trim();
             if (!rating && !c) { msiToast(x.empty, null, 3); return; }
-            send({ kind: 'page', page: info.id + ' | ' + info.title, rating: rating, comment: c }, function(ok) { msiToast(ok ? x.sent : x.queued, null, 3); });
+            send({ kind: 'page', page: info.id + ' | ' + info.title, rating: rating, comment: c }, function(status, err) {
+                msiToast(status === 'sent' ? x.sent : status === 'queued' ? x.queued : (err || x.failed), null, 3);
+            });
+            bar.querySelector('.rv-comment').value = '';
             rating = ''; renderBar();
         };
     }
@@ -665,8 +742,10 @@
             var txt = document.getElementById('fbText').value.trim();
             if (!txt) { msiToast(x.empty, null, 3); document.getElementById('fbText').focus(); return; }
             send({ kind: 'general', category: document.getElementById('fbCat').value, comment: txt, contact: document.getElementById('fbContact').value.trim(), website: document.getElementById('fbWebsite').value },
-                function(ok) { msiToast(ok ? x.sent : x.queued, null, 4); });
-            document.getElementById('fbText').value = '';
+                function(status, err) {
+                    msiToast(status === 'sent' ? x.sent : status === 'queued' ? x.queued : (err || x.failed), null, 4);
+                    if (status !== 'rejected') document.getElementById('fbText').value = '';
+                });
         };
         document.getElementById('fbReview').onclick = startReview;
     }

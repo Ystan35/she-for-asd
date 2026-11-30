@@ -8,6 +8,19 @@ const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
 const APP_DIR = path.join(__dirname, 'app');
 
+// Security headers (global nosniff/referrer/permissions; strict framing/caching block on admin /team.html)
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), geolocation=()');
+  if (/\/team(?:\.html)?$/.test(req.path || '')) {
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  }
+  next();
+});
+
 // Mount the Vercel serverless feedback handler before static middleware
 app.all('/api/feedback', (req, res) => {
   Promise.resolve(feedbackHandler(req, res)).catch((err) => {

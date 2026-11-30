@@ -72,11 +72,17 @@
     };
 
     // Topic changes from the Topics page
-    var quiet = false;
+    var quiet = false, inTopicsClick = false;
+    document.addEventListener('click', function(e) {
+        if (e.target && e.target.closest && e.target.closest('#parentTopicsBody')) {
+            inTopicsClick = true;
+            setTimeout(function() { inTopicsClick = false; }, 0);
+        }
+    }, true);
     var origSetTopic = window.msiSetTopic;
     window.msiSetTopic = function(id, mode) {
         var prev = msiTopicMode(id);
-        var fromUser = !quiet && window.event && window.event.type === 'click' && window.event.target && window.event.target.closest && window.event.target.closest('#parentTopicsBody');
+        var fromUser = !quiet && (inTopicsClick || (window.event && window.event.type === 'click' && window.event.target && window.event.target.closest && window.event.target.closest('#parentTopicsBody')));
         var r = origSetTopic.apply(this, arguments);
         if (fromUser && prev !== mode) msiToast(subTitle(id, true) + ': ' + X()[mode], function() { quiet = true; origSetTopic(id, prev); quiet = false; });
         return r;
@@ -370,7 +376,10 @@
         window.speak = function(text) { said = text; };
         try { fn(); } finally { window.speak = orig; }
         msiChime(kind);
-        if (said) setTimeout(function() { speak(said); }, SPEAK_DELAY);
+        if (said) {
+            if (msiFx()) setTimeout(function() { speak(said); }, SPEAK_DELAY);
+            else speak(said);
+        }
     }
     var WORD = { en: 'Correct!', my: 'Betul!', zh: '正确！' };
     function badge() {
@@ -390,13 +399,14 @@
     }
 
     // ---- Green / Yellow / Red scenario quiz ----
-    var OPTS = ['greenOption', 'yellowOption', 'redOption'], base = {}, solved = -1;
+    var OPTS = ['greenOption', 'yellowOption', 'redOption'], base = {}, solved = -1, wrongTimer = null;
     OPTS.forEach(function(id) { var e = document.getElementById(id); if (e) base[id] = { b: e.style.borderColor, bg: e.style.background }; });
-    function resetOpts() { OPTS.forEach(function(id) { var e = document.getElementById(id); if (e) { e.style.borderColor = base[id].b; e.style.background = base[id].bg; } }); }
+    function resetOpts() { clearTimeout(wrongTimer); wrongTimer = null; OPTS.forEach(function(id) { var e = document.getElementById(id); if (e) { e.style.borderColor = base[id].b; e.style.background = base[id].bg; } }); }
     var origSel = window.selectAnswer;
     window.selectAnswer = function(answer) {
         if (solved === currentScenarioIndex) return; // already answered correctly: ignore extra taps
         var sc = shuffledScenarios[currentScenarioIndex], ok = sc && answer === sc.answer;
+        var idxSnap = currentScenarioIndex;
         resetOpts();
         var before = document.body.lastElementChild;
         speakAfterChime(function() { origSel(answer); }, ok ? 'right' : 'wrong');
@@ -405,7 +415,7 @@
         if (last !== before && last && /🎉/.test(last.innerHTML) && last.style.position === 'fixed') last.remove();
         var opt = document.getElementById(answer + 'Option');
         if (ok) { solved = currentScenarioIndex; badge(); }
-        else setTimeout(function() { if (solved !== currentScenarioIndex) { opt.style.borderColor = base[opt.id].b; opt.style.background = base[opt.id].bg; } }, 1400);
+        else wrongTimer = setTimeout(function() { if (currentScenarioIndex === idxSnap && solved !== currentScenarioIndex) { opt.style.borderColor = base[opt.id].b; opt.style.background = base[opt.id].bg; } }, 1400);
         // bring the explanation and Next button on screen
         setTimeout(function() {
             var nb = document.getElementById('nextScenarioBtn');
@@ -517,12 +527,18 @@
         var page = zone.closest('body > div[id], main > div[id]'), cfg = page && STEP_FN[page.id];
         if (!cfg) return;
         setTimeout(function() {
+            if (!page.isConnected || page.style.display === 'none' || !page.offsetHeight) return;
             var line = label(i) + stepText(cfg[0], i);
             var left = document.getElementById(cfg[1]).querySelectorAll('img[data-correct]').length;
             if (left > 0) { speak(line); return; }
             var n = page.querySelectorAll('[data-slot]').length, all = [];
             for (var k = 0; k < n; k++) all.push(label(k) + stepText(cfg[0], k));
-            speak(line, function() { setTimeout(function() { speak((ALL_DONE[currentLang] || ALL_DONE.en) + all.join('. ')); }, 400); });
+            speak(line, function() {
+                setTimeout(function() {
+                    if (!page.isConnected || page.style.display === 'none' || !page.offsetHeight) return;
+                    speak((ALL_DONE[currentLang] || ALL_DONE.en) + all.join('. '));
+                }, 400);
+            });
         }, SPEAK_DELAY);
     }
     // Fanfare when the congratulations pop-up opens
@@ -551,13 +567,13 @@
         });
     }
     function toggle(btnId, file) {
-        speechSynthesis.cancel();
+        if ('speechSynthesis' in window && window.speechSynthesis) window.speechSynthesis.cancel();
         if (playing === btnId) { audio.pause(); playing = null; paint(); return; }
         audio.pause(); audio.src = file; audio.currentTime = 0;
-        audio.play().catch(function() {});
         playing = btnId; paint();
+        audio.play().catch(function() { playing = null; paint(); });
     }
-    audio.onended = function() { playing = null; paint(); };
+    audio.onended = audio.onerror = function() { playing = null; paint(); };
     window.playVoiceBefore = function() { toggle('voiceBeforeBtn', 'Before.m4a'); };
     window.playVoiceAfter = function() { toggle('voiceAfterBtn', 'After.m4a'); };
     var origShow = window.showPage;
