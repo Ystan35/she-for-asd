@@ -418,7 +418,7 @@
                 return { v: mv, w: (m.w === 'start' || m.w === 'end') ? m.w : 'start', t: Number.isFinite(mt) && mt > 0 ? mt : Date.now() };
             });
         }
-        var VALID_PRESET = { standard: 1, errorless: 1, nonReader: 1, nonListener: 1 };
+        var VALID_PRESET = { standard: 1, errorless: 1, nonReader: 1, nonListener: 1, custom: 1 };
         var VALID_PROMPT = { off: 1, errorless0s: 1, delay2s: 1, delay5s: 1 };
         var VALID_DENSITY = { full: 1, compact: 1, symbol: 1 };
         var VALID_MOTOR = { standard: 1, debounce: 1, confirm: 1, dwell: 1 };

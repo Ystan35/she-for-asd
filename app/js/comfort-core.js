@@ -14,7 +14,8 @@
         gpDensity: 'Choice cards', gpDensityFull: 'Full words + picture', gpDensityCompact: 'Short words + big picture', gpDensitySymbol: 'Big picture focus',
         gpSilent: 'Quiet games (listen button only)',
         gpMotor: 'Tap safety', gpMotorStd: 'Standard', gpMotorDebounce: 'Extra spacing + cooldown', gpMotorConfirm: '2-tap confirm', gpMotorDwell: 'Hold to select (0.6s)',
-        gpTierCtrl: 'Game level progression', gpTierAuto: 'Auto (80% independent)', gpTierStage0: 'Start Stage 0 (2 choices)', gpTierPinned: 'Keep current level' },
+        gpTierCtrl: 'Game level progression', gpTierAuto: 'Auto (80% independent)', gpTierStage0: 'Start Stage 0 (2 choices)', gpTierPinned: 'Keep current level',
+        gpCustomNote: 'Custom mix active — tuned with the options below.' },
     my: {
         calm: '🌿 Tenang', calmT: 'Berehat sebentar', calmD: 'Tiada apa yang hilang. Bernafas bersama bulatan.', inh: 'Tarik nafas', exh: 'Hembus nafas', ready: 'Saya sudah bersedia', quiet: 'Skrin lebih lembut', loud: 'Warna biasa',
         plan: 'Aktiviti {n} daripada {t} · kemudian rehat', lesson: 'Halaman {n} daripada {t} dalam pelajaran ini', lessonShort: 'Halaman {n} daripada {t}', extra: 'Aktiviti tambahan', brT: 'Bagus!', brD: 'Anda telah buat {n} aktiviti. Masa untuk berehat.', brCalm: 'Rehat tenang', brMore: 'Satu lagi aktiviti', brMore3: 'Tiga aktiviti lagi', brDone: 'Saya sudah selesai',
@@ -28,7 +29,8 @@
         gpDensity: 'Kad pilihan', gpDensityFull: 'Kata penuh + gambar', gpDensityCompact: 'Kata pendek + gambar besar', gpDensitySymbol: 'Fokus gambar besar',
         gpSilent: 'Permainan senyap (butang dengar sahaja)',
         gpMotor: 'Keselamatan sentuhan', gpMotorStd: 'Biasa', gpMotorDebounce: 'Jarak luas + jeda sentuhan', gpMotorConfirm: 'Sahkan 2 sentuhan', gpMotorDwell: 'Tekan dan tahan (0.6s)',
-        gpTierCtrl: 'Kenaikan tahap permainan', gpTierAuto: 'Auto (80% kendiri)', gpTierStage0: 'Mula Tahap 0 (2 pilihan)', gpTierPinned: 'Kekalkan tahap semasa' },
+        gpTierCtrl: 'Kenaikan tahap permainan', gpTierAuto: 'Auto (80% kendiri)', gpTierStage0: 'Mula Tahap 0 (2 pilihan)', gpTierPinned: 'Kekalkan tahap semasa',
+        gpCustomNote: 'Campuran tersuai aktif — dilaras dengan pilihan di bawah.' },
     zh: {
         calm: '🌿 平静', calmT: '休息一下', calmD: '什么都不会丢失。跟着圆圈一起呼吸。', inh: '吸气', exh: '呼气', ready: '我准备好了', quiet: '柔和画面', loud: '正常颜色',
         plan: '第 {n} 个活动，共 {t} 个 · 然后休息', lesson: '本课第 {n} 页，共 {t} 页', lessonShort: '第 {n} / {t} 页', extra: '额外活动', brT: '做得好！', brD: '你完成了 {n} 个活动。该休息了。', brCalm: '平静休息', brMore: '再做一个', brMore3: '再做三个', brDone: '我完成了',
@@ -42,7 +44,8 @@
         gpDensity: '选项卡片显示', gpDensityFull: '完整文字 + 图片', gpDensityCompact: '精简短词 + 大图', gpDensitySymbol: '大图符号为主',
         gpSilent: '静音游戏（仅点喇叭才朗读）',
         gpMotor: '点击防误触保护', gpMotorStd: '标准', gpMotorDebounce: '大间距 + 防连点冷却', gpMotorConfirm: '二次点击确认', gpMotorDwell: '按住确认 (0.6秒)',
-        gpTierCtrl: '关卡晋级方式', gpTierAuto: '自动晋级（独立≥80%）', gpTierStage0: '从第0阶入门（2选1）', gpTierPinned: '锁定当前关卡' } };
+        gpTierCtrl: '关卡晋级方式', gpTierAuto: '自动晋级（独立≥80%）', gpTierStage0: '从第0阶入门（2选1）', gpTierPinned: '锁定当前关卡',
+        gpCustomNote: '已启用自定义组合 — 按下方细项生效。' } };
     function L() { return S[window.currentLang] || S.en; }
     var FACES = ['😀', '🙂', '😐', '😟', '😣'];
     var PRESETS = {
@@ -51,7 +54,15 @@
         nonReader:   { promptMode: 'delay2s',     textDensity: 'symbol',  silentMode: false, motorGuard: 'standard', tierControl: 'auto' },
         nonListener: { promptMode: 'delay2s',     textDensity: 'compact', silentMode: true,  motorGuard: 'standard', tierControl: 'auto' }
     };
-    var VALID_PRESET = { standard: 1, errorless: 1, nonReader: 1, nonListener: 1 };
+    var VALID_PRESET = { standard: 1, errorless: 1, nonReader: 1, nonListener: 1, custom: 1 };
+    var PRESET_KEYS = ['standard', 'errorless', 'nonReader', 'nonListener'];
+    function inferPreset(u) {
+        for (var i = 0; i < PRESET_KEYS.length; i++) {
+            var k = PRESET_KEYS[i], p = PRESETS[k];
+            if (u.promptMode === p.promptMode && u.textDensity === p.textDensity && !!u.silentMode === !!p.silentMode && u.motorGuard === p.motorGuard && u.tierControl === p.tierControl) return k;
+        }
+        return 'custom';
+    }
     var VALID_PROMPT = { off: 1, errorless0s: 1, delay2s: 1, delay5s: 1 };
     var VALID_DENSITY = { full: 1, compact: 1, symbol: 1 };
     var VALID_MOTOR = { standard: 1, debounce: 1, confirm: 1, dwell: 1 };
@@ -115,6 +126,7 @@
     function emitUxChange() { try { window.dispatchEvent(new CustomEvent('msi:uxchange', { detail: get() })); } catch (e) {} }
     window.msiUxSet = function(patch) {
         var u = get();
+        var explicitNamedPreset = patch && typeof patch === 'object' && typeof patch.gamePreset === 'string' && PRESETS[patch.gamePreset];
         if (patch && typeof patch === 'object') {
             Object.keys(patch).forEach(function(k) { u[k] = patch[k]; });
             if (Object.prototype.hasOwnProperty.call(patch, 'motorGuard') && !Object.prototype.hasOwnProperty.call(patch, 'confirm')) {
@@ -123,7 +135,9 @@
                 u.motorGuard = patch.confirm ? 'confirm' : 'standard';
             }
         }
-        put(u); applyComfort(); help(); paintStrip();
+        var cleaned = cleanUx(u);
+        if (!explicitNamedPreset) cleaned.gamePreset = inferPreset(cleaned);
+        put(cleaned); applyComfort(); help(); paintStrip();
         if (document.getElementById('comfortCard')) renderPortal();
         emitUxChange();
         return get();
@@ -384,6 +398,7 @@
             '<h3>🎯 ' + escHtml(t.gpTitle) + '</h3>' +
             '<p class="ux-gp-desc">' + escHtml(t.gpDesc) + '</p>' +
             '<div class="ux-preset-row" role="group" aria-label="' + escHtml(t.gpTitle) + '">' + presetButtons + '</div>' +
+            '<p class="ux-preset-custom" id="uxPresetCustomNote"' + (u.gamePreset === 'custom' ? '' : ' hidden') + '>' + escHtml(t.gpCustomNote) + '</p>' +
             '<div class="ux-gp-grid">' +
             '<label class="ux-gp-field"><span>' + escHtml(t.gpPrompt) + '</span><select id="uxPromptMode">' +
             selOpt('off', u.promptMode, t.gpPromptOff) + selOpt('errorless0s', u.promptMode, t.gpPrompt0s) + selOpt('delay2s', u.promptMode, t.gpPrompt2s) + selOpt('delay5s', u.promptMode, t.gpPrompt5s) + '</select></label>' +
@@ -398,9 +413,32 @@
             '</div>';
         var lvlEl = c.querySelector('.ux-lvl b');
         if (lvlEl) lvlEl.textContent = t.cLevel + ': ' + u.level;
-        function save(fn) { var v = get(); fn(v); put(v); applyComfort(); help(); paintStrip(); emitUxChange(); }
+        function syncPortalProfileUi(v) {
+            c.querySelectorAll('.ux-preset-btn').forEach(function(btn) {
+                var on = v.gamePreset === btn.getAttribute('data-preset');
+                btn.classList.toggle('is-on', on);
+                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+            var customEl = document.getElementById('uxPresetCustomNote');
+            if (customEl) customEl.hidden = v.gamePreset !== 'custom';
+            var confEl = document.getElementById('uxConf');
+            if (confEl) confEl.checked = !!v.confirm;
+            var motorEl = document.getElementById('uxMotorGuard');
+            if (motorEl) motorEl.value = v.motorGuard;
+        }
+        function save(fn) {
+            var v = get();
+            fn(v);
+            v.gamePreset = inferPreset(v);
+            put(v);
+            applyComfort();
+            help();
+            paintStrip();
+            syncPortalProfileUi(v);
+            emitUxChange();
+        }
         document.getElementById('uxMood').onchange = function() { var b = this.checked; save(function(v) { v.mood = b; }); };
-        document.getElementById('uxConf').onchange = function() { var b = this.checked; save(function(v) { v.confirm = b; v.motorGuard = b ? 'confirm' : 'standard'; }); renderPortal(); };
+        document.getElementById('uxConf').onchange = function() { var b = this.checked; save(function(v) { v.confirm = b; v.motorGuard = b ? 'confirm' : 'standard'; }); };
         document.getElementById('uxSoft').onchange = function() { var b = this.checked; save(function(v) { v.soft = b; }); };
         document.getElementById('uxAuto').onchange = function() { var b = this.checked; save(function(v) { v.autoRead = b; }); };
         document.getElementById('uxHints').onchange = function() { var b = this.checked; save(function(v) { v.hints = b; }); };
@@ -411,7 +449,7 @@
         });
         document.getElementById('uxPromptMode').onchange = function() { var val = this.value; save(function(v) { v.promptMode = val; }); };
         document.getElementById('uxTextDensity').onchange = function() { var val = this.value; save(function(v) { v.textDensity = val; }); };
-        document.getElementById('uxMotorGuard').onchange = function() { var val = this.value; save(function(v) { v.motorGuard = val; v.confirm = val === 'confirm'; }); renderPortal(); };
+        document.getElementById('uxMotorGuard').onchange = function() { var val = this.value; save(function(v) { v.motorGuard = val; v.confirm = val === 'confirm'; }); };
         document.getElementById('uxTierControl').onchange = function() { var val = this.value; save(function(v) { v.tierControl = val; }); };
         document.getElementById('uxSilentMode').onchange = function() { var b = this.checked; save(function(v) { v.silentMode = b; }); };
     }

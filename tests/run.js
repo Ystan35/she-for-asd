@@ -2290,6 +2290,111 @@ async function appTests() {
     await scCtx.close();
   });
 
+  await test('Startup setup guide: learner profile preset onboarding, trilingual switch, mobile overflow & custom preset sync', async () => {
+    const wizCtx = await browser.newContext({ viewport: { width: 375, height: 800 } });
+    const wp = await wizCtx.newPage();
+    const wErrors = [];
+    wp.on('pageerror', (e) => wErrors.push(e.message));
+    await wp.goto('file://' + APP_FILE);
+    await wp.waitForSelector('#setupWizard', { state: 'visible' });
+
+    const step1 = await wp.evaluate(() => ({
+      eyebrow: document.querySelector('#setupWizard .sw-step-eyebrow')?.textContent?.trim(),
+      previewCount: document.querySelectorAll('#setupWizard .sw-guide-preview li').length,
+      roleSubs: document.querySelectorAll('#setupWizard .sw-role-sub').length,
+      overflow: document.documentElement.scrollWidth > window.innerWidth + 1
+    }));
+    ok(/1\s*of\s*2/i.test(step1.eyebrow || ''), 'Step 1 indicator shown: ' + step1.eyebrow);
+    eq(step1.previewCount, 3, 'Step 1 previews 3 setup items');
+    eq(step1.roleSubs, 4, 'All 4 role cards show plain helper captions');
+    eq(step1.overflow, false, 'Step 1 has no horizontal overflow on 375px viewport');
+
+    // Move to Step 2 as Teacher
+    await wp.click('.sw-grid .sw-opt >> nth=2');
+    await wp.waitForSelector('#swProfileSection', { state: 'visible' });
+    await wp.fill('#swPass', 'teach123');
+    await wp.fill('#swPass2', 'teach123');
+    await wp.click('#swProfileSection .sw-preset[data-preset="nonListener"]');
+
+    // Switch language to zh mid-form: draft password & chosen preset must persist
+    await wp.click('#setupWizard .sw-lang >> nth=2');
+    const step2Zh = await wp.evaluate(() => ({
+      eyebrow: document.querySelector('#setupWizard .sw-step-eyebrow')?.textContent?.trim(),
+      p1: document.getElementById('swPass').value,
+      p2: document.getElementById('swPass2').value,
+      nonListenerOn: document.querySelector('#swProfileSection .sw-preset[data-preset="nonListener"]').classList.contains('on'),
+      summary: document.getElementById('swPresetSummary')?.textContent || '',
+      overflow: document.documentElement.scrollWidth > window.innerWidth + 1
+    }));
+    ok(/2/.test(step2Zh.eyebrow || ''), 'Step 2 indicator translated cleanly: ' + step2Zh.eyebrow);
+    eq(step2Zh.p1, 'teach123', 'Language switch keeps password input');
+    eq(step2Zh.p2, 'teach123', 'Language switch keeps confirm password input');
+    eq(step2Zh.nonListenerOn, true, 'Language switch keeps selected learner profile');
+    ok(/静音/.test(step2Zh.summary), 'Summary updates to selected Chinese preset description');
+    eq(step2Zh.overflow, false, 'Step 2 has no horizontal overflow on 375px viewport');
+
+    // Switch back to en, pick Girl & Female voice, select Errorless Starter, and finish
+    await wp.click('#setupWizard .sw-lang >> nth=0');
+    await wp.click('#swProfileSection .sw-preset[data-preset="errorless"]');
+    await wp.click('.sw-opt >> nth=1');
+    await wp.click('#swStart');
+    await wp.waitForTimeout(450);
+
+    const portalAfterWiz = await wp.evaluate(() => {
+      const ux = msiUxProfile();
+      const activeBtns = [...document.querySelectorAll('#uxGameProfileBox .ux-preset-btn.is-on')].map((b) => b.getAttribute('data-preset'));
+      return {
+        page: currentPage,
+        role: msiProfile()?.role,
+        child: msiProfile()?.child,
+        gamePreset: ux.gamePreset,
+        promptMode: ux.promptMode,
+        tierControl: ux.tierControl,
+        motorSafeClass: document.documentElement.classList.contains('msi-motor-safe'),
+        visualFocusClass: document.documentElement.classList.contains('msi-visual-focus'),
+        activeBtns
+      };
+    });
+    eq(portalAfterWiz.page, 'parentPortal');
+    eq(portalAfterWiz.role, 'teacher');
+    eq(portalAfterWiz.child, 'girl');
+    eq(portalAfterWiz.gamePreset, 'errorless');
+    eq(portalAfterWiz.promptMode, 'errorless0s');
+    eq(portalAfterWiz.tierControl, 'stage0');
+    eq(portalAfterWiz.motorSafeClass, true, 'errorless preset enables motor-safe layout');
+    eq(portalAfterWiz.visualFocusClass, true, 'errorless preset enables compact visual focus');
+    eq(portalAfterWiz.activeBtns, ['errorless'], 'Parent Portal immediately highlights chosen preset');
+
+    // Customizing a setting in Parent Portal clears stale preset highlight -> custom + backup round-trip
+    const customCheck = await wp.evaluate(() => {
+      msiUxPreset('nonReader');
+      const sel = document.getElementById('uxTextDensity');
+      sel.value = 'full';
+      sel.dispatchEvent(new Event('change'));
+      const afterCustom = msiUxProfile();
+      const activeBtns = document.querySelectorAll('#uxGameProfileBox .ux-preset-btn.is-on').length;
+      const customNoteVisible = !document.getElementById('uxPresetCustomNote').hidden;
+      const vfCleared = !document.documentElement.classList.contains('msi-visual-focus');
+      const backupRes = msiOfflineBackup.validateBackup({
+        app: 'MySafetyIsland',
+        version: 1,
+        localStorage: { msiUx: JSON.stringify(afterCustom) },
+        photos: {},
+        recordings: {}
+      });
+      const parsedBackup = JSON.parse(backupRes.localStorage.msiUx);
+      return { afterCustom, activeBtns, customNoteVisible, vfCleared, backupPreset: parsedBackup.gamePreset };
+    });
+    eq(customCheck.afterCustom.gamePreset, 'custom', 'Custom edit flips gamePreset to custom');
+    eq(customCheck.activeBtns, 0, 'No preset pill remains falsely highlighted after custom edit');
+    eq(customCheck.customNoteVisible, true, 'Custom mix note shown in Parent Portal');
+    eq(customCheck.vfCleared, true, 'Switching nonReader density back to full clears msi-visual-focus');
+    eq(customCheck.backupPreset, 'custom', 'Backup validation preserves custom gamePreset');
+    eq(wErrors, [], 'No page errors during startup setup & learner profile flow');
+
+    await wizCtx.close();
+  });
+
   await browser.close();
 }
 
