@@ -56,6 +56,7 @@
     "js/content-translations.js",
     "js/contrast-guard.js",
     "js/emotion-pages.js",
+    "js/game-feedback-data.js",
     "js/game-guides.js",
     "js/guidance-and-navigation.js",
     "js/help-cards.js",

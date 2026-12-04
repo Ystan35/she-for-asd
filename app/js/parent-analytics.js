@@ -38,8 +38,14 @@
             d3Missing: 'Chart library unavailable.',
             tipAcc: 'Accuracy',
             tipLevel: 'Set {n}',
+            tipStage0: 'Stage 0 · Starter',
             tipClean: 'No mistakes',
             tipHints: '{n} hint(s)',
+            tipIndep: 'Independent: {n}%',
+            tipPrompted: '{n} prompted',
+            indepRate: 'Independent {n}%',
+            promptedSessions: '{n} guided',
+            legendPrompted: 'Guided (with cues)',
             lvAbbr: 'sets',
             newLbl: 'New',
             filterHint: 'Tap a bar to filter the trend chart'
@@ -78,8 +84,14 @@
             d3Missing: 'Pustaka carta tidak tersedia.',
             tipAcc: 'Ketepatan',
             tipLevel: 'Set {n}',
+            tipStage0: 'Tahap 0 · Permulaan',
             tipClean: 'Tiada kesilapan',
             tipHints: '{n} petunjuk',
+            tipIndep: 'Kendiri: {n}%',
+            tipPrompted: '{n} dibantu',
+            indepRate: 'Kendiri {n}%',
+            promptedSessions: '{n} dibimbing',
+            legendPrompted: 'Dibimbing (dengan petunjuk)',
             lvAbbr: 'set',
             newLbl: 'Baru',
             filterHint: 'Sentuh bar untuk menapis graf trend'
@@ -118,8 +130,14 @@
             d3Missing: '图表库暂不可用。',
             tipAcc: '正确率',
             tipLevel: '第 {n} 组',
+            tipStage0: '第 0 阶 · 入门',
             tipClean: '一次全对',
             tipHints: '{n} 次提示',
+            tipIndep: '独立完成: {n}%',
+            tipPrompted: '{n} 题有提示',
+            indepRate: '独立 {n}%',
+            promptedSessions: '{n} 局含提示',
+            legendPrompted: '含视觉提示引导',
             lvAbbr: '组',
             newLbl: '未开始',
             filterHint: '点击进度条可筛选左侧趋势图'
@@ -219,11 +237,12 @@
         var scopedHist = allHistory.filter(function(h) { return filterMatchesEntry(h, filter); });
         scopedHist.sort(function(a, b) { return (a.t || 0) - (b.t || 0); });
 
-        var plays = 0, mastered = 0, tiersDone = 0, qa = 0, qc = 0;
+        var plays = 0, mastered = 0, tiersDone = 0, stage0Done = 0, qa = 0, qc = 0;
         scopeGames.forEach(function(g) {
             var st = window.msiGames.stat(g.id);
             plays += st.plays || 0;
             if ((st.clean || 0) >= 2) mastered++;
+            if (st.tiers && st.tiers[0]) stage0Done++;
             [1, 2, 3].forEach(function(lv) {
                 if (st.tiers && st.tiers[lv]) tiersDone++;
             });
@@ -232,9 +251,14 @@
         });
 
         var avgAcc = null;
+        var indepAvgAcc = null;
         if (scopedHist.length) {
             var sum = scopedHist.reduce(function(acc, e) { return acc + (Number(e.acc) || 0); }, 0);
             avgAcc = Math.round(sum / scopedHist.length);
+            var indepSum = scopedHist.reduce(function(acc, e) {
+                return acc + (e.independentAcc != null ? (Number(e.independentAcc) || 0) : (Number(e.acc) || 0));
+            }, 0);
+            indepAvgAcc = Math.round(indepSum / scopedHist.length);
         } else if (qa > 0) {
             avgAcc = Math.round(qc / qa * 100);
         }
@@ -256,9 +280,12 @@
             mastered: mastered,
             tiersDone: tiersDone,
             tiersTotal: scopeGames.length * 3,
+            stage0Done: stage0Done,
             avgAcc: avgAcc,
+            indepAvgAcc: indepAvgAcc,
             trendDelta: trendDelta,
-            cleanCount: scopedHist.filter(function(h) { return !!h.clean; }).length
+            cleanCount: scopedHist.filter(function(h) { return !!h.clean; }).length,
+            promptedRuns: scopedHist.filter(function(h) { return (Number(h.prompted) || 0) > 0; }).length
         };
     }
 
@@ -396,15 +423,24 @@
                 .attr('d', line);
         }
 
+        function tierLabel(d) {
+            return d.tier === 0 ? T.tipStage0 : fmt(T.tipLevel, { n: d.tier || 1 });
+        }
+
         function showTip(ev, d, idx) {
             var cx = x(idx) + m.left;
             var cy = y(Math.max(0, Math.min(100, Number(d.acc) || 0))) + m.top;
             var leftPct = Math.max(12, Math.min(88, (cx / W) * 100));
             var topPct = Math.max(12, (cy / H) * 100);
             var status = d.clean ? ('✓ ' + T.tipClean) : fmt(T.tipHints, { n: d.wrong || 1 });
+            var indepVal = d.independentAcc != null ? d.independentAcc : d.acc;
+            var guideHtml = (Number(d.prompted) || 0) > 0
+                ? ('<div class="pa-tip-indep">' + esc(fmt(T.tipIndep, { n: indepVal })) + ' · ' + esc(fmt(T.tipPrompted, { n: d.prompted })) + '</div>')
+                : '';
             tip.innerHTML =
                 '<div class="pa-tip-title">' + esc(getGameTitle(d.id)) + '</div>' +
-                '<div class="pa-tip-meta">' + esc(fmt(T.tipLevel, { n: d.tier || 1 })) + ' · <b>' + esc(d.acc) + '%</b> · ' + esc(status) + '</div>' +
+                '<div class="pa-tip-meta">' + esc(tierLabel(d)) + ' · <b>' + esc(d.acc) + '%</b> · ' + esc(status) + '</div>' +
+                guideHtml +
                 '<div class="pa-tip-time">' + esc(fmtFullTime(d.t)) + '</div>';
             tip.style.left = leftPct + '%';
             tip.style.top = topPct + '%';
@@ -422,11 +458,19 @@
             });
 
         ptGroups.append('circle')
-            .attr('class', function(d) { return 'pa-dot' + (d.id === '3-1a-match' ? ' is-emotion' : ''); })
+            .attr('class', function(d) {
+                return 'pa-dot' + (d.id === '3-1a-match' ? ' is-emotion' : '') + ((Number(d.prompted) || 0) > 0 ? ' is-prompted' : '');
+            })
             .attr('r', function(d) { return d.id === '3-1a-match' ? 6.5 : 5; })
-            .attr('fill', function(d) { return d.id === '3-1a-match' ? '#2E7D32' : '#b5532c'; })
-            .attr('stroke', '#fffdf9')
-            .attr('stroke-width', 2);
+            .attr('fill', function(d) {
+                if ((Number(d.prompted) || 0) > 0) return '#fffdf9';
+                return d.id === '3-1a-match' ? '#2E7D32' : '#b5532c';
+            })
+            .attr('stroke', function(d) {
+                if ((Number(d.prompted) || 0) > 0) return d.id === '3-1a-match' ? '#2E7D32' : '#b5532c';
+                return '#fffdf9';
+            })
+            .attr('stroke-width', function(d) { return (Number(d.prompted) || 0) > 0 ? 2.8 : 2; });
 
         ptGroups.append('circle')
             .attr('class', 'pa-hit')
@@ -435,7 +479,12 @@
             .attr('tabindex', '0')
             .attr('role', 'button')
             .attr('aria-label', function(d) {
-                return getGameTitle(d.id) + ', ' + fmt(T.tipLevel, { n: d.tier || 1 }) + ', ' + d.acc + '%, ' + fmtFullTime(d.t);
+                var base = getGameTitle(d.id) + ', ' + tierLabel(d) + ', ' + d.acc + '%';
+                if ((Number(d.prompted) || 0) > 0) {
+                    var iv = d.independentAcc != null ? d.independentAcc : d.acc;
+                    base += ', ' + fmt(T.tipIndep, { n: iv });
+                }
+                return base + ', ' + fmtFullTime(d.t);
             })
             .on('mouseenter', function(ev, d) {
                 var idx = pts.indexOf(d);
@@ -459,6 +508,9 @@
             foot.innerHTML =
                 '<span class="pa-leg"><i style="background:#2E7D32"></i>' + esc(T.legendEmotion) + '</span>' +
                 '<span class="pa-leg"><i style="background:#b5532c"></i>' + esc(T.legendOther) + '</span>';
+        }
+        if (pts.some(function(p) { return (Number(p.prompted) || 0) > 0; })) {
+            foot.innerHTML += '<span class="pa-leg"><i class="is-ring"></i>' + esc(T.legendPrompted) + '</span>';
         }
         if (pts.length === 1) {
             foot.innerHTML += '<span class="pa-foot-note">' + esc(T.singlePointNote) + '</span>';
@@ -639,6 +691,9 @@
         var sessSub = extraLegacy > 0
             ? fmt(T.prevPlays, { n: extraLegacy })
             : fmt(T.cleanRuns, { n: scopeStats.cleanCount });
+        if (scopeStats.promptedRuns > 0) {
+            sessSub += ' · ' + fmt(T.promptedSessions, { n: scopeStats.promptedRuns });
+        }
 
         var accVal = scopeStats.avgAcc === null ? '—' : (scopeStats.avgAcc + '%');
         var accSub = T.firstTryRate;
@@ -647,6 +702,14 @@
             if (scopeStats.trendDelta > 0) { accSub = fmt(T.trendUp, { n: scopeStats.trendDelta }); accCls = ' is-up'; }
             else if (scopeStats.trendDelta < 0) { accSub = fmt(T.trendDown, { n: scopeStats.trendDelta }); accCls = ' is-down'; }
             else { accSub = T.trendFlat; }
+        }
+        var indepBadge = (scopeStats.indepAvgAcc !== null && scopeStats.promptedRuns > 0)
+            ? (' <span class="pa-indep-pill">' + esc(fmt(T.indepRate, { n: scopeStats.indepAvgAcc })) + '</span>')
+            : '';
+
+        var masteredSub = fmt(T.levelsFrac, { done: scopeStats.tiersDone, total: scopeStats.tiersTotal });
+        if (scopeStats.stage0Done > 0) {
+            masteredSub += ' · +' + scopeStats.stage0Done + ' ' + T.tipStage0;
         }
 
         card.innerHTML =
@@ -657,8 +720,8 @@
             '<div class="pa-kpis">' +
             '  <div class="pa-kpi is-em"><div class="pa-kpi-l">' + esc(T.kpiEmotion) + '</div><div class="pa-kpi-v">' + esc(fmt(T.levelsOf3, { n: emStats.tiersDone })) + '</div><div class="pa-kpi-s">' + esc(emSub) + '</div></div>' +
             '  <div class="pa-kpi"><div class="pa-kpi-l">' + esc(T.kpiSessions) + '</div><div class="pa-kpi-v">' + esc(scopeStats.history.length) + '</div><div class="pa-kpi-s">' + esc(sessSub) + '</div></div>' +
-            '  <div class="pa-kpi"><div class="pa-kpi-l">' + esc(T.kpiAccuracy) + '</div><div class="pa-kpi-v">' + esc(accVal) + '</div><div class="pa-kpi-s' + accCls + '">' + esc(accSub) + '</div></div>' +
-            '  <div class="pa-kpi"><div class="pa-kpi-l">' + esc(T.kpiMastered) + '</div><div class="pa-kpi-v">' + esc(scopeStats.mastered + ' / ' + scopeStats.games.length) + '</div><div class="pa-kpi-s">' + esc(fmt(T.levelsFrac, { done: scopeStats.tiersDone, total: scopeStats.tiersTotal })) + '</div></div>' +
+            '  <div class="pa-kpi"><div class="pa-kpi-l">' + esc(T.kpiAccuracy) + '</div><div class="pa-kpi-v">' + esc(accVal) + indepBadge + '</div><div class="pa-kpi-s' + accCls + '">' + esc(accSub) + '</div></div>' +
+            '  <div class="pa-kpi"><div class="pa-kpi-l">' + esc(T.kpiMastered) + '</div><div class="pa-kpi-v">' + esc(scopeStats.mastered + ' / ' + scopeStats.games.length) + '</div><div class="pa-kpi-s">' + esc(masteredSub) + '</div></div>' +
             '</div>' +
             '<div class="pa-charts">' +
             '  <div class="pa-panel"><h3 class="pa-panel-h">' + esc(T.chartTrendTitle) + '</h3><div id="paTrendHost" class="pa-chart-host"></div></div>' +

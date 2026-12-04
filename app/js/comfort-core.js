@@ -7,25 +7,63 @@
         moodT: 'How do I feel right now?', moodSkip: 'Skip', moodBig: 'That is a big feeling. Do you want a calm break first?', moodGo: 'Keep going', endT: 'How do I feel now?',
         faces: ['Very good', 'Good', 'Okay', 'Worried', 'Upset'], confirm: '✓ This one?',
         cT: 'Comfort and routine', cD: 'Settings that make the app predictable and calm. Changes apply at once.', cPlan: 'Activities before a break', off: 'Off', cMood: 'Ask how I feel when I start', cConf: 'Ask me to confirm my answer', cSoft: 'Softer colours', cBig: 'Larger text and pictures',
-        cHint: 'Show hints after mistakes (the right picture gets an outline)', cLevel: 'Help level', cLevelD: 'Adjusts by itself: 1 = most help, 3 = none.', cReset: 'Start with most help', cFelt: 'How I felt (latest)', cAuto: 'Read new pages aloud by themselves' },
+        cHint: 'Show hints after mistakes (the right picture gets an outline)', cLevel: 'Help level', cLevelD: 'Adjusts by itself: 1 = most help, 3 = none.', cReset: 'Start with most help', cFelt: 'How I felt (latest)', cAuto: 'Read new pages aloud by themselves',
+        gpTitle: 'Game learning profile', gpDesc: 'Choose a preset or tune visual cues, reading load, sound, and tap spacing.',
+        presetStandard: 'Standard', presetErrorless: 'Errorless Starter', presetNonReader: 'Non-Reader', presetNonListener: 'Quiet / Visual-First',
+        gpPrompt: 'Visual cue timing', gpPromptOff: 'After mistake only', gpPrompt0s: 'Immediate (0s)', gpPrompt2s: 'After 2s', gpPrompt5s: 'After 5s',
+        gpDensity: 'Choice cards', gpDensityFull: 'Full words + picture', gpDensityCompact: 'Short words + big picture', gpDensitySymbol: 'Big picture focus',
+        gpSilent: 'Quiet games (listen button only)',
+        gpMotor: 'Tap safety', gpMotorStd: 'Standard', gpMotorDebounce: 'Extra spacing + cooldown', gpMotorConfirm: '2-tap confirm', gpMotorDwell: 'Hold to select (0.6s)',
+        gpTierCtrl: 'Game level progression', gpTierAuto: 'Auto (80% independent)', gpTierStage0: 'Start Stage 0 (2 choices)', gpTierPinned: 'Keep current level' },
     my: {
         calm: '🌿 Tenang', calmT: 'Berehat sebentar', calmD: 'Tiada apa yang hilang. Bernafas bersama bulatan.', inh: 'Tarik nafas', exh: 'Hembus nafas', ready: 'Saya sudah bersedia', quiet: 'Skrin lebih lembut', loud: 'Warna biasa',
         plan: 'Aktiviti {n} daripada {t} · kemudian rehat', lesson: 'Halaman {n} daripada {t} dalam pelajaran ini', lessonShort: 'Halaman {n} daripada {t}', extra: 'Aktiviti tambahan', brT: 'Bagus!', brD: 'Anda telah buat {n} aktiviti. Masa untuk berehat.', brCalm: 'Rehat tenang', brMore: 'Satu lagi aktiviti', brMore3: 'Tiga aktiviti lagi', brDone: 'Saya sudah selesai',
         moodT: 'Bagaimana perasaan saya sekarang?', moodSkip: 'Langkau', moodBig: 'Perasaan itu kuat. Mahu rehat tenang dahulu?', moodGo: 'Teruskan', endT: 'Bagaimana perasaan saya sekarang?',
         faces: ['Sangat baik', 'Baik', 'Biasa', 'Risau', 'Kecewa'], confirm: '✓ Yang ini?',
         cT: 'Keselesaan dan rutin', cD: 'Tetapan yang menjadikan aplikasi tenang dan boleh dijangka. Perubahan berlaku serta-merta.', cPlan: 'Aktiviti sebelum rehat', off: 'Mati', cMood: 'Tanya perasaan saya semasa bermula', cConf: 'Minta saya sahkan jawapan', cSoft: 'Warna lebih lembut', cBig: 'Teks dan gambar lebih besar',
-        cHint: 'Tunjuk petunjuk selepas kesilapan (gambar yang betul diberi garis)', cLevel: 'Tahap bantuan', cLevelD: 'Melaras sendiri: 1 = paling banyak bantuan, 3 = tiada.', cReset: 'Mula dengan bantuan paling banyak', cFelt: 'Perasaan saya (terkini)', cAuto: 'Baca halaman baharu dengan kuat secara automatik' },
+        cHint: 'Tunjuk petunjuk selepas kesilapan (gambar yang betul diberi garis)', cLevel: 'Tahap bantuan', cLevelD: 'Melaras sendiri: 1 = paling banyak bantuan, 3 = tiada.', cReset: 'Mula dengan bantuan paling banyak', cFelt: 'Perasaan saya (terkini)', cAuto: 'Baca halaman baharu dengan kuat secara automatik',
+        gpTitle: 'Profil pembelajaran permainan', gpDesc: 'Pilih pratetap atau laras petunjuk visual, teks, bunyi dan keselamatan sentuhan.',
+        presetStandard: 'Biasa', presetErrorless: 'Permulaan Tanpa Silap', presetNonReader: 'Pra-Membaca', presetNonListener: 'Senyap / Visual',
+        gpPrompt: 'Masa petunjuk visual', gpPromptOff: 'Selepas silap sahaja', gpPrompt0s: 'Serta-merta (0s)', gpPrompt2s: 'Selepas 2s', gpPrompt5s: 'Selepas 5s',
+        gpDensity: 'Kad pilihan', gpDensityFull: 'Kata penuh + gambar', gpDensityCompact: 'Kata pendek + gambar besar', gpDensitySymbol: 'Fokus gambar besar',
+        gpSilent: 'Permainan senyap (butang dengar sahaja)',
+        gpMotor: 'Keselamatan sentuhan', gpMotorStd: 'Biasa', gpMotorDebounce: 'Jarak luas + jeda sentuhan', gpMotorConfirm: 'Sahkan 2 sentuhan', gpMotorDwell: 'Tekan dan tahan (0.6s)',
+        gpTierCtrl: 'Kenaikan tahap permainan', gpTierAuto: 'Auto (80% kendiri)', gpTierStage0: 'Mula Tahap 0 (2 pilihan)', gpTierPinned: 'Kekalkan tahap semasa' },
     zh: {
         calm: '🌿 平静', calmT: '休息一下', calmD: '什么都不会丢失。跟着圆圈一起呼吸。', inh: '吸气', exh: '呼气', ready: '我准备好了', quiet: '柔和画面', loud: '正常颜色',
         plan: '第 {n} 个活动，共 {t} 个 · 然后休息', lesson: '本课第 {n} 页，共 {t} 页', lessonShort: '第 {n} / {t} 页', extra: '额外活动', brT: '做得好！', brD: '你完成了 {n} 个活动。该休息了。', brCalm: '平静休息', brMore: '再做一个', brMore3: '再做三个', brDone: '我完成了',
         moodT: '我现在感觉怎么样？', moodSkip: '跳过', moodBig: '这是很强烈的感觉。要先平静地休息一下吗？', moodGo: '继续', endT: '我现在感觉怎么样？',
         faces: ['很好', '好', '一般', '担心', '难过'], confirm: '✓ 是这个吗？',
         cT: '舒适与日常安排', cD: '让应用更可预测、更平静的设置。更改立即生效。', cPlan: '休息前的活动数', off: '关闭', cMood: '开始时询问我的感受', cConf: '让我确认答案', cSoft: '柔和颜色', cBig: '更大的文字和图片',
-        cHint: '答错后显示提示（正确的图片会加边框）', cLevel: '帮助级别', cLevelD: '会自动调整：1 = 帮助最多，3 = 无帮助。', cReset: '从最多帮助开始', cFelt: '我的感受（最近）', cAuto: '进入新页面时自动朗读' } };
+        cHint: '答错后显示提示（正确的图片会加边框）', cLevel: '帮助级别', cLevelD: '会自动调整：1 = 帮助最多，3 = 无帮助。', cReset: '从最多帮助开始', cFelt: '我的感受（最近）', cAuto: '进入新页面时自动朗读',
+        gpTitle: '游戏学习模式配置', gpDesc: '一键选择或微调视觉提示、文字密度、声音与防误触保护。',
+        presetStandard: '标准模式', presetErrorless: '零挫败引导', presetNonReader: '看图识意', presetNonListener: '静音纯视觉',
+        gpPrompt: '视觉提示时机', gpPromptOff: '仅答错后提示', gpPrompt0s: '立即提示 (0秒)', gpPrompt2s: '2秒后提示', gpPrompt5s: '5秒后提示',
+        gpDensity: '选项卡片显示', gpDensityFull: '完整文字 + 图片', gpDensityCompact: '精简短词 + 大图', gpDensitySymbol: '大图符号为主',
+        gpSilent: '静音游戏（仅点喇叭才朗读）',
+        gpMotor: '点击防误触保护', gpMotorStd: '标准', gpMotorDebounce: '大间距 + 防连点冷却', gpMotorConfirm: '二次点击确认', gpMotorDwell: '按住确认 (0.6秒)',
+        gpTierCtrl: '关卡晋级方式', gpTierAuto: '自动晋级（独立≥80%）', gpTierStage0: '从第0阶入门（2选1）', gpTierPinned: '锁定当前关卡' } };
     function L() { return S[window.currentLang] || S.en; }
     var FACES = ['😀', '🙂', '😐', '😟', '😣'];
+    var PRESETS = {
+        standard:    { promptMode: 'off',         textDensity: 'full',    silentMode: false, motorGuard: 'standard', tierControl: 'auto' },
+        errorless:   { promptMode: 'errorless0s', textDensity: 'compact', silentMode: false, motorGuard: 'debounce', tierControl: 'stage0' },
+        nonReader:   { promptMode: 'delay2s',     textDensity: 'symbol',  silentMode: false, motorGuard: 'standard', tierControl: 'auto' },
+        nonListener: { promptMode: 'delay2s',     textDensity: 'compact', silentMode: true,  motorGuard: 'standard', tierControl: 'auto' }
+    };
+    var VALID_PRESET = { standard: 1, errorless: 1, nonReader: 1, nonListener: 1 };
+    var VALID_PROMPT = { off: 1, errorless0s: 1, delay2s: 1, delay5s: 1 };
+    var VALID_DENSITY = { full: 1, compact: 1, symbol: 1 };
+    var VALID_MOTOR = { standard: 1, debounce: 1, confirm: 1, dwell: 1 };
+    var VALID_TIER = { auto: 1, pinned: 1, stage0: 1 };
+
     function cleanUx(v) {
-        var d = { hints: false, plan: 3, mood: false, confirm: false, soft: false, big: false, autoRead: true, level: 3, streak: 0, moods: [] };
+        var d = {
+            hints: false, plan: 3, mood: false, confirm: false, soft: false, big: false,
+            autoRead: true, level: 3, streak: 0, moods: [],
+            gamePreset: 'standard', promptMode: 'off', textDensity: 'full',
+            silentMode: false, motorGuard: 'standard', tierControl: 'auto'
+        };
         if (!v || typeof v !== 'object' || Array.isArray(v)) return d;
         d.hints = v.hints === true;
         var p = (typeof v.plan === 'number' || (typeof v.plan === 'string' && /^\d+$/.test(v.plan.trim()))) ? parseInt(v.plan, 10) : NaN;
@@ -49,6 +87,14 @@
                 return { v: mv, w: (m.w === 'start' || m.w === 'end') ? m.w : 'start', t: Number.isFinite(mt) && mt > 0 ? mt : Date.now() };
             });
         }
+        d.gamePreset = (typeof v.gamePreset === 'string' && VALID_PRESET[v.gamePreset]) ? v.gamePreset : 'standard';
+        d.promptMode = (typeof v.promptMode === 'string' && VALID_PROMPT[v.promptMode]) ? v.promptMode : 'off';
+        d.textDensity = (typeof v.textDensity === 'string' && VALID_DENSITY[v.textDensity]) ? v.textDensity : 'full';
+        d.silentMode = v.silentMode === true;
+        d.motorGuard = (typeof v.motorGuard === 'string' && VALID_MOTOR[v.motorGuard])
+            ? v.motorGuard
+            : (d.confirm ? 'confirm' : 'standard');
+        d.tierControl = (typeof v.tierControl === 'string' && VALID_TIER[v.tierControl]) ? v.tierControl : 'auto';
         return d;
     }
     function escHtml(s) {
@@ -59,8 +105,42 @@
     function get() {
         try { return cleanUx(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) { return cleanUx(null); }
     }
-    window.msiAutoRead = function() { return get().autoRead !== false; };
+    window.msiAutoRead = function() {
+        var u = get();
+        if (u.silentMode && document.getElementById('gamePlayPage') && document.getElementById('gamePlayPage').style.display !== 'none') return false;
+        return u.autoRead !== false;
+    };
+    window.msiUxProfile = function() { return get(); };
     function put(u) { try { localStorage.setItem(KEY, JSON.stringify(cleanUx(u))); } catch (e) {} }
+    function emitUxChange() { try { window.dispatchEvent(new CustomEvent('msi:uxchange', { detail: get() })); } catch (e) {} }
+    window.msiUxSet = function(patch) {
+        var u = get();
+        if (patch && typeof patch === 'object') {
+            Object.keys(patch).forEach(function(k) { u[k] = patch[k]; });
+            if (Object.prototype.hasOwnProperty.call(patch, 'motorGuard') && !Object.prototype.hasOwnProperty.call(patch, 'confirm')) {
+                u.confirm = patch.motorGuard === 'confirm';
+            } else if (Object.prototype.hasOwnProperty.call(patch, 'confirm') && !Object.prototype.hasOwnProperty.call(patch, 'motorGuard')) {
+                u.motorGuard = patch.confirm ? 'confirm' : 'standard';
+            }
+        }
+        put(u); applyComfort(); help(); paintStrip();
+        if (document.getElementById('comfortCard')) renderPortal();
+        emitUxChange();
+        return get();
+    };
+    window.msiUxPreset = function(name) {
+        var key = VALID_PRESET[name] ? name : 'standard';
+        var p = PRESETS[key];
+        return window.msiUxSet({
+            gamePreset: key,
+            promptMode: p.promptMode,
+            textDensity: p.textDensity,
+            silentMode: p.silentMode,
+            motorGuard: p.motorGuard,
+            tierControl: p.tierControl,
+            confirm: p.motorGuard === 'confirm'
+        });
+    };
     var ssMem = {};
     function ss(k, v) {
         if (v === undefined) {
@@ -75,8 +155,17 @@
     function calmMotion() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
     function fmt(s, o) { return s.replace(/\{(\w+)\}/g, function(m, k) { return o[k]; }); }
 
-    // ---------- comfort: softer colours, larger text ----------
-    function applyComfort() { var u = get(); document.documentElement.classList.toggle('msi-soft', !!u.soft); document.documentElement.classList.toggle('msi-large', !!u.big); }
+    // ---------- comfort: softer colours, larger text, visual-focus, motor-safe ----------
+    function applyComfort() {
+        var u = get();
+        var root = document.documentElement;
+        root.classList.toggle('msi-soft', !!u.soft);
+        root.classList.toggle('msi-large', !!u.big);
+        root.classList.toggle('msi-visual-focus', u.textDensity === 'compact' || u.textDensity === 'symbol' || u.gamePreset === 'nonReader');
+        root.classList.toggle('msi-symbol-only', u.textDensity === 'symbol');
+        root.classList.toggle('msi-motor-safe', u.motorGuard === 'debounce' || u.motorGuard === 'dwell');
+        root.classList.toggle('msi-silent', !!u.silentMode);
+    }
     applyComfort();
 
     // ---------- which page is a lesson page ----------
@@ -130,12 +219,14 @@
     function openCalm(onDone) {
         onCalmDone = typeof onDone === 'function' ? onDone : null;
         var d = document.querySelector('.ld-stop'); if (d) d.click();
+        try { window.dispatchEvent(new CustomEvent('msi:calmopen')); } catch (e) {}
         paintCalm(); openDlg(calm); startRing();
     }
     function closeCalm() {
         var fn = onCalmDone; onCalmDone = null;
         clearInterval(tick); if (anim) { try { anim.cancel(); } catch (e) {} anim = null; }
         closeDlg(calm);
+        try { window.dispatchEvent(new CustomEvent('msi:calmclose')); } catch (e) {}
         if (fn) fn();
     }
     calmBtn.onclick = function() { openCalm(); };
@@ -268,6 +359,7 @@
         var u = get(), t = L(), c = document.getElementById('comfortCard');
         if (!c) { c = el('div', { id: 'comfortCard', class: 'pr-card' }); var a = portal.querySelector('label[for="focusToggle"]'); if (a) a.parentNode.insertBefore(c, a); else portal.appendChild(c); }
         function chk(id, on, label) { return '<label class="ux-set"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '><span>' + label + '</span></label>'; }
+        function selOpt(val, cur, label) { return '<option value="' + val + '"' + (cur === val ? ' selected' : '') + '>' + escHtml(label) + '</option>'; }
         var felt = (Array.isArray(u.moods) ? u.moods : []).slice(-7).map(function(m) {
             var face = m && FACES[m.v - 1];
             if (!face) return '';
@@ -275,20 +367,53 @@
             try { dStr = new Date(m.t).toLocaleDateString(); } catch (e) {}
             return '<span title="' + escHtml(dStr) + '">' + face + '</span>';
         }).filter(Boolean).join(' ') || '—';
+        var presetButtons = [
+            ['standard', t.presetStandard],
+            ['errorless', t.presetErrorless],
+            ['nonReader', t.presetNonReader],
+            ['nonListener', t.presetNonListener]
+        ].map(function(pr) {
+            var active = u.gamePreset === pr[0];
+            return '<button type="button" class="ux-preset-btn' + (active ? ' is-on' : '') + '" data-preset="' + pr[0] + '" aria-pressed="' + (active ? 'true' : 'false') + '">' + escHtml(pr[1]) + '</button>';
+        }).join('');
         c.innerHTML = '<h2 class="pr-h2">🌿 ' + t.cT + '</h2><p style="margin:6px 0 12px;">' + t.cD + '</p>' +
             chk('uxMood', u.mood, t.cMood) + chk('uxConf', u.confirm, t.cConf) + chk('uxSoft', u.soft, t.cSoft) + chk('uxBig', u.big, t.cBig) + chk('uxAuto', u.autoRead !== false, t.cAuto) + chk('uxHints', u.hints, t.cHint) +
             '<p class="ux-lvl"><b></b> <small>' + t.cLevelD + '</small> <button type="button" id="uxReset">' + t.cReset + '</button></p>' +
-            '<p class="ux-felt"><b>' + t.cFelt + ':</b> ' + felt + '</p>';
+            '<p class="ux-felt"><b>' + t.cFelt + ':</b> ' + felt + '</p>' +
+            '<div class="ux-gp-box" id="uxGameProfileBox">' +
+            '<h3>🎯 ' + escHtml(t.gpTitle) + '</h3>' +
+            '<p class="ux-gp-desc">' + escHtml(t.gpDesc) + '</p>' +
+            '<div class="ux-preset-row" role="group" aria-label="' + escHtml(t.gpTitle) + '">' + presetButtons + '</div>' +
+            '<div class="ux-gp-grid">' +
+            '<label class="ux-gp-field"><span>' + escHtml(t.gpPrompt) + '</span><select id="uxPromptMode">' +
+            selOpt('off', u.promptMode, t.gpPromptOff) + selOpt('errorless0s', u.promptMode, t.gpPrompt0s) + selOpt('delay2s', u.promptMode, t.gpPrompt2s) + selOpt('delay5s', u.promptMode, t.gpPrompt5s) + '</select></label>' +
+            '<label class="ux-gp-field"><span>' + escHtml(t.gpDensity) + '</span><select id="uxTextDensity">' +
+            selOpt('full', u.textDensity, t.gpDensityFull) + selOpt('compact', u.textDensity, t.gpDensityCompact) + selOpt('symbol', u.textDensity, t.gpDensitySymbol) + '</select></label>' +
+            '<label class="ux-gp-field"><span>' + escHtml(t.gpMotor) + '</span><select id="uxMotorGuard">' +
+            selOpt('standard', u.motorGuard, t.gpMotorStd) + selOpt('debounce', u.motorGuard, t.gpMotorDebounce) + selOpt('confirm', u.motorGuard, t.gpMotorConfirm) + selOpt('dwell', u.motorGuard, t.gpMotorDwell) + '</select></label>' +
+            '<label class="ux-gp-field"><span>' + escHtml(t.gpTierCtrl) + '</span><select id="uxTierControl">' +
+            selOpt('auto', u.tierControl, t.gpTierAuto) + selOpt('stage0', u.tierControl, t.gpTierStage0) + selOpt('pinned', u.tierControl, t.gpTierPinned) + '</select></label>' +
+            '</div>' +
+            chk('uxSilentMode', u.silentMode, t.gpSilent) +
+            '</div>';
         var lvlEl = c.querySelector('.ux-lvl b');
         if (lvlEl) lvlEl.textContent = t.cLevel + ': ' + u.level;
-        function save(fn) { var v = get(); fn(v); put(v); applyComfort(); help(); paintStrip(); }
+        function save(fn) { var v = get(); fn(v); put(v); applyComfort(); help(); paintStrip(); emitUxChange(); }
         document.getElementById('uxMood').onchange = function() { var b = this.checked; save(function(v) { v.mood = b; }); };
-        document.getElementById('uxConf').onchange = function() { var b = this.checked; save(function(v) { v.confirm = b; }); };
+        document.getElementById('uxConf').onchange = function() { var b = this.checked; save(function(v) { v.confirm = b; v.motorGuard = b ? 'confirm' : 'standard'; }); renderPortal(); };
         document.getElementById('uxSoft').onchange = function() { var b = this.checked; save(function(v) { v.soft = b; }); };
         document.getElementById('uxAuto').onchange = function() { var b = this.checked; save(function(v) { v.autoRead = b; }); };
         document.getElementById('uxHints').onchange = function() { var b = this.checked; save(function(v) { v.hints = b; }); };
         document.getElementById('uxBig').onchange = function() { var b = this.checked; save(function(v) { v.big = b; }); };
         document.getElementById('uxReset').onclick = function() { save(function(v) { v.level = 1; v.streak = 0; }); renderPortal(); };
+        c.querySelectorAll('.ux-preset-btn').forEach(function(btn) {
+            btn.onclick = function() { window.msiUxPreset(btn.getAttribute('data-preset')); };
+        });
+        document.getElementById('uxPromptMode').onchange = function() { var val = this.value; save(function(v) { v.promptMode = val; }); };
+        document.getElementById('uxTextDensity').onchange = function() { var val = this.value; save(function(v) { v.textDensity = val; }); };
+        document.getElementById('uxMotorGuard').onchange = function() { var val = this.value; save(function(v) { v.motorGuard = val; v.confirm = val === 'confirm'; }); renderPortal(); };
+        document.getElementById('uxTierControl').onchange = function() { var val = this.value; save(function(v) { v.tierControl = val; }); };
+        document.getElementById('uxSilentMode').onchange = function() { var b = this.checked; save(function(v) { v.silentMode = b; }); };
     }
 
     // ---------- hook into navigation ----------

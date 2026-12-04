@@ -467,17 +467,17 @@ async function appTests() {
     noErrors();
   });
 
-  await test('Game 2.1: a choice shows what would happen, and the right one says what to do', async () => {
+  await test('Game 2.1: a choice shows question-specific feedback, and the right one gives a short you/your recap', async () => {
     await page.evaluate(() => msiGames.forget && msiGames.forget());
     await page.evaluate(() => msiGames.open('2-1-sort'));
-    const ans = await page.evaluate(() => { const c = document.querySelector('.sort-card'); c.click(); return c.dataset.answer; });
-    const wrong = ['green', 'yellow', 'red'].find((b) => b !== ans);
+    const info = await page.evaluate(() => { const c = document.querySelector('.sort-card'); c.click(); return { id: c.dataset.id, ans: c.dataset.answer }; });
+    const wrong = ['green', 'yellow', 'red'].find((b) => b !== info.ans);
     await page.evaluate((b) => document.querySelector('.sort-bucket[data-bucket="' + b + '"]').click(), wrong);
     const w = (await page.textContent('#gameHint')).trim();
-    eq(w, await page.evaluate((b) => { const T = translations[currentLang] || translations.en; return T['cqw_' + b] + ' ' + T.gamesTry; }, wrong)); // the result of the wrong choice, then try again
+    eq(w, await page.evaluate(({ id, ans, wrong }) => msiGameFeedback.wrong('2-1-sort', id, wrong, { answer: ans }), { id: info.id, ans: info.ans, wrong }));
     await page.waitForTimeout(450);
-    await page.evaluate((b) => document.querySelector('.sort-bucket[data-bucket="' + b + '"]').click(), ans);
-    eq((await page.textContent('#gameHint')).replace(/^✓\s*/, '').trim(), await page.evaluate((b) => { const T = translations[currentLang] || translations.en; return T.gamesYes + ' ' + T['cqr_' + b]; }, ans)); // the right answer is praised, then says what to do
+    await page.evaluate((b) => document.querySelector('.sort-bucket[data-bucket="' + b + '"]').click(), info.ans);
+    eq((await page.textContent('#gameHint')).replace(/^✓\s*/, '').trim(), await page.evaluate(({ id, ans }) => { const T = translations[currentLang] || translations.en; return T.gamesYes + ' ' + msiGameFeedback.right('2-1-sort', id, { answer: ans }); }, { id: info.id, ans: info.ans }));
     noErrors();
   });
 
@@ -496,17 +496,20 @@ async function appTests() {
     await click('2.4 say no.jpg'); // right
     eq((await page.textContent('#gameDots')).trim(), '2 of 3');
     await click('2.4 run.jpg'); await click('2.4 tell mom.jpg');
+    eq(await page.evaluate(() => document.getElementById('orderNext').style.display !== 'none'), true, 'order game holds on Finish button after final step');
+    await page.evaluate(() => document.getElementById('orderNext').click());
     ok((await page.textContent('#gameResult')).includes('⭐'), 'finished with a star');
     noErrors();
   });
 
-  await test('Sort games show one picture at a time; Next is pressed by the child; the game ends with a star', async () => {
+  await test('Sort games show one picture at a time; Next/Finish is pressed by the child; the game ends with a star', async () => {
     await page.evaluate(() => msiGames.open('2-1-types'));
     eq(await page.evaluate(() => document.querySelectorAll('.sort-card').length), 1);
     for (let i = 0; i < 4; i++) {
       await page.evaluate(() => { const c = document.querySelector('.sort-card'); document.querySelector('.sort-bucket[data-bucket="' + c.dataset.answer + '"]').click(); });
-      const n = await page.evaluate(() => { const x = document.querySelector('#sortNext'); const shown = !!x && x.style.display !== 'none'; if (shown) x.click(); return shown; });
-      eq(n, i < 3);
+      const n = await page.evaluate(() => { const x = document.querySelector('#sortNext'); const shown = !!x && x.style.display !== 'none'; const txt = x ? x.textContent : ''; if (shown) x.click(); return { shown, txt }; });
+      eq(n.shown, true);
+      if (i === 3) ok(n.txt.includes('Finish'), 'final card shows Finish button: ' + n.txt);
     }
     ok((await page.textContent('#gameResult')).includes('⭐'), 'finished');
     noErrors();
@@ -659,6 +662,7 @@ async function appTests() {
   await test('Games review: playing again resets progress and the result', async () => {
     await page.evaluate(() => msiGames.open('2-2-order'));
     for (const id of ['2.4 say no.jpg', '2.4 run.jpg', '2.4 tell mom.jpg']) await gameBtn('.order-card[data-id="' + id + '"]');
+    await page.evaluate(() => document.getElementById('orderNext').click());
     ok((await page.textContent('#gameResult')).includes('⭐'), 'finished');
     await page.evaluate(() => msiGames.open('2-2-order'));
     eq(await dots(), '1 of 3'); eq((await page.textContent('#gameResult')).trim(), '');
@@ -684,7 +688,7 @@ async function appTests() {
   const finishInPage = (id) => {
     const $ = (s) => document.querySelector(s);
     if (id === '2-1-sort') for (let i = 0; i < 5; i++) { const c = $('.sort-card'); $('.sort-bucket[data-bucket="' + c.dataset.answer + '"]').click(); const n = $('#sortNext'); if (n && n.style.display !== 'none') n.click(); }
-    if (id === '2-2-order') ['2.4 say no.jpg', '2.4 run.jpg', '2.4 tell mom.jpg'].forEach((i) => $('.order-card[data-id="' + i + '"]').click());
+    if (id === '2-2-order') { ['2.4 say no.jpg', '2.4 run.jpg', '2.4 tell mom.jpg'].forEach((i) => $('.order-card[data-id="' + i + '"]').click()); const n = $('#orderNext'); if (n && n.style.display !== 'none') n.click(); }
     if (id === '2-3-match') for (let i = 0; i < 4; i++) { const p = $('.match-pic'); if (!p) break; $('.match-label[data-id="' + p.dataset.id + '"]').click(); const n = $('#matchNext'); if (n && n.style.display !== 'none') n.click(); }
     if (id === '2-4-pick') for (let i = 0; i < 3; i++) { $('.pick-choice[data-key="pickSayNoMove"],.pick-choice[data-key="pickStop"],.pick-choice[data-key="pickTellAdult"]').click(); const n = $('#pickNext'); if (n && n.style.display !== 'none') n.click(); }
     return document.getElementById('gameResult').textContent;
@@ -911,8 +915,15 @@ async function appTests() {
     eq(await page.evaluate(() => document.querySelectorAll('.sort-card').length), 1);
     eq(await page.evaluate(() => document.querySelectorAll('.sort-bucket').length), 5);
     ok((await page.textContent('.sort-card')).trim().length > 2, 'the person is named under the picture');
-    await page.evaluate(() => { const c = document.querySelector('.sort-card'); [...document.querySelectorAll('.sort-bucket')].find((b) => b.dataset.bucket !== c.dataset.answer).click(); });
-    ok((await page.textContent('#gameHint')).includes('Family'), 'rule shown after a wrong tap');
+    const tapMeta = await page.evaluate(() => {
+      const c = document.querySelector('.sort-card');
+      const wBtn = [...document.querySelectorAll('.sort-bucket')].find((b) => b.dataset.bucket !== c.dataset.answer);
+      wBtn.click();
+      return { id: c.dataset.id, ans: c.dataset.answer, wrong: wBtn.dataset.bucket };
+    });
+    const wrongHint51 = (await page.textContent('#gameHint')).trim();
+    eq(wrongHint51, await page.evaluate((m) => msiGameFeedback.wrong('5-1-touch', m.id, m.wrong, { answer: m.ans }), tapMeta), 'choice-specific hint shown after a wrong tap');
+    ok(wrongHint51.includes('Try again'), 'hint invites try again');
     for (let i = 0; i < 5; i++) await page.evaluate(() => { const c = document.querySelector('.sort-card'); document.querySelector('.sort-bucket[data-bucket="' + c.dataset.answer + '"]').click(); const n = document.querySelector('#sortNext'); if (n && n.style.display !== 'none') n.click(); });
     ok((await page.textContent('#gameResult')).includes('⭐'), 'finished');
     noErrors();
@@ -1710,6 +1721,573 @@ async function appTests() {
     eq(p4Res.photoChecked, 'true', 'P29 photo filter radio has aria-checked');
     eq(p4Res.photoTabSelected, 'true', 'P29 photo module tab has aria-selected');
     eq(p46Role, 'status', 'P46 child text update must trigger answer-scroll reveal on parent panel');
+  });
+
+  await test('Idle dot progression, hybrid idle hand, liveDemo voice sync & mouth demo, and hesitation auto-demo bar', async () => {
+    const idleCtx = await browser.newContext({ viewport: { width: 375, height: 800 } });
+    await idleCtx.addInitScript(() => {
+      localStorage.setItem('msiProfile', JSON.stringify({ role: 'parent', child: 'boy', voice: 'female', setupDone: true }));
+      localStorage.removeItem('msiHowSeen');
+    });
+    const ip = await idleCtx.newPage();
+    await ip.goto('file://' + APP_FILE);
+    await ip.waitForFunction(() => typeof showPage === 'function' && typeof msiIdleTarget === 'function');
+
+    // 1. Body Parts Learning Mode: must walk through every red + green dot before Next Page, and show hybrid idle-hand
+    const bpRes = await ip.evaluate(async () => {
+      selectGenderAndProceed('boy');
+      const bp = document.getElementById('bodyPartsPage');
+      const firstId = msiIdleTarget(bp)?.id;
+
+      msiIdleShowNow();
+      await new Promise((r) => setTimeout(r, 420));
+      const handOnDot = !!document.querySelector('.idle-hand');
+
+      // Tap all red dots only -> idle must move to first green dot, NOT nextPageBtn
+      document.querySelectorAll('#bodySvg circle.bp-sparkle').forEach((c) => c.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+      document.getElementById('feedbackPopup').style.display = 'none';
+      const afterRedId = msiIdleTarget(bp)?.id;
+
+      // Softer/calm motion mode on interactive dot must suppress .idle-hand
+      document.documentElement.classList.add('msi-soft');
+      msiIdleShowNow();
+      await new Promise((r) => setTimeout(r, 420));
+      const handInCalm = !!document.querySelector('.idle-hand');
+      document.documentElement.classList.remove('msi-soft');
+
+      // Tap all green dots too -> now idle may point to nextPageBtn, with NO .idle-hand on nav button
+      document.querySelectorAll('#bodySvgPublic circle.bp-sparkle').forEach((c) => c.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+      document.getElementById('feedbackPopup').style.display = 'none';
+      const afterAllId = msiIdleTarget(bp)?.id;
+      msiIdleShowNow();
+      await new Promise((r) => setTimeout(r, 420));
+      const handOnNext = !!document.querySelector('.idle-hand');
+
+      // Enter Practice Mode -> idle points to unfound mouth spot before Done, and to backToHomeBtn after all found
+      document.getElementById('nextPageBtn').click();
+      const practiceFirstPart = msiIdleTarget(bp)?.getAttribute('data-part');
+      return { firstId, handOnDot, afterRedId, handInCalm, afterAllId, handOnNext, practiceFirstPart };
+    });
+    eq(bpRes.firstId, 'mouthSparkle', 'idle must start on first red dot');
+    eq(bpRes.handOnDot, true, 'hybrid idle hand appears on interactive dot');
+    eq(bpRes.afterRedId, 'headSparkle', 'after red dots, idle moves to first green dot instead of Next Page');
+    eq(bpRes.handInCalm, false, 'Softer/calm mode suppresses moving idle hand');
+    eq(bpRes.afterAllId, 'nextPageBtn', 'after finishing all red+green dots, idle moves to Next Page');
+    eq(bpRes.handOnNext, false, 'Next Page button keeps calm spotlight ring without moving hand');
+    eq(bpRes.practiceFirstPart, 'mouth', 'Practice Mode idle points to unfound private spot instead of Done');
+
+    // 2. Body liveDemo: targets real mouth spot (not forehead), restores fill-opacity=0, and awaits speech onEnd before "Now you try!"
+    const demoSyncRes = await ip.evaluate(async () => {
+      const pm = document.getElementById('practiceMode');
+      const mouth = document.querySelector('#practiceBodySvg circle[data-part="mouth"]');
+      const mr = mouth.getBoundingClientRect();
+      const mouthCy = mr.top + mr.height / 2;
+
+      const spoken = [];
+      let secondStartedEarly = false;
+      const origSpeak = window.speak;
+      let firstEnded = false;
+      window.speak = function(txt, onEnd) {
+        spoken.push({ t: txt, at: Date.now(), firstEndedBeforeThis: firstEnded });
+        if (spoken.length === 1) {
+          setTimeout(() => {
+            firstEnded = true;
+            if (typeof onEnd === 'function') onEnd();
+          }, 2600);
+        } else {
+          if (!firstEnded) secondStartedEarly = true;
+          setTimeout(() => { if (typeof onEnd === 'function') onEnd(); }, 200);
+        }
+      };
+      try {
+        const p = window.liveDemo(pm, 'body');
+        await new Promise((r) => setTimeout(r, 1500));
+        const midFingerRect = document.querySelector('#liveDemo .ld-f')?.getBoundingClientRect();
+        const midMouthRect = mouth.getBoundingClientRect();
+        const midMouthOp = mouth.getAttribute('fill-opacity');
+        await p;
+        return {
+          spokenCount: spoken.length,
+          secondStartedEarly,
+          midMouthOp,
+          afterMouthOp: mouth.getAttribute('fill-opacity'),
+          popupVisible: document.getElementById('feedbackPopup').style.display !== 'none',
+          fingerY: midFingerRect ? (midFingerRect.top + 6) : 0,
+          mouthCy: midMouthRect.top + midMouthRect.height / 2
+        };
+      } finally {
+        window.speak = origSpeak;
+      }
+    });
+    eq(demoSyncRes.spokenCount, 2, 'liveDemo speaks instruction and Now you try');
+    eq(demoSyncRes.secondStartedEarly, false, 'second voice line must wait until first voice finishes');
+    eq(demoSyncRes.midMouthOp, '0.55', 'mouth spot visibly highlights during demo tap');
+    eq(demoSyncRes.afterMouthOp, '0', 'mouth spot resets to 0 after demo so child starts from zero');
+    eq(demoSyncRes.popupVisible, false, 'demo tap must not trigger real feedback popup');
+    ok(Math.abs(demoSyncRes.fingerY - demoSyncRes.mouthCy) < 40, 'demo finger moves to mouth spot (' + Math.round(demoSyncRes.fingerY) + ' vs ' + Math.round(demoSyncRes.mouthCy) + ')');
+
+    // 3. Compact visual bar + Pick2 idle target + hesitation auto-demo -> Replay button
+    const autoRes = await ip.evaluate(async () => {
+      localStorage.removeItem('msiHowSeen');
+      window.msiAutoDemoDelayMs = 220;
+      const origSpeak = window.speak;
+      window.speak = function(txt, onEnd) { if (typeof onEnd === 'function') setTimeout(onEnd, 40); };
+      try {
+        showPage('toilet');
+        await new Promise((r) => setTimeout(r, 60));
+        const targetBeforeAnswer = msiIdleTarget(document.getElementById('toiletPage'));
+        const isNextBtn = targetBeforeAnswer && targetBeforeAnswer.id === 'nextShowerBtn';
+        const hasBar = !!document.querySelector('#toiletPage .howto-bar');
+        const hasStepsOpen = !!document.querySelector('#toiletPage .howto-steps');
+        const beforeLabel = document.querySelector('#toiletPage .howto-replay')?.textContent || '';
+        await new Promise((r) => setTimeout(r, 320));
+        const autoOpened = !!document.getElementById('liveDemo');
+        if (document.querySelector('#liveDemo .ld-stop')) document.querySelector('#liveDemo .ld-stop').click();
+        const afterLabel = document.querySelector('#toiletPage .howto-replay')?.textContent || '';
+        return { isNextBtn, hasBar, hasStepsOpen, beforeLabel, autoOpened, afterLabel };
+      } finally {
+        window.speak = origSpeak;
+        window.msiAutoDemoDelayMs = 7000;
+      }
+    });
+    eq(autoRes.isNextBtn, false, 'toiletPage idle must not jump to Next before answering');
+    eq(autoRes.hasBar, true, 'compact visual .howto-bar shown on exercise');
+    eq(autoRes.hasStepsOpen, false, 'text steps collapsed by default for non-readers');
+    ok(autoRes.beforeLabel.includes('Show me'), 'initial button reads Show me: ' + autoRes.beforeLabel);
+    eq(autoRes.autoOpened, true, 'liveDemo auto-starts after hesitation timeout');
+    ok(autoRes.afterLabel.includes('Replay'), 'after demo, button switches to Replay: ' + autoRes.afterLabel);
+
+    await idleCtx.close();
+  });
+
+  await test('Question-specific memory feedback across all 22 mini-games, picture captions + VO, and Finish hold on final card', async () => {
+    const fbCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await fbCtx.addInitScript(() => {
+      localStorage.setItem('msiProfile', JSON.stringify({ role: 'parent', child: 'boy', voice: 'female', setupDone: true }));
+      localStorage.setItem('msi_watched', JSON.stringify({ '1-2-place': 1, '2-1-types': 1, '2-1-sort': 1, '3-1-face': 1, '3-2-body': 1, '4-1-change': 1, '5-1-people': 1, '5-1-touch': 1 }));
+    });
+    const fp = await fbCtx.newPage();
+    await fp.goto('file://' + APP_FILE);
+    await fp.waitForFunction(() => typeof msiGames === 'object' && typeof msiGameFeedback === 'object');
+
+    // 1. Check all 22 games across all 3 tiers produce question-specific recaps (with second-person phrasing) in en, my, zh + no generic "enjoy it"
+    const all22 = await fp.evaluate(() => {
+      const missing = [];
+      const pronounBad = [];
+      const checkYou = (l, tag, r) => {
+        if (!r) return;
+        if (l === 'en' && !/\byou(r)?\b/i.test(r)) pronounBad.push(tag + '=' + r);
+        if (l === 'my' && !/\banda\b/i.test(r)) pronounBad.push(tag + '=' + r);
+        if (l === 'zh' && !/你/.test(r)) pronounBad.push(tag + '=' + r);
+      };
+      for (const l of ['en', 'my', 'zh']) {
+        updateLanguage(l);
+        for (const lv of [1, 2, 3]) {
+          for (const g of msiGames.games) {
+            const round = g.build(lv);
+            if (g.type === 'sort') {
+              for (const c of round.cards) {
+                const r = msiGameFeedback.right(g.id, c.image, { answer: c.answer });
+                if (!r) missing.push(l + ':t' + lv + ':' + g.id + ':' + c.image);
+                else checkYou(l, l + ':t' + lv + ':' + g.id + ':' + c.image, r);
+              }
+            } else if (g.type === 'match') {
+              const MAP = { feelHappy: 'happy', feelSad: 'sad', feelAngry: 'angry', feelScared: 'scared', feelTired: 'tired' };
+              for (const pr of round.pairs) {
+                const r = msiGameFeedback.right(g.id, pr.id, { answer: MAP[pr.labelKey] || '' });
+                if (!r) missing.push(l + ':t' + lv + ':' + g.id + ':' + pr.id);
+                else checkYou(l, l + ':t' + lv + ':' + g.id + ':' + pr.id, r);
+              }
+            } else if (g.type === 'pick' || g.type === 'meter') {
+              for (const sc of round.scenes) {
+                const r = msiGameFeedback.right(g.id, sc.id, { sceneKey: sc.sceneKey });
+                if (!r) missing.push(l + ':t' + lv + ':' + g.id + ':' + sc.sceneKey);
+                else checkYou(l, l + ':t' + lv + ':' + g.id + ':' + sc.sceneKey, r);
+                if (g.type === 'meter' && !msiGameFeedback.meterStep1Right(sc.sceneKey)) missing.push(l + ':t' + lv + ':meterS1:' + sc.sceneKey);
+              }
+            } else if (g.type === 'order') {
+              for (const s of round.steps) {
+                const r = msiGameFeedback.right(g.id, s, {});
+                if (!r) missing.push(l + ':t' + lv + ':' + g.id + ':' + s);
+                else checkYou(l, l + ':t' + lv + ':' + g.id + ':' + s, r);
+              }
+            }
+          }
+        }
+      }
+      updateLanguage('en');
+      const docRecap = msiGameFeedback.right('2-1-sort', '2.2 doctor.jpg', { answer: 'green' });
+      const docWYellow = msiGameFeedback.wrong('2-1-sort', '2.2 doctor.jpg', 'yellow', { answer: 'green' });
+      const docWRed = msiGameFeedback.wrong('2-1-sort', '2.2 doctor.jpg', 'red', { answer: 'green' });
+      return { missing, pronounBad, docRecap, docWYellow, docWRed };
+    });
+    eq(all22.missing, [], 'every game item across all 22 games & 3 tiers must have question-specific right recap');
+    eq(all22.pronounBad, [], 'all game right recaps must use second person (you/your, anda, 你)');
+    ok(/health/i.test(all22.docRecap) && /parent/i.test(all22.docRecap) && !/enjoy it/i.test(all22.docRecap), 'doctor recap mentions health & parent: ' + all22.docRecap);
+    ok(all22.docWYellow !== all22.docWRed && all22.docWYellow.includes('Try again') && all22.docWRed.includes('Try again'), 'wrong hints vary by tapped choice');
+
+    // 2. Picture-only sort & match cards show captions + 48px VO button, and do not spoil the target label
+    const capRes = await fp.evaluate(() => {
+      const sortGames = ['2-1-sort', '2-1-types', '1-2-place', '4-1-change', '5-1-people', '3-1-face', '3-2-body'];
+      const matchGames = ['2-3-match', '3-1a-match', '4-1b-care'];
+      const issues = [];
+      for (const id of sortGames) {
+        msiGames.open(id);
+        const cap = document.querySelector('#gamePlayHost .sort-cap');
+        if (!cap || !cap.textContent.trim()) issues.push(id + ':no-cap');
+        const btn = cap && cap.querySelector('button');
+        if (!btn || btn.offsetHeight < 47.5) issues.push(id + ':small-vo-btn');
+      }
+      for (const id of matchGames) {
+        msiGames.open(id);
+        const cap = document.querySelector('#gamePlayHost .match-cap');
+        if (!cap || !cap.textContent.trim()) issues.push(id + ':no-cap');
+        const btn = cap && cap.querySelector('button');
+        if (!btn || btn.offsetHeight < 47.5) issues.push(id + ':small-vo-btn');
+      }
+      msiGames.open('3-1-face');
+      const faceCap = document.querySelector('#gamePlayHost .sort-cap span').textContent.toLowerCase();
+      const faceAns = document.querySelector('.sort-card').dataset.answer;
+      if (faceCap.includes(faceAns)) issues.push('3-1-face caption leaks ' + faceAns + ': ' + faceCap);
+      msiGames.open('3-1a-match');
+      const matchCap = document.querySelector('#gamePlayHost .match-cap span').textContent.toLowerCase();
+      const ansWord = (document.querySelector('.match-label[data-id="' + document.querySelector('.match-pic').dataset.id + '"] .opt-txt').textContent || '').toLowerCase();
+      if (matchCap.includes(ansWord)) issues.push('3-1a-match caption leaks ' + ansWord + ': ' + matchCap);
+      return issues;
+    });
+    eq(capRes, [], 'all picture-only sort & match games show non-spoiling caption + >=48px VO button');
+
+    // 3. Final card holds on Finish button across sort, match, pick, meter, order and speaks final question recap without premature "Well done!"
+    const holdRes = await fp.evaluate(() => {
+      const spoken = [];
+      const origSpeak = window.speak;
+      window.speak = function(txt) { spoken.push(String(txt || '')); };
+      try {
+        const out = {};
+        // sort (1-2-place)
+        msiGames.open('1-2-place');
+        for (let i = 0; i < 4; i++) {
+          const c = document.querySelector('.sort-card');
+          document.querySelector('.sort-bucket[data-bucket="' + c.dataset.answer + '"]').click();
+          const b = document.getElementById('sortNext');
+          if (i < 3) b.click();
+          else out.sortHold = { shown: b.style.display !== 'none', text: b.textContent, resultEmpty: document.getElementById('gameResult').innerHTML === '', lastSpoken: spoken[spoken.length - 1] || '' };
+        }
+        document.getElementById('sortNext').click();
+        out.sortDone = document.getElementById('gameResult').textContent.includes('⭐');
+
+        // match (3-1a-match)
+        msiGames.open('3-1a-match', 1);
+        for (let i = 0; i < 3; i++) {
+          const p = document.querySelector('.match-pic');
+          document.querySelector('.match-label[data-id="' + p.dataset.id + '"]').click();
+          const b = document.getElementById('matchNext');
+          if (i < 2) b.click();
+          else out.matchHold = { shown: b.style.display !== 'none', text: b.textContent, resultEmpty: document.getElementById('gameResult').innerHTML === '', lastSpoken: spoken[spoken.length - 1] || '' };
+        }
+        document.getElementById('matchNext').click();
+        out.matchDone = document.getElementById('gameResult').textContent.includes('⭐');
+
+        // pick (2-4-pick)
+        msiGames.open('2-4-pick', 1);
+        for (let i = 0; i < 3; i++) {
+          document.querySelector('.pick-choice[data-right="1"]').click();
+          const b = document.getElementById('pickNext');
+          if (i < 2) b.click();
+          else out.pickHold = { shown: b.style.display !== 'none', text: b.textContent, resultEmpty: document.getElementById('gameResult').innerHTML === '', lastSpoken: spoken[spoken.length - 1] || '' };
+        }
+        document.getElementById('pickNext').click();
+        out.pickDone = document.getElementById('gameResult').textContent.includes('⭐');
+
+        // meter (3-4-meter)
+        msiGames.open('3-4-meter', 1);
+        const scenes = msiGames.games.find((x) => x.id === '3-4-meter').build(1).scenes;
+        for (let i = 0; i < scenes.length; i++) {
+          document.querySelector('.meter-size[data-size="' + scenes[i].size + '"]').click();
+          document.querySelector('.meter-tool[data-right="1"]').click();
+          const b = document.getElementById('meterNext');
+          if (i < scenes.length - 1) b.click();
+          else out.meterHold = { shown: b.style.display !== 'none', text: b.textContent, resultEmpty: document.getElementById('gameResult').innerHTML === '', lastSpoken: spoken[spoken.length - 1] || '' };
+        }
+        document.getElementById('meterNext').click();
+        out.meterDone = document.getElementById('gameResult').textContent.includes('⭐');
+
+        // order (2-2-order)
+        msiGames.open('2-2-order', 1);
+        const steps = ['2.4 say no.jpg', '2.4 run.jpg', '2.4 tell mom.jpg'];
+        steps.forEach((s) => document.querySelector('.order-card[data-id="' + s + '"]').click());
+        const ob = document.getElementById('orderNext');
+        out.orderHold = { shown: ob.style.display !== 'none', text: ob.textContent, resultEmpty: document.getElementById('gameResult').innerHTML === '', lastSpoken: spoken[spoken.length - 1] || '' };
+        ob.click();
+        out.orderDone = document.getElementById('gameResult').textContent.includes('⭐');
+        return out;
+      } finally {
+        window.speak = origSpeak;
+      }
+    });
+    for (const k of ['sortHold', 'matchHold', 'pickHold', 'meterHold', 'orderHold']) {
+      eq(holdRes[k].shown, true, k + ' button visible on final card');
+      ok(holdRes[k].text.includes('Finish'), k + ' button labeled Finish: ' + holdRes[k].text);
+      eq(holdRes[k].resultEmpty, true, k + ' waits for Finish before showing result');
+      ok(!/Well done/i.test(holdRes[k].lastSpoken), k + ' speaks final question recap instead of Well done: ' + holdRes[k].lastSpoken);
+    }
+    ok(holdRes.sortDone && holdRes.matchDone && holdRes.pickDone && holdRes.meterDone && holdRes.orderDone, 'all 5 templates complete with star on Finish tap');
+
+    await fbCtx.close();
+  });
+
+  await test('Research scaffolding: capability presets, Stage 0 shaping, silent mode, pointer demos, prompt fading, motor guard, mastery gating & analytics', async () => {
+    const scCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await scCtx.addInitScript(() => {
+      localStorage.setItem('msiProfile', JSON.stringify({ role: 'parent', child: 'boy', voice: 'female', setupDone: true }));
+      localStorage.setItem('msi_watched', JSON.stringify({ '1-2-place': 1, '2-1-types': 1, '2-1-sort': 1, '3-1-face': 1, '3-2-body': 1, '4-1-change': 1, '5-1-people': 1, '5-1-touch': 1 }));
+      window.__spLog = [];
+      const ss = {
+        speaking: false, pending: false, getVoices: () => [], pause() {}, resume() {},
+        cancel() { this.speaking = false; },
+        speak(u) { this.speaking = true; window.__spLog.push(String(u && u.text || '')); }
+      };
+      Object.defineProperty(window, 'speechSynthesis', { value: ss, configurable: true });
+      window.SpeechSynthesisUtterance = function(t) { this.text = t; };
+    });
+    const sp = await scCtx.newPage();
+    await sp.goto('file://' + APP_FILE);
+    await sp.waitForFunction(() => typeof msiUxPreset === 'function' && typeof msiGames === 'object' && typeof msiRenderPortalAnalytics === 'function');
+
+    // 1. Capability presets, Portal UI, CSS root classes & backup preservation
+    const presetCheck = await sp.evaluate(async () => {
+      showPage('parentPortal');
+      const errP = msiUxPreset('errorless');
+      const errCls = {
+        vf: document.documentElement.classList.contains('msi-visual-focus'),
+        ms: document.documentElement.classList.contains('msi-motor-safe')
+      };
+      const nrP = msiUxPreset('nonReader');
+      const nrCls = {
+        sym: document.documentElement.classList.contains('msi-symbol-only'),
+        vf: document.documentElement.classList.contains('msi-visual-focus')
+      };
+      const nlP = msiUxPreset('nonListener');
+      const nlCls = document.documentElement.classList.contains('msi-silent');
+      document.querySelector('#uxGameProfileBox .ux-preset-btn[data-preset="standard"]').click();
+      const stdP = msiUxProfile();
+      const backupPayload = {
+        app: 'MySafetyIsland', version: 1,
+        localStorage: {
+          msiUx: JSON.stringify({
+            gamePreset: 'errorless', promptMode: 'errorless0s', textDensity: 'compact',
+            silentMode: true, motorGuard: 'dwell', tierControl: 'stage0'
+          })
+        },
+        photos: {}, recordings: {}
+      };
+      const validated = msiOfflineBackup.validateBackup(backupPayload);
+      const parsedUx = JSON.parse(validated.localStorage.msiUx);
+      return { errP, errCls, nrP, nrCls, nlP, nlCls, stdP, parsedUx };
+    });
+    eq(presetCheck.errP.promptMode, 'errorless0s');
+    eq(presetCheck.errP.tierControl, 'stage0');
+    eq(presetCheck.errCls, { vf: true, ms: true });
+    eq(presetCheck.nrP.textDensity, 'symbol');
+    eq(presetCheck.nrCls, { sym: true, vf: true });
+    eq(presetCheck.nlP.silentMode, true);
+    eq(presetCheck.nlCls, true);
+    eq(presetCheck.stdP.gamePreset, 'standard');
+    eq(presetCheck.parsedUx.motorGuard, 'dwell');
+    eq(presetCheck.parsedUx.tierControl, 'stage0');
+    eq(presetCheck.parsedUx.silentMode, true);
+
+    // 2. Stage 0 distractor & sequence shaping + 5-1-touch Tier 3 caption fix
+    const stage0Res = await sp.evaluate(() => {
+      const sort0 = msiGames.games.find((g) => g.id === '2-1-sort').build(0);
+      const pick0 = msiGames.games.find((g) => g.id === '2-4-pick').build(0);
+      const meter0 = msiGames.games.find((g) => g.id === '3-4-meter').build(0);
+      const order0 = msiGames.games.find((g) => g.id === '4-1a-hygiene').build(0);
+      msiGames.open('4-1a-hygiene', 0);
+      const anchors = document.querySelectorAll('#gamePlayHost .order-slot .order-card.is-anchor').length;
+      const trayCards = document.querySelectorAll('#gamePlayHost .order-card:not(.is-anchor)').length;
+      const touch3Cap = msiGameFeedback.cardCaption('5-1-touch', '2.1 hug.jpg', {});
+      return {
+        sortBuckets: sort0.buckets,
+        pickCount: pick0.scenes.length,
+        pickChoices: pick0.scenes[0].choices.length,
+        meterSizes: meter0.sizes,
+        meterTools: meter0.scenes[0].tools.length,
+        orderSteps: order0.steps.length,
+        orderActive: order0.items.length,
+        anchors, trayCards, touch3Cap
+      };
+    });
+    eq(stage0Res.sortBuckets, ['green', 'red']);
+    eq(stage0Res.pickCount, 2);
+    eq(stage0Res.pickChoices, 2);
+    eq(stage0Res.meterSizes, [1, 3]);
+    eq(stage0Res.meterTools, 2);
+    eq(stage0Res.orderSteps, 3);
+    eq(stage0Res.orderActive, 2);
+    eq(stage0Res.anchors, 1);
+    eq(stage0Res.trayCards, 2);
+    ok(/hug/i.test(stage0Res.touch3Cap), '5-1-touch Tier 3 caption clarifies warm hug: ' + stage0Res.touch3Cap);
+
+    // 3. Silent mode suppresses auto-speak while explicit speaker button still works
+    const silentRes = await sp.evaluate(() => {
+      msiUxPreset('nonListener');
+      window.__spLog = [];
+      msiGames.open('2-4-pick', 1);
+      const autoCount = window.__spLog.length;
+      document.querySelector('#gamePlayHost .pick-choice[data-right="1"]').click();
+      const afterAnsCount = window.__spLog.length;
+      document.querySelector('#gamePrompt button[aria-label*="Listen"], #gamePrompt button[aria-label]').click();
+      const afterManualCount = window.__spLog.length;
+      msiUxPreset('standard');
+      return { autoCount, afterAnsCount, afterManualCount };
+    });
+    eq(silentRes.autoCount, 0, 'silentMode suppresses auto-speak on open');
+    eq(silentRes.afterAnsCount, 0, 'silentMode suppresses auto-speak on answer');
+    ok(silentRes.afterManualCount >= 1, 'explicit speaker button still reads aloud in silentMode');
+
+    // 4. Animated pointer hand demo across all 5 templates + msi-soft suppression
+    const demoRes = await sp.evaluate(() => {
+      msiUxPreset('standard');
+      const out = {};
+      for (const [id, lv] of [['2-1-sort', 1], ['2-2-order', 1], ['2-3-match', 1], ['2-4-pick', 1], ['3-4-meter', 1]]) {
+        msiGames.open(id, lv);
+        document.getElementById('gameExampleBtn').click();
+        out[id] = !!document.querySelector('#gamePlayHost .g-demo-hand');
+      }
+      msiUxSet({ soft: true });
+      msiGames.open('2-4-pick', 1);
+      document.getElementById('gameExampleBtn').click();
+      out.softSuppressed = !document.querySelector('#gamePlayHost .g-demo-hand') && !!document.querySelector('#gamePlayHost .g-demo-target');
+      msiUxSet({ soft: false });
+      return out;
+    });
+    eq(demoRes['2-1-sort'], true, 'pointer demo runs on sort');
+    eq(demoRes['2-2-order'], true, 'pointer demo runs on order');
+    eq(demoRes['2-3-match'], true, 'pointer demo runs on match');
+    eq(demoRes['2-4-pick'], true, 'pointer demo runs on pick');
+    eq(demoRes['3-4-meter'], true, 'pointer demo runs on meter');
+    eq(demoRes.softSuppressed, true, 'msi-soft hides floating hand while keeping static outline');
+
+    // 5. Prompt fading (errorless0s immediate + delay2s paused during Calm)
+    await sp.evaluate(() => { msiUxSet({ gamePreset: 'errorless', promptMode: 'errorless0s', tierControl: 'stage0', motorGuard: 'standard' }); msiGames.open('2-4-pick', 0); });
+    ok(await sp.evaluate(() => !!document.querySelector('#gamePlayHost .pick-choice[data-right="1"].g-prompt-target .g-prompt-badge')), 'errorless0s highlights target immediately with Tap here badge');
+
+    await sp.evaluate(() => { msiUxSet({ gamePreset: 'standard', promptMode: 'delay2s', motorGuard: 'standard', tierControl: 'auto' }); msiGames.open('2-4-pick', 1); });
+    await sp.waitForTimeout(900);
+    await sp.click('#calmBtn');
+    await sp.waitForTimeout(1600);
+    eq(await sp.evaluate(() => !!document.querySelector('#gamePlayHost .g-prompt-target')), false, 'Calm overlay pauses delay2s prompt timer');
+    await sp.click('#calmReady');
+    await sp.waitForTimeout(1500);
+    eq(await sp.evaluate(() => !!document.querySelector('#gamePlayHost .g-prompt-target')), true, 'prompt timer resumes and fires after Calm closes');
+
+    // 6. Motor Guard: debounce post-Next lock & dwell 600ms hold
+    await sp.evaluate(() => { msiUxSet({ gamePreset: 'standard', promptMode: 'off', motorGuard: 'debounce', tierControl: 'auto' }); msiGames.open('2-4-pick', 1); });
+    await sp.evaluate(() => { document.querySelector('#gamePlayHost .pick-choice[data-right="1"]').click(); document.getElementById('pickNext').click(); });
+    const blockedAfterNext = await sp.evaluate(() => {
+      document.querySelector('#gamePlayHost .pick-choice[data-right="1"]').click();
+      return document.getElementById('pickNext').style.display === 'none';
+    });
+    eq(blockedAfterNext, true, 'debounce blocks stray tap within 350ms of Next');
+    await sp.waitForTimeout(400);
+    const worksAfterCooldown = await sp.evaluate(() => {
+      document.querySelector('#gamePlayHost .pick-choice[data-right="1"]').click();
+      return document.getElementById('pickNext').style.display !== 'none';
+    });
+    eq(worksAfterCooldown, true, 'debounce allows intentional tap after 350ms cooldown');
+
+    await sp.evaluate(() => { msiUxSet({ gamePreset: 'standard', promptMode: 'off', motorGuard: 'dwell', tierControl: 'auto' }); msiGames.open('2-4-pick', 1); });
+    await sp.waitForTimeout(400);
+    const shortClickBlocked = await sp.evaluate(() => {
+      document.querySelector('#gamePlayHost .pick-choice[data-right="1"]').click();
+      return {
+        stillWaiting: document.getElementById('pickNext').style.display === 'none',
+        hintText: document.getElementById('gameHint').textContent
+      };
+    });
+    eq(shortClickBlocked.stillWaiting, true, 'dwell blocks instant click without hold');
+    ok(/hold/i.test(shortClickBlocked.hintText), 'dwell shows hold reminder on short tap');
+    await sp.evaluate(() => {
+      const btn = document.querySelector('#gamePlayHost .pick-choice[data-right="1"]');
+      btn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }));
+    });
+    eq(await sp.evaluate(() => !!document.querySelector('#gamePlayHost .is-dwelling .g-dwell-fill')), true, 'dwell renders active progress indicator');
+    await sp.waitForTimeout(680);
+    eq(await sp.evaluate(() => document.getElementById('pickNext').style.display !== 'none'), true, 'dwell activates choice after 600ms hold');
+
+    // 7. Mastery gating, Easier rollback, Caregiver Pin Tier, and Stage 0 / Independent Analytics
+    const masteryRes = await sp.evaluate(() => {
+      msiGames.forget();
+      msiUxSet({ gamePreset: 'standard', promptMode: 'errorless0s', textDensity: 'full', silentMode: false, motorGuard: 'standard', tierControl: 'auto' });
+      // Round A: Tier 0 prompted -> independentAcc 0%
+      msiGames.open('2-4-pick', 0);
+      for (let i = 0; i < 2; i++) {
+        document.querySelector('#gamePlayHost .pick-choice[data-right="1"]').click();
+        document.getElementById('pickNext').click();
+      }
+      const hist0 = msiGames.history().slice(-1)[0];
+
+      // Round B: Tier 1 without prompts, 1 mistake on first item (2/3 = 67% < 80%) -> stays on Tier 1 + #gameEasier works
+      msiUxSet({ promptMode: 'off' });
+      msiGames.open('2-4-pick', 1);
+      document.querySelector('#gamePlayHost .pick-choice:not([data-right="1"])').click();
+      document.querySelector('#gamePlayHost .pick-choice[data-right="1"]').click();
+      document.getElementById('pickNext').click();
+      for (let i = 1; i < 3; i++) {
+        document.querySelector('#gamePlayHost .pick-choice[data-right="1"]').click();
+        document.getElementById('pickNext').click();
+      }
+      const hasSummary = !!document.getElementById('gameIndepSummary');
+      document.getElementById('gameAgain').click();
+      const stayedTier = msiGames.stat('2-4-pick').lastTier;
+      // Finish Round C with 100% independent accuracy -> advances to Tier 2
+      for (let i = 0; i < 3; i++) {
+        document.querySelector('#gamePlayHost .pick-choice[data-right="1"]').click();
+        document.getElementById('pickNext').click();
+      }
+      const easierExists = !!document.getElementById('gameEasier');
+      document.getElementById('gameAgain').click(); // Should open Tier 2
+      for (let i = 0; i < 3; i++) {
+        document.querySelector('#gamePlayHost .pick-choice[data-right="1"]').click();
+        document.getElementById('pickNext').click();
+      }
+      const advancedTier = msiGames.stat('2-4-pick').lastTier;
+      document.getElementById('gameEasier').click(); // Rolls back Tier 2 -> Tier 1
+      const rolledBackCount = document.querySelectorAll('#gamePlayHost .pick-choice').length;
+      const rolledBackText = document.getElementById('gamePlayHost').textContent;
+
+      // Pin to Stage 0 via gamesList UI
+      msiGames.showList(2);
+      const pinSel = document.querySelector('.games-pin-sel[data-game="2-4-pick"]');
+      pinSel.value = '0';
+      pinSel.dispatchEvent(new Event('change'));
+      const pinVal = msiGames.stat('2-4-pick').pinnedTier;
+
+      // Analytics reflects Stage 0 and prompted ring / independent pill
+      showPage('parentPortal');
+      const hasIndepPill = !!document.querySelector('#portalAnalyticsCard .pa-indep-pill');
+      const hasPromptedDot = !!document.querySelector('#portalAnalyticsCard svg.pa-trend-svg .pa-dot.is-prompted');
+      const hasStage0Aria = [...document.querySelectorAll('#portalAnalyticsCard svg.pa-trend-svg .pa-hit')]
+        .some((el0) => /Stage 0/i.test(el0.getAttribute('aria-label') || ''));
+
+      return { hist0, hasSummary, stayedTier, easierExists, advancedTier, rolledBackCount, rolledBackText, pinVal, hasIndepPill, hasPromptedDot, hasStage0Aria };
+    });
+    eq(masteryRes.hist0.tier, 0);
+    eq(masteryRes.hist0.independentAcc, 0);
+    ok(masteryRes.hist0.prompted > 0, 'prompted item count recorded');
+    eq(masteryRes.hasSummary, true, 'independent summary shown on prompted/low-independent finish');
+    eq(masteryRes.stayedTier, 1, 'independentAcc < 80 stays on Tier 1');
+    eq(masteryRes.easierExists, true, '#gameEasier shown on Tier >= 1');
+    eq(masteryRes.advancedTier, 2, 'independentAcc >= 80 advances Tier 1 -> Tier 2');
+    eq(masteryRes.rolledBackCount, 3, '#gameEasier opens easier tier cleanly');
+    ok(/do not know|too tight|pushes me/i.test(masteryRes.rolledBackText), '#gameEasier restores Tier 1 scenario');
+    eq(masteryRes.pinVal, 0, 'caregiver level lock saves pinnedTier 0');
+    eq(masteryRes.hasIndepPill, true, 'Analytics shows Independent accuracy pill');
+    eq(masteryRes.hasPromptedDot, true, 'Analytics distinguishes guided sessions with hollow ring dot');
+    eq(masteryRes.hasStage0Aria, true, 'Analytics labels Stage 0 sessions cleanly');
+
+    await scCtx.close();
   });
 
   await browser.close();

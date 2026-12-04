@@ -418,17 +418,29 @@
                 return { v: mv, w: (m.w === 'start' || m.w === 'end') ? m.w : 'start', t: Number.isFinite(mt) && mt > 0 ? mt : Date.now() };
             });
         }
+        var VALID_PRESET = { standard: 1, errorless: 1, nonReader: 1, nonListener: 1 };
+        var VALID_PROMPT = { off: 1, errorless0s: 1, delay2s: 1, delay5s: 1 };
+        var VALID_DENSITY = { full: 1, compact: 1, symbol: 1 };
+        var VALID_MOTOR = { standard: 1, debounce: 1, confirm: 1, dwell: 1 };
+        var VALID_TIER = { auto: 1, pinned: 1, stage0: 1 };
+        var confirm = parsed.confirm === true;
         return JSON.stringify({
             hints: parsed.hints === true,
             plan: Number.isFinite(p) ? Math.min(20, Math.max(0, p)) : 3,
             mood: parsed.mood === true,
-            confirm: parsed.confirm === true,
+            confirm: confirm,
             soft: parsed.soft === true,
             big: parsed.big === true,
             autoRead: parsed.autoRead !== false,
             level: Number.isFinite(lv) ? Math.min(3, Math.max(1, lv)) : 3,
             streak: Number.isFinite(st) ? Math.max(0, st) : 0,
-            moods: moods
+            moods: moods,
+            gamePreset: (typeof parsed.gamePreset === 'string' && VALID_PRESET[parsed.gamePreset]) ? parsed.gamePreset : 'standard',
+            promptMode: (typeof parsed.promptMode === 'string' && VALID_PROMPT[parsed.promptMode]) ? parsed.promptMode : 'off',
+            textDensity: (typeof parsed.textDensity === 'string' && VALID_DENSITY[parsed.textDensity]) ? parsed.textDensity : 'full',
+            silentMode: parsed.silentMode === true,
+            motorGuard: (typeof parsed.motorGuard === 'string' && VALID_MOTOR[parsed.motorGuard]) ? parsed.motorGuard : (confirm ? 'confirm' : 'standard'),
+            tierControl: (typeof parsed.tierControl === 'string' && VALID_TIER[parsed.tierControl]) ? parsed.tierControl : 'auto'
         });
     }
 

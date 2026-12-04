@@ -8,7 +8,7 @@
    ['light', ['scenarioPage']], ['circle', ['relationshipPracticePage']], ['body', ['practiceMode']]
   ].forEach(function(r) { r[1].forEach(function(id) { TYPE[id] = r[0]; }); });
   var TX = {
-    en: { title: 'How to play', got: 'Got it', open: 'How to play', listen: 'Listen', show: 'Show me', stop: 'Stop', ld: { drag: 'Watch: drag the picture to its box.', tap: 'Or: tap the picture, then tap its box.', pick2: 'Tap the picture you choose.', social: 'Tap the answer you choose.', faces: 'Tap each face that shows this feeling.', light: 'Tap a colour.', circle: 'Tap the circle where they belong.', body: 'Tap each private body part on the picture.', tryit: 'Now you try!', done: 'All pictures are in place.' },
+    en: { title: 'How to play', got: 'Got it', open: 'Steps', listen: 'Listen', show: 'Show me', replay: 'Replay', stop: 'Stop', ld: { drag: 'Watch: drag the picture to its box.', tap: 'Or: tap the picture, then tap its box.', pick2: 'Tap the picture you choose.', social: 'Tap the answer you choose.', faces: 'Tap each face that shows this feeling.', light: 'Tap a colour.', circle: 'Tap the circle where they belong.', body: 'Tap each private body part on the picture.', tryit: 'Now you try!', done: 'All pictures are in place.' },
       order: ['Tap a picture, then tap its box. Or drag the picture to its box.', 'Right box: the picture stays. Wrong box: try another box.', 'Put all the pictures in order.'],
       pick2: ['Look at the two pictures.', 'Tap the picture that answers the question.', 'Read why. Then press Next.'],
       social: ['Read the story.', 'Tap A or B. Pick the reaction you think is better.', 'Read why. Then press Next.'],
@@ -17,7 +17,7 @@
       circle: ['Look at the person.', 'Tap the circle where they belong.', 'Not right? Try another circle. There is no rush.'],
       body: ['Tap each private body part on the picture.', 'The counter shows how many you found.'],
       wrong: 'Not this box. Try another box.' },
-    my: { title: 'Cara bermain', got: 'Faham', open: 'Cara bermain', listen: 'Dengar', show: 'Tunjukkan', stop: 'Berhenti', ld: { drag: 'Lihat: seret gambar ke kotaknya.', tap: 'Atau: tekan gambar, kemudian tekan kotaknya.', pick2: 'Tekan gambar yang anda pilih.', social: 'Tekan jawapan yang anda pilih.', faces: 'Tekan setiap muka yang menunjukkan perasaan ini.', light: 'Tekan satu warna.', circle: 'Tekan bulatan tempat mereka berada.', body: 'Tekan setiap bahagian badan peribadi pada gambar.', tryit: 'Sekarang giliran anda!', done: 'Semua gambar sudah di tempatnya.' },
+    my: { title: 'Cara bermain', got: 'Faham', open: 'Langkah', listen: 'Dengar', show: 'Tunjukkan', replay: 'Ulang', stop: 'Berhenti', ld: { drag: 'Lihat: seret gambar ke kotaknya.', tap: 'Atau: tekan gambar, kemudian tekan kotaknya.', pick2: 'Tekan gambar yang anda pilih.', social: 'Tekan jawapan yang anda pilih.', faces: 'Tekan setiap muka yang menunjukkan perasaan ini.', light: 'Tekan satu warna.', circle: 'Tekan bulatan tempat mereka berada.', body: 'Tekan setiap bahagian badan peribadi pada gambar.', tryit: 'Sekarang giliran anda!', done: 'Semua gambar sudah di tempatnya.' },
       order: ['Tekan gambar, kemudian tekan kotaknya. Atau seret gambar ke kotaknya.', 'Kotak betul: gambar kekal. Kotak salah: cuba kotak lain.', 'Susun semua gambar mengikut urutan.'],
       pick2: ['Lihat dua gambar itu.', 'Tekan gambar yang menjawab soalan.', 'Baca sebabnya. Kemudian tekan Seterusnya.'],
       social: ['Baca cerita itu.', 'Tekan A atau B. Pilih reaksi yang anda rasa lebih baik.', 'Baca sebabnya. Kemudian tekan Seterusnya.'],
@@ -26,7 +26,7 @@
       circle: ['Lihat orang itu.', 'Tekan bulatan tempat mereka berada.', 'Tidak betul? Cuba bulatan lain. Tidak perlu tergesa-gesa.'],
       body: ['Tekan setiap bahagian badan peribadi pada gambar.', 'Pembilang menunjukkan berapa banyak yang anda jumpa.'],
       wrong: 'Bukan kotak ini. Cuba kotak lain.' },
-    zh: { title: '怎么玩', got: '知道了', open: '怎么玩', listen: '听一听', show: '演示', stop: '停止', ld: { drag: '请看：把图片拖到它的格子里。', tap: '或者：先点图片，再点它的格子。', pick2: '点你选的图片。', social: '点你选的答案。', faces: '点每一张表现这种心情的脸。', light: '点一个颜色。', circle: '点他们所在的圆圈。', body: '在图片上点出每一个隐私部位。', tryit: '现在轮到你啦！', done: '图片都放好了。' },
+    zh: { title: '怎么玩', got: '知道了', open: '步骤', listen: '听一听', show: '演示', replay: '再看一次', stop: '停止', ld: { drag: '请看：把图片拖到它的格子里。', tap: '或者：先点图片，再点它的格子。', pick2: '点你选的图片。', social: '点你选的答案。', faces: '点每一张表现这种心情的脸。', light: '点一个颜色。', circle: '点他们所在的圆圈。', body: '在图片上点出每一个隐私部位。', tryit: '现在轮到你啦！', done: '图片都放好了。' },
       order: ['先点图片，再点它的格子。也可以把图片拖到格子里。', '格子对了：图片会留下。格子不对：试试别的格子。', '把所有图片按顺序放好。'],
       pick2: ['看一看这两张图片。', '点一下能回答问题的那张图片。', '读一读原因，然后按“下一步”。'],
       social: ['读一读这个故事。', '点 A 或 B，选你觉得更好的做法。', '读一读原因，然后按“下一步”。'],
@@ -36,35 +36,78 @@
       body: ['在图片上点出每一个隐私部位。', '计数器会显示你找到了几个。'],
       wrong: '不是这个格子，试试别的格子。' }
   };
-  var tries = {};
+  var tries = {}, activeAuto = null, autoTimer = null;
+  window.msiAutoDemoDelayMs = 7000;
   function T() { return TX[window.currentLang] || TX.en; }
   function seen() { try { return JSON.parse(localStorage.getItem('msiHowSeen') || '{}') || {}; } catch (e) { return {}; } }
   function markSeen(t) { try { var s = seen(); s[t] = 1; localStorage.setItem('msiHowSeen', JSON.stringify(s)); } catch (e) {} }
 
   function render(box, open) {
-    var x = T(), t = box.dataset.type;
+    var x = T(), t = box.dataset.type, watched = !!seen()[t];
+    var playLbl = watched ? ('\uD83D\uDD01 ' + x.replay) : ('\uD83D\uDC46 ' + x.show);
     if (!open) {
-      box.className = 'howto howto-closed';
-      box.innerHTML = '<button type="button" class="howto-open" aria-expanded="false">\u2753 ' + x.open + '</button>';
+      box.className = 'howto howto-bar';
+      box.innerHTML = '<div class="howto-head"><span>' +
+        '<button type="button" class="howto-replay">' + playLbl + '</button>' +
+        '<button type="button" class="howto-listen">\uD83D\uDD0A ' + x.listen + '</button>' +
+        '<button type="button" class="howto-open" aria-expanded="false" aria-label="' + x.title + '">\u2753 ' + x.open + '</button>' +
+        '</span></div>';
     } else {
       box.className = 'howto';
-      box.innerHTML = '<div class="howto-head"><strong>\uD83C\uDFAE ' + x.title + '</strong><span><button type="button" class="howto-listen">\uD83D\uDD0A ' + x.listen + '</button>' +
-        '<button type="button" class="howto-replay">\u25B6 ' + x.show + '</button>' +
-        '<button type="button" class="howto-got">' + x.got + '</button></span></div>' +
+      box.innerHTML = '<div class="howto-head"><strong>\uD83C\uDFAE ' + x.title + '</strong><span>' +
+        '<button type="button" class="howto-replay">' + playLbl + '</button>' +
+        '<button type="button" class="howto-listen">\uD83D\uDD0A ' + x.listen + '</button>' +
+        '<button type="button" class="howto-got" aria-expanded="true">' + x.got + '</button></span></div>' +
         '<ol class="howto-steps">' + x[t].map(function(s) { return '<li>' + s + '</li>'; }).join('') + '</ol>';
     }
+  }
+  function cancelAuto() {
+    clearTimeout(autoTimer);
+    autoTimer = null;
+    if (activeAuto) activeAuto.interacted = true;
+  }
+  function autoBlocked() {
+    if (document.hidden || demo) return true;
+    if (document.querySelector('.modal-overlay.active, [data-msi-open]')) return true;
+    var wiz = document.getElementById('setupWizard'), rec = document.getElementById('recBar'), pop = document.getElementById('feedbackPopup');
+    if (wiz && wiz.style.display !== 'none') return true;
+    if (rec && rec.style.display === 'block') return true;
+    if (pop && pop.style.display && pop.style.display !== 'none') return true;
+    var anyInline = [].some.call(document.querySelectorAll('body > div[id*="Modal"], main > div[id*="Modal"]'), function(m) { return m.style.display && m.style.display !== 'none'; });
+    return anyInline;
+  }
+  function scheduleAuto(page, t, delay) {
+    clearTimeout(autoTimer);
+    if (!page || seen()[t] || document.documentElement.classList.contains('msi-soft')) return;
+    autoTimer = setTimeout(function tick() {
+      if (!activeAuto || activeAuto.page !== page || activeAuto.interacted) return;
+      if (!page.getClientRects().length || page.offsetParent === null) return;
+      if (autoBlocked()) { autoTimer = setTimeout(tick, 1000); return; }
+      var talking = ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending)) || (window.msiVoicePlaying && window.msiVoicePlaying());
+      if (talking) { autoTimer = setTimeout(tick, 1000); return; }
+      activeAuto.interacted = true;
+      markSeen(t);
+      refresh();
+      window.liveDemo(page, t).catch(function() {});
+    }, delay != null ? delay : window.msiAutoDemoDelayMs);
   }
   document.addEventListener('click', function(e) {
     var b = e.target.closest && e.target.closest('.howto button'); if (!b) return;
     var box = b.closest('.howto');
+    cancelAuto();
     if (b.classList.contains('howto-open')) { render(box, true); var g = box.querySelector('.howto-got'); if (g) g.focus(); }
-    else if (b.classList.contains('howto-got')) { markSeen(box.dataset.type); render(box, false); var o = box.querySelector('.howto-open'); if (o) o.focus(); }
-    else if (b.classList.contains('howto-replay')) { window.liveDemo(box.parentNode, box.dataset.type).catch(function() {}); }
+    else if (b.classList.contains('howto-got')) { render(box, false); var o = box.querySelector('.howto-open'); if (o) o.focus(); }
+    else if (b.classList.contains('howto-replay')) { markSeen(box.dataset.type); refresh(); window.liveDemo(box.parentNode, box.dataset.type).catch(function() {}); }
     else if (b.classList.contains('howto-listen') && window.speak) window.speak(T()[box.dataset.type].join(' '));
   });
+  document.addEventListener('pointerdown', function(e) {
+    if (!activeAuto || activeAuto.interacted) return;
+    if (e.target && e.target.closest && activeAuto.page.contains(e.target) && !e.target.closest('.howto')) cancelAuto();
+  }, true);
   function ensure(id) {
     var page = document.getElementById(id), t = TYPE[id];
-    if (!page || !t || page.querySelector(':scope > .howto')) return;
+    if (!page || !t) return null;
+    if (page.querySelector(':scope > .howto')) return page;
     var box = document.createElement('div'); box.dataset.type = t;
     var first = page.firstElementChild;
     var h1 = page.querySelector('h1'), top = h1;
@@ -72,14 +115,38 @@
     if (first && first.tagName === 'BUTTON') page.insertBefore(box, first.nextSibling);
     else if (top) page.insertBefore(box, top.nextSibling);
     else page.insertBefore(box, page.firstChild);
-    render(box, !seen()[t]);
+    render(box, false);
+    return page;
   }
-  function refresh() { document.querySelectorAll('.howto').forEach(function(b) { render(b, b.className.indexOf('howto-closed') < 0); }); }
+  function refresh() { document.querySelectorAll('.howto').forEach(function(b) { render(b, !!b.querySelector('.howto-steps')); }); }
   var origShow = window.showPage;
-  function scan() { Object.keys(TYPE).forEach(function(id) { var el = document.getElementById(id); if (el && el.getClientRects().length) ensure(id); }); }
+  function scan() {
+    var visibleId = null, visibleEl = null;
+    Object.keys(TYPE).forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el && el.getClientRects().length) {
+        ensure(id);
+        visibleId = id;
+        visibleEl = el;
+      }
+    });
+    if (visibleEl) {
+      if (!activeAuto || activeAuto.page !== visibleEl) {
+        activeAuto = { id: visibleId, page: visibleEl, type: TYPE[visibleId], interacted: false };
+        scheduleAuto(visibleEl, TYPE[visibleId]);
+      }
+    } else if (activeAuto) {
+      clearTimeout(autoTimer);
+      autoTimer = null;
+      activeAuto = null;
+    }
+  }
   window.showPage = function() {
     var r = origShow.apply(this, arguments);
     stopDemo();
+    clearTimeout(autoTimer);
+    autoTimer = null;
+    activeAuto = null;
     tries = {};
     document.querySelectorAll('.tap-hintbox, .tap-wrong').forEach(function(z) { z.classList.remove('tap-hintbox', 'tap-wrong'); });
     scan();
@@ -92,10 +159,17 @@
   // ---- live demo: a finger works the real game on the real screen ----
   var demo = null, FX = 25, FY = 6, opener = null;
   function calm() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  function restoreDemoSpot(d) {
+    if (!d || !d.demoSpot) return;
+    if (d.demoPrevOp === null || d.demoPrevOp === undefined) d.demoSpot.setAttribute('fill-opacity', '0');
+    else d.demoSpot.setAttribute('fill-opacity', d.demoPrevOp);
+    d.demoSpot = null;
+  }
   function stopDemo() {
     var d = demo; if (!d) return; demo = null;
     d.anims.forEach(function(a) { try { a.cancel(); } catch (e) {} });
     d.timers.forEach(clearTimeout);
+    restoreDemoSpot(d);
     if (d.ghost) d.ghost.remove();
     if (d.img) d.img.style.opacity = '';
     document.querySelectorAll('.ld-zone').forEach(function(z) { z.classList.remove('ld-zone'); });
@@ -128,12 +202,39 @@
     var a = d.f.animate([{ transform: tf(d.x, d.y, 1) }, { transform: tf(d.x, d.y, .82) }, { transform: tf(d.x, d.y, 1) }], { duration: 320 });
     d.anims.push(a);
     try { await a.finished; } catch (e) {}
-    setTimeout(function() { ring.remove(); }, 800);
+    d.timers.push(setTimeout(function() { ring.remove(); }, 800));
   }
-  function say(d, text) { d.cap.textContent = text; if (window.speak) try { window.speak(text); } catch (e) {} }
+  function speakWait(d, text) {
+    d.cap.textContent = text;
+    if (!window.speak) return wait(d, 1600);
+    return new Promise(function(res) {
+      var settled = false;
+      function finish() {
+        if (settled) return;
+        settled = true;
+        clearTimeout(capTimer);
+        clearTimeout(quietTimer);
+        res();
+      }
+      var str = String(text || '');
+      var maxCap = Math.min(12000, Math.max(2800, str.length * 140));
+      var capTimer = setTimeout(finish, maxCap);
+      d.timers.push(capTimer);
+      var quietCap = Math.min(3500, Math.max(1800, str.length * 70));
+      var quietTimer = setTimeout(function() {
+        var speaking = ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending)) || (window.msiVoicePlaying && window.msiVoicePlaying());
+        if (!speaking) finish();
+      }, Math.max(350, quietCap));
+      d.timers.push(quietTimer);
+      try { window.speak(text, finish); } catch (e) { finish(); }
+    });
+  }
 
   window.liveDemo = async function(page, type) {
     stopDemo();
+    cancelAuto();
+    markSeen(type);
+    refresh();
     opener = document.activeElement;
     var L = T().ld, ov = document.createElement('div'), d = { ov: ov, anims: [], timers: [], x: window.innerWidth - 70, y: window.innerHeight - 70 };
     ov.id = 'liveDemo'; ov.setAttribute('data-msi-open', '1');
@@ -148,43 +249,64 @@
       if (type === 'order') {
         var img = pick(page, 'img[data-correct][draggable="true"]', 9).filter(function(i) { return !i.closest('[data-slot]'); })[0];
         var zone = img && page.querySelector('[data-slot="' + img.getAttribute('data-correct') + '"]');
-        if (!img || !zone) { say(d, L.done); await wait(d, 1500); return stopDemo(); }
+        if (!img || !zone) { await speakWait(d, L.done); return stopDemo(); }
         img.scrollIntoView({ block: 'center' }); await wait(d, 80); if (!alive()) return;
         var p = centre(img), z = centre(zone), r = img.getBoundingClientRect();
         // 1. drag
-        say(d, L.drag);
+        var spDrag = speakWait(d, L.drag);
         await go(d, p[0], p[1], 900); if (!alive()) return;
         await press(d); if (!alive()) return;
         var g = img.cloneNode(false); g.removeAttribute('id'); g.className = 'ld-ghost';
         g.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;';
         ov.insertBefore(g, d.f); d.ghost = g; d.img = img; img.style.opacity = '.3';
         await go(d, z[0], z[1], 1500, p); if (!alive()) return;
-        zone.classList.add('ld-zone'); await wait(d, 900); if (!alive()) return;
+        zone.classList.add('ld-zone'); await wait(d, 700); if (!alive()) return;
+        await spDrag; if (!alive()) return;
         zone.classList.remove('ld-zone'); g.remove(); d.ghost = null; img.style.opacity = '';
         // 2. tap, then tap
-        say(d, L.tap);
+        var spTap = speakWait(d, L.tap);
         await go(d, p[0], p[1], 1000); if (!alive()) return;
         await press(d); if (!alive()) return;
         img.classList.add('ld-zone'); await wait(d, 500); if (!alive()) return;
         await go(d, z[0], z[1], 1000); if (!alive()) return;
         img.classList.remove('ld-zone'); await press(d); if (!alive()) return;
-        zone.classList.add('ld-zone'); await wait(d, 800); if (!alive()) return;
+        zone.classList.add('ld-zone'); await wait(d, 600); if (!alive()) return;
+        await spTap; if (!alive()) return;
         zone.classList.remove('ld-zone');
+      } else if (type === 'body') {
+        var spot = page.querySelector('#practiceBodySvg circle[data-part="mouth"]') || page.querySelector('#practiceBodySvg circle[data-part]');
+        var fallbackBody = spot || pick(page, 'img, svg', 1, 120)[0];
+        if (!fallbackBody) return stopDemo();
+        (spot ? (page.querySelector('#practiceImageContainer') || fallbackBody) : fallbackBody).scrollIntoView({ block: 'center' });
+        await wait(d, 80); if (!alive()) return;
+        var spBody = speakWait(d, L.body);
+        var cBody = centre(fallbackBody);
+        if (!spot) { var br = fallbackBody.getBoundingClientRect(); cBody = [br.left + br.width / 2, br.top + br.height * 0.30]; }
+        await go(d, cBody[0], cBody[1], 1100); if (!alive()) return;
+        if (spot) {
+          d.demoSpot = spot;
+          d.demoPrevOp = spot.getAttribute('fill-opacity');
+          spot.setAttribute('fill-opacity', '0.55');
+        }
+        await press(d); if (!alive()) return;
+        await wait(d, 650); if (!alive()) return;
+        await spBody; if (!alive()) return;
+        restoreDemoSpot(d);
       } else {
-        var SEL = { pick2: '.situation-card', social: '[onclick*="electSocialScenario"]', faces: 'img', light: '[onclick^="selectAnswer"]', circle: '#rpChips [data-ring]', body: 'img, svg' };
-        var targets = pick(page, SEL[type], (type === 'faces' || type === 'pick2' || type === 'social') ? 2 : 1, type === 'faces' ? 50 : type === 'body' ? 150 : 30);
+        var SEL = { pick2: '.situation-card', social: '[onclick*="electSocialScenario"]', faces: 'img', light: '[onclick^="selectAnswer"]', circle: '#rpChips [data-ring]' };
+        var targets = pick(page, SEL[type], (type === 'faces' || type === 'pick2' || type === 'social') ? 2 : 1, type === 'faces' ? 50 : 30);
         if (!targets.length) return stopDemo();
         targets[0].scrollIntoView({ block: 'center' }); await wait(d, 80); if (!alive()) return;
-        say(d, L[type]);
+        var spMain = speakWait(d, L[type]);
         for (var i = 0; i < targets.length; i++) {
           var c = centre(targets[i]);
-          if (type === 'body') { var br = targets[i].getBoundingClientRect(); c = [br.left + br.width / 2, br.top + br.height * 0.12]; }   // near the head, not the answer
           await go(d, c[0], c[1], 1100); if (!alive()) return;
           await press(d); if (!alive()) return;
           await wait(d, 500); if (!alive()) return;
         }
+        await spMain; if (!alive()) return;
       }
-      say(d, L.tryit); await wait(d, 1800);
+      await speakWait(d, L.tryit);
     } finally { if (alive()) stopDemo(); }
   };
   window.addEventListener('keydown', function(e) { if (e.key === 'Escape' && demo) { e.stopImmediatePropagation(); e.preventDefault(); stopDemo(); } }, true);

@@ -626,8 +626,11 @@
         }
         // 3) Check game play Next button
         if (pageEl.id === 'gamePlayPage') {
-            var sn = document.getElementById('sortNext') || document.getElementById('pickNext');
-            if (sn && isShown(sn)) return sn;
+            var gNextIds = ['sortNext', 'pickNext', 'matchNext', 'meterNext', 'orderNext'];
+            for (var gi = 0; gi < gNextIds.length; gi++) {
+                var sn = document.getElementById(gNextIds[gi]);
+                if (sn && isShown(sn)) return sn;
+            }
         }
         // 4) Check any visible Next / Continue button inside active page
         var btns = pageEl.querySelectorAll('button');

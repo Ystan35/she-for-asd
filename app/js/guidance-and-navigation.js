@@ -7,7 +7,7 @@
     function T() { return TXT[currentLang] || TXT.en; }
     function enabled() { try { return localStorage.getItem(KEY) !== '0'; } catch (e) { return true; } }
     var SKIP = /^(parent|progressReport|setupWizard|recBar|deepBreathingPage|groundingPage)/;
-    var last = Date.now(), active = false, layer = [], spokenAt = 0, repeats = 0;
+    var last = Date.now(), active = false, layer = [], handAnims = [], handTimers = [], spokenAt = 0, repeats = 0;
 
     function currentPageEl() {
         var kids = (document.querySelector('main') || document.body).children;
@@ -34,17 +34,87 @@
         return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
     }
     function findTarget(page) {
+        var fp = document.getElementById('feedbackPopup');
+        if (fp && fp.style.display && fp.style.display !== 'none' && usable(fp)) return fp;
+
         var all = [].slice.call(page.querySelectorAll('button, [onclick], .menu-card, .submenu-card, .situation-card')).filter(usable).filter(function(el) { return !el.closest('.howto'); });
         var isBack = function(el) { return /back|←/i.test((el.id || '').replace(/feedback/gi, '') + ' ' + (el.getAttribute('onclick') || '') + ' ' + el.textContent.slice(0, 20)); };
         var fm = page.querySelector('.fm-next:not([disabled])');
         if (usable(fm)) return fm;
+
+        // Body Parts page: guide through every unexplored red & green dot in Learning Mode before Next Page,
+        // and every unfound private spot in Practice Mode before Done.
+        if (page.id === 'bodyPartsPage') {
+            var pm = document.getElementById('practiceMode');
+            if (pm && pm.style.display !== 'none' && usable(pm)) {
+                var spots = [].slice.call(pm.querySelectorAll('#practiceBodySvg circle[data-part]')).filter(usable);
+                var unfound = spots.find(function(c) {
+                    return !c.hasAttribute('data-msi-visited') && c.getAttribute('fill-opacity') !== '0.5';
+                });
+                if (unfound) return unfound;
+                var doneBtn = document.getElementById('backToHomeBtn');
+                if (usable(doneBtn)) return doneBtn;
+            }
+            var lm = document.getElementById('learningMode');
+            if (lm && lm.style.display !== 'none' && usable(lm)) {
+                var dots = [].slice.call(lm.querySelectorAll('circle.bp-sparkle')).filter(usable);
+                var unvisited = dots.find(function(c) { return !c.hasAttribute('data-msi-visited'); });
+                if (unvisited) return unvisited;
+                var nextBp = document.getElementById('nextPageBtn');
+                if (usable(nextBp)) return nextBp;
+            }
+        }
+
+        // Ordering quizzes: guide unplaced picture -> matching empty slot before Next
+        if (/^(handWashingQuizPage|toothBrushingQuizPage|showeringQuizPage)$/.test(page.id)) {
+            var pickedImg = page.querySelector('img[data-correct][draggable="true"].tap-picked');
+            if (pickedImg && usable(pickedImg)) {
+                var slot = page.querySelector('[data-slot="' + pickedImg.getAttribute('data-correct') + '"]:not(.filled)');
+                if (usable(slot)) return slot;
+            }
+            var unplaced = [].slice.call(page.querySelectorAll('img[data-correct][draggable="true"]')).filter(function(im) {
+                return !im.closest('[data-slot]') && usable(im);
+            })[0];
+            if (unplaced) return unplaced;
+        }
+
+        // Relationship practice (My Circles): finish current person before Next
+        if (page.id === 'relationshipPracticePage') {
+            var rpNext = page.querySelector('#rpNext, #rpGo');
+            if (usable(rpNext)) return rpNext;
+            var rpChips = document.getElementById('rpChips');
+            if (usable(rpChips)) return rpChips;
+        }
+
+        // Mini-games host (games.js)
+        if (page.id === 'gamePlayPage') {
+            var gNext = page.querySelector('#sortNext, #pickNext, #matchNext, #meterNext, #orderNext, #gameResult button');
+            if (usable(gNext)) return gNext;
+            var gItem = [].slice.call(page.querySelectorAll('#gamePlayHost .order-card:not(.done), #gamePlayHost .match-pic:not(.done), #gamePlayHost .sort-bucket, #gamePlayHost .pick-choice, #gamePlayHost .meter-size, #gamePlayHost button:not([disabled])')).filter(usable)[0];
+            if (gItem) return gItem;
+            var gEx = document.getElementById('gameExampleBtn');
+            if (usable(gEx)) return gEx;
+        }
+
         var isExercise = /^(scenario|socialScenario\d?|emotion\w*Match|relationshipPractice|boundariesRules|situations|toilet|shower|underwear|discuss|picture|video|\w+QuizPage|showeringQuiz)/.test(page.id) && !/^showerSteps/.test(page.id);
         if (isExercise) {
-            var answered = [].some.call(page.querySelectorAll('[id*="Feedback"], [id*="feedback"]'), function(f) { return f.offsetParent !== null && f.textContent.trim().length > 3; });
+            var answered = [].some.call(page.querySelectorAll('[id*="Feedback"], [id*="feedback"], .match-count.all'), function(f) {
+                return !/WrongFeedback/i.test(f.id || '') && f.offsetParent !== null && f.textContent.trim().length > 3;
+            });
             if (!answered) {
+                if (/^emotion\w*MatchPage$/.test(page.id)) {
+                    var grid = page.querySelector('[id$="MatchGrid"]');
+                    if (usable(grid)) return grid;
+                }
+                var cardsRow = page.querySelector('.situation-card');
+                if (cardsRow && usable(cardsRow.parentNode)) return cardsRow.parentNode;
+                var socialOpts = page.querySelector('[id$="Options"]');
+                if (usable(socialOpts)) return socialOpts;
+                var lightBtns = page.querySelector('[onclick^="selectAnswer"]');
+                if (lightBtns && usable(lightBtns.parentNode)) return lightBtns.parentNode;
                 var q = all.find(function(el) { return /speak\w*Question|Scenario\w*Btn|^speakText/i.test((el.id || '') + ' ' + (el.getAttribute('onclick') || '')) && /🔊|listen|听|dengar/i.test(el.textContent + (el.getAttribute('aria-label') || '')); })
                     || all.find(function(el) { return el.getAttribute('aria-label') === 'Listen' || /🔊/.test(el.textContent); });
-                if (q) return q; // press and listen to the question first
+                if (q) return q;
             }
         }
         // Topic lists and Contents first: their "Done" labels must not be mistaken for a Next/Complete button
@@ -68,6 +138,21 @@
         var listen = all.find(function(el) { return el.getAttribute('aria-label') === 'Listen' || /🔊/.test(el.textContent); });
         return listen || all.find(function(el) { return !isBack(el); });
     }
+    function isInteractiveTarget(page, target) {
+        if (!target || target.id === 'feedbackPopup') return false;
+        if (target.classList && (target.classList.contains('menu-card') || target.classList.contains('submenu-card') || target.classList.contains('portal-card'))) return false;
+        if (/^(nextPageBtn|backToHomeBtn|backToLearningBtn|backBtn|backToSubBtn|startBtn|homeBtn|contentsBtn|parentBtn)$/i.test(target.id || '')) return false;
+        if (/next|start|continue|complete|back|done|←|下一|开始|继续|完成|seterusnya|mula|lengkap|selesai/i.test((target.id || '') + ' ' + (target.tagName === 'BUTTON' ? target.textContent.slice(0, 24) : ''))) return false;
+        if (target.matches && target.matches('circle.bp-sparkle, circle[data-part], img[data-correct], [data-slot], .situation-card, #rpChips, [data-ring], .order-card, .match-pic, .pick-choice, .sort-bucket, .meter-size, [id$="Grid"], [id$="Options"]')) return true;
+        if (target.querySelector && target.querySelector('.situation-card, [onclick^="selectAnswer"], [onclick*="electSocialScenario"]')) return true;
+        if (target.closest && target.closest('#learningMode, #practiceMode, #gamePlayHost, #rpGame')) return true;
+        return false;
+    }
+    function calmMotion() {
+        return document.documentElement.classList.contains('msi-soft') ||
+            (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }
+    function handTf(x, y, s) { return 'translate(' + (x - 21) + 'px,' + (y - 5) + 'px) scale(' + s + ')'; }
     function piece(css) {
         var d = document.createElement('div');
         d.className = 'idle-blur';
@@ -81,11 +166,14 @@
         if (!page || SKIP.test(page.id)) return;
         var target = findTarget(page);
         if (!target) return;
+        clear();
         active = true;
-        target.scrollIntoView({ block: 'center' });
+        try { target.scrollIntoView({ block: 'center' }); } catch (e) {}
         setTimeout(function() {
             if (!active) return;
-            var r = target.getBoundingClientRect(), pad = 8;
+            var r = target.getBoundingClientRect();
+            if (!r.width || !r.height) { clear(); return; }
+            var pad = Math.min(r.width, r.height) < 40 ? 14 : 8;
             var x1 = Math.max(0, r.left - pad), y1 = Math.max(0, r.top - pad), x2 = Math.min(innerWidth, r.right + pad), y2 = Math.min(innerHeight, r.bottom + pad);
             // four blurred panels around the target so the target itself stays sharp and tappable
             piece('top:0;left:0;right:0;height:' + y1 + 'px');
@@ -96,15 +184,52 @@
             ring.className = 'idle-ring';
             ring.style.cssText = 'left:' + x1 + 'px;top:' + y1 + 'px;width:' + (x2 - x1) + 'px;height:' + (y2 - y1) + 'px;';
             document.body.appendChild(ring); layer.push(ring);
+
+            var showHand = isInteractiveTarget(page, target) && !calmMotion();
+            if (showHand) {
+                var cx = (r.left + r.right) / 2;
+                var cy = (r.top + r.bottom) / 2 + (Math.min(r.width, r.height) < 40 ? 6 : 0);
+                var sx = Math.min(innerWidth - 34, cx + 68);
+                var sy = Math.min(innerHeight - 34, cy + 78);
+                var hand = document.createElement('span');
+                hand.className = 'idle-hand';
+                hand.setAttribute('aria-hidden', 'true');
+                hand.textContent = '👆';
+                hand.style.transform = handTf(sx, sy, 1);
+                document.body.appendChild(hand); layer.push(hand);
+                if (hand.animate) {
+                    var glide = hand.animate([
+                        { transform: handTf(sx, sy, 1), opacity: 0.2 },
+                        { transform: handTf(cx, cy, 1), opacity: 1 }
+                    ], { duration: 750, easing: 'ease-out', fill: 'forwards' });
+                    handAnims.push(glide);
+                    var pulse = function() {
+                        if (!active || !hand.isConnected) return;
+                        var pAnim = hand.animate([
+                            { transform: handTf(cx, cy, 1) },
+                            { transform: handTf(cx, cy, 0.84) },
+                            { transform: handTf(cx, cy, 1) }
+                        ], { duration: 420, easing: 'ease-in-out' });
+                        handAnims.push(pAnim);
+                    };
+                    handTimers.push(setTimeout(pulse, 800));
+                    handTimers.push(setInterval(pulse, 2600));
+                } else {
+                    hand.style.transform = handTf(cx, cy, 1);
+                }
+            }
+
             var tip = document.createElement('div');
             tip.className = 'idle-tip';
             if (window.msiSetCompassHint) window.msiSetCompassHint(tip, T().tap, 24);
             else tip.textContent = T().tap;
             document.body.appendChild(tip); layer.push(tip);
             var tipW = tip.offsetWidth, tipH = tip.offsetHeight;
-            var below = y2 + tipH + 22 < innerHeight - 96;
+            var aboveRoom = y1 - tipH - 18 >= 12;
+            var belowRoom = y2 + tipH + 22 < innerHeight - 96;
+            var below = showHand ? !aboveRoom : (belowRoom || !aboveRoom);
             tip.setAttribute('data-pos', below ? 'below' : 'above');
-            tip.style.top = (below ? y2 + 14 : Math.max(12, y1 - tipH - 14)) + 'px';
+            tip.style.top = (below ? Math.min(innerHeight - tipH - 12, y2 + (showHand ? 46 : 14)) : Math.max(12, y1 - tipH - 14)) + 'px';
             var left = Math.max(12, Math.min(innerWidth - tipW - 12, (x1 + x2) / 2 - tipW / 2));
             tip.style.left = left + 'px';
             var beakX = Math.max(20, Math.min(tipW - 20, (x1 + x2) / 2 - left));
@@ -114,6 +239,10 @@
     }
     function clear() {
         active = false;
+        handAnims.forEach(function(a) { try { a.cancel(); } catch (e) {} });
+        handAnims = [];
+        handTimers.forEach(function(t) { clearTimeout(t); clearInterval(t); });
+        handTimers = [];
         layer.forEach(function(el) { el.remove(); });
         layer = [];
     }
@@ -127,6 +256,7 @@
         else if (active && spokenAt && repeats < 3 && Date.now() - spokenAt >= idleMs()) { speak(T().tap); spokenAt = Date.now(); repeats++; }
     }, 1000);
     window.msiIdleShowNow = show; // for testing
+    window.msiIdleTarget = findTarget; // for testing
 
     // Parent Portal switch
     var box = document.getElementById('idleToggle');

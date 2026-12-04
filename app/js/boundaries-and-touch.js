@@ -1433,8 +1433,9 @@ function renderPracticeMode(gender) {
                     text = shortsAreaTrans[currentLang].text;
                 }
                 
-                // Show the red shadow after correct selection
+                // Show the red shadow after correct selection and mark visited for idle guidance
                 this.setAttribute('fill-opacity', '0.5');
+                this.setAttribute('data-msi-visited', '1');
                 
                 // Show correct feedback popup - using the full text with correct language
                 var fbPop = document.getElementById('feedbackPopup');
@@ -1608,6 +1609,14 @@ function renderBody(gender) {
         e.stopPropagation();
         var text = publicAreaTrans.foot[currentLang].text;
         showSparkleFeedbackPublic('foot', text);
+    });
+
+    [svg, svgPublic].forEach(function(layerEl) {
+        layerEl.querySelectorAll('.bp-sparkle').forEach(function(dot) {
+            dot.addEventListener('click', function() {
+                this.setAttribute('data-msi-visited', '1');
+            });
+        });
     });
 }
 

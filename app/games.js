@@ -38,7 +38,8 @@
             gamesCard: 'Games', gamesCardSub: 'Practise with fun games', gamesListTitle: 'Games', gamesBack: 'Back',
             gamesAgain: 'Play again', gamesContinue: 'Continue', gamesDone: 'Well done!',
             gamesCongrats: 'Great job! You finished the game.', gamesToModule: 'Back to module',
-            gamesYes: 'Yes!', gamesReveal: 'This is the right answer.', gamesHint: 'Try again. Look at the picture.', gamesOf: 'of'
+            gamesYes: 'Yes!', gamesReveal: 'This is the right answer.', gamesHint: 'Try again. Look at the picture.', gamesOf: 'of',
+            pickFinish: 'Finish'
         },
         my: {
             changeStrong: 'Makin kuat', gamesTry: 'Cuba lagi.', gamesRule: 'Peraturan', gamesExample: 'Contoh',
@@ -73,7 +74,8 @@
             gamesCard: 'Permainan', gamesCardSub: 'Berlatih dengan permainan yang menyeronokkan', gamesListTitle: 'Permainan', gamesBack: 'Kembali',
             gamesAgain: 'Main lagi', gamesContinue: 'Teruskan', gamesDone: 'Bagus!',
             gamesCongrats: 'Syabas! Anda telah menamatkan permainan ini.', gamesToModule: 'Kembali ke modul',
-            gamesYes: 'Betul!', gamesReveal: 'Ini jawapan yang betul.', gamesHint: 'Cuba lagi. Lihat gambar itu.', gamesOf: 'daripada'
+            gamesYes: 'Betul!', gamesReveal: 'Ini jawapan yang betul.', gamesHint: 'Cuba lagi. Lihat gambar itu.', gamesOf: 'daripada',
+            pickFinish: 'Tamat'
         },
         zh: {
             changeStrong: '变强壮', gamesTry: '再试一次。', gamesRule: '规则', gamesExample: '示范',
@@ -108,7 +110,8 @@
             gamesCard: '游戏', gamesCardSub: '用有趣的游戏来练习', gamesListTitle: '游戏', gamesBack: '返回',
             gamesAgain: '再玩一次', gamesContinue: '继续', gamesDone: '做得好！',
             gamesCongrats: '太棒了！你完成了这个游戏。', gamesToModule: '返回模块',
-            gamesYes: '对！', gamesReveal: '这是正确答案。', gamesHint: '再试一次。看看图片。', gamesOf: '共'
+            gamesYes: '对！', gamesReveal: '这是正确答案。', gamesHint: '再试一次。看看图片。', gamesOf: '共',
+            pickFinish: '完成'
         }
     };
     window.msiGamesAddStrings = function(s) { Object.keys(s).forEach(function(l) { Object.assign(translations[l], s[l]); }); };
@@ -199,9 +202,81 @@
             p_r53c: '轮流练习问“我可以牵你的手吗？”或“我可以一起玩吗？”，并平静接受“可以”或“不可以”。'
         }
     });
+    msiGamesAddStrings({
+        en: {
+            tier0: 'Stage 0 · Errorless Starter',
+            gamesPinLabel: 'Level lock (caregiver)',
+            gamesPinAuto: 'Auto (80% independent)',
+            gamesPin0: 'Stage 0 (Starter)',
+            gamesPin1: 'Level 1 (Simple)',
+            gamesPin2: 'Level 2 (Medium)',
+            gamesPin3: 'Level 3 (Challenge)',
+            gamesPromptBadge: 'Tap here',
+            gamesHoldHint: 'Press and hold a little longer to choose.',
+            gamesIndepStat: 'Independent first-try score: {n}%',
+            gamesMasteryStay: 'Staying on this level until 80% independent',
+            gamesEasier: 'Try easier set'
+        },
+        my: {
+            tier0: 'Tahap 0 · Permulaan Tanpa Silap',
+            gamesPinLabel: 'Kunci tahap (penjaga)',
+            gamesPinAuto: 'Auto (80% kendiri)',
+            gamesPin0: 'Tahap 0 (Permulaan)',
+            gamesPin1: 'Tahap 1 (Mudah)',
+            gamesPin2: 'Tahap 2 (Sederhana)',
+            gamesPin3: 'Tahap 3 (Cabaran)',
+            gamesPromptBadge: 'Sentuh sini',
+            gamesHoldHint: 'Tekan dan tahan sedikit lebih lama untuk memilih.',
+            gamesIndepStat: 'Skor kendiri cubaan pertama: {n}%',
+            gamesMasteryStay: 'Kekal di tahap ini sehingga 80% kendiri',
+            gamesEasier: 'Cuba set lebih mudah'
+        },
+        zh: {
+            tier0: '第 0 阶 · 零挫败入门',
+            gamesPinLabel: '关卡锁定（照护者）',
+            gamesPinAuto: '自动晋级（独立≥80%）',
+            gamesPin0: '第 0 阶（入门）',
+            gamesPin1: '第 1 关（简单）',
+            gamesPin2: '第 2 关（中等）',
+            gamesPin3: '第 3 关（挑战）',
+            gamesPromptBadge: '点这里',
+            gamesHoldHint: '按住稍微久一点再松手即可选择。',
+            gamesIndepStat: '独立首次选对率：{n}%',
+            gamesMasteryStay: '独立正确率达到 80% 前保持当前关卡',
+            gamesEasier: '试试更简单的一组'
+        }
+    });
 
     function t(k) { var T = translations[currentLang] || translations.en; return T[k] || translations.en[k] || k; }
     function el(id) { return document.getElementById(id); }
+    function uxProfile() {
+        try { if (window.msiUxProfile) return window.msiUxProfile(); } catch (e) {}
+        try { return JSON.parse(localStorage.getItem('msiUx') || '{}'); } catch (e) { return {}; }
+    }
+    function gameSpeak(text, force) {
+        if (!text || typeof speak !== 'function') return;
+        if (!force && uxProfile().silentMode) return;
+        speak(text);
+    }
+    function isSymbolMode() {
+        var p = uxProfile();
+        return p.textDensity === 'symbol' || p.textDensity === 'compact' || p.gamePreset === 'nonReader';
+    }
+    function choiceText(key) {
+        var d = uxProfile().textDensity;
+        if ((d === 'compact' || d === 'symbol') && window.msiGameFeedback && window.msiGameFeedback.shortLabel) {
+            return window.msiGameFeedback.shortLabel(key);
+        }
+        return t(key);
+    }
+    function hasCustomPhoto(id) {
+        try { return !!(window.msiPhotoFor && window.msiPhotoFor(id)); } catch (e) { return false; }
+    }
+    function photoFirst(arr) {
+        return arr.slice().sort(function(a, b) {
+            return (hasCustomPhoto(a) ? 0 : 1) - (hasCustomPhoto(b) ? 0 : 1);
+        });
+    }
     function setHint(text, state) {
         var h = el('gameHint');
         if (!h) return;
@@ -215,10 +290,31 @@
         h.style.fontWeight = '800';
         h.style.color = state === 'ok' ? '#1b5e20' : state === 'guide' ? '#8a3c19' : '#5b3716';
     }
-    function imgSrc(id) { return window.msiGenderSrc ? window.msiGenderSrc(id) : id; }
+    function imgSrc(id) {
+        var custom = hasCustomPhoto(id) ? window.msiPhotoFor(id) : null;
+        if (custom) return custom;
+        return window.msiGenderSrc ? window.msiGenderSrc(id) : id;
+    }
     function isGirl() { try { return window.msiProfile && msiProfile() && msiProfile().child === 'girl'; } catch (e) { return false; } }
     function fmt(s, o) { return String(s).replace(/\{(\w+)\}/g, function(m, k) { return o[k] != null ? o[k] : m; }); }
-    function needConfirm() { try { return !!(JSON.parse(localStorage.getItem('msiUx') || '{}').confirm); } catch (e) { return false; } }
+    function needConfirm() {
+        var p = uxProfile();
+        return p.motorGuard === 'confirm' || !!p.confirm;
+    }
+    function isMotorDebounce() {
+        var m = uxProfile().motorGuard;
+        return m === 'debounce' || m === 'dwell';
+    }
+    function isMotorDwell() {
+        return uxProfile().motorGuard === 'dwell';
+    }
+    function armTransitionLock() {
+        if (!play || !isMotorDebounce()) return;
+        play.transitionUntil = Date.now() + 350;
+    }
+    function transitionBlocked() {
+        return !!(play && isMotorDebounce() && play.transitionUntil && Date.now() < play.transitionUntil);
+    }
     function withConfirm(btn, fn) {
         if (!needConfirm() || btn.dataset.uxOk === '1') {
             btn.dataset.uxOk = ''; btn.classList.remove('g-confirm');
@@ -228,7 +324,66 @@
         document.querySelectorAll('#gamePlayHost .g-confirm').forEach(function(x) { x.classList.remove('g-confirm'); x.dataset.uxOk = ''; });
         btn.dataset.uxOk = '1'; btn.classList.add('g-confirm');
         setHint(t('gamesConfirm'), 'guide');
-        speak(t('gamesConfirm'));
+        gameSpeak(t('gamesConfirm'));
+    }
+    function wireInteractive(btn, fn) {
+        if (!isMotorDwell()) {
+            btn.onclick = function() {
+                if (transitionBlocked()) return;
+                withConfirm(btn, fn);
+            };
+            return;
+        }
+        var timer = null, fired = false;
+        function clearDwell() {
+            clearTimeout(timer);
+            timer = null;
+            btn.classList.remove('is-dwelling');
+            var fill = btn.querySelector('.g-dwell-fill');
+            if (fill) fill.remove();
+        }
+        btn.addEventListener('pointerdown', function(e) {
+            if (e && typeof e.button === 'number' && e.button !== 0) return;
+            if (btn.disabled || btn.getAttribute('aria-disabled') === 'true' || transitionBlocked()) return;
+            clearDwell();
+            fired = false;
+            btn.classList.add('is-dwelling');
+            var f = document.createElement('span');
+            f.className = 'g-dwell-fill';
+            f.setAttribute('aria-hidden', 'true');
+            btn.appendChild(f);
+            timer = setTimeout(function() {
+                fired = true;
+                btn.dataset.dwellOk = '1';
+                clearDwell();
+                setTimeout(function() { if (btn.dataset.dwellOk === '1') btn.dataset.dwellOk = ''; }, 500);
+                withConfirm(btn, fn);
+            }, 600);
+        });
+        btn.addEventListener('pointerup', function() {
+            var wasHolding = !!timer;
+            clearDwell();
+            if (wasHolding && !fired && !btn.disabled && btn.getAttribute('aria-disabled') !== 'true') {
+                setHint(t('gamesHoldHint'), 'hint');
+            }
+        });
+        btn.addEventListener('pointerleave', clearDwell);
+        btn.addEventListener('pointercancel', clearDwell);
+        btn.onclick = function(e) {
+            if (btn.dataset.dwellOk === '1') {
+                btn.dataset.dwellOk = '';
+                return;
+            }
+            if (e) e.preventDefault();
+            if (transitionBlocked() || btn.disabled || btn.getAttribute('aria-disabled') === 'true') return;
+            setHint(t('gamesHoldHint'), 'hint');
+        };
+        btn.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (!transitionBlocked() && !btn.disabled && btn.getAttribute('aria-disabled') !== 'true') withConfirm(btn, fn);
+            }
+        });
     }
 
     function nextStep(wrongSoFar, correct) { return correct ? 'correct' : (wrongSoFar >= 1 ? 'reveal' : 'hint'); }
@@ -245,11 +400,12 @@
     }
 
     function renderList() {
-        var host = el('gamesList'), md = subModulesData[listModule];
+        var host = el('gamesList'), md = subModulesData[listModule], prof = uxProfile();
         host.innerHTML = '';
         el('gamesListTitle').innerHTML = '<img class="msi-badge-img" src="icon-sub-games.jpg" width="40" height="40" alt="" aria-hidden="true" style="vertical-align:middle;margin-right:10px;">' + t('gamesListTitle') + ' · ' + (t(md.titleKey) || md.title);
         el('gamesBackText').textContent = t('gamesBack');
-        listFor(listModule).forEach(function(g) {
+        var modGames = listFor(listModule);
+        modGames.forEach(function(g) {
             var b = document.createElement('button');
             b.type = 'button'; b.className = 'game-card'; b.setAttribute('aria-label', t(g.titleKey));
             b.style.cssText = 'display:flex;align-items:center;gap:14px;min-height:68px;padding:14px 18px;border:none;border-radius:16px;background:white;font-size:16px;font-weight:700;color:#3c2a1e;text-align:left;cursor:pointer;box-shadow:0 4px 12px rgba(60,42,30,.08);';
@@ -259,12 +415,17 @@
             var st = stat(g.id);
             var meta = document.createElement('span');
             meta.className = 'game-meta' + (st.clean >= 2 ? ' done' : '');
-            meta.textContent = st.clean >= 2 ? ('✓ ' + t('gamesMastered')) : st.plays ? t('gamesPlayed') : t('gamesNew');
+            var tierNote = typeof st.pinnedTier === 'number' ? (' · ' + (st.pinnedTier === 0 ? t('gamesPin0') : t('tier' + st.pinnedTier))) : '';
+            meta.textContent = (st.clean >= 2 ? ('✓ ' + t('gamesMastered')) : st.plays ? t('gamesPlayed') : t('gamesNew')) + tierNote;
             textWrap.appendChild(s); textWrap.appendChild(meta);
             b.appendChild(i); b.appendChild(textWrap);
             b.onclick = function() {
                 var cur = stat(g.id), tiers = cur.tiers || {};
-                var nextLv = !tiers[1] ? 1 : !tiers[2] ? 2 : !tiers[3] ? 3 : ((cur.plays || 0) % 3) + 1;
+                var nextLv;
+                if (typeof cur.pinnedTier === 'number') nextLv = cur.pinnedTier;
+                else if (prof.tierControl === 'stage0' && !tiers[0]) nextLv = 0;
+                else if (prof.tierControl === 'pinned' && typeof cur.lastTier === 'number') nextLv = cur.lastTier;
+                else nextLv = !tiers[1] ? 1 : !tiers[2] ? 2 : !tiers[3] ? 3 : ((cur.plays || 0) % 3) + 1;
                 open(g.id, nextLv);
             };
             host.appendChild(b);
@@ -281,7 +442,46 @@
             lab.appendChild(rd); lab.appendChild(document.createTextNode(REWARD[k] + ' ' + t('rw' + k.charAt(0).toUpperCase() + k.slice(1))));
             fs.appendChild(lab);
         });
-        det.appendChild(sum); det.appendChild(fs); host.appendChild(det);
+        det.appendChild(sum); det.appendChild(fs);
+
+        var pinFs = document.createElement('fieldset');
+        pinFs.className = 'games-pin-fs';
+        var pinLg = document.createElement('legend'); pinLg.textContent = t('gamesPinLabel');
+        pinFs.appendChild(pinLg);
+        modGames.forEach(function(g) {
+            var row = document.createElement('label');
+            row.className = 'games-pin-row';
+            var sp = document.createElement('span'); sp.textContent = t(g.titleKey);
+            var sel = document.createElement('select');
+            sel.className = 'games-pin-sel';
+            sel.setAttribute('data-game', g.id);
+            sel.setAttribute('aria-label', t(g.titleKey) + ' · ' + t('gamesPinLabel'));
+            var curPin = stat(g.id).pinnedTier;
+            [
+                ['auto', t('gamesPinAuto')],
+                ['0', t('gamesPin0')],
+                ['1', t('gamesPin1')],
+                ['2', t('gamesPin2')],
+                ['3', t('gamesPin3')]
+            ].forEach(function(op) {
+                var o = document.createElement('option');
+                o.value = op[0]; o.textContent = op[1];
+                if ((curPin == null && op[0] === 'auto') || String(curPin) === op[0]) o.selected = true;
+                sel.appendChild(o);
+            });
+            sel.onchange = function() {
+                var val = sel.value;
+                setStat(g.id, function(o) {
+                    if (val === 'auto') delete o.pinnedTier;
+                    else o.pinnedTier = Number(val);
+                });
+                renderList();
+            };
+            row.appendChild(sp); row.appendChild(sel);
+            pinFs.appendChild(row);
+        });
+        det.appendChild(pinFs);
+        host.appendChild(det);
     }
 
     var seenNow = {};
@@ -307,7 +507,20 @@
         mem[HISTORY_KEY] = list;
         try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list)); } catch (e) {}
     }
-    function stat(id) { var o = load('msi_games')[id] || {}; return { plays: o.plays || 0, clean: o.clean || 0, real: !!o.real, tiers: o.tiers || {} }; }
+    function stat(id) {
+        var o = load('msi_games')[id] || {};
+        return {
+            plays: o.plays || 0,
+            clean: o.clean || 0,
+            real: !!o.real,
+            tiers: o.tiers || {},
+            pinnedTier: typeof o.pinnedTier === 'number' ? o.pinnedTier : null,
+            lastTier: typeof o.lastTier === 'number' ? o.lastTier : null,
+            promptStage: o.promptStage || 0,
+            indepClean: o.indepClean || 0,
+            promptedPlays: o.promptedPlays || 0
+        };
+    }
     function setStat(id, f) { var all = load('msi_games'), o = all[id] || {}; f(o); all[id] = o; save('msi_games', all); }
     function level(id) { var c = stat(id).clean; return c >= 2 ? 'none' : c >= 1 ? 'rule' : 'help'; }
     var REWARD = { star: '⭐', train: '🚂', dog: '🐶', rocket: '🚀', fish: '🐟' };
@@ -316,7 +529,11 @@
     function draw(id, sets, per) {
         var rec = load('msi_recent'), recent = rec[id] || [], cards = [], picked = [];
         Object.keys(sets).forEach(function(k) {
-            var pool = shuffle(sets[k].slice()).sort(function(a, b) { return recent.indexOf(a) - recent.indexOf(b); });
+            var pool = shuffle(sets[k].slice()).sort(function(a, b) {
+                var ca = hasCustomPhoto(a) ? -1 : 0, cb = hasCustomPhoto(b) ? -1 : 0;
+                if (ca !== cb) return ca - cb;
+                return recent.indexOf(a) - recent.indexOf(b);
+            });
             pool.slice(0, Math.min(per, pool.length)).forEach(function(img) { cards.push({ image: img, answer: k }); picked.push(img); });
         });
         rec[id] = recent.concat(picked).slice(-16); save('msi_recent', rec);
@@ -341,22 +558,128 @@
         return d;
     }
 
+    function clearPromptTimer() {
+        if (!play) return;
+        clearTimeout(play.promptTimer);
+        play.promptTimer = null;
+        play.promptLeftMs = 0;
+        play.promptStartedAt = 0;
+        play.promptTargetFn = null;
+    }
+    function pausePromptTimer() {
+        if (!play || !play.promptTimer) return;
+        clearTimeout(play.promptTimer);
+        play.promptTimer = null;
+        var elapsed = Date.now() - (play.promptStartedAt || Date.now());
+        play.promptLeftMs = Math.max(0, (play.promptLeftMs || 0) - elapsed);
+    }
+    function resumePromptTimer() {
+        if (!play || play.finished || !play.promptTargetFn || play.promptTimer) return;
+        var fn = play.promptTargetFn;
+        var left = play.promptLeftMs || 0;
+        play.promptStartedAt = Date.now();
+        play.promptTimer = setTimeout(function() {
+            play.promptTimer = null;
+            play.promptLeftMs = 0;
+            fn();
+        }, left);
+    }
+    function applyPromptGlow(targetEls) {
+        document.querySelectorAll('#gamePlayHost .g-prompt-target').forEach(function(el0) {
+            el0.classList.remove('g-prompt-target');
+            var b0 = el0.querySelector('.g-prompt-badge');
+            if (b0) b0.remove();
+        });
+        (Array.isArray(targetEls) ? targetEls : [targetEls]).filter(Boolean).forEach(function(el1) {
+            el1.classList.add('g-prompt-target');
+            if (!el1.querySelector('.g-prompt-badge')) {
+                var bd = document.createElement('span');
+                bd.className = 'g-prompt-badge';
+                bd.textContent = t('gamesPromptBadge');
+                el1.appendChild(bd);
+            }
+        });
+    }
+    function schedulePrompt(itemId, getTargetsFn) {
+        clearPromptTimer();
+        if (!play || !itemId || play.done[itemId] || play.finished || (play.round && play.round.watching)) return;
+        var prof = uxProfile();
+        if (prof.promptMode === 'off') return;
+        var ms = prof.promptMode === 'errorless0s' ? 0 : prof.promptMode === 'delay2s' ? 2000 : 5000;
+        var run = function() {
+            if (!play || play.finished || play.done[itemId] || currentPage !== 'gamePlay') return;
+            var targets = getTargetsFn();
+            if (!targets || (Array.isArray(targets) && !targets.length)) return;
+            play.prompted[itemId] = 1;
+            applyPromptGlow(targets);
+        };
+        if (ms === 0) {
+            run();
+            return;
+        }
+        play.promptLeftMs = ms;
+        play.promptStartedAt = Date.now();
+        play.promptTargetFn = run;
+        play.promptTimer = setTimeout(function() {
+            play.promptTimer = null;
+            play.promptLeftMs = 0;
+            run();
+        }, ms);
+    }
+
+    function cancelDemo() {
+        if (play && typeof play.demoCancel === 'function') {
+            var fn = play.demoCancel;
+            play.demoCancel = null;
+            fn();
+        }
+        document.querySelectorAll('.g-demo-hand').forEach(function(h) { h.remove(); });
+        document.querySelectorAll('#gamePlayHost .g-demo-target').forEach(function(el0) { el0.classList.remove('g-demo-target'); });
+    }
+
+    window.addEventListener('msi:calmopen', function() { pausePromptTimer(); cancelDemo(); });
+    window.addEventListener('msi:calmclose', function() { resumePromptTimer(); });
+    window.addEventListener('msi:uxchange', function() {
+        if (typeof currentPage === 'undefined') return;
+        if (currentPage === 'gamePlay' && play && !play.finished) renderPlay();
+        else if (currentPage === 'gamesList') renderList();
+    });
+
     function finish() {
+        clearPromptTimer();
+        cancelDemo();
+        if (play) play.finished = 1;
         var r = el('gameResult');
         r.innerHTML = '';
+        var prof = uxProfile();
+        var total = (play.round && play.round.items && play.round.items.length) || 0;
+        var clean = !Object.keys(play.wrong || {}).some(function(k) { return play.wrong[k]; });
+        var wrongItems = 0, wrongTaps = 0, indepCount = 0, promptedCount = 0;
+        (play.round && play.round.items || []).forEach(function(itemId) {
+            var hasW = (Number(play.wrong[itemId]) || 0) > 0;
+            var isP = !!(play.prompted && play.prompted[itemId]);
+            if (isP) promptedCount++;
+            if (!hasW && !isP) indepCount++;
+        });
+        Object.keys(play.wrong || {}).forEach(function(k) {
+            var n = Number(play.wrong[k]) || 0;
+            if (n > 0) { wrongItems++; wrongTaps += n; }
+        });
+        var acc = total ? Math.round(Math.max(0, total - wrongItems) / total * 100) : (clean ? 100 : 0);
+        var independentAcc = total ? Math.round(indepCount / total * 100) : acc;
+
         if (!play.recorded) {
             play.recorded = 1;
-            var clean = !Object.keys(play.wrong).some(function(k) { return play.wrong[k]; });
-            var total = (play.round && play.round.items && play.round.items.length) || 0;
-            var wrongItems = 0, wrongTaps = 0;
-            Object.keys(play.wrong || {}).forEach(function(k) {
-                var n = Number(play.wrong[k]) || 0;
-                if (n > 0) { wrongItems++; wrongTaps += n; }
-            });
-            var acc = total ? Math.round(Math.max(0, total - wrongItems) / total * 100) : (clean ? 100 : 0);
             setStat(play.g.id, function(o) {
                 o.plays = (o.plays || 0) + 1;
                 if (clean) o.clean = (o.clean || 0) + 1;
+                if (independentAcc >= 80) {
+                    o.indepClean = (o.indepClean || 0) + 1;
+                    o.promptStage = Math.min(3, (o.promptStage || 0) + 1);
+                } else if (promptedCount > 0) {
+                    o.promptedPlays = (o.promptedPlays || 0) + 1;
+                }
+                o.lastTier = play.tier;
                 o.tiers = o.tiers || {};
                 o.tiers[play.tier] = true;
             });
@@ -368,7 +691,10 @@
                 items: total,
                 wrong: wrongTaps,
                 clean: clean,
-                acc: acc
+                acc: acc,
+                independentAcc: independentAcc,
+                prompted: promptedCount,
+                preset: prof.gamePreset
             });
             paintTierBar();
             if (window.msiRenderPortalAnalytics) window.msiRenderPortalAnalytics();
@@ -376,10 +702,18 @@
         var g = play.g;
         var h = document.createElement('div'); h.textContent = REWARD[reward()] + ' ' + t('gamesDone'); h.style.cssText = 'font-size:24px;font-weight:800;color:#b5532c;margin:16px 0 8px;';
         var congrats = document.createElement('p');
-        congrats.textContent = t('gamesCongrats'); congrats.style.cssText = 'font-size:17px;font-weight:700;color:#3c2a1e;margin:0 0 14px;';
+        congrats.textContent = t('gamesCongrats'); congrats.style.cssText = 'font-size:17px;font-weight:700;color:#3c2a1e;margin:0 0 10px;';
         r.appendChild(h);
         r.appendChild(speakBtn(t('gamesDone') + ' ' + t('gamesCongrats')));
         r.appendChild(congrats);
+
+        if (promptedCount > 0 || independentAcc < 80 || play.tier === 0) {
+            var statLine = document.createElement('p');
+            statLine.id = 'gameIndepSummary';
+            statLine.className = 'g-indep-summary';
+            statLine.textContent = fmt(t('gamesIndepStat'), { n: independentAcc }) + (independentAcc < 80 && prof.tierControl === 'auto' ? ' · ' + t('gamesMasteryStay') : '');
+            r.appendChild(statLine);
+        }
 
         var rk = RULE[g.id];
         if (rk) {
@@ -395,11 +729,21 @@
                 (primary ? 'border:none;background:#b5532c;color:white;' : 'border:2px solid #b5532c;background:white;color:#b5532c;');
             return b;
         }
+        var pin = stat(g.id).pinnedTier;
+        var nextTier;
+        if (typeof pin === 'number' && pin >= 0 && pin <= 3) nextTier = pin;
+        else if (prof.tierControl === 'pinned') nextTier = play.tier;
+        else if (independentAcc >= 80 && play.tier < 3) nextTier = play.tier + 1;
+        else nextTier = play.tier;
+
         var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:12px;flex-wrap:wrap;justify-content:center;';
-        row.appendChild(btn('gameAgain', t('gamesAgain'), true, function() { open(g.id, (play.tier % 3) + 1); }));
+        row.appendChild(btn('gameAgain', t('gamesAgain'), true, function() { open(g.id, nextTier); }));
+        if (play.tier > 0) {
+            row.appendChild(btn('gameEasier', t('gamesEasier'), false, function() { open(g.id, play.tier - 1); }));
+        }
         row.appendChild(btn('gameToModule', t('gamesToModule'), false, function() { renderSubModules(g.module); }));
         r.appendChild(row); r.appendChild(practiceCard(g));
-        speak(t('gamesDone') + ' ' + t('gamesCongrats'));
+        gameSpeak(t('gamesDone') + ' ' + t('gamesCongrats'));
     }
 
     var RULE = {
@@ -410,26 +754,71 @@
         '5-1-people': 'r51', '5-1-touch': 'r53', '5-2-pick': 'r52', '5-3-consent': 'r53c'
     };
 
+    function itemCaptionText(p) {
+        if (!p || !p.round || p.round.watching) return '';
+        var round = p.round, g = p.g, fb = window.msiGameFeedback;
+        if (g.type === 'sort' && round.cards) {
+            var c = round.cards.filter(function(x) { return x.image === round.cur; })[0] ||
+                round.cards.filter(function(x) { return !p.done[x.image]; })[0];
+            if (!c) return '';
+            return c.captionKey ? t(c.captionKey) : (fb ? fb.cardCaption(g.id, c.image, { answer: c.answer }) : '');
+        }
+        if (g.type === 'match' && round.pairs) {
+            var pr = round.pairs.filter(function(x) { return x.id === round.cur; })[0] ||
+                round.pairs.filter(function(x) { return !p.done[x.id]; })[0];
+            if (!pr) return '';
+            return fb ? fb.cardCaption(g.id, pr.id, { answer: matchAnswerKey(pr.labelKey) }) : '';
+        }
+        if ((g.type === 'pick' || g.type === 'meter') && round.scenes) {
+            var sc = round.scenes.filter(function(s) { return !p.done[s.id]; })[0];
+            return sc && sc.sceneKey ? t(sc.sceneKey) : '';
+        }
+        return '';
+    }
+
+    function matchAnswerKey(labelKey) {
+        var MAP = { feelHappy: 'happy', feelSad: 'sad', feelAngry: 'angry', feelScared: 'scared', feelTired: 'tired' };
+        return MAP[labelKey] || '';
+    }
+
     function api(p) {
         return {
             isDone: function(id) { return !!p.done[id]; },
+            isFinished: function() { return !!p.finished; },
+            finish: function() { finish(); },
             level: function() { return level(p.g.id); },
-            answer: function(id, correct) {
+            answer: function(id, correct, opts) {
                 if (p.done[id]) return null;
+                if (transitionBlocked()) return null;
                 var w = p.wrong[id] || 0, now = Date.now();
-                if (!correct && p.last[id] && now - p.last[id] < 400) return null;
+                var debounceMs = isMotorDebounce() ? 850 : 400;
+                if (!correct && p.last[id] && now - p.last[id] < debounceMs) return null;
                 var step = nextStep(w, correct);
                 if (!correct) { p.wrong[id] = w + 1; p.last[id] = now; }
                 if (window.msiRecord) msiRecord('g:' + p.g.id, id, correct);
                 var rk = RULE[p.g.id], rule = rk ? ' ' + t(rk) : '';
-                var say = step === 'hint' ? (rk ? t('gamesTry') + rule : t('gamesHint')) : step === 'correct' ? t('gamesYes') : t('gamesReveal') + rule;
+                var fb = window.msiGameFeedback;
+                var ctx = (opts && opts.ctx) || {};
+                var tapped = opts && opts.tapped;
+                var say = '';
+                if (fb) {
+                    if (step === 'hint') {
+                        say = fb.wrong(p.g.id, id, tapped, ctx);
+                    } else {
+                        var recap = fb.right(p.g.id, id, ctx);
+                        if (recap) say = t(step === 'reveal' ? 'gamesReveal' : 'gamesYes') + ' ' + recap;
+                    }
+                }
+                if (!say) {
+                    say = step === 'hint' ? (rk ? t('gamesTry') + rule : t('gamesHint')) : step === 'correct' ? t('gamesYes') : t('gamesReveal') + rule;
+                }
                 var msg = (step === 'hint' ? '' : '✓ ') + say;
                 setHint(msg, step === 'hint' ? 'hint' : 'ok');
-                if (!(step === 'correct' && Object.keys(p.done).length + 1 >= p.round.items.length)) speak(say);
+                gameSpeak(say);
                 if (step !== 'hint') {
+                    clearPromptTimer();
                     p.done[id] = 1;
                     if (p.g.type !== 'pick' && p.g.type !== 'sort' && p.g.type !== 'meter' && p.g.type !== 'match') updateDots();
-                    if (Object.keys(p.done).length >= p.round.items.length) finish();
                 }
                 return step;
             }
@@ -441,46 +830,112 @@
         if (bar) bar.remove();
     }
 
-    function showExample(host, round) {
+    function runPointerDemo(host, srcEl, targetEl) {
+        cancelDemo();
+        if (!host || !targetEl) return;
+        targetEl.classList.add('g-example-pulse', 'g-demo-target');
+        if (srcEl && srcEl !== targetEl) srcEl.classList.add('g-example-pulse');
+        var reduced = uxProfile().soft || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if (reduced || !srcEl || !host.getBoundingClientRect) return;
+        var hr = host.getBoundingClientRect();
+        var sr = srcEl.getBoundingClientRect();
+        var tr = targetEl.getBoundingClientRect();
+        if (!hr.width && !sr.width && !tr.width) return;
+        var hand = document.createElement('div');
+        hand.className = 'g-demo-hand';
+        hand.setAttribute('aria-hidden', 'true');
+        hand.textContent = '👆';
+        var sx = sr.left - hr.left + sr.width * 0.5;
+        var sy = sr.top - hr.top + sr.height * 0.5;
+        var tx = tr.left - hr.left + tr.width * 0.5;
+        var ty = tr.top - hr.top + tr.height * 0.5;
+        hand.style.left = sx + 'px';
+        hand.style.top = sy + 'px';
+        host.style.position = host.style.position || 'relative';
+        host.appendChild(hand);
+        var anim = null;
+        try {
+            if (hand.animate) {
+                anim = hand.animate([
+                    { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
+                    { transform: 'translate(' + (tx - sx) + 'px,' + (ty - sy) + 'px) translate(-50%, -50%) scale(1.12)', opacity: 1, offset: 0.72 },
+                    { transform: 'translate(' + (tx - sx) + 'px,' + (ty - sy) + 'px) translate(-50%, -50%) scale(0.92)', opacity: 1, offset: 0.88 },
+                    { transform: 'translate(' + (tx - sx) + 'px,' + (ty - sy) + 'px) translate(-50%, -50%) scale(1)', opacity: 0 }
+                ], { duration: 1500, easing: 'ease-in-out', fill: 'forwards' });
+            }
+        } catch (e) {}
+        var timer = setTimeout(cancelDemo, 1650);
+        var onUserInput = function(e) {
+            if (e && e.target && e.target.id === 'gameExampleBtn') return;
+            cancelDemo();
+        };
+        host.addEventListener('pointerdown', onUserInput, { once: true });
+        play.demoCancel = function() {
+            clearTimeout(timer);
+            if (anim) { try { anim.cancel(); } catch (e) {} }
+            host.removeEventListener('pointerdown', onUserInput);
+            if (hand.parentNode) hand.remove();
+            if (targetEl) targetEl.classList.remove('g-demo-target', 'g-example-pulse');
+            if (srcEl) srcEl.classList.remove('g-example-pulse');
+        };
+    }
+
+    function showExample(host, round, opts) {
         var g = play && play.g, hintEl = el('gameHint');
         if (!g || !hintEl) return;
+        var silent = opts && opts.silent;
+        cancelDemo();
         document.querySelectorAll('#gamePlayHost .g-example-pulse').forEach(function(x) { x.classList.remove('g-example-pulse'); });
         if (g.type === 'sort') {
+            if (opts && opts.pointerOnly) {
+                var cardS = host.querySelector('.sort-card');
+                var tgtS = cardS && host.querySelector('.sort-bucket[data-bucket="' + cardS.dataset.answer + '"]');
+                runPointerDemo(host, cardS, tgtS);
+                return;
+            }
             round.watching = true;
             host.innerHTML = '';
             templates.sort(host, round, api(play));
+            var c0 = host.querySelector('.sort-card');
+            var b0 = c0 && host.querySelector('.sort-bucket[data-bucket="' + c0.dataset.answer + '"]');
+            runPointerDemo(host, c0, b0);
             return;
         }
         if (g.type === 'order') {
-            var due = round.steps.filter(function(s) { return !play.done[s]; })[0];
+            var due = round.steps.filter(function(s) { return s !== round.anchor && !play.done[s]; })[0];
             var card = due && host.querySelector('.order-card[data-id="' + due + '"]');
-            if (card) card.classList.add('g-example-pulse');
+            var slot = host.querySelector('.order-slot.due');
+            if (card) runPointerDemo(host, card, slot || card);
             setHint(t('gamesExOrder'), 'guide');
-            speak(t('gamesExOrder'));
+            if (!silent) gameSpeak(t('gamesExOrder'));
         } else if (g.type === 'match') {
             var pic = host.querySelector('.match-pic:not(.done)');
             var lbl = pic && host.querySelector('.match-label[data-id="' + pic.dataset.id + '"]');
-            if (pic) pic.classList.add('g-example-pulse');
-            if (lbl) lbl.classList.add('g-example-pulse');
+            if (lbl) runPointerDemo(host, pic, lbl);
             setHint(t('gamesExMatch'), 'guide');
-            speak(t('gamesExMatch'));
+            if (!silent) gameSpeak(t('gamesExMatch'));
         } else if (g.type === 'pick') {
+            var scImg = host.querySelector('img');
             var rc = host.querySelector('.pick-choice[data-right="1"]');
-            if (rc) rc.classList.add('g-example-pulse');
+            if (rc) runPointerDemo(host, scImg || rc, rc);
             setHint(t('gamesExPick'), 'guide');
-            speak(t('gamesExPick'));
+            if (!silent) gameSpeak(t('gamesExPick'));
         } else if (g.type === 'meter') {
             var sc = round.scenes.filter(function(s) { return !play.done[s.id]; })[0];
+            var mImg = host.querySelector('img');
             var sz = sc && host.querySelector('.meter-size[data-size="' + sc.size + '"]');
             var tl = sc && host.querySelector('.meter-tool[data-right="1"]');
-            if (sz) sz.classList.add('g-example-pulse');
-            if (tl) tl.classList.add('g-example-pulse');
+            var tgt = (sc && round.sizeDone && round.sizeDone[sc.id]) ? tl : sz;
+            if (tgt) runPointerDemo(host, mImg || tgt, tgt);
+            if (sz && tl) tl.classList.add('g-example-pulse');
             setHint(t('gamesExMeter'), 'guide');
-            speak(t('gamesExMeter'));
+            if (!silent) gameSpeak(t('gamesExMeter'));
         }
     }
 
     function renderPlay() {
+        clearPromptTimer();
+        cancelDemo();
         var p = play, host = el('gamePlayHost');
         host.innerHTML = ''; host.className = '';
         el('gamePlayBackText').textContent = t('gamesBack');
@@ -492,7 +947,8 @@
             return;
         }
         paintTierBar();
-        el('gamePlayTitle').innerHTML = gameIcon(p.g, 34) + ' ' + t(p.g.titleKey);
+        var tierBadge = p.tier === 0 ? (' · ' + t('gamesPin0')) : '';
+        el('gamePlayTitle').innerHTML = gameIcon(p.g, 34) + ' ' + t(p.g.titleKey) + (tierBadge ? '<small class="g-tier-pill">' + tierBadge + '</small>' : '');
         var pr = el('gamePrompt'); pr.innerHTML = '';
         var txt = document.createElement('span'); txt.textContent = t(p.round.promptKey);
         pr.appendChild(txt); pr.appendChild(speakBtn(t(p.round.promptKey)));
@@ -510,16 +966,42 @@
         p.round.watching = p.g.type === 'sort' && !seen(p.g.id) && !Object.keys(p.done).length;
         updateDots();
         templates[p.g.type](host, p.round, api(p));
-        if (Object.keys(p.done).length >= p.round.items.length) finish();
+        if (!p.finished && !p.round.watching && p.g.type !== 'sort' && !seen(p.g.id)) {
+            var prof = uxProfile();
+            if (prof.silentMode || prof.gamePreset === 'errorless') {
+                setSeen(p.g.id);
+                setTimeout(function() { if (play === p && currentPage === 'gamePlay') showExample(host, p.round, { silent: true }); }, 80);
+            }
+        }
+        if (p.finished) finish();
     }
 
     function open(id, tier) {
-        var g = find(id);
-        var lv = Number(tier);
-        if (!lv || lv < 1 || lv > 3) lv = 1;
-        play = { g: g, tier: lv, round: g.build(lv), wrong: {}, done: {}, last: {} };
+        clearPromptTimer();
+        cancelDemo();
+        var g = find(id), prof = uxProfile();
+        var lv;
+        if (tier === 0) lv = 0;
+        else if (Number(tier) >= 1 && Number(tier) <= 3) lv = Number(tier);
+        else {
+            var cur = stat(id);
+            if (typeof cur.pinnedTier === 'number') lv = cur.pinnedTier;
+            else if (prof.tierControl === 'stage0') lv = 0;
+            else if (prof.tierControl === 'pinned' && typeof cur.lastTier === 'number') lv = cur.lastTier;
+            else lv = 1;
+        }
+        play = {
+            g: g, tier: lv, round: g.build(lv),
+            wrong: {}, done: {}, last: {}, prompted: {},
+            promptTimer: null, promptLeftMs: 0, promptStartedAt: 0, promptTargetFn: null,
+            transitionUntil: 0, demoCancel: null
+        };
+        armTransitionLock();
         showPage('gamePlay');
-        if (!play.round.watching) speak(t(play.round.promptKey));
+        if (!play.round.watching) {
+            var qCap = itemCaptionText(play);
+            gameSpeak(t(play.round.promptKey) + (qCap ? ' ' + qCap : ''));
+        }
     }
 
     var origLang = window.updateLanguage;
@@ -546,7 +1028,7 @@
         showList: function(m) { listModule = Number(m); showPage('gamesList'); },
         renderList: renderList, renderPlay: renderPlay,
         backFromList: function() { renderSubModules(listModule); },
-        backFromPlay: function() { play ? msiGames.showList(play.g.module) : msiGames.showList(listModule); },
+        backFromPlay: function() { clearPromptTimer(); cancelDemo(); play ? msiGames.showList(play.g.module) : msiGames.showList(listModule); },
         addCard: function(listEl, moduleId) {
             if (!listFor(moduleId).length) return;
             var c = document.createElement('div');
@@ -566,6 +1048,7 @@
     st.textContent += '@media(min-width:900px){#gamePlayHost{max-width:780px!important}.g-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important}.sort-card img,.match-pic img{height:170px!important}.sort-bucket{max-width:none}}';
     var origShow = window.showPage;
     window.showPage = function(id) {
+        if (id !== 'gamePlay') { clearPromptTimer(); cancelDemo(); }
         var r = origShow.apply(this, arguments);
         document.body.classList.toggle('g-playing', id === 'gamePlay');
         return r;
@@ -647,20 +1130,53 @@
         var c = round.cards.filter(function(x) { return x.image === round.cur; })[0] || round.cards.filter(function(x) { return !api.isDone(x.image); })[0] || round.cards[round.cards.length - 1], idx = round.cards.indexOf(c);
         if (round.watching) { c = round.cards[0]; idx = 0; }
         round.cur = c.image;
+        var fb = window.msiGameFeedback;
+        var capText = c.captionKey ? t(c.captionKey) : (fb ? fb.cardCaption(round.gid, c.image, { answer: c.answer }) : '');
         var card = document.createElement('div');
         card.className = 'sort-card' + (api.isDone(c.image) ? ' done' : '');
         card.dataset.id = c.image; card.dataset.answer = c.answer;
         card.style.cssText = 'position:relative;display:block;width:100%;padding:8px;border:1px solid #e7dac8;border-radius:14px;background:white;margin-bottom:12px;';
         var img = document.createElement('img');
-        img.src = imgSrc(c.image); img.alt = c.captionKey ? (t(c.captionKey) + ' — ' + t('gamesPicture') + ' ' + (idx + 1)) : (t('gamesPicture') + ' ' + (idx + 1));
+        img.src = imgSrc(c.image); img.alt = capText ? (capText + ' — ' + t('gamesPicture') + ' ' + (idx + 1)) : (t('gamesPicture') + ' ' + (idx + 1));
         img.style.cssText = 'display:block;width:100%;max-height:min(38vh,300px);object-fit:contain;';
         card.appendChild(img);
-        if (c.captionKey) { var cap = document.createElement('div'); cap.textContent = t(c.captionKey); cap.style.cssText = 'text-align:center;font-size:18px;font-weight:800;color:#3c2a1e;margin-top:6px;'; card.appendChild(cap); }
+        if (capText) {
+            var capWrap = document.createElement('div');
+            capWrap.className = 'sort-cap';
+            capWrap.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;padding:0 4px;';
+            var cap = document.createElement('span');
+            cap.textContent = capText;
+            cap.style.cssText = 'text-align:center;font-size:17px;font-weight:800;color:#3c2a1e;line-height:1.35;';
+            capWrap.appendChild(cap);
+            capWrap.appendChild(speakBtn(capText));
+            card.appendChild(capWrap);
+        }
         var list = document.createElement('div'); list.style.cssText = 'display:flex;flex-direction:column;gap:10px;';
         var next = document.createElement('button');
         next.type = 'button'; next.textContent = t('pickNext') + ' ›'; next.id = 'sortNext';
         next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:#b5532c;color:white;font-size:16px;font-weight:700;cursor:pointer;';
-        next.onclick = function() { updateDots(); setHint('', ''); round.cur = null; window.scrollTo(0, 0); host.innerHTML = ''; templates.sort(host, round, api); var fb = host.querySelector('.sort-bucket'); if (fb) fb.focus(); };
+        function wireSortNext() {
+            var hasMore = round.cards.some(function(x) { return !api.isDone(x.image); });
+            if (hasMore) {
+                next.textContent = t('pickNext') + ' ›';
+                next.onclick = function() {
+                    armTransitionLock();
+                    updateDots(); setHint('', ''); round.cur = null; window.scrollTo(0, 0);
+                    host.innerHTML = ''; templates.sort(host, round, api);
+                    var nextCap = play ? itemCaptionText(play) : '';
+                    if (nextCap) gameSpeak(nextCap);
+                    var fbEl = host.querySelector('.sort-bucket'); if (fbEl) fbEl.focus();
+                };
+            } else {
+                next.textContent = t('pickFinish') + ' ›';
+                next.onclick = function() {
+                    armTransitionLock();
+                    next.style.display = 'none';
+                    api.finish();
+                };
+            }
+        }
+        wireSortNext();
         var btns = {};
         round.buckets.forEach(function(k) {
             var d = BUCKET[k], row = document.createElement('div'), b = document.createElement('button');
@@ -668,27 +1184,22 @@
             b.type = 'button'; b.className = 'sort-bucket'; b.dataset.bucket = k;
             b.style.cssText = 'flex:1;min-height:60px;border:3px solid transparent;border-radius:14px;background:' + d[1] + ';color:' + (d[1] === '#F9A825' ? '#212121' : 'white') + ';font-size:17px;font-weight:800;cursor:pointer;';
             b.textContent = d[0] + ' ' + t(d[2]);
-            b.onclick = function() {
+            wireInteractive(b, function() {
                 if (round.watching) { if (k === c.answer) next.click(); return; }
                 if (api.isDone(c.image) || b.dataset.out) return;
-                withConfirm(b, function() {
-                    var step = api.answer(c.image, c.answer === k);
-                    if (step && T_CQ[k]) {
-                        clearTimeout(round.ht);
-                        var cq = step === 'hint' ? t('cqw_' + k) + ' ' + t('gamesTry') : t(step === 'reveal' ? 'gamesReveal' : 'gamesYes') + ' ' + t('cqr_' + c.answer);
-                        setHint((step === 'hint' ? '' : '✓ ') + cq, step === 'hint' ? 'hint' : 'ok');
-                        if (step === 'hint' || round.cards.some(function(x) { return !api.isDone(x.image); })) speak(cq);
-                    }
-                    if (step === 'hint') { b.dataset.out = '1'; b.style.opacity = '.5'; b.style.borderColor = '#b08d6a'; card.classList.add('g-wrong'); return; }
-                    if (!step) return;
-                    card.classList.remove('g-wrong'); card.classList.add('done');
-                    var rb = btns[c.answer]; rb.style.borderColor = '#fff'; rb.style.boxShadow = '0 0 0 4px #2E7D32';
-                    if (rb.textContent.indexOf('✓') < 0) rb.textContent = '✓ ' + rb.textContent;
-                    if (step === 'reveal') { rb.classList.add('g-pulse', 'revealed'); }
-                    rb.scrollIntoView({ block: 'center', behavior: 'auto' });
-                    if (round.cards.some(function(x) { return !api.isDone(x.image); })) { next.style.display = 'block'; next.focus(); }
-                });
-            };
+                clearTimeout(round.ht);
+                var step = api.answer(c.image, c.answer === k, { tapped: k, ctx: { answer: c.answer } });
+                if (step === 'hint') { b.dataset.out = '1'; b.style.opacity = '.5'; b.style.borderColor = '#b08d6a'; card.classList.add('g-wrong'); return; }
+                if (!step) return;
+                card.classList.remove('g-wrong'); card.classList.add('done');
+                var rb = btns[c.answer]; rb.style.borderColor = '#fff'; rb.style.boxShadow = '0 0 0 4px #2E7D32';
+                if (rb.textContent.indexOf('✓') < 0) rb.textContent = '✓ ' + rb.textContent;
+                if (step === 'reveal') { rb.classList.add('g-pulse', 'revealed'); }
+                rb.scrollIntoView({ block: 'center', behavior: 'auto' });
+                wireSortNext();
+                next.style.display = 'block';
+                next.focus();
+            });
             btns[k] = b; row.appendChild(b); row.appendChild(speakBtn(t(d[2]))); list.appendChild(row);
         });
         if (round.watching) {
@@ -701,20 +1212,35 @@
             next.textContent = t('gamesGotIt') + ' ›'; next.style.display = 'block'; setTimeout(function() { next.focus(); }, 0);
             var rk2 = RULE[round.gid], watchText = t('gamesWatch') + (rk2 ? ' ' + t(rk2) : '');
             setHint(watchText, 'hint');
-            speak(watchText);
-            next.onclick = function() { setSeen(round.gid); round.watching = false; round.cur = null; setHint('', ''); host.innerHTML = ''; templates.sort(host, round, api); var f = host.querySelector('.sort-bucket'); if (f) f.focus(); };
+            gameSpeak(watchText);
+            next.onclick = function() {
+                armTransitionLock();
+                cancelDemo();
+                setSeen(round.gid); round.watching = false; round.cur = null; setHint('', '');
+                host.innerHTML = ''; templates.sort(host, round, api);
+                var firstCap = play ? itemCaptionText(play) : '';
+                if (firstCap) gameSpeak(firstCap);
+                var f = host.querySelector('.sort-bucket'); if (f) f.focus();
+            };
         }
         clearTimeout(round.ht);
-        if (!round.watching && !api.isDone(c.image) && msiGames.hintMs[api.level()]) {
-            var lv = api.level();
-            round.ht = setTimeout(function() {
-                if (currentPage !== 'gamePlay' || api.isDone(c.image) || round.cur !== c.image) return;
-                if (lv === 'help') { btns[c.answer].classList.add('g-pulse'); btns[c.answer].style.boxShadow = '0 0 0 4px #2E7D32'; }
-                else { setHint(t(RULE[round.gid]), 'hint'); }
-            }, msiGames.hintMs[lv]);
+        if (!round.watching && !api.isDone(c.image)) {
+            if (uxProfile().promptMode !== 'off') {
+                schedulePrompt(c.image, function() { return btns[c.answer]; });
+            } else if (msiGames.hintMs[api.level()]) {
+                var lv = api.level();
+                round.ht = setTimeout(function() {
+                    if (currentPage !== 'gamePlay' || api.isDone(c.image) || round.cur !== c.image) return;
+                    if (lv === 'help') { btns[c.answer].classList.add('g-pulse'); btns[c.answer].style.boxShadow = '0 0 0 4px #2E7D32'; }
+                    else { setHint(t(RULE[round.gid]), 'hint'); }
+                }, msiGames.hintMs[lv]);
+            }
         }
         host.classList.add('g-pickhost'); host.appendChild(card); host.appendChild(list); host.appendChild(next);
-        if (api.isDone(c.image) && round.cards.some(function(x) { return !api.isDone(x.image); })) next.style.display = 'block';
+        if (round.watching && !play.demoCancel) {
+            setTimeout(function() { if (round.watching && currentPage === 'gamePlay') runPointerDemo(host, card, btns[c.answer]); }, 60);
+        }
+        if (api.isDone(c.image) && !api.isFinished()) { wireSortNext(); next.style.display = 'block'; }
         if (api.isDone(c.image)) { card.classList.add('done'); var rb0 = btns[c.answer]; rb0.style.boxShadow = '0 0 0 4px #2E7D32'; if (rb0.textContent.indexOf('✓') < 0) rb0.textContent = '✓ ' + rb0.textContent; }
     };
 
@@ -745,7 +1271,16 @@
     register({
         id: '2-1-sort', module: 2, type: 'sort', titleKey: 'game21Title', icon: '🚦',
         build: function(tier) {
-            var lv = tier || 1;
+            var lv = tier === 0 ? 0 : (tier || 1);
+            if (lv === 0) {
+                var pool0 = [
+                    { image: '2.2 suncream.jpg', answer: 'green' },
+                    { image: '2.1 dentist.jpg', answer: 'green' },
+                    { image: '2.1 harm.jpg', answer: 'red' },
+                    { image: '2.2 push.jpg', answer: 'red' }
+                ];
+                return { promptKey: 'sortPrompt', items: pool0.map(function(s) { return s.image; }), cards: shuffle(pool0), buckets: ['green', 'red'] };
+            }
             var SAFE_1 = {
                 green: ['2.2 suncream.jpg', '2.2 highfive.jpg', '2.2 standup.jpg', '2.1 dentist.jpg', '2.2 doctor.jpg'],
                 yellow: ['2.2 pinch.jpg', '2.2 hug too long.jpg'],
@@ -775,8 +1310,10 @@
     register({
         id: '4-1-change', module: 4, type: 'sort', titleKey: 'game41Title', icon: '📏',
         build: function(tier) {
-            var lv = tier || 1;
-            var pairs = [{ id: '4.1 sweat.jpg', key: 'sweat' }, { id: '4.1 height.jpg', key: 'height' }, { id: '4.1 strength.jpg', key: 'strong' }];
+            var lv = tier === 0 ? 0 : (tier || 1);
+            var pairs = lv === 0
+                ? [{ id: '4.1 sweat.jpg', key: 'sweat' }, { id: '4.1 height.jpg', key: 'height' }]
+                : [{ id: '4.1 sweat.jpg', key: 'sweat' }, { id: '4.1 height.jpg', key: 'height' }, { id: '4.1 strength.jpg', key: 'strong' }];
             if (lv >= 2) pairs.push({ id: '4.1 acne.jpg', key: 'acne' });
             if (lv >= 3) pairs.push({ id: isGirl() ? '4.1 hair girl.jpg' : '4.1 hair boy.jpg', key: 'hair' });
             var cards = pairs.map(function(p) { return { image: p.id, answer: p.key }; });
@@ -787,10 +1324,13 @@
     register({
         id: '5-1-people', module: 5, type: 'sort', titleKey: 'game51Title', icon: '👥',
         build: function(tier) {
-            var lv = tier || 1;
-            var pairs = [{ id: '5.1 family.jpg', key: 'family' }, { id: '5.1 friend.jpg', key: 'friend' }, { id: '5.1 teacher.jpg', key: 'teacher' }];
+            var lv = tier === 0 ? 0 : (tier || 1);
+            var pairs = lv === 0
+                ? [{ id: '5.1 family.jpg', key: 'family' }, { id: '5.1 teacher.jpg', key: 'teacher' }]
+                : [{ id: '5.1 family.jpg', key: 'family' }, { id: '5.1 friend.jpg', key: 'friend' }, { id: '5.1 teacher.jpg', key: 'teacher' }];
             if (lv >= 2) pairs.push({ id: '5.1 classmate.jpg', key: 'classmate' });
             if (lv >= 3) pairs.push({ id: '5.1 deliveryman.jpg', key: 'delivery' });
+            pairs.sort(function(a, b) { return (hasCustomPhoto(a.id) ? 0 : 1) - (hasCustomPhoto(b.id) ? 0 : 1); });
             var cards = pairs.map(function(p) { return { image: p.id, answer: p.key }; });
             return { promptKey: 'peoplePrompt', items: cards.map(function(c) { return c.image; }), cards: shuffle(cards), buckets: shuffle(pairs.map(function(p) { return p.key; })) };
         }
@@ -799,7 +1339,14 @@
     register({
         id: '3-1-face', module: 3, type: 'sort', titleKey: 'game31Title', icon: '🙂',
         build: function(tier) {
-            var lv = tier || 1;
+            var lv = tier === 0 ? 0 : (tier || 1);
+            if (lv === 0) {
+                var cards0 = draw('3-1-face-0', {
+                    happy: ['3.1 happy 4.jpg', '3.1 happy 5.jpg'],
+                    sad: ['3.1 sad 3.jpg', '3.1 sad 4.jpg']
+                }, 2);
+                return { promptKey: 'facePrompt', items: cards0.map(function(c) { return c.image; }), cards: shuffle(cards0), buckets: ['happy', 'sad'] };
+            }
             var SETS = lv >= 3 ? {
                 happy: ['3.1 happy 1.jpg', '3.1 happy 2.jpg', '3.1 happy 3.jpg', '3.1 happy 4.jpg', '3.1 happy 5.jpg', '3.1 happy 6.jpg'],
                 sad: ['3.1 sad 1.jpg', '3.1 sad 2.jpg', '3.1 sad 3.jpg', '3.1 sad 6.jpg', '3.1 sad 7.jpg'],
@@ -825,7 +1372,14 @@
     register({
         id: '3-2-body', module: 3, type: 'sort', titleKey: 'game32Title', icon: '💪',
         build: function(tier) {
-            var lv = tier || 1;
+            var lv = tier === 0 ? 0 : (tier || 1);
+            if (lv === 0) {
+                var cards0 = draw('3-2-body-0', {
+                    happy: ['3.2 warm.jpg', '3.2 yeah.jpg'],
+                    scared: ['3.2 heart beat.jpg', '3.2 hide.jpg']
+                }, 2);
+                return { promptKey: 'bodyPrompt', items: cards0.map(function(c) { return c.image; }), cards: shuffle(cards0), buckets: ['happy', 'scared'] };
+            }
             var SETS = lv >= 3 ? {
                 happy: ['3.2 warm.jpg', '3.2 relaxed.jpg', '3.2 light.jpg'],
                 sad: ['3.2 tired.jpg', '3.2 alone 1.jpg', '3.2 alone 2.jpg'],
@@ -850,21 +1404,24 @@
     register({
         id: '1-2-place', module: 1, type: 'sort', titleKey: 'game12Title', icon: '🏠',
         build: function(tier) {
-            var lv = tier || 1;
+            var lv = tier === 0 ? 0 : (tier || 1);
             var pool = lv >= 3 ? {
                 public: ['1.2 door open.jpg', '1.2 shower public.jpg', '1.2 bus photo.jpg', '1.2 supermarket photo.jpg', '1.2 school hallway photo.jpg'],
                 private: ['1.2 door closed.jpg', '1.2 shower private.jpg', '1.2 fitting room photo.jpg', '1.2 school toilet photo.jpg', '1.2 home door photo.jpg']
             } : lv === 2 ? {
                 public: ['1.2 school classroom photo.jpg', '1.2 school library photo.jpg', '1.2 school hallway photo.jpg', '1.2 supermarket photo.jpg'],
                 private: ['1.2 school toilet photo.jpg', '1.2 fitting room photo.jpg', '1.2 home bedroom photo.jpg', '1.2 home bathroom photo.jpg']
+            } : lv === 0 ? {
+                public: ['1.2 park photo.jpg', '1.2 school classroom photo.jpg'],
+                private: ['1.2 home bedroom photo.jpg', '1.2 door closed.jpg']
             } : {
                 public: ['1.2 school classroom photo.jpg', '1.2 school library photo.jpg', '1.2 school hallway photo.jpg', '1.2 shower public.jpg', '1.2 park photo.jpg', '1.2 playground photo.jpg', '1.2 supermarket photo.jpg', '1.2 bus photo.jpg'],
                 private: ['1.2 home bedroom photo.jpg', '1.2 home bathroom photo.jpg', '1.2 home door photo.jpg', '1.2 school toilet photo.jpg', '1.2 fitting room photo.jpg']
             };
-            var per = lv >= 3 ? 3 : 2;
+            var per = lv >= 3 ? 3 : lv === 0 ? 1 : 2;
             var cards = [];
             ['public', 'private'].forEach(function(k) {
-                shuffle(pool[k].slice()).slice(0, per).forEach(function(img) { cards.push({ image: img, answer: k }); });
+                photoFirst(shuffle(pool[k].slice())).slice(0, per).forEach(function(img) { cards.push({ image: img, answer: k }); });
             });
             return { promptKey: 'placePrompt', items: cards.map(function(c) { return c.image; }), cards: shuffle(cards), buckets: ['public', 'private'] };
         }
@@ -873,7 +1430,11 @@
     register({
         id: '2-1-types', module: 2, type: 'sort', titleKey: 'gameTypesTitle', icon: '🤝',
         build: function(tier) {
-            var lv = tier || 1;
+            var lv = tier === 0 ? 0 : (tier || 1);
+            if (lv === 0) {
+                var c0 = [{ image: '2.1 handshake.jpg', answer: 'friendly' }, { image: '2.1 harm.jpg', answer: 'harmful' }];
+                return { promptKey: 'typesPrompt', items: c0.map(function(c) { return c.image; }), cards: shuffle(c0), buckets: ['friendly', 'harmful'] };
+            }
             var cards = lv >= 3 ? [
                 ['2.2 highfive.jpg', 'friendly'], ['2.2 standup.jpg', 'friendly'],
                 ['2.1 hug.jpg', 'caring'], ['2.2 suncream.jpg', 'caring'],
@@ -941,51 +1502,73 @@
         var slotsEl = document.createElement('div'), tray = document.createElement('div'), slotEl = {};
         slotsEl.className = 'order-slots';
         tray.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;justify-content:center;';
+        var next = document.createElement('button');
+        next.type = 'button'; next.id = 'orderNext'; next.textContent = t('pickFinish') + ' ›';
+        next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:#b5532c;color:white;font-size:16px;font-weight:700;cursor:pointer;';
+        next.onclick = function() { armTransitionLock(); next.style.display = 'none'; api.finish(); };
+
+        function isStepDone(id) { return id === round.anchor || api.isDone(id); }
+
+        function armOrderPrompt() {
+            var due = round.steps.filter(function(s) { return !isStepDone(s); })[0];
+            if (due) {
+                schedulePrompt(due, function() {
+                    return [tray.querySelector('.order-card[data-id="' + due + '"]'), slotEl[due]];
+                });
+            }
+        }
 
         function paintCue() {
-            var doneN = round.steps.filter(function(s) { return api.isDone(s); }).length;
+            var doneN = round.steps.filter(function(s) { return isStepDone(s); }).length;
             var due = round.steps[doneN];
             cue.textContent = due ? fmt(t('orderStepCue'), { n: doneN + 1, t: round.steps.length }) : '';
             round.steps.forEach(function(s) {
                 if (slotEl[s]) slotEl[s].classList.toggle('due', s === due);
             });
+            if (!due && !api.isFinished()) {
+                next.style.display = 'block';
+            }
+            armOrderPrompt();
         }
 
         function card(id) {
             var b = document.createElement('button');
-            b.type = 'button'; b.className = 'order-card'; b.dataset.id = id; b.setAttribute('aria-label', t(round.labels[id]));
+            var sym = isSymbolMode();
+            b.type = 'button'; b.className = 'order-card' + (sym ? ' is-symbol-card' : ''); b.dataset.id = id; b.setAttribute('aria-label', t(round.labels[id]));
             b.style.cssText = 'flex:1 1 116px;min-width:110px;max-width:180px;min-height:146px;padding:8px;border:none;border-radius:14px;background:white;cursor:pointer;font-size:14px;font-weight:700;color:#3c2a1e;';
             b.innerHTML = '<img src="' + imgSrc(id) + '" alt="" style="width:100%;height:96px;object-fit:contain;border-radius:8px;"><div></div>';
-            b.lastChild.textContent = t(round.labels[id]);
-            b.onclick = function() {
-                withConfirm(b, function() {
-                    speak(t(round.labels[id]));
-                    tap(id, b);
-                });
-            };
+            b.lastChild.textContent = choiceText(round.labels[id]);
+            wireInteractive(b, function() { tap(id, b); });
             return b;
         }
         function place(id, b) { slotEl[id].appendChild(b); b.classList.add('done'); b.disabled = true; b.tabIndex = -1; b.style.pointerEvents = 'none'; paintCue(); }
         function tap(id, b) {
-            var due = round.steps.filter(function(s) { return !api.isDone(s); })[0];
+            var due = round.steps.filter(function(s) { return !isStepDone(s); })[0];
             if (!due) return;
-            var step = api.answer(due, id === due);
+            var step = api.answer(due, id === due, { tapped: id, ctx: { tappedLabel: t(round.labels[id]) } });
             tray.querySelectorAll('.order-card').forEach(function(x) { x.style.outline = ''; x.classList.remove('g-wrong', 'g-example-pulse'); });
             if (step === 'hint') { b.classList.add('g-wrong'); }
-            else if (step === 'correct') { place(id, b); var nx = tray.querySelector('.order-card:not([disabled])'); if (nx) nx.focus(); }
-            else if (step === 'reveal') { var r = tray.querySelector('[data-id="' + due + '"]'); if (r) { place(due, r); r.classList.add('g-pulse'); } var nx2 = tray.querySelector('.order-card:not([disabled])'); if (nx2) nx2.focus(); }
+            else if (step === 'correct') { place(id, b); var nx = tray.querySelector('.order-card:not([disabled])'); if (nx) nx.focus(); else next.focus(); }
+            else if (step === 'reveal') { var r = tray.querySelector('[data-id="' + due + '"]'); if (r) { place(due, r); r.classList.add('g-pulse'); } var nx2 = tray.querySelector('.order-card:not([disabled])'); if (nx2) nx2.focus(); else next.focus(); }
         }
         round.steps.forEach(function(id, i) {
             var s = document.createElement('div');
             s.className = 'order-slot';
             s.textContent = i + 1; slotEl[id] = s; slotsEl.appendChild(s);
         });
+        if (round.anchor) {
+            var ab = card(round.anchor);
+            ab.classList.add('done', 'is-anchor');
+            ab.disabled = true; ab.tabIndex = -1; ab.style.pointerEvents = 'none';
+            slotEl[round.anchor].appendChild(ab);
+        }
         round.tray.forEach(function(id) {
+            if (id === round.anchor) return;
             var b = card(id);
             if (api.isDone(id)) place(id, b); else tray.appendChild(b);
         });
         paintCue();
-        host.appendChild(cue); host.appendChild(slotsEl); host.appendChild(tray);
+        host.appendChild(cue); host.appendChild(slotsEl); host.appendChild(tray); host.appendChild(next);
     };
 
     // ---- Visual Option Representations (.opt-viz) for ASD Clarity ----
@@ -1167,6 +1750,9 @@
         var idx = round.pairs.indexOf(curPair);
         var done = api.isDone(curPair.id);
         var labels = {};
+        var fb = window.msiGameFeedback;
+        var curAnsKey = matchAnswerKey(curPair.labelKey);
+        var capText = fb ? fb.cardCaption(round.gid, curPair.id, { answer: curAnsKey }) : '';
 
         var wrap = document.createElement('div');
         wrap.className = 'g-matchhost g-match-single';
@@ -1180,8 +1766,20 @@
         var picEl = document.createElement('div');
         picEl.className = 'match-pic is-single' + (done ? ' done' : '');
         picEl.dataset.id = curPair.id;
-        picEl.setAttribute('aria-label', t('gamesPicture') + ' ' + (idx + 1));
-        picEl.innerHTML = '<img src="' + imgSrc(curPair.id) + '" alt="' + t('gamesPicture') + ' ' + (idx + 1) + '">';
+        picEl.setAttribute('aria-label', capText || (t('gamesPicture') + ' ' + (idx + 1)));
+        picEl.innerHTML = '<img src="' + imgSrc(curPair.id) + '" alt="' + (capText || (t('gamesPicture') + ' ' + (idx + 1))) + '">';
+
+        var capEl = null;
+        if (capText) {
+            capEl = document.createElement('div');
+            capEl.className = 'match-cap';
+            capEl.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;padding:6px 10px;background:white;border:1px solid #e7dac8;border-radius:12px;';
+            var capSpan = document.createElement('span');
+            capSpan.textContent = capText;
+            capSpan.style.cssText = 'font-size:15px;font-weight:700;color:#3c2a1e;line-height:1.35;text-align:center;';
+            capEl.appendChild(capSpan);
+            capEl.appendChild(speakBtn(capText));
+        }
 
         var labEl = document.createElement('div');
         labEl.style.cssText = 'display:flex;flex-direction:column;gap:10px;';
@@ -1189,16 +1787,28 @@
         var next = document.createElement('button');
         next.type = 'button'; next.id = 'matchNext'; next.textContent = t('pickNext') + ' ›';
         next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:#b5532c;color:white;font-size:16px;font-weight:700;cursor:pointer;';
-        next.onclick = function() {
-            updateDots();
-            setHint('', '');
-            round.cur = null;
-            window.scrollTo(0, 0);
-            host.innerHTML = '';
-            templates.match(host, round, api);
-            var ml = host.querySelector('.match-label:not([disabled])');
-            if (ml) ml.focus();
-        };
+        function wireMatchNext() {
+            var hasMore = round.pairs.some(function(x) { return !api.isDone(x.id); });
+            if (hasMore) {
+                next.textContent = t('pickNext') + ' ›';
+                next.onclick = function() {
+                    armTransitionLock();
+                    updateDots(); setHint('', ''); round.cur = null; window.scrollTo(0, 0);
+                    host.innerHTML = ''; templates.match(host, round, api);
+                    var nextCap = play ? itemCaptionText(play) : '';
+                    if (nextCap) gameSpeak(nextCap);
+                    var ml = host.querySelector('.match-label:not([disabled])'); if (ml) ml.focus();
+                };
+            } else {
+                next.textContent = t('pickFinish') + ' ›';
+                next.onclick = function() {
+                    armTransitionLock();
+                    next.style.display = 'none';
+                    api.finish();
+                };
+            }
+        }
+        wireMatchNext();
 
         round.labelOrder.forEach(function(id) {
             var p = round.pairs.filter(function(x) { return x.id === id; })[0];
@@ -1207,66 +1817,72 @@
             row.style.cssText = 'display:flex;gap:8px;align-items:center;';
             var b = document.createElement('button');
             b.type = 'button';
-            b.className = 'match-label' + (isRightDone ? ' done' : '');
+            b.className = 'match-label' + (isRightDone ? ' done' : '') + (isSymbolMode() ? ' is-symbol-card' : '');
             b.dataset.id = id;
             b.setAttribute('aria-label', t(p.labelKey));
             if (done) { b.disabled = true; b.setAttribute('aria-disabled', 'true'); }
             b.style.cssText = 'flex:1;display:flex;align-items:center;gap:12px;min-height:72px;padding:8px 14px;border-radius:14px;background:white;font-size:16px;font-weight:700;color:#3c2a1e;cursor:pointer;text-align:left;';
             b.innerHTML = choiceVizHtml(p) + '<span class="opt-txt"></span>';
-            b.querySelector('.opt-txt').textContent = (isRightDone ? '✓ ' : '') + t(p.labelKey);
-            b.onclick = function() {
+            b.querySelector('.opt-txt').textContent = (isRightDone ? '✓ ' : '') + choiceText(p.labelKey);
+            wireInteractive(b, function() {
                 if (api.isDone(curPair.id) || b.dataset.out) return;
-                withConfirm(b, function() {
-                    var step = api.answer(curPair.id, id === curPair.id);
-                    if (step === 'hint') {
-                        b.dataset.out = '1';
-                        b.style.opacity = '.55';
-                        b.classList.add('g-wrong');
-                        return;
-                    }
-                    if (!step) return;
-                    Object.keys(labels).forEach(function(k) {
-                        labels[k].classList.remove('g-example-pulse');
-                        labels[k].disabled = true;
-                        labels[k].setAttribute('aria-disabled', 'true');
-                    });
-                    picEl.classList.remove('g-example-pulse');
-                    picEl.classList.add('done');
-                    var rb = labels[curPair.id];
-                    rb.classList.remove('g-wrong');
-                    rb.style.opacity = '';
-                    rb.classList.add('done');
-                    var txtEl = rb.querySelector('.opt-txt');
-                    if (txtEl && txtEl.textContent.indexOf('✓') < 0) txtEl.textContent = '✓ ' + txtEl.textContent;
-                    if (step === 'reveal') rb.classList.add('g-pulse', 'revealed');
-                    if (round.pairs.some(function(x) { return !api.isDone(x.id); })) {
-                        next.style.display = 'block';
-                        next.scrollIntoView({ block: 'nearest', behavior: 'auto' });
-                        next.focus();
-                    }
+                var step = api.answer(curPair.id, id === curPair.id, {
+                    tapped: id,
+                    ctx: { answer: curAnsKey, tappedKey: matchAnswerKey(p.labelKey) }
                 });
-            };
+                if (step === 'hint') {
+                    b.dataset.out = '1';
+                    b.style.opacity = '.55';
+                    b.classList.add('g-wrong');
+                    return;
+                }
+                if (!step) return;
+                Object.keys(labels).forEach(function(k) {
+                    labels[k].classList.remove('g-example-pulse');
+                    labels[k].disabled = true;
+                    labels[k].setAttribute('aria-disabled', 'true');
+                });
+                picEl.classList.remove('g-example-pulse');
+                picEl.classList.add('done');
+                var rb = labels[curPair.id];
+                rb.classList.remove('g-wrong');
+                rb.style.opacity = '';
+                rb.classList.add('done');
+                var txtEl = rb.querySelector('.opt-txt');
+                if (txtEl && txtEl.textContent.indexOf('✓') < 0) txtEl.textContent = '✓ ' + txtEl.textContent;
+                if (step === 'reveal') rb.classList.add('g-pulse', 'revealed');
+                wireMatchNext();
+                next.style.display = 'block';
+                next.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+                next.focus();
+            });
             labels[id] = b; row.appendChild(b); row.appendChild(speakBtn(t(p.labelKey))); labEl.appendChild(row);
         });
 
         colLeft.appendChild(headLeft); colLeft.appendChild(picEl);
+        if (capEl) colLeft.appendChild(capEl);
         colRight.appendChild(headRight); colRight.appendChild(labEl); colRight.appendChild(next);
         wrap.appendChild(colLeft); wrap.appendChild(colRight);
         host.appendChild(wrap);
-        if (done && round.pairs.some(function(x) { return !api.isDone(x.id); })) next.style.display = 'block';
+        if (!done) schedulePrompt(curPair.id, function() { return labels[curPair.id]; });
+        if (done && !api.isFinished()) { wireMatchNext(); next.style.display = 'block'; }
     };
 
     register({
         id: '2-3-match', module: 2, type: 'match', titleKey: 'game23Title', icon: '🧑‍🤝‍🧑',
         build: function(tier) {
-            var lv = tier || 1;
-            var pairs = [
+            var lv = tier === 0 ? 0 : (tier || 1);
+            var pairs = lv === 0 ? [
+                { id: '2.4 tell mom.jpg', labelKey: 'matchMom', viz: 'roleMomDad' },
+                { id: '2.4 tell police.jpg', labelKey: 'matchPolice', viz: 'rolePolice' }
+            ] : [
                 { id: '2.4 tell mom.jpg', labelKey: 'matchMom', viz: 'roleMomDad' },
                 { id: '2.2 teacher.jpg', labelKey: 'matchTeacher', viz: 'roleTeacher' },
                 { id: '2.4 tell police.jpg', labelKey: 'matchPolice', viz: 'rolePolice' },
                 { id: '2.2 doctor.jpg', labelKey: 'matchDoctor', viz: 'roleDoctor' }
             ];
             if (lv >= 3) pairs.push({ id: '5.1 family.jpg', labelKey: 'matchFamily', viz: 'roleFamily' });
+            pairs.sort(function(a, b) { return (hasCustomPhoto(a.id) ? 0 : 1) - (hasCustomPhoto(b.id) ? 0 : 1); });
             var ids = pairs.map(function(p) { return p.id; });
             return { promptKey: 'matchPrompt', items: ids, pairs: shuffle(pairs.slice()), labelOrder: shuffle(ids.slice()) };
         }
@@ -1275,11 +1891,16 @@
     register({
         id: '3-1a-match', module: 3, type: 'match', titleKey: 'game31aTitle', icon: '😊',
         build: function(tier) {
-            var lv = tier || 1;
+            var lv = tier === 0 ? 0 : (tier || 1);
             var LABELS = { happy: 'feelHappy', sad: 'feelSad', angry: 'feelAngry', scared: 'feelScared', tired: 'feelTired' };
             var VIZ_MAP = { happy: 'faceHappy', sad: 'faceSad', angry: 'faceAngry', scared: 'faceScared', tired: 'faceTired' };
             var pairs;
-            if (lv >= 3) {
+            if (lv === 0) {
+                pairs = [
+                    { id: '3.1 happy 1.jpg', labelKey: 'feelHappy', viz: 'faceHappy' },
+                    { id: '3.1 sad 1.jpg', labelKey: 'feelSad', viz: 'faceSad' }
+                ];
+            } else if (lv >= 3) {
                 var varied = draw('3-1a-match-3', {
                     happy: ['3.1 happy 2.jpg', '3.1 happy 6.jpg'],
                     sad: ['3.1 sad 2.jpg', '3.1 sad 3.jpg'],
@@ -1311,8 +1932,11 @@
     register({
         id: '4-1b-care', module: 4, type: 'match', titleKey: 'game41bTitle', icon: '🧼',
         build: function(tier) {
-            var lv = tier || 1;
-            var pairs = [
+            var lv = tier === 0 ? 0 : (tier || 1);
+            var pairs = lv === 0 ? [
+                { id: '4.1 sweat.jpg', labelKey: 'm4Sweat', thumb: '4.2 shower.jpg' },
+                { id: '4.1 sleep.jpg', labelKey: 'm4Sleep', thumb: '4.2 pajamas.jpg' }
+            ] : [
                 { id: '4.1 sweat.jpg', labelKey: 'm4Sweat', thumb: '4.2 shower.jpg' },
                 { id: '4.1 acne.jpg', labelKey: 'm4Acne', thumb: '4.2 wash face.jpg' },
                 { id: '4.1 sleep.jpg', labelKey: 'm4Sleep', thumb: '4.2 pajamas.jpg' }
@@ -1327,7 +1951,7 @@
     register({
         id: '2-2-order', module: 2, type: 'order', titleKey: 'game22Title', icon: '🛑',
         build: function(tier) {
-            var lv = tier || 1;
+            var lv = tier === 0 ? 0 : (tier || 1);
             var steps = lv >= 3
                 ? ['2.4 say no.jpg', '2.4 run.jpg', '2.4 tell mom.jpg', '2.4 tell police.jpg']
                 : lv === 2
@@ -1337,16 +1961,18 @@
                 '2.4 say no.jpg': 'orderSay', '2.4 run.jpg': 'orderRun',
                 '2.4 tell mom.jpg': 'orderTell', '2.2 teacher.jpg': 'orderTellTeacher', '2.4 tell police.jpg': 'orderPolice'
             };
+            var anchor = lv === 0 ? steps[0] : null;
+            var activeSteps = anchor ? steps.slice(1) : steps.slice();
             var tray;
-            do { tray = shuffle(steps.slice()); } while (tray.join() === steps.join());
-            return { promptKey: 'orderPrompt', items: steps, steps: steps, tray: tray, labels: labels };
+            do { tray = shuffle(activeSteps.slice()); } while (activeSteps.length > 1 && tray.join() === activeSteps.join());
+            return { promptKey: 'orderPrompt', items: activeSteps, steps: steps, anchor: anchor, tray: tray, labels: labels };
         }
     });
 
     register({
         id: '1-2-order', module: 1, type: 'order', titleKey: 'game12OrderTitle', icon: '🚪',
         build: function(tier) {
-            var lv = tier || 1;
+            var lv = tier === 0 ? 0 : (tier || 1);
             var steps = lv >= 3
                 ? ['1.2 door closed.jpg', '4.2 get dressed.jpg', '1.2 tidy.jpg', '1.2 school classroom photo.jpg']
                 : lv === 2
@@ -1357,16 +1983,18 @@
                 '1.2 door closed.jpg': 'o12Door', '1.2 home door photo.jpg': 'o12Door',
                 '4.2 get dressed.jpg': 'o12Dress', '1.2 tidy.jpg': 'o12Tidy', '1.2 school classroom photo.jpg': 'o12Class'
             };
+            var anchor = lv === 0 ? steps[0] : null;
+            var activeSteps = anchor ? steps.slice(1) : steps.slice();
             var tray;
-            do { tray = shuffle(steps.slice()); } while (tray.join() === steps.join());
-            return { promptKey: 'order12Prompt', items: steps, steps: steps, tray: tray, labels: labels };
+            do { tray = shuffle(activeSteps.slice()); } while (activeSteps.length > 1 && tray.join() === activeSteps.join());
+            return { promptKey: 'order12Prompt', items: activeSteps, steps: steps, anchor: anchor, tray: tray, labels: labels };
         }
     });
 
     register({
         id: '3-5-calm', module: 3, type: 'order', titleKey: 'game35CalmTitle', icon: '🌬️',
         build: function(tier) {
-            var lv = tier || 1;
+            var lv = tier === 0 ? 0 : (tier || 1);
             var steps = lv >= 3
                 ? ['3.2 heart beat.jpg', '3.2 relaxed.jpg', '3.3 ask.jpg', '3.2 light.jpg']
                 : lv === 2
@@ -1376,29 +2004,35 @@
                 '3.2 hot.jpg': 'o35Upset', '3.3 broken.jpg': 'o35Upset', '3.2 heart beat.jpg': 'o35Upset',
                 '3.2 relaxed.jpg': 'o35Stop', '3.3 ask.jpg': 'o35Ask', '3.2 yeah.jpg': 'o35Happy', '3.2 light.jpg': 'o35Happy'
             };
+            var anchor = lv === 0 ? steps[0] : null;
+            var activeSteps = anchor ? steps.slice(1) : steps.slice();
             var tray;
-            do { tray = shuffle(steps.slice()); } while (tray.join() === steps.join());
-            return { promptKey: 'order35Prompt', items: steps, steps: steps, tray: tray, labels: labels };
+            do { tray = shuffle(activeSteps.slice()); } while (activeSteps.length > 1 && tray.join() === activeSteps.join());
+            return { promptKey: 'order35Prompt', items: activeSteps, steps: steps, anchor: anchor, tray: tray, labels: labels };
         }
     });
 
     register({
         id: '4-1a-hygiene', module: 4, type: 'order', titleKey: 'game41aTitle', icon: '🫧',
         build: function(tier) {
-            var lv = tier || 1;
-            var steps = lv >= 3
-                ? ['4.2 s1.jpg', '4.2 s2.jpg', '4.2 s3.jpg', '4.2 s4.jpg', '4.2 s5.jpg', '4.2 s6.jpg']
-                : lv === 2
-                    ? ['4.2 b1.jpg', '4.2 b2.jpg', '4.2 b4.jpg', '4.2 b6.jpg', '4.2 b7.jpg']
-                    : ['4.2 h1.1.jpg', '4.2 h2.1.jpg', '4.2 h3.jpg', '4.2 h4.jpg', '4.2 h5.jpg', '4.2 h6.jpg'];
+            var lv = tier === 0 ? 0 : (tier || 1);
+            var steps = lv === 0
+                ? ['4.2 h1.1.jpg', '4.2 h3.jpg', '4.2 h6.jpg']
+                : lv >= 3
+                    ? ['4.2 s1.jpg', '4.2 s2.jpg', '4.2 s3.jpg', '4.2 s4.jpg', '4.2 s5.jpg', '4.2 s6.jpg']
+                    : lv === 2
+                        ? ['4.2 b1.jpg', '4.2 b2.jpg', '4.2 b4.jpg', '4.2 b6.jpg', '4.2 b7.jpg']
+                        : ['4.2 h1.1.jpg', '4.2 h2.1.jpg', '4.2 h3.jpg', '4.2 h4.jpg', '4.2 h5.jpg', '4.2 h6.jpg'];
             var labels = {
                 '4.2 h1.1.jpg': 'o4h1', '4.2 h2.1.jpg': 'o4h2', '4.2 h3.jpg': 'o4h3', '4.2 h4.jpg': 'o4h4', '4.2 h5.jpg': 'o4h5', '4.2 h6.jpg': 'o4h6',
                 '4.2 b1.jpg': 'o4b1', '4.2 b2.jpg': 'o4b2', '4.2 b4.jpg': 'o4b4', '4.2 b6.jpg': 'o4b6', '4.2 b7.jpg': 'o4b7',
                 '4.2 s1.jpg': 'o4s1', '4.2 s2.jpg': 'o4s2', '4.2 s3.jpg': 'o4s3', '4.2 s4.jpg': 'o4s4', '4.2 s5.jpg': 'o4s5', '4.2 s6.jpg': 'o4s6'
             };
+            var anchor = lv === 0 ? steps[0] : null;
+            var activeSteps = anchor ? steps.slice(1) : steps.slice();
             var tray;
-            do { tray = shuffle(steps.slice()); } while (tray.join() === steps.join());
-            return { promptKey: 'order41aPrompt', items: steps, steps: steps, tray: tray, labels: labels };
+            do { tray = shuffle(activeSteps.slice()); } while (activeSteps.length > 1 && tray.join() === activeSteps.join());
+            return { promptKey: 'order41aPrompt', items: activeSteps, steps: steps, anchor: anchor, tray: tray, labels: labels };
         }
     });
 
@@ -1645,13 +2279,20 @@
     register({
         id: '5-1-touch', module: 5, type: 'sort', titleKey: 'game53Title', icon: '🤝',
         build: function(tier) {
-            var lv = tier || 1;
+            var lv = tier === 0 ? 0 : (tier || 1);
+            if (lv === 0) {
+                var c0 = [
+                    { image: '5.1 family.jpg', captionKey: 'relationshipTitle1', answer: 'touchHug' },
+                    { image: '5.1 deliveryman.jpg', captionKey: 'relationshipTitle5', answer: 'touchNone' }
+                ];
+                return { promptKey: 'linkPrompt', items: c0.map(function(c) { return c.image; }), cards: shuffle(c0), buckets: ['touchHug', 'touchNone'] };
+            }
             var cards = lv >= 3 ? [
-                ['2.1 hug.jpg', 'relationshipTitle1', 'touchHug'],
-                ['2.2 highfive.jpg', 'relationshipTitle2', 'touchHigh5'],
-                ['5.1 classmate.jpg', 'relationshipTitle3', 'touchWave'],
-                ['2.2 teacher.jpg', 'relationshipTitle4', 'touchHand'],
-                ['2.2 hug stranger.jpg', 'relationshipTitle5', 'touchNone']
+                ['2.1 hug.jpg', null, 'touchHug'],
+                ['2.2 highfive.jpg', null, 'touchHigh5'],
+                ['5.1 classmate.jpg', null, 'touchWave'],
+                ['2.2 teacher.jpg', null, 'touchHand'],
+                ['2.2 hug stranger.jpg', null, 'touchNone']
             ] : [
                 ['5.1 family.jpg', 'relationshipTitle1', 'touchHug'],
                 ['5.1 friend.jpg', 'relationshipTitle2', 'touchHigh5'],
@@ -1659,7 +2300,7 @@
                 ['5.1 teacher.jpg', 'relationshipTitle4', 'touchHand'],
                 ['5.1 deliveryman.jpg', 'relationshipTitle5', 'touchNone']
             ];
-            cards = cards.map(function(x) { return { image: x[0], captionKey: x[1], answer: x[2] }; });
+            cards = cards.map(function(x) { return x[1] ? { image: x[0], captionKey: x[1], answer: x[2] } : { image: x[0], answer: x[2] }; });
             return { promptKey: 'linkPrompt', items: cards.map(function(c) { return c.image; }), cards: shuffle(cards), buckets: ['touchHug', 'touchHigh5', 'touchWave', 'touchHand', 'touchNone'] };
         }
     });
@@ -1676,48 +2317,79 @@
         var next = document.createElement('button');
         next.type = 'button'; next.textContent = t('pickNext') + ' ›'; next.id = 'pickNext';
         next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:#b5532c;color:white;font-size:16px;font-weight:700;cursor:pointer;';
-        next.onclick = function() { updateDots(); setHint('', ''); window.scrollTo(0, 0); host.innerHTML = ''; templates.pick(host, round, api); var pc = host.querySelector('.pick-choice'); if (pc) pc.focus(); };
+        function wirePickNext() {
+            var hasMore = round.scenes.some(function(s) { return !api.isDone(s.id); });
+            if (hasMore) {
+                next.textContent = t('pickNext') + ' ›';
+                next.onclick = function() {
+                    armTransitionLock();
+                    updateDots(); setHint('', ''); window.scrollTo(0, 0);
+                    host.innerHTML = ''; templates.pick(host, round, api);
+                    var nextCap = play ? itemCaptionText(play) : '';
+                    if (nextCap) gameSpeak(nextCap);
+                    var pc = host.querySelector('.pick-choice'); if (pc) pc.focus();
+                };
+            } else {
+                next.textContent = t('pickFinish') + ' ›';
+                next.onclick = function() {
+                    armTransitionLock();
+                    next.style.display = 'none';
+                    api.finish();
+                };
+            }
+        }
+        wirePickNext();
         var els = {};
         sc.choices.forEach(function(c) {
             var b = document.createElement('button');
-            b.type = 'button'; b.className = 'pick-choice'; b.dataset.key = c.key;
+            b.type = 'button'; b.className = 'pick-choice' + (isSymbolMode() ? ' is-symbol-card' : ''); b.dataset.key = c.key;
             if (c.right) b.dataset.right = '1';
             b.setAttribute('aria-label', t(c.key));
             b.style.cssText = 'display:flex;align-items:center;gap:12px;min-height:68px;padding:8px 14px;border-radius:14px;background:white;font-size:16px;font-weight:700;color:#3c2a1e;text-align:left;cursor:pointer;';
             b.innerHTML = choiceVizHtml(c) + '<span class="opt-txt"></span>';
-            b.querySelector('.opt-txt').textContent = (api.isDone(sc.id) && c.right ? '✓ ' : '') + t(c.key);
-            b.onclick = function() {
+            b.querySelector('.opt-txt').textContent = (api.isDone(sc.id) && c.right ? '✓ ' : '') + choiceText(c.key);
+            wireInteractive(b, function() {
                 if (api.isDone(sc.id)) return;
-                withConfirm(b, function() {
-                    var step = api.answer(sc.id, !!c.right);
-                    if (step === 'hint' || step === 'reveal') { b.style.borderColor = '#b08d6a'; b.style.background = '#f6ead9'; }
-                    if (step === 'hint') return;
-                    if (!step) return;
-                    var rb = els[sc.choices.filter(function(x) { return x.right; })[0].key];
-                    rb.style.borderColor = '#43A047'; rb.style.background = '#E8F5E9';
-                    var txtEl = rb.querySelector('.opt-txt');
-                    if (txtEl && txtEl.textContent.indexOf('✓') < 0) txtEl.textContent = '✓ ' + txtEl.textContent;
-                    if (step === 'reveal') rb.classList.add('g-pulse');
-                    rb.scrollIntoView({ block: 'center', behavior: 'auto' });
-                    if (round.scenes.some(function(s) { return !api.isDone(s.id); })) { next.style.display = 'block'; next.focus(); }
-                });
-            };
+                var step = api.answer(sc.id, !!c.right, { tapped: c.key, ctx: { sceneKey: sc.sceneKey } });
+                if (step === 'hint' || step === 'reveal') { b.style.borderColor = '#b08d6a'; b.style.background = '#f6ead9'; }
+                if (step === 'hint') return;
+                if (!step) return;
+                var rb = els[sc.choices.filter(function(x) { return x.right; })[0].key];
+                rb.style.borderColor = '#43A047'; rb.style.background = '#E8F5E9';
+                var txtEl = rb.querySelector('.opt-txt');
+                if (txtEl && txtEl.textContent.indexOf('✓') < 0) txtEl.textContent = '✓ ' + txtEl.textContent;
+                if (step === 'reveal') rb.classList.add('g-pulse');
+                rb.scrollIntoView({ block: 'center', behavior: 'auto' });
+                wirePickNext();
+                next.style.display = 'block';
+                next.focus();
+            });
             var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;align-items:center;';
             b.style.flex = '1'; row.appendChild(b); row.appendChild(speakBtn(t(c.key)));
             els[c.key] = b; list.appendChild(row);
         });
         host.classList.add('g-pickhost'); host.appendChild(img); host.appendChild(q); host.appendChild(list); host.appendChild(next);
-        if (api.isDone(sc.id)) { var rr = els[sc.choices.filter(function(x) { return x.right; })[0].key]; rr.style.borderColor = '#43A047'; rr.style.background = '#E8F5E9'; }
+        if (!api.isDone(sc.id)) {
+            schedulePrompt(sc.id, function() { return host.querySelector('.pick-choice[data-right="1"]'); });
+        }
+        if (api.isDone(sc.id)) {
+            var rr = els[sc.choices.filter(function(x) { return x.right; })[0].key];
+            rr.style.borderColor = '#43A047'; rr.style.background = '#E8F5E9';
+            if (!api.isFinished()) { wirePickNext(); next.style.display = 'block'; }
+        }
     };
 
     function pickGame(id, mod, titleKey, icon, tiersDef) {
         register({
             id: id, module: mod, type: 'pick', titleKey: titleKey, icon: icon,
             build: function(tier) {
-                var lv = tier || 1;
-                var defs = typeof tiersDef === 'function' ? tiersDef(lv) : (tiersDef[lv] || tiersDef[1]);
+                var lv = tier === 0 ? 0 : (tier || 1);
+                var baseLv = lv === 0 ? 1 : lv;
+                var defs = typeof tiersDef === 'function' ? tiersDef(baseLv) : (tiersDef[baseLv] || tiersDef[1]);
+                if (lv === 0) defs = defs.slice(0, 2);
                 var scenes = defs.map(function(d) {
-                    var choices = [{ key: d[2][0], icon: d[2][1], right: true }].concat(d[3].map(function(w) { return { key: w[0], icon: w[1], right: false }; }));
+                    var wrongs = lv === 0 ? d[3].slice(0, 1) : d[3];
+                    var choices = [{ key: d[2][0], icon: d[2][1], right: true }].concat(wrongs.map(function(w) { return { key: w[0], icon: w[1], right: false }; }));
                     return { id: d[0], sceneKey: d[1], choices: shuffle(choices) };
                 });
                 return { promptKey: 'pickPrompt', items: scenes.map(function(s) { return s.id; }), scenes: scenes };
@@ -1907,50 +2579,83 @@
         var next = document.createElement('button');
         next.type = 'button'; next.id = 'meterNext'; next.textContent = t('pickNext') + ' ›';
         next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:#b5532c;color:white;font-size:16px;font-weight:700;cursor:pointer;';
-        next.onclick = function() { updateDots(); setHint('', ''); window.scrollTo(0, 0); host.innerHTML = ''; templates.meter(host, round, api); var ms = host.querySelector('.meter-size'); if (ms) ms.focus(); };
+        function wireMeterNext() {
+            var hasMore = round.scenes.some(function(s) { return !api.isDone(s.id); });
+            if (hasMore) {
+                next.textContent = t('pickNext') + ' ›';
+                next.onclick = function() {
+                    armTransitionLock();
+                    updateDots(); setHint('', ''); window.scrollTo(0, 0);
+                    host.innerHTML = ''; templates.meter(host, round, api);
+                    var nextCap = play ? itemCaptionText(play) : '';
+                    if (nextCap) gameSpeak(nextCap);
+                    var ms = host.querySelector('.meter-size'); if (ms) ms.focus();
+                };
+            } else {
+                next.textContent = t('pickFinish') + ' ›';
+                next.onclick = function() {
+                    armTransitionLock();
+                    next.style.display = 'none';
+                    api.finish();
+                };
+            }
+        }
+        wireMeterNext();
+
+        function armMeterPrompt() {
+            if (api.isDone(sc.id)) return;
+            schedulePrompt(sc.id, function() {
+                return round.sizeDone[sc.id] ? toolBtns[sc.tools.filter(function(x) { return x.right; })[0].key] : sizeBtns[sc.size];
+            });
+        }
 
         var sizeBtns = {};
-        [1, 2, 3].forEach(function(sz) {
+        var fb = window.msiGameFeedback;
+        (round.sizes || [1, 2, 3]).forEach(function(sz) {
             var row = document.createElement('div'); row.className = 'meter-row';
             var b = document.createElement('button');
-            b.type = 'button'; b.className = 'meter-btn meter-size'; b.dataset.size = String(sz);
+            b.type = 'button'; b.className = 'meter-btn meter-size' + (isSymbolMode() ? ' is-symbol-card' : ''); b.dataset.size = String(sz);
             var key = sz === 1 ? 'meterSmall' : sz === 2 ? 'meterMedium' : 'meterBig';
             b.setAttribute('aria-label', t(key));
             var bars = '<span class="meter-bars" aria-hidden="true">' +
                 '<i style="height:8px" class="' + (sz >= 1 ? 'on s' + sz : '') + '"></i>' +
                 '<i style="height:14px" class="' + (sz >= 2 ? 'on s' + sz : '') + '"></i>' +
                 '<i style="height:20px" class="' + (sz >= 3 ? 'on s' + sz : '') + '"></i></span>';
-            b.innerHTML = bars + '<span class="opt-txt">' + (step1Ok && sc.size === sz ? '✓ ' : '') + t(key) + '</span>';
+            b.innerHTML = bars + '<span class="opt-txt">' + (step1Ok && sc.size === sz ? '✓ ' : '') + choiceText(key) + '</span>';
             if (step1Ok && sc.size === sz) b.classList.add('ok');
-            b.onclick = function() {
+            wireInteractive(b, function() {
                 if (round.sizeDone[sc.id] || api.isDone(sc.id)) return;
-                withConfirm(b, function() {
-                    if (sc.size === sz) {
+                var okMsg = fb ? fb.meterStep1Right(sc.sceneKey) : '';
+                if (sc.size === sz) {
+                    round.sizeDone[sc.id] = 1;
+                    b.classList.add('ok'); b.querySelector('.opt-txt').textContent = '✓ ' + choiceText(key);
+                    toolsEl.classList.remove('locked');
+                    var msgOk = t('gamesYes') + (okMsg ? ' ' + okMsg : '') + ' ' + t('meterStep2');
+                    setHint('✓ ' + msgOk, 'ok');
+                    gameSpeak(msgOk);
+                    armMeterPrompt();
+                    var mt = toolsEl.querySelector('.meter-tool'); if (mt) mt.focus();
+                } else {
+                    var w = round.sizeWrong[sc.id] || 0;
+                    round.sizeWrong[sc.id] = w + 1;
+                    b.classList.add('g-wrong');
+                    if (w >= 1) {
                         round.sizeDone[sc.id] = 1;
-                        b.classList.add('ok'); b.lastChild.textContent = '✓ ' + t(key);
+                        var rb = sizeBtns[sc.size];
+                        rb.classList.add('ok', 'g-pulse'); rb.querySelector('.opt-txt').textContent = '✓ ' + rb.querySelector('.opt-txt').textContent;
                         toolsEl.classList.remove('locked');
-                        setHint('✓ ' + t('gamesYes') + ' ' + t('meterStep2'), 'ok');
-                        speak(t('gamesYes') + ' ' + t('meterStep2'));
-                        var mt = toolsEl.querySelector('.meter-tool'); if (mt) mt.focus();
+                        var msgRev = t('gamesReveal') + (okMsg ? ' ' + okMsg : '') + ' ' + t('meterStep2');
+                        setHint('✓ ' + msgRev, 'ok');
+                        gameSpeak(msgRev);
+                        armMeterPrompt();
+                        var mt2 = toolsEl.querySelector('.meter-tool'); if (mt2) mt2.focus();
                     } else {
-                        var w = round.sizeWrong[sc.id] || 0;
-                        round.sizeWrong[sc.id] = w + 1;
-                        b.classList.add('g-wrong');
-                        if (w >= 1) {
-                            round.sizeDone[sc.id] = 1;
-                            var rb = sizeBtns[sc.size];
-                            rb.classList.add('ok', 'g-pulse'); rb.lastChild.textContent = '✓ ' + rb.lastChild.textContent;
-                            toolsEl.classList.remove('locked');
-                            setHint('✓ ' + t('gamesReveal') + ' ' + t('meterStep2'), 'ok');
-                            speak(t('gamesReveal') + ' ' + t('meterStep2'));
-                            var mt2 = toolsEl.querySelector('.meter-tool'); if (mt2) mt2.focus();
-                        } else {
-                            setHint(t('gamesTry') + ' ' + t('r34m'), 'hint');
-                            speak(t('gamesTry') + ' ' + t('r34m'));
-                        }
+                        var wrMsg = (fb && fb.meterStep1Wrong(sc.sceneKey, sz)) || (t('gamesTry') + ' ' + t('r34m'));
+                        setHint(wrMsg, 'hint');
+                        gameSpeak(wrMsg);
                     }
-                });
-            };
+                }
+            });
             sizeBtns[sz] = b; row.appendChild(b); row.appendChild(speakBtn(t(key))); sizesEl.appendChild(row);
         });
 
@@ -1958,42 +2663,47 @@
         sc.tools.forEach(function(tl) {
             var row = document.createElement('div'); row.className = 'meter-row';
             var b = document.createElement('button');
-            b.type = 'button'; b.className = 'meter-btn meter-tool'; b.dataset.key = tl.key;
+            b.type = 'button'; b.className = 'meter-btn meter-tool' + (isSymbolMode() ? ' is-symbol-card' : ''); b.dataset.key = tl.key;
             if (tl.right) b.dataset.right = '1';
             b.setAttribute('aria-label', t(tl.key));
             b.innerHTML = choiceVizHtml(tl) + '<span class="opt-txt"></span>';
-            b.querySelector('.opt-txt').textContent = (api.isDone(sc.id) && tl.right ? '✓ ' : '') + t(tl.key);
-            b.onclick = function() {
+            b.querySelector('.opt-txt').textContent = (api.isDone(sc.id) && tl.right ? '✓ ' : '') + choiceText(tl.key);
+            wireInteractive(b, function() {
                 if (!round.sizeDone[sc.id] || api.isDone(sc.id)) return;
-                withConfirm(b, function() {
-                    var step = api.answer(sc.id, !!tl.right);
-                    if (step === 'hint' || step === 'reveal') b.classList.add('g-wrong');
-                    if (step === 'hint' || !step) return;
-                    var rb = toolBtns[sc.tools.filter(function(x) { return x.right; })[0].key];
-                    rb.classList.add('ok');
-                    var txtEl = rb.querySelector('.opt-txt');
-                    if (txtEl && txtEl.textContent.indexOf('✓') < 0) txtEl.textContent = '✓ ' + txtEl.textContent;
-                    if (step === 'reveal') rb.classList.add('g-pulse');
-                    if (round.scenes.some(function(s) { return !api.isDone(s.id); })) { next.style.display = 'block'; next.focus(); }
-                });
-            };
+                var step = api.answer(sc.id, !!tl.right, { tapped: tl.key, ctx: { sceneKey: sc.sceneKey } });
+                if (step === 'hint' || step === 'reveal') b.classList.add('g-wrong');
+                if (step === 'hint' || !step) return;
+                var rb = toolBtns[sc.tools.filter(function(x) { return x.right; })[0].key];
+                rb.classList.add('ok');
+                var txtEl = rb.querySelector('.opt-txt');
+                if (txtEl && txtEl.textContent.indexOf('✓') < 0) txtEl.textContent = '✓ ' + txtEl.textContent;
+                if (step === 'reveal') rb.classList.add('g-pulse');
+                wireMeterNext();
+                next.style.display = 'block';
+                next.focus();
+            });
             toolBtns[tl.key] = b; row.appendChild(b); row.appendChild(speakBtn(t(tl.key))); toolsEl.appendChild(row);
         });
 
         if (api.isDone(sc.id)) {
             var rtb = toolBtns[sc.tools.filter(function(x) { return x.right; })[0].key];
             if (rtb) rtb.classList.add('ok');
-            if (round.scenes.some(function(s) { return !api.isDone(s.id); })) next.style.display = 'block';
+            if (!api.isFinished()) { wireMeterNext(); next.style.display = 'block'; }
         }
         deck.appendChild(h1); deck.appendChild(sizesEl); deck.appendChild(h2); deck.appendChild(toolsEl); deck.appendChild(next);
         host.classList.add('g-pickhost'); host.appendChild(img); host.appendChild(q); host.appendChild(deck);
+        armMeterPrompt();
     };
 
     register({
         id: '3-4-meter', module: 3, type: 'meter', titleKey: 'game34MeterTitle', icon: '🌡️',
         build: function(tier) {
-            var lv = tier || 1;
+            var lv = tier === 0 ? 0 : (tier || 1);
             var sets = {
+                0: [
+                    ['3.3 yes.jpg', 'meterS1', 1, ['meterToolAsk', '🙂'], [['meterToolYell', '😫']]],
+                    ['3.3 toy snatch.jpg', 'meterS3', 3, ['meterToolAdult', '🧑‍🏫'], [['meterToolYell', '💥']]]
+                ],
                 1: [
                     ['3.3 yes.jpg', 'meterS1', 1, ['meterToolAsk', '🙂'], [['meterToolYell', '😫'], ['meterToolHide', '🤐']]],
                     ['3.3 line.jpg', 'meterS2', 2, ['meterToolBreathe', '🌬️'], [['meterToolYell', '😫'], ['meterToolHide', '🤐']]],
@@ -2010,11 +2720,12 @@
                     ['3.2 throw.jpg', 'meterS9', 3, ['meterToolAdult', '🧑‍🏫'], [['meterToolYell', '💥'], ['meterToolHide', '🤐']]]
                 ]
             };
-            var scenes = (sets[lv] || sets[1]).map(function(d) {
+            var defs = sets[lv] !== undefined ? sets[lv] : sets[1];
+            var scenes = defs.map(function(d) {
                 var tools = [{ key: d[3][0], icon: d[3][1], right: true }].concat(d[4].map(function(w) { return { key: w[0], icon: w[1], right: false }; }));
                 return { id: d[0], sceneKey: d[1], size: d[2], tools: shuffle(tools) };
             });
-            return { promptKey: 'meterPrompt', items: scenes.map(function(s) { return s.id; }), scenes: scenes };
+            return { promptKey: 'meterPrompt', sizes: lv === 0 ? [1, 3] : [1, 2, 3], items: scenes.map(function(s) { return s.id; }), scenes: scenes };
         }
     });
 })();
