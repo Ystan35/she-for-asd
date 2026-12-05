@@ -1848,7 +1848,7 @@ async function appTests() {
         return { isNextBtn, hasBar, hasStepsOpen, beforeLabel, autoOpened, afterLabel };
       } finally {
         window.speak = origSpeak;
-        window.msiAutoDemoDelayMs = 7000;
+        window.msiAutoDemoDelayMs = 12000;
       }
     });
     eq(autoRes.isNextBtn, false, 'toiletPage idle must not jump to Next before answering');

@@ -37,7 +37,7 @@
       wrong: '不是这个格子，试试别的格子。' }
   };
   var tries = {}, activeAuto = null, autoTimer = null;
-  window.msiAutoDemoDelayMs = 7000;
+  window.msiAutoDemoDelayMs = 12000;
   function T() { return TX[window.currentLang] || TX.en; }
   function seen() { try { return JSON.parse(localStorage.getItem('msiHowSeen') || '{}') || {}; } catch (e) { return {}; } }
   function markSeen(t) { try { var s = seen(); s[t] = 1; localStorage.setItem('msiHowSeen', JSON.stringify(s)); } catch (e) {} }
