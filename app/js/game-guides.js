@@ -50,7 +50,7 @@
       box.innerHTML = '<div class="howto-head"><span>' +
         '<button type="button" class="howto-replay">' + playLbl + '</button>' +
         '<button type="button" class="howto-listen">\uD83D\uDD0A ' + x.listen + '</button>' +
-        '<button type="button" class="howto-open" aria-expanded="false" aria-label="' + x.title + '">\u2753 ' + x.open + '</button>' +
+        '<button type="button" class="howto-open" aria-expanded="false" aria-label="' + x.open + ' \u2013 ' + x.title + '">\u2753 ' + x.open + '</button>' +
         '</span></div>';
     } else {
       box.className = 'howto';
@@ -118,7 +118,11 @@
     render(box, false);
     return page;
   }
-  function refresh() { document.querySelectorAll('.howto').forEach(function(b) { render(b, !!b.querySelector('.howto-steps')); }); }
+  function refresh() {
+    var ae = document.activeElement, cls = ae && ae.closest && ae.closest('.howto') && ae.classList && ae.classList[0];
+    document.querySelectorAll('.howto').forEach(function(b) { render(b, !!b.querySelector('.howto-steps')); });
+    if (cls) { var nb = document.querySelector('.howto .' + cls); if (nb && nb !== document.activeElement) { try { nb.focus(); } catch (e) {} } }
+  }
   var origShow = window.showPage;
   function scan() {
     var visibleId = null, visibleEl = null;

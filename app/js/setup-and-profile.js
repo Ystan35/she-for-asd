@@ -133,10 +133,12 @@
             return ch === '&' ? '&amp;' : ch === '<' ? '&lt;' : ch === '>' ? '&gt;' : ch === '"' ? '&quot;' : '&#39;';
         });
     }
+    var keepCustomMix = false;
     function readInitialPreset() {
         try {
             var ux = JSON.parse(localStorage.getItem(UX_KEY) || 'null');
             if (ux && typeof ux.gamePreset === 'string' && PRESET_FALLBACK[ux.gamePreset]) return ux.gamePreset;
+            if (ux && ux.gamePreset === 'custom') keepCustomMix = true;
         } catch (e) {}
         return 'standard';
     }
@@ -227,6 +229,7 @@
     };
     window.msiSetupPreset = function(presetKey) {
         draft.preset = PRESET_FALLBACK[presetKey] ? presetKey : 'standard';
+        draft.presetTouched = true;
         var host = document.getElementById('setupWizard');
         if (!host) return;
         host.querySelectorAll('.sw-preset').forEach(function(btn) {
@@ -324,7 +327,7 @@
         if (draft.role === 'user') profile.setupDone = true; // nobody else to hand the device to
         profile.lang = currentLang;
         saveProfile();
-        applySetupPreset(draft.preset);
+        if (!(keepCustomMix && !draft.presetTouched)) applySetupPreset(draft.preset);
         applyProfile();
         msiSetVoiceGender(profile.voice);
         currentGender = profile.child;

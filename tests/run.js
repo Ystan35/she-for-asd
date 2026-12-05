@@ -1533,6 +1533,7 @@ async function appTests() {
     eq(await p12Page.evaluate(() => localStorage.getItem('msiUseRec')), 'false', 'msiUseRec saved as false');
     await p12Page.reload({ waitUntil: 'load' });
     await p12Page.waitForFunction(() => typeof showPage === 'function');
+    await p12Page.waitForTimeout(400);
     await p12Page.evaluate(() => showPage('parentVoice'));
     await p12Page.waitForSelector('#vUseRec', { state: 'visible' });
     eq(await p12Page.isChecked('#vUseRec'), false, 'msiUseRec=false must remain unchecked after reload');
@@ -2171,7 +2172,7 @@ async function appTests() {
 
     // 5. Prompt fading (errorless0s immediate + delay2s paused during Calm)
     await sp.evaluate(() => { msiUxSet({ gamePreset: 'errorless', promptMode: 'errorless0s', tierControl: 'stage0', motorGuard: 'standard' }); msiGames.open('2-4-pick', 0); });
-    ok(await sp.evaluate(() => !!document.querySelector('#gamePlayHost .pick-choice[data-right="1"].g-prompt-target .g-prompt-badge')), 'errorless0s highlights target immediately with Tap here badge');
+    ok(await sp.evaluate(() => !!document.querySelector('#gamePlayHost .pick-choice[data-right="1"].g-prompt-target[data-prompt-badge]')), 'errorless0s highlights target immediately with Tap here badge');
 
     await sp.evaluate(() => { msiUxSet({ gamePreset: 'standard', promptMode: 'delay2s', motorGuard: 'standard', tierControl: 'auto' }); msiGames.open('2-4-pick', 1); });
     await sp.waitForTimeout(900);
@@ -2247,7 +2248,13 @@ async function appTests() {
         document.getElementById('pickNext').click();
       }
       const easierExists = !!document.getElementById('gameEasier');
-      document.getElementById('gameAgain').click(); // Should open Tier 2
+      // Pace rule: ONE clean round is not enough to move up; a 2nd clean round in a row is required.
+      document.getElementById('gameAgain').click(); // streak 1 -> stays on Tier 1
+      for (let i = 0; i < 3; i++) {
+        document.querySelector('#gamePlayHost .pick-choice[data-right="1"]').click();
+        document.getElementById('pickNext').click();
+      }
+      document.getElementById('gameAgain').click(); // streak 2 -> opens Tier 2
       for (let i = 0; i < 3; i++) {
         document.querySelector('#gamePlayHost .pick-choice[data-right="1"]').click();
         document.getElementById('pickNext').click();

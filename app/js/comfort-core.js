@@ -143,7 +143,7 @@
         return get();
     };
     window.msiUxPreset = function(name) {
-        var key = VALID_PRESET[name] ? name : 'standard';
+        var key = PRESETS[name] ? name : 'standard';
         var p = PRESETS[key];
         return window.msiUxSet({
             gamePreset: key,
@@ -438,14 +438,19 @@
             emitUxChange();
         }
         document.getElementById('uxMood').onchange = function() { var b = this.checked; save(function(v) { v.mood = b; }); };
-        document.getElementById('uxConf').onchange = function() { var b = this.checked; save(function(v) { v.confirm = b; v.motorGuard = b ? 'confirm' : 'standard'; }); };
+        document.getElementById('uxConf').onchange = function() { var b = this.checked; save(function(v) { v.confirm = b; if (b) v.motorGuard = 'confirm'; else if (v.motorGuard === 'confirm') v.motorGuard = 'standard'; }); };
         document.getElementById('uxSoft').onchange = function() { var b = this.checked; save(function(v) { v.soft = b; }); };
         document.getElementById('uxAuto').onchange = function() { var b = this.checked; save(function(v) { v.autoRead = b; }); };
         document.getElementById('uxHints').onchange = function() { var b = this.checked; save(function(v) { v.hints = b; }); };
         document.getElementById('uxBig').onchange = function() { var b = this.checked; save(function(v) { v.big = b; }); };
         document.getElementById('uxReset').onclick = function() { save(function(v) { v.level = 1; v.streak = 0; }); renderPortal(); };
         c.querySelectorAll('.ux-preset-btn').forEach(function(btn) {
-            btn.onclick = function() { window.msiUxPreset(btn.getAttribute('data-preset')); };
+            btn.onclick = function() {
+                var key = btn.getAttribute('data-preset');
+                window.msiUxPreset(key);
+                var again = document.querySelector('#comfortCard .ux-preset-btn[data-preset="' + key + '"]');
+                if (again) again.focus();
+            };
         });
         document.getElementById('uxPromptMode').onchange = function() { var val = this.value; save(function(v) { v.promptMode = val; }); };
         document.getElementById('uxTextDensity').onchange = function() { var val = this.value; save(function(v) { v.textDensity = val; }); };

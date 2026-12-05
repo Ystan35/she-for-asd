@@ -347,6 +347,7 @@
             if (btn.disabled || btn.getAttribute('aria-disabled') === 'true' || transitionBlocked()) return;
             clearDwell();
             fired = false;
+            btn.dataset.dwellOk = '';
             btn.classList.add('is-dwelling');
             var f = document.createElement('span');
             f.className = 'g-dwell-fill';
@@ -356,7 +357,7 @@
                 fired = true;
                 btn.dataset.dwellOk = '1';
                 clearDwell();
-                setTimeout(function() { if (btn.dataset.dwellOk === '1') btn.dataset.dwellOk = ''; }, 500);
+                setTimeout(function() { if (btn.dataset.dwellOk === '1') btn.dataset.dwellOk = ''; }, 15000);
                 withConfirm(btn, fn);
             }, 600);
         });
@@ -425,7 +426,8 @@
                 if (typeof cur.pinnedTier === 'number') nextLv = cur.pinnedTier;
                 else if (prof.tierControl === 'stage0' && !tiers[0]) nextLv = 0;
                 else if (prof.tierControl === 'pinned' && typeof cur.lastTier === 'number') nextLv = cur.lastTier;
-                else nextLv = !tiers[1] ? 1 : !tiers[2] ? 2 : !tiers[3] ? 3 : ((cur.plays || 0) % 3) + 1;
+                else if (typeof cur.lastTier === 'number') nextLv = (cur.streakTier === cur.lastTier && (cur.masteryStreak || 0) >= 2) ? Math.min(3, cur.lastTier + 1) : cur.lastTier;
+                else nextLv = 1;
                 open(g.id, nextLv);
             };
             host.appendChild(b);
@@ -476,6 +478,8 @@
                     else o.pinnedTier = Number(val);
                 });
                 renderList();
+                var d2 = document.getElementById('gamesOptions');
+                if (d2) { d2.open = true; var s2 = d2.querySelector('select[data-game="' + g.id + '"]'); if (s2) s2.focus(); }
             };
             row.appendChild(sp); row.appendChild(sel);
             pinFs.appendChild(row);
@@ -518,7 +522,9 @@
             lastTier: typeof o.lastTier === 'number' ? o.lastTier : null,
             promptStage: o.promptStage || 0,
             indepClean: o.indepClean || 0,
-            promptedPlays: o.promptedPlays || 0
+            promptedPlays: o.promptedPlays || 0,
+            streakTier: typeof o.streakTier === 'number' ? o.streakTier : null,
+            masteryStreak: o.masteryStreak || 0
         };
     }
     function setStat(id, f) { var all = load('msi_games'), o = all[id] || {}; f(o); all[id] = o; save('msi_games', all); }
@@ -587,17 +593,11 @@
     function applyPromptGlow(targetEls) {
         document.querySelectorAll('#gamePlayHost .g-prompt-target').forEach(function(el0) {
             el0.classList.remove('g-prompt-target');
-            var b0 = el0.querySelector('.g-prompt-badge');
-            if (b0) b0.remove();
+            el0.removeAttribute('data-prompt-badge');
         });
         (Array.isArray(targetEls) ? targetEls : [targetEls]).filter(Boolean).forEach(function(el1) {
             el1.classList.add('g-prompt-target');
-            if (!el1.querySelector('.g-prompt-badge')) {
-                var bd = document.createElement('span');
-                bd.className = 'g-prompt-badge';
-                bd.textContent = t('gamesPromptBadge');
-                el1.appendChild(bd);
-            }
+            el1.setAttribute('data-prompt-badge', t('gamesPromptBadge'));
         });
     }
     function schedulePrompt(itemId, getTargetsFn) {
@@ -605,7 +605,11 @@
         if (!play || !itemId || play.done[itemId] || play.finished || (play.round && play.round.watching)) return;
         var prof = uxProfile();
         if (prof.promptMode === 'off') return;
-        var ms = prof.promptMode === 'errorless0s' ? 0 : prof.promptMode === 'delay2s' ? 2000 : 5000;
+        var ms = prof.promptMode === 'delay2s' ? 2000 : prof.promptMode === 'delay5s' ? 5000 : 0;
+        if (prof.promptMode === 'errorless0s') {
+            var stg = (stat(play.g.id).promptStage || 0);
+            ms = stg >= 2 ? 5000 : stg === 1 ? 2000 : 0;
+        }
         var run = function() {
             if (!play || play.finished || play.done[itemId] || currentPage !== 'gamePlay') return;
             var targets = getTargetsFn();
@@ -667,16 +671,26 @@
         });
         var acc = total ? Math.round(Math.max(0, total - wrongItems) / total * 100) : (clean ? 100 : 0);
         var independentAcc = total ? Math.round(indepCount / total * 100) : acc;
+        // Errorless starter: while prompts are always on (stage 0) every item is prompted by design,
+        // so mastery is judged on error-free answers; the prompt then fades stage by stage.
+        var errorlessStage0 = prof.promptMode === 'errorless0s' && !(stat(play.g.id).promptStage > 0);
+        var masteryAcc = errorlessStage0 ? acc : independentAcc;
 
         if (!play.recorded) {
             play.recorded = 1;
             setStat(play.g.id, function(o) {
                 o.plays = (o.plays || 0) + 1;
                 if (clean) o.clean = (o.clean || 0) + 1;
-                if (independentAcc >= 80) {
+                // Pace for ASD learners: move on only after TWO good rounds in a row at the same level.
+                if (o.streakTier !== play.tier) { o.streakTier = play.tier; o.masteryStreak = 0; }
+                if (masteryAcc >= 80) {
                     o.indepClean = (o.indepClean || 0) + 1;
-                    o.promptStage = Math.min(3, (o.promptStage || 0) + 1);
-                } else if (promptedCount > 0) {
+                    o.masteryStreak = (o.masteryStreak || 0) + 1;
+                    if (o.masteryStreak >= 2 && o.masteryStreak % 2 === 0) o.promptStage = Math.min(3, (o.promptStage || 0) + 1);
+                } else {
+                    o.masteryStreak = 0;
+                }
+                if (masteryAcc < 80 && promptedCount > 0) {
                     o.promptedPlays = (o.promptedPlays || 0) + 1;
                 }
                 o.lastTier = play.tier;
@@ -733,7 +747,7 @@
         var nextTier;
         if (typeof pin === 'number' && pin >= 0 && pin <= 3) nextTier = pin;
         else if (prof.tierControl === 'pinned') nextTier = play.tier;
-        else if (independentAcc >= 80 && play.tier < 3) nextTier = play.tier + 1;
+        else if (masteryAcc >= 80 && (stat(g.id).masteryStreak || 0) >= 2 && play.tier < 3) nextTier = play.tier + 1;
         else nextTier = play.tier;
 
         var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:12px;flex-wrap:wrap;justify-content:center;';
@@ -817,6 +831,7 @@
                 gameSpeak(say);
                 if (step !== 'hint') {
                     clearPromptTimer();
+                    document.querySelectorAll('#gamePlayHost .g-prompt-target').forEach(function(e0) { e0.classList.remove('g-prompt-target'); e0.removeAttribute('data-prompt-badge'); });
                     p.done[id] = 1;
                     if (p.g.type !== 'pick' && p.g.type !== 'sort' && p.g.type !== 'meter' && p.g.type !== 'match') updateDots();
                 }
@@ -1767,7 +1782,7 @@
         picEl.className = 'match-pic is-single' + (done ? ' done' : '');
         picEl.dataset.id = curPair.id;
         picEl.setAttribute('aria-label', capText || (t('gamesPicture') + ' ' + (idx + 1)));
-        picEl.innerHTML = '<img src="' + imgSrc(curPair.id) + '" alt="' + (capText || (t('gamesPicture') + ' ' + (idx + 1))) + '">';
+        picEl.innerHTML = '<img src="' + imgSrc(curPair.id) + '" alt="' + String(capText || (t('gamesPicture') + ' ' + (idx + 1))).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;') + '">';
 
         var capEl = null;
         if (capText) {

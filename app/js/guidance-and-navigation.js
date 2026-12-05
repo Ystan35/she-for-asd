@@ -211,6 +211,7 @@
                             { transform: handTf(cx, cy, 1) }
                         ], { duration: 420, easing: 'ease-in-out' });
                         handAnims.push(pAnim);
+                        if (handAnims.length > 6) handAnims = handAnims.filter(function(a) { return a.playState !== 'finished' || a === glide; });
                     };
                     handTimers.push(setTimeout(pulse, 800));
                     handTimers.push(setInterval(pulse, 2600));

@@ -1720,6 +1720,10 @@ html.msi-soft .floating-word { opacity: 1 !important; }
   outline-offset: 2px;
   box-shadow: 0 0 0 6px rgba(181, 83, 44, 0.22) !important;
 }
+.g-prompt-target::after {
+  content: attr(data-prompt-badge) / '';
+}
+.g-prompt-target::after,
 .g-prompt-badge {
   position: absolute;
   top: 4px;
@@ -1774,12 +1778,12 @@ html.msi-soft .g-demo-hand { display: none !important; }
   from { width: 0%; }
   to { width: 100%; }
 }
+/* reduced motion / soft mode: show hold progress in 4 steps instead of a smooth sweep */
 html.msi-soft .g-dwell-fill {
-  animation: none !important;
-  width: 100%;
+  animation: gDwellSweep 600ms steps(4, end) forwards !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  .g-dwell-fill { animation: none !important; width: 100%; }
+  .g-dwell-fill { animation: gDwellSweep 600ms steps(4, end) forwards !important; }
 }
 
 html.msi-visual-focus .opt-viz {
