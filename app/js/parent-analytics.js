@@ -314,7 +314,7 @@
 
         var maxPts = 30;
         var pts = allPts.length > maxPts ? allPts.slice(-maxPts) : allPts.slice();
-        var W = 560, H = 248, m = { top: 20, right: 20, bottom: 38, left: 44 };
+        var W = chartWidth(container, 560, 300), H = 248, m = { top: 20, right: 20, bottom: 38, left: 44 };
         var innerW = W - m.left - m.right;
         var innerH = H - m.top - m.bottom;
 
@@ -538,10 +538,12 @@
             plays: emStats.plays
         });
 
+        var narrowMod = chartWidth(container, 430, 300) < 390;
         [1, 2, 3, 4, 5].forEach(function(mId) {
             var ms = computeScopeStats(allGames, allHistory, quizMap, String(mId));
             var full = getModuleTitle(mId);
-            var shortName = full.length > 18 ? full.slice(0, 17).trim() + '…' : full;
+            var shortLen = narrowMod ? 9 : 17;
+            var shortName = full.length > shortLen + 1 ? full.slice(0, shortLen).trim() + '…' : full;
             rows.push({
                 filter: String(mId),
                 label: fmt(T.modShort, { n: mId }) + ' · ' + shortName,
@@ -555,7 +557,7 @@
             });
         });
 
-        var W = 430, H = 248, m = { top: 8, right: 98, bottom: 10, left: 146 };
+        var W = chartWidth(container, 430, 300), H = 248, m = narrowMod ? { top: 8, right: 66, bottom: 10, left: 106 } : { top: 8, right: 98, bottom: 10, left: 146 };
         var innerW = W - m.left - m.right;
         var innerH = H - m.top - m.bottom;
 
@@ -654,9 +656,30 @@
         container.appendChild(hint);
     }
 
+    // Draw charts at the width they are shown, so labels keep their real size on phones
+    function chartWidth(el, maxW, minW) {
+        var cw = 0;
+        try { cw = el.getBoundingClientRect().width || el.clientWidth || 0; } catch (e) {}
+        if (!cw) cw = maxW;
+        return Math.round(Math.max(minW, Math.min(maxW, cw)));
+    }
+    var lastCardW = 0, roTimer = null, ro = null;
+    function watchCardWidth(card) {
+        if (ro || typeof ResizeObserver !== 'function') return;
+        ro = new ResizeObserver(function() {
+            var w = card.getBoundingClientRect().width;
+            if (!w || Math.abs(w - lastCardW) < 24) return;
+            clearTimeout(roTimer);
+            roTimer = setTimeout(function() { renderPortalAnalytics(); }, 180);
+        });
+        ro.observe(card);
+    }
+
     function renderPortalAnalytics() {
         var card = ensureCard();
         if (!card) return;
+        lastCardW = card.getBoundingClientRect().width;
+        watchCardWidth(card);
         var T = tx();
         var gamesApi = window.msiGames;
         var allGames = (gamesApi && gamesApi.games) ? gamesApi.games : [];

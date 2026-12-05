@@ -830,11 +830,11 @@ main > div[id][style*="height: calc("][style*="overflow-y: auto"]:not([style*="p
 .msi-card-speak {
   flex: none; min-width: 48px !important; min-height: 48px !important; width: 48px; height: 48px;
   display: inline-flex; align-items: center; justify-content: center;
-  border-radius: 12px !important; border: 1.5px solid #0f766e !important;
-  background: #f0fdfa !important; color: #0f766e !important;
+  border-radius: 12px !important; border: 1.5px solid var(--nu-green) !important;
+  background: var(--nu-hi2) !important; color: var(--nu-green-dark) !important;
   font-size: 20px; cursor: pointer; margin-left: auto;
 }
-.msi-card-speak:hover { background: #ccfbf1 !important; border-color: #134e4a !important; color: #134e4a !important; }
+.msi-card-speak:hover { background: var(--nu-hi) !important; border-color: var(--nu-green-dark) !important; color: var(--nu-green-dark) !important; }
 .msi-card-speak:focus-visible { outline: 3px solid var(--nu-focus) !important; outline-offset: 2px; }
 .submenu-badges ~ .msi-card-speak { margin-left: 4px !important; }
 .menu-card:has(.msi-card-speak)::after, .submenu-card:has(.msi-card-speak)::after { margin-left: 8px !important; }
@@ -1437,9 +1437,9 @@ html.msi-soft .idle-hand {
 }
 .tap-hint {
   font-family: 'DM Sans', 'Segoe UI', sans-serif;
-  background: #f0fdfa;
-  color: #134e4a;
-  border-color: #0f766e;
+  background: var(--nu-hi2);
+  color: var(--nu-ink);
+  border-color: var(--nu-green);
 }
 .tap-hint .msi-hint-text { min-width: 0; }
 
@@ -1960,3 +1960,6 @@ html.msi-large :is(#gamePrompt, #gameHint) { font-size: 20px !important; }
   #msiAssistBar .msi-assist-btn .ic { font-size: 18px; width: 22px; height: 22px; }
   #msiAssistBar .msi-step-info { display: none !important; }
 }
+
+.msi-ob-status.is-error { color: #b91919; }
+.msi-ob-status.is-error::before { content: '\26A0\FE0F  ' / ''; }
