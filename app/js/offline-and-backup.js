@@ -224,7 +224,7 @@
 
     // ---------- 3. Full Offline Media Pre-cache ----------
     var offlineStatusText = '';
-    var backupStatusText = '';
+    var backupStatusText = '', backupStatusError = false;
     var cachingBusy = false;
 
     function escHtml(s) {
@@ -237,7 +237,7 @@
         if (!('caches' in window) || !isHttp()) { cb(null); return; }
         Promise.all([
             fetch('offline-assets.json').then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }),
-            caches.open('msi-offline-v12')
+            caches.open('msi-offline-v14')
         ]).then(function(res) {
             var manifest = res[0], cache = res[1];
             if (!manifest) { cb(null); return; }
@@ -270,7 +270,7 @@
             .then(function(r) { return r.json(); })
             .then(function(manifest) {
                 var files = ['./'].concat(manifest.core || [], manifest.media || []);
-                return caches.open('msi-offline-v12').then(function(cache) {
+                return caches.open('msi-offline-v14').then(function(cache) {
                     var idx = 0, okCount = 0;
                     function worker() {
                         if (idx >= files.length) return Promise.resolve();
@@ -553,9 +553,10 @@
         });
     }
 
-    function setBackupStatus(st, msg) {
+    function setBackupStatus(st, msg, isError) {
         backupStatusText = msg;
-        if (st) st.textContent = msg;
+        backupStatusError = !!isError;
+        if (st) { st.textContent = msg; st.classList.toggle('is-error', !!isError); }
     }
 
     function exportBackup(statusEl) {
@@ -595,7 +596,7 @@
     }
 
     function showInvalidBackup(st) {
-        setBackupStatus(st, L().restoreInvalid);
+        setBackupStatus(st, L().restoreInvalid, true);
         if (window.msiNotice) msiNotice(L().restoreInvalid);
     }
 
@@ -668,7 +669,7 @@
             '<button type="button" id="msiRestoreBackupBtn" class="msi-ob-btn">📂 ' + w.restoreBtn + '</button>' +
             '</div>' +
             '<div id="msiOfflineStatus" class="msi-ob-status" role="status">' + escHtml(offlineStatusText || (isHttp() ? '' : w.offlineUnsupported)) + '</div>' +
-            '<div id="msiBackupStatus" class="msi-ob-status" role="status">' + escHtml(backupStatusText) + '</div>' +
+            '<div id="msiBackupStatus" class="msi-ob-status' + (backupStatusError ? ' is-error' : '') + '" role="status">' + escHtml(backupStatusText) + '</div>' +
             '<p class="msi-ob-note">' + w.backupNote + '</p>';
 
         document.getElementById('msiPortalInstallBtn').onclick = triggerInstall;

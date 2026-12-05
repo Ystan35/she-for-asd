@@ -1059,7 +1059,7 @@
     var st = document.createElement('style');
     st.textContent = '@keyframes gshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}' +
         '.g-shake{animation:gshake .35s}.g-pulse{box-shadow:0 0 0 4px rgba(46,125,50,.28)}' +
-        '.match-pic.done img{opacity:.68}.sort-card.g-wrong,.match-label.g-wrong{border-color:#b08d6a}.sort-card,.match-pic,.match-label,.order-card{position:relative}.order-card.g-wrong{border-color:#b08d6a}.sort-card.done::after{content:"✓";position:absolute;top:4px;right:10px;font-size:34px;font-weight:900;color:#2E7D32}';
+        '.match-pic.done img{opacity:.68}.sort-card.g-wrong,.match-label.g-wrong{border-color:var(--nu-line2)}.sort-card,.match-pic,.match-label,.order-card{position:relative}.order-card.g-wrong{border-color:var(--nu-line2)}.sort-card.done::after{content:"✓";position:absolute;top:4px;right:10px;font-size:34px;font-weight:900;color:#2E7D32}';
     st.textContent += '@media(min-width:900px){#gamePlayHost{max-width:780px!important}.g-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important}.sort-card img,.match-pic img{height:170px!important}.sort-bucket{max-width:none}}';
     var origShow = window.showPage;
     window.showPage = function(id) {
@@ -1204,7 +1204,7 @@
                 if (api.isDone(c.image) || b.dataset.out) return;
                 clearTimeout(round.ht);
                 var step = api.answer(c.image, c.answer === k, { tapped: k, ctx: { answer: c.answer } });
-                if (step === 'hint') { b.dataset.out = '1'; b.style.opacity = '.5'; b.style.borderColor = '#b08d6a'; card.classList.add('g-wrong'); return; }
+                if (step === 'hint') { b.dataset.out = '1'; b.style.opacity = '.5'; b.style.borderColor = 'var(--nu-line2)'; card.classList.add('g-wrong'); return; }
                 if (!step) return;
                 card.classList.remove('g-wrong'); card.classList.add('done');
                 var rb = btns[c.answer]; rb.style.borderColor = '#fff'; rb.style.boxShadow = '0 0 0 4px #2E7D32';
@@ -2366,7 +2366,7 @@
             wireInteractive(b, function() {
                 if (api.isDone(sc.id)) return;
                 var step = api.answer(sc.id, !!c.right, { tapped: c.key, ctx: { sceneKey: sc.sceneKey } });
-                if (step === 'hint' || step === 'reveal') { b.style.borderColor = '#b08d6a'; b.style.background = 'var(--nu-soft)'; }
+                if (step === 'hint' || step === 'reveal') { b.style.borderColor = 'var(--nu-line2)'; b.style.background = 'var(--nu-soft)'; }
                 if (step === 'hint') return;
                 if (!step) return;
                 var rb = els[sc.choices.filter(function(x) { return x.right; })[0].key];
