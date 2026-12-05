@@ -6,6 +6,7 @@
         plan: 'Activity {n} of {t} · then a break', lesson: 'Page {n} of {t} in this lesson', lessonShort: 'Page {n} of {t}', extra: 'Extra activity', brT: 'Great work!', brD: 'You did {n} activities. Time for a break.', brCalm: 'Calm break', brMore: 'One more activity', brMore3: 'Three more activities', brDone: "I'm finished",
         moodT: 'How do I feel right now?', moodSkip: 'Skip', moodBig: 'That is a big feeling. Do you want a calm break first?', moodGo: 'Keep going', endT: 'How do I feel now?',
         faces: ['Very good', 'Good', 'Okay', 'Worried', 'Upset'], confirm: '✓ This one?',
+        themeLbl: 'Colour theme', themeCool: 'Cool (calm blue)', themeWarm: 'Warm (earth tones)', themeD: 'Cool keeps the page calm; warm colours only mark hints.',
         cT: 'Comfort and routine', cD: 'Settings that make the app predictable and calm. Changes apply at once.', cPlan: 'Activities before a break', off: 'Off', cMood: 'Ask how I feel when I start', cConf: 'Ask me to confirm my answer', cSoft: 'Softer colours', cBig: 'Larger text and pictures',
         cHint: 'Show hints after mistakes (the right picture gets an outline)', cLevel: 'Help level', cLevelD: 'Adjusts by itself: 1 = most help, 3 = none.', cReset: 'Start with most help', cFelt: 'How I felt (latest)', cAuto: 'Read new pages aloud by themselves',
         gpTitle: 'Game learning profile', gpDesc: 'Choose a preset or tune visual cues, reading load, sound, and tap spacing.',
@@ -21,6 +22,7 @@
         plan: 'Aktiviti {n} daripada {t} · kemudian rehat', lesson: 'Halaman {n} daripada {t} dalam pelajaran ini', lessonShort: 'Halaman {n} daripada {t}', extra: 'Aktiviti tambahan', brT: 'Bagus!', brD: 'Anda telah buat {n} aktiviti. Masa untuk berehat.', brCalm: 'Rehat tenang', brMore: 'Satu lagi aktiviti', brMore3: 'Tiga aktiviti lagi', brDone: 'Saya sudah selesai',
         moodT: 'Bagaimana perasaan saya sekarang?', moodSkip: 'Langkau', moodBig: 'Perasaan itu kuat. Mahu rehat tenang dahulu?', moodGo: 'Teruskan', endT: 'Bagaimana perasaan saya sekarang?',
         faces: ['Sangat baik', 'Baik', 'Biasa', 'Risau', 'Kecewa'], confirm: '✓ Yang ini?',
+        themeLbl: 'Tema warna', themeCool: 'Sejuk (biru tenang)', themeWarm: 'Hangat (warna bumi)', themeD: 'Sejuk menjadikan halaman tenang; warna hangat hanya menandakan petunjuk.',
         cT: 'Keselesaan dan rutin', cD: 'Tetapan yang menjadikan aplikasi tenang dan boleh dijangka. Perubahan berlaku serta-merta.', cPlan: 'Aktiviti sebelum rehat', off: 'Mati', cMood: 'Tanya perasaan saya semasa bermula', cConf: 'Minta saya sahkan jawapan', cSoft: 'Warna lebih lembut', cBig: 'Teks dan gambar lebih besar',
         cHint: 'Tunjuk petunjuk selepas kesilapan (gambar yang betul diberi garis)', cLevel: 'Tahap bantuan', cLevelD: 'Melaras sendiri: 1 = paling banyak bantuan, 3 = tiada.', cReset: 'Mula dengan bantuan paling banyak', cFelt: 'Perasaan saya (terkini)', cAuto: 'Baca halaman baharu dengan kuat secara automatik',
         gpTitle: 'Profil pembelajaran permainan', gpDesc: 'Pilih pratetap atau laras petunjuk visual, teks, bunyi dan keselamatan sentuhan.',
@@ -36,6 +38,7 @@
         plan: '第 {n} 个活动，共 {t} 个 · 然后休息', lesson: '本课第 {n} 页，共 {t} 页', lessonShort: '第 {n} / {t} 页', extra: '额外活动', brT: '做得好！', brD: '你完成了 {n} 个活动。该休息了。', brCalm: '平静休息', brMore: '再做一个', brMore3: '再做三个', brDone: '我完成了',
         moodT: '我现在感觉怎么样？', moodSkip: '跳过', moodBig: '这是很强烈的感觉。要先平静地休息一下吗？', moodGo: '继续', endT: '我现在感觉怎么样？',
         faces: ['很好', '好', '一般', '担心', '难过'], confirm: '✓ 是这个吗？',
+        themeLbl: '颜色主题', themeCool: '冷色（平静蓝）', themeWarm: '暖色（大地色）', themeD: '冷色让页面更平静；暖色只用来标示提示。',
         cT: '舒适与日常安排', cD: '让应用更可预测、更平静的设置。更改立即生效。', cPlan: '休息前的活动数', off: '关闭', cMood: '开始时询问我的感受', cConf: '让我确认答案', cSoft: '柔和颜色', cBig: '更大的文字和图片',
         cHint: '答错后显示提示（正确的图片会加边框）', cLevel: '帮助级别', cLevelD: '会自动调整：1 = 帮助最多，3 = 无帮助。', cReset: '从最多帮助开始', cFelt: '我的感受（最近）', cAuto: '进入新页面时自动朗读',
         gpTitle: '游戏学习模式配置', gpDesc: '一键选择或微调视觉提示、文字密度、声音与防误触保护。',
@@ -180,6 +183,19 @@
         root.classList.toggle('msi-motor-safe', u.motorGuard === 'debounce' || u.motorGuard === 'dwell');
         root.classList.toggle('msi-silent', !!u.silentMode);
     }
+    var THEME_KEY = 'msiTheme';
+    function theme() { try { return localStorage.getItem(THEME_KEY) === 'warm' ? 'warm' : 'cool'; } catch (e) { return 'cool'; } }
+    function applyTheme() {
+        var th = theme(), root = document.documentElement;
+        if (th === 'warm') root.setAttribute('data-msi-theme', 'warm'); else root.removeAttribute('data-msi-theme');
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', th === 'warm' ? '#b5532c' : '#2f6f8f');
+    }
+    window.msiTheme = function(v) {
+        if (v === 'warm' || v === 'cool') { try { localStorage.setItem(THEME_KEY, v); } catch (e) {} applyTheme(); }
+        return theme();
+    };
+    applyTheme();
     applyComfort();
 
     // ---------- which page is a lesson page ----------
@@ -392,6 +408,8 @@
         }).join('');
         c.innerHTML = '<h2 class="pr-h2">🌿 ' + t.cT + '</h2><p style="margin:6px 0 12px;">' + t.cD + '</p>' +
             chk('uxMood', u.mood, t.cMood) + chk('uxConf', u.confirm, t.cConf) + chk('uxSoft', u.soft, t.cSoft) + chk('uxBig', u.big, t.cBig) + chk('uxAuto', u.autoRead !== false, t.cAuto) + chk('uxHints', u.hints, t.cHint) +
+            '<div class="ux-theme-box"><b>' + escHtml(t.themeLbl) + '</b> <small>' + escHtml(t.themeD) + '</small><div class="ux-preset-row" role="group" aria-label="' + escHtml(t.themeLbl) + '">' +
+            [['cool', t.themeCool], ['warm', t.themeWarm]].map(function(x) { var on = theme() === x[0]; return '<button type="button" class="ux-theme-btn' + (on ? ' is-on' : '') + '" data-theme="' + x[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + escHtml(x[1]) + '</button>'; }).join('') + '</div></div>' +
             '<p class="ux-lvl"><b></b> <small>' + t.cLevelD + '</small> <button type="button" id="uxReset">' + t.cReset + '</button></p>' +
             '<p class="ux-felt"><b>' + t.cFelt + ':</b> ' + felt + '</p>' +
             '<div class="ux-gp-box" id="uxGameProfileBox">' +
@@ -443,6 +461,12 @@
         document.getElementById('uxAuto').onchange = function() { var b = this.checked; save(function(v) { v.autoRead = b; }); };
         document.getElementById('uxHints').onchange = function() { var b = this.checked; save(function(v) { v.hints = b; }); };
         document.getElementById('uxBig').onchange = function() { var b = this.checked; save(function(v) { v.big = b; }); };
+        c.querySelectorAll('.ux-theme-btn').forEach(function(btn) {
+            btn.onclick = function() {
+                window.msiTheme(btn.getAttribute('data-theme'));
+                c.querySelectorAll('.ux-theme-btn').forEach(function(o) { var on = o === btn; o.classList.toggle('is-on', on); o.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+            };
+        });
         document.getElementById('uxReset').onclick = function() { save(function(v) { v.level = 1; v.streak = 0; }); renderPortal(); };
         c.querySelectorAll('.ux-preset-btn').forEach(function(btn) {
             btn.onclick = function() {

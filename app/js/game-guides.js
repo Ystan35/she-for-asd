@@ -496,7 +496,7 @@
             else portal.appendChild(el);
         }
         var opts = ['parent', 'guardian', 'teacher', 'user'].map(function(r) { return '<option value="' + r + '"' + (r === cur ? ' selected' : '') + '>' + x.roles[r] + '</option>'; }).join('');
-        el.innerHTML = '<h2 class="pr-h2">🙋 ' + x.roleT + '</h2><p style="margin:6px 0 12px;">' + x.roleD + '</p><select id="roleSelect" aria-label="' + x.roleT + '" style="width:100%;box-sizing:border-box;padding:10px 14px;border:1.5px solid #deccb8;border-radius:12px;font-size:15px;background:#fffdf9;color:#3c2a1e;">' + opts + '</select>';
+        el.innerHTML = '<h2 class="pr-h2">🙋 ' + x.roleT + '</h2><p style="margin:6px 0 12px;">' + x.roleD + '</p><select id="roleSelect" aria-label="' + x.roleT + '" style="width:100%;box-sizing:border-box;padding:10px 14px;border:1.5px solid var(--nu-line2);border-radius:12px;font-size:15px;background:var(--nu-surface);color:var(--nu-ink);">' + opts + '</select>';
         document.getElementById('roleSelect').onchange = function() {
             var sel = this, next = sel.value, prev = cur;
             var apply = function() { msiEditProfile('role', next); if (next === 'user' && !msiPwHas()) msiEditProfile('setupDone', true); if (window.msiUpdateSelfLock) msiUpdateSelfLock(); showPage('parentPortal'); };

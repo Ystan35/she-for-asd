@@ -288,7 +288,7 @@
         }
         h.dataset.state = state || 'hint';
         h.style.fontWeight = '800';
-        h.style.color = state === 'ok' ? '#1b5e20' : state === 'guide' ? '#8a3c19' : '#5b3716';
+        h.style.color = state === 'ok' ? '#1b5e20' : state === 'guide' ? 'var(--nu-green-dark)' : '#5b3716';
     }
     function imgSrc(id) {
         var custom = hasCustomPhoto(id) ? window.msiPhotoFor(id) : null;
@@ -395,7 +395,7 @@
     function speakBtn(text) {
         var b = document.createElement('button');
         b.type = 'button'; b.textContent = '🔊'; b.setAttribute('aria-label', t('msiListen'));
-        b.style.cssText = 'min-width:48px;min-height:48px;border:1px solid #e7dac8;border-radius:50%;background:white;font-size:20px;cursor:pointer;box-shadow:0 2px 6px rgba(60,42,30,.08);flex:none;';
+        b.style.cssText = 'min-width:48px;min-height:48px;border:1px solid var(--nu-line);border-radius:50%;background:white;font-size:20px;cursor:pointer;box-shadow:0 2px 6px rgba(60,42,30,.08);flex:none;';
         b.onclick = function(e) { e.stopPropagation(); speak(text); };
         return b;
     }
@@ -409,10 +409,10 @@
         modGames.forEach(function(g) {
             var b = document.createElement('button');
             b.type = 'button'; b.className = 'game-card'; b.setAttribute('aria-label', t(g.titleKey));
-            b.style.cssText = 'display:flex;align-items:center;gap:14px;min-height:68px;padding:14px 18px;border:none;border-radius:16px;background:white;font-size:16px;font-weight:700;color:#3c2a1e;text-align:left;cursor:pointer;box-shadow:0 4px 12px rgba(60,42,30,.08);';
+            b.style.cssText = 'display:flex;align-items:center;gap:14px;min-height:68px;padding:14px 18px;border:none;border-radius:16px;background:white;font-size:16px;font-weight:700;color:var(--nu-ink);text-align:left;cursor:pointer;box-shadow:0 4px 12px rgba(60,42,30,.08);';
             var i = document.createElement('span'); i.className = 'msi-badge-slot msi-badge-slot-sm'; i.innerHTML = gameIcon(g, 46);
             var textWrap = document.createElement('span'); textWrap.style.cssText = 'flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;';
-            var s = document.createElement('span'); s.className = 'game-title'; s.textContent = t(g.titleKey); s.style.cssText = 'font-weight:700;color:#3c2a1e;';
+            var s = document.createElement('span'); s.className = 'game-title'; s.textContent = t(g.titleKey); s.style.cssText = 'font-weight:700;color:var(--nu-ink);';
             var st = stat(g.id);
             var meta = document.createElement('span');
             meta.className = 'game-meta' + (st.clean >= 2 ? ' done' : '');
@@ -432,9 +432,9 @@
             };
             host.appendChild(b);
         });
-        var det = document.createElement('details'); det.id = 'gamesOptions'; det.style.cssText = 'margin-top:18px;color:#4d3829;';
+        var det = document.createElement('details'); det.id = 'gamesOptions'; det.style.cssText = 'margin-top:18px;color:var(--nu-ink);';
         var sum = document.createElement('summary'); sum.textContent = t('gamesOptions'); sum.style.cssText = 'cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;';
-        var fs = document.createElement('fieldset'); fs.style.cssText = 'border:2px solid #e7dac8;border-radius:12px;padding:10px 14px;';
+        var fs = document.createElement('fieldset'); fs.style.cssText = 'border:2px solid var(--nu-line);border-radius:12px;padding:10px 14px;';
         var lg = document.createElement('legend'); lg.textContent = t('gamesRewardLabel'); fs.appendChild(lg);
         Object.keys(REWARD).forEach(function(k) {
             var lab = document.createElement('label'), rd = document.createElement('input');
@@ -553,10 +553,10 @@
     function practiceCard(g) {
         var rk = RULE[g.id], d = document.createElement('div');
         if (!rk) return d;
-        d.id = 'gamePractice'; d.style.cssText = 'max-width:520px;margin:20px auto 0;padding:14px 16px;background:white;border:2px dashed #b5532c;border-radius:14px;text-align:left;';
-        var h = document.createElement('div'); h.textContent = t('gamesPracticeH'); h.style.cssText = 'font-weight:800;color:#b5532c;margin-bottom:6px;';
-        var pp = document.createElement('p'); pp.textContent = t('p_' + rk); pp.style.cssText = 'margin:0 0 10px;font-size:15px;color:#4d3829;line-height:1.5;';
-        var lab = document.createElement('label'); lab.style.cssText = 'display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;color:#4d3829;cursor:pointer;';
+        d.id = 'gamePractice'; d.style.cssText = 'max-width:520px;margin:20px auto 0;padding:14px 16px;background:white;border:2px dashed var(--nu-green);border-radius:14px;text-align:left;';
+        var h = document.createElement('div'); h.textContent = t('gamesPracticeH'); h.style.cssText = 'font-weight:800;color:var(--nu-green);margin-bottom:6px;';
+        var pp = document.createElement('p'); pp.textContent = t('p_' + rk); pp.style.cssText = 'margin:0 0 10px;font-size:15px;color:var(--nu-ink);line-height:1.5;';
+        var lab = document.createElement('label'); lab.style.cssText = 'display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;color:var(--nu-ink);cursor:pointer;';
         var cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'gamePracticeDone'; cb.checked = stat(g.id).real; cb.style.cssText = 'width:24px;height:24px;';
         cb.onchange = function() { setStat(g.id, function(o) { o.real = cb.checked; }); };
         lab.appendChild(cb); lab.appendChild(document.createTextNode(t('gamesPracticeDone')));
@@ -714,9 +714,9 @@
             if (window.msiRenderPortalAnalytics) window.msiRenderPortalAnalytics();
         }
         var g = play.g;
-        var h = document.createElement('div'); h.textContent = REWARD[reward()] + ' ' + t('gamesDone'); h.style.cssText = 'font-size:24px;font-weight:800;color:#b5532c;margin:16px 0 8px;';
+        var h = document.createElement('div'); h.textContent = REWARD[reward()] + ' ' + t('gamesDone'); h.style.cssText = 'font-size:24px;font-weight:800;color:var(--nu-green);margin:16px 0 8px;';
         var congrats = document.createElement('p');
-        congrats.textContent = t('gamesCongrats'); congrats.style.cssText = 'font-size:17px;font-weight:700;color:#3c2a1e;margin:0 0 10px;';
+        congrats.textContent = t('gamesCongrats'); congrats.style.cssText = 'font-size:17px;font-weight:700;color:var(--nu-ink);margin:0 0 10px;';
         r.appendChild(h);
         r.appendChild(speakBtn(t('gamesDone') + ' ' + t('gamesCongrats')));
         r.appendChild(congrats);
@@ -740,7 +740,7 @@
         function btn(id, label, primary, fn) {
             var b = document.createElement('button'); b.id = id; b.type = 'button'; b.textContent = label; b.onclick = fn;
             b.style.cssText = 'min-height:48px;padding:12px 24px;border-radius:14px;font-size:16px;font-weight:700;cursor:pointer;' +
-                (primary ? 'border:none;background:#b5532c;color:white;' : 'border:2px solid #b5532c;background:white;color:#b5532c;');
+                (primary ? 'border:none;background:var(--nu-green);color:white;' : 'border:2px solid var(--nu-green);background:white;color:var(--nu-green);');
             return b;
         }
         var pin = stat(g.id).pinnedTier;
@@ -1136,8 +1136,8 @@
         friendly: ['🤝', '#2E7D32', 'sortFriendly'], caring: ['🤗', '#1565C0', 'sortCaring'], medical: ['🩺', '#7B1FA2', 'sortMedical'], harmful: ['🚫', '#C62828', 'sortHarmful'],
         public: ['👥', '#8a5a2b', 'placePublic'], private: ['🔒', '#6A1B9A', 'placePrivate'],
         sweat: ['💦', '#9a5b13', 'changeSweat'], height: ['📏', '#2E7D32', 'changeHeight'], strong: ['💪', '#6A1B9A', 'changeStrong'],
-        acne: ['🫧', '#b5532c', 'changeAcne'], hair: ['✂️', '#AD1457', 'changeHair'],
-        family: ['👪', '#2E7D32', 'peopleFamily'], friend: ['🧑‍🤝‍🧑', '#b5532c', 'peopleFriend'], classmate: ['🎒', '#9a5b13', 'peopleClassmate'], teacher: ['🧑‍🏫', '#6A1B9A', 'peopleTeacher'], delivery: ['📦', '#5D4037', 'peopleDelivery'],
+        acne: ['🫧', 'var(--nu-green)', 'changeAcne'], hair: ['✂️', '#AD1457', 'changeHair'],
+        family: ['👪', '#2E7D32', 'peopleFamily'], friend: ['🧑‍🤝‍🧑', 'var(--nu-green)', 'peopleFriend'], classmate: ['🎒', '#9a5b13', 'peopleClassmate'], teacher: ['🧑‍🏫', '#6A1B9A', 'peopleTeacher'], delivery: ['📦', '#5D4037', 'peopleDelivery'],
         happy: ['😊', '#F9A825', 'feelHappy'], sad: ['😢', '#1565C0', 'feelSad'], angry: ['😠', '#C62828', 'feelAngry'], scared: ['😨', '#6A1B9A', 'feelScared']
     };
 
@@ -1150,7 +1150,7 @@
         var card = document.createElement('div');
         card.className = 'sort-card' + (api.isDone(c.image) ? ' done' : '');
         card.dataset.id = c.image; card.dataset.answer = c.answer;
-        card.style.cssText = 'position:relative;display:block;width:100%;padding:8px;border:1px solid #e7dac8;border-radius:14px;background:white;margin-bottom:12px;';
+        card.style.cssText = 'position:relative;display:block;width:100%;padding:8px;border:1px solid var(--nu-line);border-radius:14px;background:white;margin-bottom:12px;';
         var img = document.createElement('img');
         img.src = imgSrc(c.image); img.alt = capText ? (capText + ' — ' + t('gamesPicture') + ' ' + (idx + 1)) : (t('gamesPicture') + ' ' + (idx + 1));
         img.style.cssText = 'display:block;width:100%;max-height:min(38vh,300px);object-fit:contain;';
@@ -1161,7 +1161,7 @@
             capWrap.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;padding:0 4px;';
             var cap = document.createElement('span');
             cap.textContent = capText;
-            cap.style.cssText = 'text-align:center;font-size:17px;font-weight:800;color:#3c2a1e;line-height:1.35;';
+            cap.style.cssText = 'text-align:center;font-size:17px;font-weight:800;color:var(--nu-ink);line-height:1.35;';
             capWrap.appendChild(cap);
             capWrap.appendChild(speakBtn(capText));
             card.appendChild(capWrap);
@@ -1169,7 +1169,7 @@
         var list = document.createElement('div'); list.style.cssText = 'display:flex;flex-direction:column;gap:10px;';
         var next = document.createElement('button');
         next.type = 'button'; next.textContent = t('pickNext') + ' ›'; next.id = 'sortNext';
-        next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:#b5532c;color:white;font-size:16px;font-weight:700;cursor:pointer;';
+        next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:var(--nu-green);color:white;font-size:16px;font-weight:700;cursor:pointer;';
         function wireSortNext() {
             var hasMore = round.cards.some(function(x) { return !api.isDone(x.image); });
             if (hasMore) {
@@ -1519,7 +1519,7 @@
         tray.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;justify-content:center;';
         var next = document.createElement('button');
         next.type = 'button'; next.id = 'orderNext'; next.textContent = t('pickFinish') + ' ›';
-        next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:#b5532c;color:white;font-size:16px;font-weight:700;cursor:pointer;';
+        next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:var(--nu-green);color:white;font-size:16px;font-weight:700;cursor:pointer;';
         next.onclick = function() { armTransitionLock(); next.style.display = 'none'; api.finish(); };
 
         function isStepDone(id) { return id === round.anchor || api.isDone(id); }
@@ -1550,7 +1550,7 @@
             var b = document.createElement('button');
             var sym = isSymbolMode();
             b.type = 'button'; b.className = 'order-card' + (sym ? ' is-symbol-card' : ''); b.dataset.id = id; b.setAttribute('aria-label', t(round.labels[id]));
-            b.style.cssText = 'flex:1 1 116px;min-width:110px;max-width:180px;min-height:146px;padding:8px;border:none;border-radius:14px;background:white;cursor:pointer;font-size:14px;font-weight:700;color:#3c2a1e;';
+            b.style.cssText = 'flex:1 1 116px;min-width:110px;max-width:180px;min-height:146px;padding:8px;border:none;border-radius:14px;background:white;cursor:pointer;font-size:14px;font-weight:700;color:var(--nu-ink);';
             b.innerHTML = '<img src="' + imgSrc(id) + '" alt="" style="width:100%;height:96px;object-fit:contain;border-radius:8px;"><div></div>';
             b.lastChild.textContent = choiceText(round.labels[id]);
             wireInteractive(b, function() { tap(id, b); });
@@ -1788,10 +1788,10 @@
         if (capText) {
             capEl = document.createElement('div');
             capEl.className = 'match-cap';
-            capEl.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;padding:6px 10px;background:white;border:1px solid #e7dac8;border-radius:12px;';
+            capEl.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;padding:6px 10px;background:white;border:1px solid var(--nu-line);border-radius:12px;';
             var capSpan = document.createElement('span');
             capSpan.textContent = capText;
-            capSpan.style.cssText = 'font-size:15px;font-weight:700;color:#3c2a1e;line-height:1.35;text-align:center;';
+            capSpan.style.cssText = 'font-size:15px;font-weight:700;color:var(--nu-ink);line-height:1.35;text-align:center;';
             capEl.appendChild(capSpan);
             capEl.appendChild(speakBtn(capText));
         }
@@ -1801,7 +1801,7 @@
 
         var next = document.createElement('button');
         next.type = 'button'; next.id = 'matchNext'; next.textContent = t('pickNext') + ' ›';
-        next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:#b5532c;color:white;font-size:16px;font-weight:700;cursor:pointer;';
+        next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:var(--nu-green);color:white;font-size:16px;font-weight:700;cursor:pointer;';
         function wireMatchNext() {
             var hasMore = round.pairs.some(function(x) { return !api.isDone(x.id); });
             if (hasMore) {
@@ -1836,7 +1836,7 @@
             b.dataset.id = id;
             b.setAttribute('aria-label', t(p.labelKey));
             if (done) { b.disabled = true; b.setAttribute('aria-disabled', 'true'); }
-            b.style.cssText = 'flex:1;display:flex;align-items:center;gap:12px;min-height:72px;padding:8px 14px;border-radius:14px;background:white;font-size:16px;font-weight:700;color:#3c2a1e;cursor:pointer;text-align:left;';
+            b.style.cssText = 'flex:1;display:flex;align-items:center;gap:12px;min-height:72px;padding:8px 14px;border-radius:14px;background:white;font-size:16px;font-weight:700;color:var(--nu-ink);cursor:pointer;text-align:left;';
             b.innerHTML = choiceVizHtml(p) + '<span class="opt-txt"></span>';
             b.querySelector('.opt-txt').textContent = (isRightDone ? '✓ ' : '') + choiceText(p.labelKey);
             wireInteractive(b, function() {
@@ -2324,14 +2324,14 @@
         var sc = round.scenes.filter(function(s) { return !api.isDone(s.id); })[0] || round.scenes[round.scenes.length - 1];
         var img = document.createElement('img');
         img.src = imgSrc(sc.id); img.alt = t(sc.sceneKey);
-        img.style.cssText = 'display:block;width:100%;max-height:260px;object-fit:contain;border-radius:14px;background:white;border:1px solid #e7dac8;margin-bottom:12px;';
+        img.style.cssText = 'display:block;width:100%;max-height:260px;object-fit:contain;border-radius:14px;background:white;border:1px solid var(--nu-line);margin-bottom:12px;';
         var q = document.createElement('div');
-        q.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;font-weight:700;color:#3c2a1e;text-align:center;margin-bottom:12px;';
+        q.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;font-weight:700;color:var(--nu-ink);text-align:center;margin-bottom:12px;';
         var qt = document.createElement('span'); qt.textContent = t(sc.sceneKey); q.appendChild(qt); q.appendChild(speakBtn(t(sc.sceneKey)));
         var list = document.createElement('div'); list.style.cssText = 'display:flex;flex-direction:column;gap:10px;';
         var next = document.createElement('button');
         next.type = 'button'; next.textContent = t('pickNext') + ' ›'; next.id = 'pickNext';
-        next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:#b5532c;color:white;font-size:16px;font-weight:700;cursor:pointer;';
+        next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:var(--nu-green);color:white;font-size:16px;font-weight:700;cursor:pointer;';
         function wirePickNext() {
             var hasMore = round.scenes.some(function(s) { return !api.isDone(s.id); });
             if (hasMore) {
@@ -2360,13 +2360,13 @@
             b.type = 'button'; b.className = 'pick-choice' + (isSymbolMode() ? ' is-symbol-card' : ''); b.dataset.key = c.key;
             if (c.right) b.dataset.right = '1';
             b.setAttribute('aria-label', t(c.key));
-            b.style.cssText = 'display:flex;align-items:center;gap:12px;min-height:68px;padding:8px 14px;border-radius:14px;background:white;font-size:16px;font-weight:700;color:#3c2a1e;text-align:left;cursor:pointer;';
+            b.style.cssText = 'display:flex;align-items:center;gap:12px;min-height:68px;padding:8px 14px;border-radius:14px;background:white;font-size:16px;font-weight:700;color:var(--nu-ink);text-align:left;cursor:pointer;';
             b.innerHTML = choiceVizHtml(c) + '<span class="opt-txt"></span>';
             b.querySelector('.opt-txt').textContent = (api.isDone(sc.id) && c.right ? '✓ ' : '') + choiceText(c.key);
             wireInteractive(b, function() {
                 if (api.isDone(sc.id)) return;
                 var step = api.answer(sc.id, !!c.right, { tapped: c.key, ctx: { sceneKey: sc.sceneKey } });
-                if (step === 'hint' || step === 'reveal') { b.style.borderColor = '#b08d6a'; b.style.background = '#f6ead9'; }
+                if (step === 'hint' || step === 'reveal') { b.style.borderColor = '#b08d6a'; b.style.background = 'var(--nu-soft)'; }
                 if (step === 'hint') return;
                 if (!step) return;
                 var rb = els[sc.choices.filter(function(x) { return x.right; })[0].key];
@@ -2579,9 +2579,9 @@
 
         var img = document.createElement('img');
         img.src = imgSrc(sc.id); img.alt = t(sc.sceneKey);
-        img.style.cssText = 'display:block;width:100%;max-height:260px;object-fit:contain;border-radius:14px;background:white;border:1px solid #e7dac8;margin-bottom:12px;';
+        img.style.cssText = 'display:block;width:100%;max-height:260px;object-fit:contain;border-radius:14px;background:white;border:1px solid var(--nu-line);margin-bottom:12px;';
         var q = document.createElement('div');
-        q.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;font-weight:700;color:#3c2a1e;text-align:center;margin-bottom:12px;';
+        q.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;font-weight:700;color:var(--nu-ink);text-align:center;margin-bottom:12px;';
         var qt = document.createElement('span'); qt.textContent = t(sc.sceneKey); q.appendChild(qt); q.appendChild(speakBtn(t(sc.sceneKey)));
 
         var deck = document.createElement('div');
@@ -2593,7 +2593,7 @@
 
         var next = document.createElement('button');
         next.type = 'button'; next.id = 'meterNext'; next.textContent = t('pickNext') + ' ›';
-        next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:#b5532c;color:white;font-size:16px;font-weight:700;cursor:pointer;';
+        next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:var(--nu-green);color:white;font-size:16px;font-weight:700;cursor:pointer;';
         function wireMeterNext() {
             var hasMore = round.scenes.some(function(s) { return !api.isDone(s.id); });
             if (hasMore) {

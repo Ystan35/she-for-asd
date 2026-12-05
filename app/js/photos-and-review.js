@@ -223,6 +223,16 @@
         }
     }
     window.msiPhotoFor = function(name) { return urls[name] || null; };
+    // Coverage of the caregiver's own photos across all replaceable everyday scenes
+    window.msiPhotoCoverage = function() {
+        var by = {}, done = 0, cat = collectCatalog();
+        cat.forEach(function(it) {
+            var b = by[it.mod] || (by[it.mod] = { done: 0, total: 0 });
+            b.total++;
+            if (urls[it.name]) { b.done++; done++; }
+        });
+        return { done: done, total: cat.length, byMod: by };
+    };
 
     // ---- swap pictures wherever they appear (also ones the lessons add later) ----
     function origOf(img) {

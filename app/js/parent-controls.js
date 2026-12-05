@@ -347,6 +347,17 @@
     };
 
     // ---------- Curated Lesson Phrase Checklist ----------
+    // Coverage of the caregiver's own recordings for the key phrases in the current language
+    window.msiVoiceCoverage = function() {
+        var by = {}, done = 0, total = 0;
+        buildChecklist().forEach(function(it) {
+            if (it.mod === 'other') return;
+            var b = by[it.mod] || (by[it.mod] = { done: 0, total: 0 });
+            b.total++; total++;
+            if (recURL[findKey(it.text)]) { b.done++; done++; }
+        });
+        return { done: done, total: total, byMod: by };
+    };
     function buildChecklist() {
         var t = (window.translations && translations[currentLang]) || {};
         var list = [], seen = Object.create(null);

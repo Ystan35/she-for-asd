@@ -389,11 +389,11 @@
             .attr('class', 'pa-axis pa-axis-x')
             .attr('transform', 'translate(0,' + innerH + ')')
             .call(xAxis)
-            .select('.domain').attr('stroke', '#e7dac8');
+            .select('.domain').attr('stroke', 'var(--nu-line)');
 
         var isEmotionOnly = activeFilter === '3-1a-match';
-        var lineColor = isEmotionOnly ? '#2E7D32' : '#b5532c';
-        var areaColor = isEmotionOnly ? 'rgba(46,125,50,0.13)' : 'rgba(181,83,44,0.14)';
+        var lineColor = isEmotionOnly ? '#2E7D32' : 'var(--nu-green)';
+        var areaColor = isEmotionOnly ? 'rgba(46,125,50,0.13)' : 'rgba(var(--nu-main-rgb),0.14)';
 
         if (pts.length >= 2) {
             var area = d3.area()
@@ -463,12 +463,12 @@
             })
             .attr('r', function(d) { return d.id === '3-1a-match' ? 6.5 : 5; })
             .attr('fill', function(d) {
-                if ((Number(d.prompted) || 0) > 0) return '#fffdf9';
-                return d.id === '3-1a-match' ? '#2E7D32' : '#b5532c';
+                if ((Number(d.prompted) || 0) > 0) return 'var(--nu-surface)';
+                return d.id === '3-1a-match' ? '#2E7D32' : 'var(--nu-green)';
             })
             .attr('stroke', function(d) {
-                if ((Number(d.prompted) || 0) > 0) return d.id === '3-1a-match' ? '#2E7D32' : '#b5532c';
-                return '#fffdf9';
+                if ((Number(d.prompted) || 0) > 0) return d.id === '3-1a-match' ? '#2E7D32' : 'var(--nu-green)';
+                return 'var(--nu-surface)';
             })
             .attr('stroke-width', function(d) { return (Number(d.prompted) || 0) > 0 ? 2.8 : 2; });
 
@@ -507,7 +507,7 @@
         if (activeFilter === 'all' || activeFilter === '3') {
             foot.innerHTML =
                 '<span class="pa-leg"><i style="background:#2E7D32"></i>' + esc(T.legendEmotion) + '</span>' +
-                '<span class="pa-leg"><i style="background:#b5532c"></i>' + esc(T.legendOther) + '</span>';
+                '<span class="pa-leg"><i style="background:var(--nu-green)"></i>' + esc(T.legendOther) + '</span>';
         }
         if (pts.some(function(p) { return (Number(p.prompted) || 0) > 0; })) {
             foot.innerHTML += '<span class="pa-leg"><i class="is-ring"></i>' + esc(T.legendPrompted) + '</span>';
@@ -618,8 +618,8 @@
             .attr('width', innerW)
             .attr('height', y.bandwidth())
             .attr('rx', 7)
-            .attr('fill', function(d) { return activeFilter === d.filter ? '#f1ddc3' : '#f6ead9'; })
-            .attr('stroke', function(d) { return activeFilter === d.filter ? '#b5532c' : '#e7dac8'; })
+            .attr('fill', function(d) { return activeFilter === d.filter ? 'var(--nu-accent)' : 'var(--nu-soft)'; })
+            .attr('stroke', function(d) { return activeFilter === d.filter ? 'var(--nu-green)' : 'var(--nu-line)'; })
             .attr('stroke-width', function(d) { return activeFilter === d.filter ? 1.8 : 1; });
 
         // Filled bar
@@ -633,7 +633,7 @@
             })
             .attr('height', y.bandwidth())
             .attr('rx', 7)
-            .attr('fill', function(d) { return d.isEmotion ? '#2E7D32' : '#b5532c'; });
+            .attr('fill', function(d) { return d.isEmotion ? '#2E7D32' : 'var(--nu-green)'; });
 
         // Right-side summary value
         rowGroups.append('text')

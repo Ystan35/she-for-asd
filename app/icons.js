@@ -46,11 +46,11 @@
     var MAP = { '👨‍👩‍👧‍👦': 'users', '👨‍👩‍👧': 'users', '🏝': 'palm', '📋': 'clip', '🆘': 'lifebuoy', '🔊': 'speaker', '✓': 'check', '✔': 'check', '✗': 'x', '💡': 'bulb', '🏠': 'home', '🔒': 'lock', '🎙': 'mic', '🔎': 'search', '🔍': 'search', '🗑': 'trash', '⭐': 'star', '🌟': 'star', '🎉': 'sparkle', '🎮': 'game', '🌐': 'globe', '📚': 'book', '📖': 'bookopen', '📊': 'chart', '🎯': 'target', '❓': 'help', '✅': 'okcircle', '❌': 'nocircle', '📷': 'camera', '✋': 'hand', '👋': 'hand', '🙋': 'hand', '😊': 'smile', '🙂': 'smile', '😢': 'sad', '😟': 'sad', '😠': 'angry', '😨': 'scared', '😬': 'scared', '📏': 'ruler', '🌱': 'ruler', '🌿': 'sprout', '🤝': 'shake', '👥': 'users', '👪': 'users', '🚫': 'ban', '🩺': 'heart', '💬': 'chat', '👀': 'eye', '🛑': 'stop', '🟢': 'dot dg', '🟡': 'dot dy', '🔴': 'dot dr' };
     var css = '.ic{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.18em;overflow:hidden;white-space:nowrap;text-indent:-100em;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}' +
         '.ic-star,.ic-sparkle{color:#9a5b13}.ic-dg{background:#2e7d32}.ic-dy{background:#f2a900}.ic-dr{background:#c62828}' +
-        '.ic-palm{background:#b5532c}' +
+        '.ic-palm{background:var(--nu-green)}' +
         // module tiles and navigation get their own colour; buttons keep the text colour so they stay readable
-        '.ht-card .ic-lock,.menu-card .ic-lock{background:#c2410c}.ht-card .ic-hand,.menu-card .ic-hand{background:#2e7d32}.ht-card .ic-smile,.menu-card .ic-smile{background:#b45309}.ht-card .ic-ruler,.menu-card .ic-ruler{background:#b5532c}.ht-card .ic-shake,.menu-card .ic-shake{background:#8d4e85}' +
-        '.ht-card .ic,.menu-card .ic{width:1.45em;height:1.45em;vertical-align:-.3em}nav .ic-home{background:#b5532c}nav .ic-clip{background:#9a5b13}nav .ic-lifebuoy{background:#c62828}nav .ic-users{background:#8d4e85}' +
-        '#crumbs .ic-home,#msiCrumbs .ic-home{background:#b5532c}';
+        '.ht-card .ic-lock,.menu-card .ic-lock{background:#c2410c}.ht-card .ic-hand,.menu-card .ic-hand{background:#2e7d32}.ht-card .ic-smile,.menu-card .ic-smile{background:#b45309}.ht-card .ic-ruler,.menu-card .ic-ruler{background:var(--nu-green)}.ht-card .ic-shake,.menu-card .ic-shake{background:#8d4e85}' +
+        '.ht-card .ic,.menu-card .ic{width:1.45em;height:1.45em;vertical-align:-.3em}nav .ic-home{background:var(--nu-green)}nav .ic-clip{background:#9a5b13}nav .ic-lifebuoy{background:#c62828}nav .ic-users{background:#8d4e85}' +
+        '#crumbs .ic-home,#msiCrumbs .ic-home{background:var(--nu-green)}';
     Object.keys(P).forEach(function(n) {
         var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + P[n] + '</svg>';
         css += '.ic-' + n + '{--m:url("data:image/svg+xml,' + encodeURIComponent(svg) + '")}';
