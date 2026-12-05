@@ -1,10 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" rx="112" fill="#b5532c"/>
-  <circle cx="256" cy="256" r="196" fill="#fbf6ee"/>
-  <circle cx="348" cy="148" r="34" fill="#ffb347"/>
-  <path d="M132 342c36-40 76-58 124-58s88 18 124 58z" fill="#f3dcc1"/>
-  <polygon points="256,154 166,232 346,232" fill="#b5532c"/>
-  <rect x="192" y="232" width="128" height="92" rx="12" fill="#fffdf9" stroke="#933f1e" stroke-width="14"/>
-  <path d="M126 356c38 0 46-18 82-18s46 18 82 18 46-18 82-18 46 18 76 18" fill="none" stroke="#933f1e" stroke-width="22" stroke-linecap="round"/>
-  <path d="M256 254c-22-18-48 2-28 24 9 10 20 18 28 26 8-8 19-16 28-26 20-22-6-42-28-24z" fill="#ffb347"/>
+  <defs>
+    <clipPath id="badgeClip">
+      <circle cx="256" cy="256" r="192"/>
+    </clipPath>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#2F6F8F"/>
+  <circle cx="256" cy="256" r="196" fill="#FFFFFF" stroke="#D6E6F0" stroke-width="10"/>
+  <g clip-path="url(#badgeClip)">
+    <circle cx="256" cy="256" r="190" fill="#F3F8FB"/>
+    <!-- Cream-soft island sand mound in soft blue -->
+    <path d="M96 340 Q256 262 428 336 L428 370 L96 370 Z" fill="#D6E6F0"/>
+    <!-- Palm tree on left -->
+    <path d="M188 308 Q186 244 168 200" fill="none" stroke="#1F566F" stroke-width="16" stroke-linecap="round"/>
+    <path d="M168 200 C138 182 108 192 98 214 C122 210 144 208 168 204 Z" fill="#2F6F8F"/>
+    <path d="M168 200 C142 162 152 134 176 128 C176 152 174 176 170 200 Z" fill="#2F6F8F"/>
+    <path d="M168 200 C194 166 226 174 236 196 C214 196 190 198 168 202 Z" fill="#2F6F8F"/>
+    <path d="M168 200 C138 208 118 232 120 256 C138 238 152 220 168 202 Z" fill="#1F566F"/>
+    <path d="M168 200 C196 202 218 220 222 244 C202 228 184 214 168 202 Z" fill="#1F566F"/>
+    <!-- House on island -->
+    <rect x="318" y="182" width="24" height="44" rx="4" fill="#D6E6F0" stroke="#1F566F" stroke-width="8"/>
+    <rect x="234" y="236" width="122" height="78" rx="8" fill="#FFFFFF" stroke="#1F566F" stroke-width="10"/>
+    <polygon points="218,244 295,180 372,244" fill="#2F6F8F" stroke="#1F566F" stroke-width="10" stroke-linejoin="round"/>
+    <rect x="260" y="264" width="28" height="50" rx="6" fill="#D6E6F0" stroke="#1F566F" stroke-width="8"/>
+    <rect x="308" y="262" width="26" height="24" rx="4" fill="#E3EEF5" stroke="#1F566F" stroke-width="8"/>
+    <path d="M295 206 C288 200 278 206 284 214 L295 224 L306 214 C312 206 302 200 295 206 Z" fill="#B8521F"/>
+    <!-- Ocean waves -->
+    <path d="M56 346 Q106 322 156 346 T256 346 T356 346 T456 346 L456 460 L56 460 Z" fill="#D6E6F0"/>
+    <path d="M56 368 Q106 344 156 368 T256 368 T356 368 T456 368 L456 460 L56 460 Z" fill="#2F6F8F"/>
+    <path d="M56 396 Q106 374 156 396 T256 396 T356 396 T456 396 L456 460 L56 460 Z" fill="#E3EEF5"/>
+  </g>
 </svg>
