@@ -142,7 +142,7 @@
     // Version label, so parents and testers can tell which build they are using
     var ver = document.createElement('p');
     ver.id = 'appVersion';
-    ver.style.cssText = 'text-align:center;font-size:13px;color:#6f5846;margin:24px auto 0;';
+    ver.style.cssText = 'text-align:center;font-size:13px;color:var(--nu-muted);margin:24px auto 0;';
     ver.textContent = 'My Safety Island · v3.0 new design (17 Nov 2026)';
     document.getElementById('parentPortal').appendChild(ver);
     function renderChecklist() {

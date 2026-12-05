@@ -50,10 +50,10 @@
     function portalCard() {
         var host = document.getElementById('portalColRight') || document.getElementById('parentPortal'); if (!host) return;
         var c = document.getElementById('hbPortalCard'), x = X(), keep = c && c.querySelector('textarea') ? c.querySelector('textarea').value : people().join('\n');
-        if (!c) { c = document.createElement('div'); c.id = 'hbPortalCard'; c.style.cssText = 'padding: 18px 20px; background: #fffdf9; border: 1px solid #e7dac8; border-radius: 16px; text-align: left;'; host.appendChild(c); }
-        c.innerHTML = '<h2 style="font-size: 17px; margin: 0 0 6px;">' + esc(x.pT) + '</h2><label for="hbNames" style="display: block; font-size: 14px; color: #6f5846; margin-bottom: 8px;">' + esc(x.pHint) + '</label>'
-            + '<textarea id="hbNames" rows="4" maxlength="240" style="width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 10px; border: 1px solid #deccb8; border-radius: 10px; background: #fff;"></textarea>'
-            + '<div style="display: flex; align-items: center; gap: 12px; margin-top: 8px;"><button type="button" id="hbSave" class="hb-btn hb-go" style="min-height: 48px; padding: 0 20px; border-radius: 999px; border: 2px solid #b5532c; background: #b5532c; color: #fff; font: inherit; font-weight: 700; cursor: pointer;">' + esc(x.save) + '</button><span id="hbStatus" role="status" style="font-size: 14px; color: #b5532c;">' + esc(status) + '</span></div>';
+        if (!c) { c = document.createElement('div'); c.id = 'hbPortalCard'; c.style.cssText = 'padding: 18px 20px; background: var(--nu-surface); border: 1px solid var(--nu-line); border-radius: 16px; text-align: left;'; host.appendChild(c); }
+        c.innerHTML = '<h2 style="font-size: 17px; margin: 0 0 6px;">' + esc(x.pT) + '</h2><label for="hbNames" style="display: block; font-size: 14px; color: var(--nu-muted); margin-bottom: 8px;">' + esc(x.pHint) + '</label>'
+            + '<textarea id="hbNames" rows="4" maxlength="240" style="width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 10px; border: 1px solid var(--nu-line2); border-radius: 10px; background: #fff;"></textarea>'
+            + '<div style="display: flex; align-items: center; gap: 12px; margin-top: 8px;"><button type="button" id="hbSave" class="hb-btn hb-go" style="min-height: 48px; padding: 0 20px; border-radius: 999px; border: 2px solid var(--nu-green); background: var(--nu-green); color: #fff; font: inherit; font-weight: 700; cursor: pointer;">' + esc(x.save) + '</button><span id="hbStatus" role="status" style="font-size: 14px; color: var(--nu-green);">' + esc(status) + '</span></div>';
         c.querySelector('textarea').value = keep;
         c.querySelector('#hbSave').addEventListener('click', function() {
             var a = c.querySelector('textarea').value.split('\n').map(function(s) { return s.trim(); }).filter(Boolean).slice(0, 6);

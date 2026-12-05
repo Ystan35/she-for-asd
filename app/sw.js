@@ -1,5 +1,5 @@
 // Service Worker for My Safety Island — enables offline classroom/home use
-var CACHE_NAME = 'msi-offline-v10';
+var CACHE_NAME = 'msi-offline-v11';
 var FALLBACK_CORE = [
   './',
   'test-mini13.html',
@@ -18,7 +18,7 @@ function toUrl(rel) {
 
 self.addEventListener('install', function(event) {
   event.waitUntil(
-    fetch('offline-assets.json')
+    fetch(new Request('offline-assets.json', { cache: 'reload' }))
       .then(function(res) { return res.ok ? res.json() : null; })
       .catch(function() { return null; })
       .then(function(manifest) {

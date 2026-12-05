@@ -1,7 +1,7 @@
 // Storybook circular double-ring pastel badge icons matching icon-mod-*, icon-nav-*, and icon-game-* assets.
 (function() {
     var RING =
-        '<circle cx="32" cy="32" r="29" fill="none" stroke="#b5532c" stroke-width="4"/>' +
+        '<circle cx="32" cy="32" r="29" fill="none" stroke="var(--nu-green)" stroke-width="4"/>' +
         '<circle cx="32" cy="32" r="26" fill="none" stroke="#e2a572" stroke-width="2.2"/>' +
         '<circle cx="32" cy="32" r="24.5" fill="__BG__" stroke="#4a3b35" stroke-width="1.2"/>';
 
@@ -56,7 +56,7 @@
             bg: '#fae3d4',
             svg:
                 '<path d="M23 36v-9a2 2 0 1 1 4 0v4M27 31v-7a2 2 0 1 1 4 0v7M31 31v-8a2 2 0 1 1 4 0v8M35 32v-5a2 2 0 1 1 4 0v10c0 5-3.5 8-8 8h-2c-3.5 0-6-2.2-6-6v-3z" fill="#fcf5eb" ' + STROKE + '/>' +
-                '<path d="M42 23c2.5 2 2.5 6 0 8M45.5 20.5c3.5 3.2 3.5 9.8 0 13" fill="none" stroke="#b5532c" stroke-width="2" stroke-linecap="round"/>'
+                '<path d="M42 23c2.5 2 2.5 6 0 8M45.5 20.5c3.5 3.2 3.5 9.8 0 13" fill="none" stroke="var(--nu-green)" stroke-width="2" stroke-linecap="round"/>'
         },
         // Module 3 topics
         '3-1': {
@@ -81,7 +81,7 @@
             svg:
                 '<path d="M22 36c0-4.2 3.2-7 7-7h6c3.8 0 7 2.8 7 7 0 3.2-2.2 5.5-5.5 5.5H27.5C24.2 41.5 22 39.2 22 36z" fill="#fcf5eb" ' + STROKE + '/>' +
                 '<circle cx="32" cy="23" r="4.5" fill="#fcd8be" ' + STROKE + '/>' +
-                '<path d="M22 25c2-1.8 4-1.8 5.5 0M36.5 25c1.5-1.8 3.5-1.8 5.5 0" fill="none" stroke="#b5532c" stroke-width="2" stroke-linecap="round"/>'
+                '<path d="M22 25c2-1.8 4-1.8 5.5 0M36.5 25c1.5-1.8 3.5-1.8 5.5 0" fill="none" stroke="var(--nu-green)" stroke-width="2" stroke-linecap="round"/>'
         },
         '3-4': {
             bg: '#f9dfe6',
@@ -89,7 +89,7 @@
                 '<path d="M32 20c3.5 4.5 4.5 9.5 0 15-4.5-5.5-3.5-10.5 0-15z" fill="#f6b4c6" ' + STROKE + '/>' +
                 '<path d="M32 35c-5.5-1.5-9.5-5.5-10.5-10.5 5.5 1 9.5 4.5 10.5 10.5z" fill="#f9cfd9" ' + STROKE + '/>' +
                 '<path d="M32 35c5.5-1.5 9.5-5.5 10.5-10.5-5.5 1-9.5 4.5-10.5 10.5z" fill="#f9cfd9" ' + STROKE + '/>' +
-                '<path d="M22 41c3.5 1.8 6.5 1.8 10 0 3.5 1.8 6.5 1.8 10 0" fill="none" stroke="#b5532c" stroke-width="2.2" stroke-linecap="round"/>'
+                '<path d="M22 41c3.5 1.8 6.5 1.8 10 0 3.5 1.8 6.5 1.8 10 0" fill="none" stroke="var(--nu-green)" stroke-width="2.2" stroke-linecap="round"/>'
         },
         // Module 4 topics (no sprouts — wooden ruler + child/teen height growth)
         '4-1': {
@@ -135,7 +135,7 @@
         '5-1': {
             bg: '#f5ebd6',
             svg:
-                '<circle cx="32" cy="32" r="14" fill="#fae3d4" stroke="#b5532c" stroke-width="1.8"/>' +
+                '<circle cx="32" cy="32" r="14" fill="#fae3d4" stroke="var(--nu-green)" stroke-width="1.8"/>' +
                 '<circle cx="32" cy="32" r="9" fill="#fdf1c2" stroke="#4a3b35" stroke-width="1.5"/>' +
                 '<circle cx="32" cy="29.5" r="3" fill="#f4a384" stroke="#4a3b35" stroke-width="1.6"/>' +
                 '<path d="M27.5 37c.8-2.3 2.5-3.4 4.5-3.4s3.7 1.1 4.5 3.4" fill="#fcf5eb" stroke="#4a3b35" stroke-width="1.6" stroke-linecap="round"/>'
@@ -158,7 +158,7 @@
                 '<path d="M19 25h2.5M19 30h3M19 35h2.5M19 40h2.5" stroke="#4a3b35" stroke-width="1.5" stroke-linecap="round"/>' +
                 '<circle cx="35" cy="25" r="4" fill="#fcd8be" ' + STROKE + '/>' +
                 '<path d="M29.5 44v-9.5c0-2.5 2.4-4.5 5.5-4.5s5.5 2 5.5 4.5V44z" fill="#f4a384" ' + STROKE + '/>' +
-                '<path d="M43 32V21m0 0-3 3m3-3 3 3" fill="none" stroke="#b5532c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
+                '<path d="M43 32V21m0 0-3 3m3-3 3 3" fill="none" stroke="var(--nu-green)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
         },
         'game-5-1-people': {
             bg: '#f5ebd6',
@@ -194,7 +194,7 @@
                 '<path d="M23 30.5c1.3 1.5 3.7 1.5 5 0" fill="none" stroke="#4a3b35" stroke-width="1.6" stroke-linecap="round"/>' +
                 '<rect x="33" y="28" width="13" height="15" rx="3" fill="#f9cfd9" ' + STROKE + '/>' +
                 '<path d="M36 33.5h7M36 37.5h5" stroke="#4a3b35" stroke-width="1.8" stroke-linecap="round"/>' +
-                '<path d="M33 24c3 0 5 1.5 6.5 3.5" fill="none" stroke="#b5532c" stroke-width="2" stroke-linecap="round"/>'
+                '<path d="M33 24c3 0 5 1.5 6.5 3.5" fill="none" stroke="var(--nu-green)" stroke-width="2" stroke-linecap="round"/>'
         },
         'game-3-4-meter': {
             bg: '#fdf1c2',
@@ -207,7 +207,7 @@
         'game-3-5-calm': {
             bg: '#fce9c9',
             svg:
-                '<path d="M20 35c3.5-3 7.5-3 12 0 4.5 3 8.5 3 12 0" fill="none" stroke="#b5532c" stroke-width="2.4" stroke-linecap="round"/>' +
+                '<path d="M20 35c3.5-3 7.5-3 12 0 4.5 3 8.5 3 12 0" fill="none" stroke="var(--nu-green)" stroke-width="2.4" stroke-linecap="round"/>' +
                 '<path d="M20 27c3.5-3 7.5-3 12 0 4.5 3 8.5 3 12 0" fill="none" stroke="#e2a572" stroke-width="2.2" stroke-linecap="round"/>' +
                 '<circle cx="32" cy="41.5" r="3" fill="#f7df88" stroke="#4a3b35" stroke-width="1.6"/>'
         },
@@ -235,8 +235,8 @@
             bg: '#f5ebd6',
             svg:
                 '<path d="M21 24a4 4 0 0 1 4-4h14a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-8l-5 4v-4h-1a4 4 0 0 1-4-4z" fill="#fcf5eb" ' + STROKE + '/>' +
-                '<path d="M28 28.5c0-1.6 1.2-2.6 2.7-2.6 1.3 0 2.3.8 2.3 2 0 1.4-1.8 1.9-1.8 3.2" fill="none" stroke="#b5532c" stroke-width="2" stroke-linecap="round"/>' +
-                '<circle cx="31.2" cy="34.2" r="1.2" fill="#b5532c"/>'
+                '<path d="M28 28.5c0-1.6 1.2-2.6 2.7-2.6 1.3 0 2.3.8 2.3 2 0 1.4-1.8 1.9-1.8 3.2" fill="none" stroke="var(--nu-green)" stroke-width="2" stroke-linecap="round"/>' +
+                '<circle cx="31.2" cy="34.2" r="1.2" fill="var(--nu-green)"/>'
         },
         // Parent Portal extra cards & settings (distinct accent rings for clear contrast)
         'portal-photos': {
@@ -294,7 +294,7 @@
         var item = ART[key];
         if (!item) return '';
         var ring = RING.replace('__BG__', item.bg);
-        if (item.ring) ring = ring.replace('#b5532c', item.ring);
+        if (item.ring) ring = ring.replace('var(--nu-green)', item.ring);
         if (item.ring2) ring = ring.replace('#e2a572', item.ring2);
         return '<svg class="msi-badge-svg" width="' + s + '" height="' + s + '" viewBox="0 0 64 64" aria-hidden="true">' +
             ring + item.svg + '</svg>';

@@ -37,7 +37,7 @@
       wrong: '不是这个格子，试试别的格子。' }
   };
   var tries = {}, activeAuto = null, autoTimer = null;
-  window.msiAutoDemoDelayMs = 7000;
+  window.msiAutoDemoDelayMs = 12000;
   function T() { return TX[window.currentLang] || TX.en; }
   function seen() { try { return JSON.parse(localStorage.getItem('msiHowSeen') || '{}') || {}; } catch (e) { return {}; } }
   function markSeen(t) { try { var s = seen(); s[t] = 1; localStorage.setItem('msiHowSeen', JSON.stringify(s)); } catch (e) {} }
@@ -50,7 +50,7 @@
       box.innerHTML = '<div class="howto-head"><span>' +
         '<button type="button" class="howto-replay">' + playLbl + '</button>' +
         '<button type="button" class="howto-listen">\uD83D\uDD0A ' + x.listen + '</button>' +
-        '<button type="button" class="howto-open" aria-expanded="false" aria-label="' + x.title + '">\u2753 ' + x.open + '</button>' +
+        '<button type="button" class="howto-open" aria-expanded="false" aria-label="' + x.open + ' \u2013 ' + x.title + '">\u2753 ' + x.open + '</button>' +
         '</span></div>';
     } else {
       box.className = 'howto';
@@ -118,7 +118,11 @@
     render(box, false);
     return page;
   }
-  function refresh() { document.querySelectorAll('.howto').forEach(function(b) { render(b, !!b.querySelector('.howto-steps')); }); }
+  function refresh() {
+    var ae = document.activeElement, cls = ae && ae.closest && ae.closest('.howto') && ae.classList && ae.classList[0];
+    document.querySelectorAll('.howto').forEach(function(b) { render(b, !!b.querySelector('.howto-steps')); });
+    if (cls) { var nb = document.querySelector('.howto .' + cls); if (nb && nb !== document.activeElement) { try { nb.focus(); } catch (e) {} } }
+  }
   var origShow = window.showPage;
   function scan() {
     var visibleId = null, visibleEl = null;
@@ -492,7 +496,7 @@
             else portal.appendChild(el);
         }
         var opts = ['parent', 'guardian', 'teacher', 'user'].map(function(r) { return '<option value="' + r + '"' + (r === cur ? ' selected' : '') + '>' + x.roles[r] + '</option>'; }).join('');
-        el.innerHTML = '<h2 class="pr-h2">🙋 ' + x.roleT + '</h2><p style="margin:6px 0 12px;">' + x.roleD + '</p><select id="roleSelect" aria-label="' + x.roleT + '" style="width:100%;box-sizing:border-box;padding:10px 14px;border:1.5px solid #deccb8;border-radius:12px;font-size:15px;background:#fffdf9;color:#3c2a1e;">' + opts + '</select>';
+        el.innerHTML = '<h2 class="pr-h2">🙋 ' + x.roleT + '</h2><p style="margin:6px 0 12px;">' + x.roleD + '</p><select id="roleSelect" aria-label="' + x.roleT + '" style="width:100%;box-sizing:border-box;padding:10px 14px;border:1.5px solid var(--nu-line2);border-radius:12px;font-size:15px;background:var(--nu-surface);color:var(--nu-ink);">' + opts + '</select>';
         document.getElementById('roleSelect').onchange = function() {
             var sel = this, next = sel.value, prev = cur;
             var apply = function() { msiEditProfile('role', next); if (next === 'user' && !msiPwHas()) msiEditProfile('setupDone', true); if (window.msiUpdateSelfLock) msiUpdateSelfLock(); showPage('parentPortal'); };

@@ -2,7 +2,7 @@
 // + Caregiver Backup/Restore (localStorage + IndexedDB photos & voice recordings) & Printable Summary
 (function() {
     var BACKUP_KEYS = [
-        'msiProfile', 'msiTopics', 'msiVoice', 'msiUseRec', 'msiProgress',
+        'msiProfile', 'msiTopics', 'msiVoice', 'msiUseRec', 'msiTheme', 'msiProgress',
         'msiFocus', 'msiUx', 'msiHelpPeople', 'msiIdle', 'msiFx',
         'msi_games', 'msi_reward', 'msi_watched', 'msi_recent', 'msi_game_history'
     ];
@@ -237,7 +237,7 @@
         if (!('caches' in window) || !isHttp()) { cb(null); return; }
         Promise.all([
             fetch('offline-assets.json').then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }),
-            caches.open('msi-offline-v10')
+            caches.open('msi-offline-v11')
         ]).then(function(res) {
             var manifest = res[0], cache = res[1];
             if (!manifest) { cb(null); return; }
@@ -270,7 +270,7 @@
             .then(function(r) { return r.json(); })
             .then(function(manifest) {
                 var files = ['./'].concat(manifest.core || [], manifest.media || []);
-                return caches.open('msi-offline-v10').then(function(cache) {
+                return caches.open('msi-offline-v11').then(function(cache) {
                     var idx = 0, okCount = 0;
                     function worker() {
                         if (idx >= files.length) return Promise.resolve();

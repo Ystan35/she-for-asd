@@ -1533,17 +1533,18 @@ async function appTests() {
     eq(await p12Page.evaluate(() => localStorage.getItem('msiUseRec')), 'false', 'msiUseRec saved as false');
     await p12Page.reload({ waitUntil: 'load' });
     await p12Page.waitForFunction(() => typeof showPage === 'function');
+    await p12Page.waitForTimeout(400);
     await p12Page.evaluate(() => showPage('parentVoice'));
     await p12Page.waitForSelector('#vUseRec', { state: 'visible' });
     eq(await p12Page.isChecked('#vUseRec'), false, 'msiUseRec=false must remain unchecked after reload');
     await p12Ctx.close();
 
-    // 5. P11a & P3: team.html has labelled input + 44px touch targets; sw.js pre-fetches before mutating new v10 cache
+    // 5. P11a & P3: team.html has labelled input + 44px touch targets; sw.js pre-fetches before mutating new versioned cache
     const teamHtml = fs.readFileSync(path.join(ROOT, 'app', 'team.html'), 'utf8');
     ok(/<label[^>]+for="key"/.test(teamHtml) && /aria-label="[^"]+"/.test(teamHtml), 'team.html key input has label & aria-label');
     ok(/\.tab\s*\{\s*min-height:\s*44px/.test(teamHtml) && /\.actions a,\s*\.actions button\s*\{\s*min-height:\s*44px/.test(teamHtml), 'team.html tabs and action buttons >= 44px');
     const swSrc = fs.readFileSync(path.join(ROOT, 'app', 'sw.js'), 'utf8');
-    ok(/msi-offline-v10/.test(swSrc) && /fetched\.push/.test(swSrc) && swSrc.indexOf('fetch(new Request') < swSrc.indexOf('caches.open(CACHE_NAME)'), 'sw.js uses v10 and fetches core assets before opening Cache Storage');
+    ok(/msi-offline-v\d+/.test(swSrc) && /fetched\.push/.test(swSrc) && swSrc.indexOf('fetched.push') < swSrc.indexOf('caches.open(CACHE_NAME)'), 'sw.js is versioned and fetches core assets before opening Cache Storage');
   });
 
   await test('Parts 4-7 & final hardening: msiUx XSS/moods guard (P122/P112), IDB abort (P123), blocked sessionStorage (P104), game rules module (P65), grounding single audio (P93), Voice Test/ARIA/scroll fixes', async () => {
@@ -1847,7 +1848,7 @@ async function appTests() {
         return { isNextBtn, hasBar, hasStepsOpen, beforeLabel, autoOpened, afterLabel };
       } finally {
         window.speak = origSpeak;
-        window.msiAutoDemoDelayMs = 7000;
+        window.msiAutoDemoDelayMs = 12000;
       }
     });
     eq(autoRes.isNextBtn, false, 'toiletPage idle must not jump to Next before answering');
@@ -2171,7 +2172,7 @@ async function appTests() {
 
     // 5. Prompt fading (errorless0s immediate + delay2s paused during Calm)
     await sp.evaluate(() => { msiUxSet({ gamePreset: 'errorless', promptMode: 'errorless0s', tierControl: 'stage0', motorGuard: 'standard' }); msiGames.open('2-4-pick', 0); });
-    ok(await sp.evaluate(() => !!document.querySelector('#gamePlayHost .pick-choice[data-right="1"].g-prompt-target .g-prompt-badge')), 'errorless0s highlights target immediately with Tap here badge');
+    ok(await sp.evaluate(() => !!document.querySelector('#gamePlayHost .pick-choice[data-right="1"].g-prompt-target[data-prompt-badge]')), 'errorless0s highlights target immediately with Tap here badge');
 
     await sp.evaluate(() => { msiUxSet({ gamePreset: 'standard', promptMode: 'delay2s', motorGuard: 'standard', tierControl: 'auto' }); msiGames.open('2-4-pick', 1); });
     await sp.waitForTimeout(900);
@@ -2247,7 +2248,13 @@ async function appTests() {
         document.getElementById('pickNext').click();
       }
       const easierExists = !!document.getElementById('gameEasier');
-      document.getElementById('gameAgain').click(); // Should open Tier 2
+      // Pace rule: ONE clean round is not enough to move up; a 2nd clean round in a row is required.
+      document.getElementById('gameAgain').click(); // streak 1 -> stays on Tier 1
+      for (let i = 0; i < 3; i++) {
+        document.querySelector('#gamePlayHost .pick-choice[data-right="1"]').click();
+        document.getElementById('pickNext').click();
+      }
+      document.getElementById('gameAgain').click(); // streak 2 -> opens Tier 2
       for (let i = 0; i < 3; i++) {
         document.querySelector('#gamePlayHost .pick-choice[data-right="1"]').click();
         document.getElementById('pickNext').click();
@@ -2393,6 +2400,42 @@ async function appTests() {
     eq(wErrors, [], 'No page errors during startup setup & learner profile flow');
 
     await wizCtx.close();
+  });
+
+  await test('Cool/warm theme toggle, progress summary dialog and voice/photo coverage', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1100, height: 900 } });
+    await ctx.addInitScript(() => {
+      localStorage.setItem('msiProfile', JSON.stringify({ role: 'parent', child: 'boy', voice: 'female', setupDone: true }));
+      localStorage.setItem('msi_watched', JSON.stringify({ '2-4-pick': 1 }));
+    });
+    const pg = await ctx.newPage();
+    const errs = [];
+    pg.on('pageerror', (e) => errs.push(e.message));
+    await pg.goto('file://' + APP_FILE);
+    await pg.waitForTimeout(500);
+    eq(await pg.evaluate(() => document.documentElement.getAttribute('data-msi-theme')), null, 'cool theme is the default');
+    const coolMain = await pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--nu-green').trim());
+    eq(coolMain, '#2f6f8f', 'cool main colour is blue');
+    await pg.evaluate(() => { msiGames.open('2-4-pick', 1); for (let i = 0; i < 3; i++) { document.querySelector('#gamePlayHost .pick-choice[data-right="1"]').click(); document.getElementById('pickNext').click(); } showPage('parentPortal'); });
+    await pg.waitForSelector('.ux-theme-btn');
+    await pg.click('.ux-theme-btn[data-theme="warm"]');
+    eq(await pg.evaluate(() => document.documentElement.getAttribute('data-msi-theme')), 'warm', 'warm toggle sets the attribute');
+    eq(await pg.evaluate(() => localStorage.getItem('msiTheme')), 'warm', 'theme is saved');
+    eq(await pg.getAttribute('.ux-theme-btn[data-theme="warm"]', 'aria-pressed'), 'true', 'warm button pressed');
+    await pg.click('.ux-theme-btn[data-theme="cool"]');
+    eq(await pg.evaluate(() => document.documentElement.getAttribute('data-msi-theme')), null, 'cool toggle clears the attribute');
+    await pg.waitForSelector('#cgOpen');
+    const cov = await pg.evaluate(() => ({ v: msiVoiceCoverage(), p: msiPhotoCoverage() }));
+    ok(cov.v.total > 0 && cov.p.total > 0 && cov.v.done === 0, 'coverage totals are reported');
+    await pg.click('#cgOpen');
+    await pg.waitForSelector('#cgSummary .cg-page');
+    const txt = await pg.textContent('#cgSummary');
+    ok(/What do I do\?/.test(txt) && /Independent accuracy/.test(txt), 'summary lists the played game and independent accuracy');
+    await pg.keyboard.press('Escape');
+    eq(await pg.evaluate(() => !!document.getElementById('cgSummary')), false, 'Escape closes the summary');
+    eq(await pg.evaluate(() => document.activeElement && document.activeElement.id), 'cgOpen', 'focus returns to the opener');
+    eq(errs, [], 'no page errors');
+    await ctx.close();
   });
 
   await browser.close();

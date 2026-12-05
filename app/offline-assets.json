@@ -65,6 +65,7 @@
     "js/my-circles.js",
     "js/offline-and-backup.js",
     "js/parent-analytics.js",
+    "js/caregiver-summary.js",
     "js/parent-controls.js",
     "js/parent-password.js",
     "js/photos-and-review.js",

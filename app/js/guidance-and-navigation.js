@@ -1,6 +1,6 @@
 (function() {
     var KEY = 'msiIdleHints', DELAY_KEY = 'msiIdleDelay';
-    function idleMs() { try { return (parseInt(localStorage.getItem(DELAY_KEY), 10) || 30) * 1000; } catch (e) { return 30000; } }
+    function idleMs() { try { return (parseInt(localStorage.getItem(DELAY_KEY), 10) || 45) * 1000; } catch (e) { return 45000; } }
     var TXT = { en: { tap: 'Tap here', title: 'Gentle hints', desc: 'If your child does not tap for a while, gently highlight what to do next.', wait: 'Wait', sec: 's' },
                 my: { tap: 'Tekan di sini', title: 'Petunjuk lembut', desc: 'Jika anak anda tidak menekan untuk seketika, serlahkan langkah seterusnya dengan lembut.', wait: 'Tunggu', sec: 's' },
                 zh: { tap: '点这里', title: '温和提示', desc: '如果孩子一段时间没有点击，温和地高亮下一步。', wait: '等待', sec: '秒' } };
@@ -211,6 +211,7 @@
                             { transform: handTf(cx, cy, 1) }
                         ], { duration: 420, easing: 'ease-in-out' });
                         handAnims.push(pAnim);
+                        if (handAnims.length > 6) handAnims = handAnims.filter(function(a) { return a.playState !== 'finished' || a === glide; });
                     };
                     handTimers.push(setTimeout(pulse, 800));
                     handTimers.push(setInterval(pulse, 2600));
