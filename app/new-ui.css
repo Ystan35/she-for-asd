@@ -1943,3 +1943,20 @@ html.msi-soft body.focus-mode .g-dwell-fill, body.focus-mode.msi-soft .g-dwell-f
 html.msi-large :is(.pick-choice, .match-label, .sort-bucket, .order-card) { font-size: 20px !important; }
 html.msi-large :is(#gamePrompt, #gameHint) { font-size: 20px !important; }
 @media (max-width: 899px) { #gamePlayPage, #gamesListPage { padding-bottom: 170px !important; } }
+
+/* ===== Mobile header: one compact row, nothing under the language button ===== */
+@media (max-width: 600px) {
+  #msiCrumbs { position: relative !important; flex-wrap: nowrap !important; min-height: 62px; padding: 8px 12px !important; align-items: flex-start !important; box-sizing: border-box !important; }
+  #msiCrumbs ol { flex: 1 1 auto !important; min-width: 0 !important; width: auto !important; max-width: calc(100% - 192px) !important; padding-right: 0 !important; flex-wrap: nowrap !important; overflow: hidden !important; min-height: 44px; align-items: center !important; }
+  /* show only the current page; Home and Contents stay one tap away in the bottom bar */
+  #msiCrumbs ol > li:not(:last-child) { display: none !important; }
+  #msiCrumbs ol > li { min-width: 0; flex: 0 1 auto; }
+  #msiCrumbs ol > li::before { display: none !important; }
+  #msiCrumbs .crumb-mod-wrap, #msiCrumbs .crumb-label, #msiCrumbs .crumb-link { max-width: 100% !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #msiCrumbs .crumb-mod-wrap { max-width: 100% !important; }
+  /* Hear page becomes an icon button next to the language button */
+  #msiAssistBar { position: absolute !important; top: 8px; right: 140px; margin: 0 !important; width: auto !important; }
+  #msiAssistBar .msi-assist-btn { width: 46px; min-width: 46px; padding: 0 !important; font-size: 0 !important; gap: 0; }
+  #msiAssistBar .msi-assist-btn .ic { font-size: 18px; width: 22px; height: 22px; }
+  #msiAssistBar .msi-step-info { display: none !important; }
+}
