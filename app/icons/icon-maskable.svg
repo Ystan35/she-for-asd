@@ -1,10 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" fill="#b5532c"/>
-  <circle cx="256" cy="256" r="154" fill="#fbf6ee"/>
-  <circle cx="326" cy="176" r="24" fill="#ffb347"/>
-  <path d="M164 324c28-30 58-44 92-44s64 14 92 44z" fill="#f3dcc1"/>
-  <polygon points="256,176 184,238 328,238" fill="#b5532c"/>
-  <rect x="206" y="238" width="100" height="72" rx="10" fill="#fffdf9" stroke="#933f1e" stroke-width="12"/>
-  <path d="M164 334c28 0 34-14 60-14s34 14 60 14 34-14 60-14 26 14 48 14" fill="none" stroke="#933f1e" stroke-width="18" stroke-linecap="round"/>
-  <path d="M256 254c-18-14-38 2-22 19 7 8 16 14 22 21 6-7 15-13 22-21 16-17-4-33-22-19z" fill="#ffb347"/>
+  <defs>
+    <clipPath id="maskClip">
+      <circle cx="256" cy="256" r="151"/>
+    </clipPath>
+  </defs>
+  <rect width="512" height="512" fill="#2F6F8F"/>
+  <circle cx="256" cy="256" r="154" fill="#FFFFFF" stroke="#D6E6F0" stroke-width="8"/>
+  <g clip-path="url(#maskClip)">
+    <circle cx="256" cy="256" r="150" fill="#F3F8FB"/>
+    <path d="M130 322 Q256 260 392 318 L392 346 L130 346 Z" fill="#D6E6F0"/>
+    <!-- Palm tree on left -->
+    <path d="M202 296 Q200 246 186 212" fill="none" stroke="#1F566F" stroke-width="13" stroke-linecap="round"/>
+    <path d="M186 212 C162 198 138 206 130 224 C150 220 168 218 186 215 Z" fill="#2F6F8F"/>
+    <path d="M186 212 C166 182 174 160 192 155 C192 174 190 194 188 212 Z" fill="#2F6F8F"/>
+    <path d="M186 212 C206 185 232 192 240 209 C222 209 204 210 186 214 Z" fill="#2F6F8F"/>
+    <path d="M186 212 C162 218 146 238 148 256 C162 242 174 228 186 214 Z" fill="#1F566F"/>
+    <path d="M186 212 C208 214 226 228 229 246 C214 234 200 223 186 214 Z" fill="#1F566F"/>
+    <!-- House on island -->
+    <rect x="304" y="198" width="20" height="36" rx="3" fill="#D6E6F0" stroke="#1F566F" stroke-width="6"/>
+    <rect x="238" y="240" width="96" height="62" rx="7" fill="#FFFFFF" stroke="#1F566F" stroke-width="8"/>
+    <polygon points="225,246 286,196 347,246" fill="#2F6F8F" stroke="#1F566F" stroke-width="8" stroke-linejoin="round"/>
+    <rect x="258" y="262" width="22" height="40" rx="5" fill="#D6E6F0" stroke="#1F566F" stroke-width="6"/>
+    <rect x="296" y="260" width="21" height="20" rx="3" fill="#E3EEF5" stroke="#1F566F" stroke-width="6"/>
+    <path d="M286 216 C280 211 272 216 277 223 L286 231 L295 223 C300 216 292 211 286 216 Z" fill="#B8521F"/>
+    <!-- Ocean waves -->
+    <path d="M96 326 Q136 308 176 326 T256 326 T336 326 T416 326 L416 420 L96 420 Z" fill="#D6E6F0"/>
+    <path d="M96 344 Q136 326 176 344 T256 344 T336 344 T416 344 L416 420 L96 420 Z" fill="#2F6F8F"/>
+    <path d="M96 366 Q136 348 176 366 T256 366 T336 366 T416 366 L416 420 L96 420 Z" fill="#E3EEF5"/>
+  </g>
 </svg>
