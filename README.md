@@ -4,7 +4,7 @@
 
 My Safety Island is a web app that teaches autistic (ASD) children about body safety, emotions, puberty and relationships. It uses short, picture-led lessons with voice-over, gentle quizzes and parent controls. It works on phones, tablets and laptops in **English, Bahasa Melayu and Chinese**.
 
-The app is a static web app (`app/test-mini13.html` with modular JS/CSS, offline service worker, images, and audio) plus an optional serverless feedback API (`/api/feedback`). No sign-up is required.
+The app works in English, Bahasa Melayu and Chinese. It is a static web app (`app/test-mini13.html` with modular JS/CSS, offline service worker, images, and audio) plus an optional serverless feedback API (`/api/feedback`). No sign-up is required.
 
 ---
 
@@ -27,18 +27,41 @@ The app is a static web app (`app/test-mini13.html` with modular JS/CSS, offline
 - **Gentle hints:** after a quiet spell (15, 30 or 60 s), the screen softly blurs and the next step is highlighted with a spoken "Tap here".
 - **Always a way back:** every page has Back, every pop-up has Cancel or closes when you tap outside it, and the phone's Back button steps back inside the app.
 
+- **22 mini-games** with four levels (Stage 0 to Level 3), see [Mini-games and pace](#mini-games-and-pace).
+- **Calm and comfort:** a Calm button with a breathing ring, an optional "how do I feel" check-in, and a plan strip that shows how many activities come before a break.
+
 **For parents** (Parent Portal, protected by the parent password)
 - **First-run setup:** the parent creates a password, chooses the child's gender and a female or male reading voice, and decides whether to hide the other gender's puberty topic.
 - **Topics:** set each topic to *Show*, *With parent* (needs the parent password to open) or *Hide*. The boy- and girl-specific puberty topics start as *With parent*.
 - **Learning Report:** time spent, active days, topics completed, quiz accuracy, topics that need more practice, and pictures of the questions answered wrong most often.
 - **Voice:** choose the device voice, pitch and speed for each language, or **record your own voice**. In Recording Mode, each line that would be read aloud appears with a Record button, and your recording then replaces the computer voice for that line.
 - **Focus Mode:** for children who get overwhelmed by a busy screen. Lesson pages show one card at a time with large Back/Next buttons, each card is read aloud, and all movement and animations are turned off. Switch it on in the Parent Portal.
+- **Game learning profile:** one tap picks a preset (Standard, Errorless starter, Picture-first, Quiet), or tune prompts, text density, tap safety (ignore double taps, ask to confirm, hold to select) and level control yourself. A per-game level lock lets you hold a child at a level.
+- **Colour theme:** Cool (calm blue, the default) or Warm (earth tones), under Comfort and routine.
+- **Summary and coverage:** a one-page progress summary you can print or save as PDF, copy as text, or download as CSV, plus how many key phrases have your own voice and how many everyday scenes have your own photo.
+- **My photos:** replace everyday scenes (home, school, family) with your own photos. Pictures about bodies, the toilet, showering, puberty and unsafe touch cannot be replaced.
+- **Backup and offline:** export and restore a backup file, and use the app offline once installed.
 - **Parent Handbook** with guidance for sensitive conversations.
 
 **Accessibility**
+- Warm colours are used only for "look here" hints, so a warm cue always means help.
+- Text and touch targets follow WCAG AA contrast and 44 px minimum sizes.
 - Follows the device's *reduce motion* setting.
 - Large touch targets, and speaker buttons labelled for screen readers.
 - Layout checked on phone (375 px), tablet (820 px) and laptop (1366 px) screens.
+
+## Mini-games and pace
+
+The games are tap-based (no dragging) and show one idea at a time. They are built to move slowly:
+- **Four levels:** Stage 0 has two choices and full prompts; Level 3 has four choices and no prompts.
+- **Two good rounds in a row:** a child moves up a level only after two rounds at 80% independent accuracy at the same level. One lucky round does not count. A caregiver can pin any game to a level.
+- **Prompt fading:** in the Errorless starter the right answer is highlighted at first, then the prompt appears after 2 s, then after 5 s, then not at all.
+- **Independent accuracy** means answers that were right the first time without a prompt. This is what the summary and reports show.
+- **Calm defaults:** the idle hint waits 45 s and the "Show me" demo starts after 12 s of hesitation. Both can be changed in the Parent Portal.
+
+## Look and feel
+
+The interface is cool blue by default. All colours come from CSS variables (`--nu-*`) at the top of `app/new-ui.css`, with a Warm override under `html[data-msi-theme="warm"]`. The choice is stored as `msiTheme` in `localStorage` and included in backups. When you add UI, use the variables instead of hard-coded hex values, and keep the warm hint colour (`--nu-hint`) for hints only.
 
 ## Privacy
 
@@ -144,12 +167,16 @@ To see the first-run setup again, clear the site data in the browser (Settings �
 ├── server.js                   # Express server for local/container hosting
 ├── vercel.json                 # redirect & headers when deploying from the repo root
 ├── api/feedback.js             # forwards to app/api/feedback.js when Root Directory is empty
+├── tests/run.js                # end-to-end tests (see Development)
+├── docs/                       # navigation design report, sitemaps and research notes
 └── app/
     ├── test-mini13.html        # main app entry point (HTML, translations, core views)
     ├── css/app.css             # base responsive styles
-    ├── new-ui.css              # warm storybook UI theme & desktop sidebar layout
+    ├── new-ui.css              # cool/warm theme variables, desktop sidebar layout, mobile header
     ├── js/                     # modular lesson, comfort, analytics, audio & offline modules
     ├── games.js, crumbs.js     # mini-games engine and breadcrumb navigation
+    ├── icon-*.png / .jpg       # badge icons (200 px) and large portal icons (1024 px)
+    ├── icons/                  # app install (PWA) icons
     ├── icons.js, sw.js         # visual icons and offline PWA service worker
     ├── team.html               # Team inbox (team key required; not linked from the app)
     ├── package.json            # nodemailer, used to send reply emails through Gmail
@@ -164,6 +191,29 @@ To see the first-run setup again, clear the site data in the browser (Settings �
 - Images are referenced by file name. If you rename an image, update its references in the HTML.
 - If you change a sentence that a parent has already recorded, that line needs recording again (recordings match the exact wording).
 - Keep images at most about 1200 px wide, as JPEG, so the app stays quick to load on mobile data.
+
+## Development
+
+```bash
+npm install                # installs express, d3 and nodemailer
+npm start                  # serves the app locally (node server.js)
+npm run lint               # syntax-checks the server and the feedback API
+```
+
+End-to-end tests run the real app in Chromium with Playwright (about 108 checks: every page in every language, quizzes, games, the feedback API, accessibility and offline behaviour):
+
+```bash
+cd tests
+npm install
+npx playwright install chromium   # first time only
+npm test
+```
+
+One test ("msiUseRec=false must remain unchecked after reload") is known to fail now and then. If it is the only failure, run the suite again.
+
+**When you change anything in `app/`:** bump the cache name (`msi-offline-v<N>`) in **both** `app/sw.js` and `app/js/offline-and-backup.js`, and list any new file in `app/offline-assets.json`. Otherwise installed copies keep serving the old files.
+
+**Replacing icons:** keep the same file names and pixel sizes (200 px PNG badges, 1024 px JPG portal icons) so no code needs to change.
 
 ## Browser support
 
