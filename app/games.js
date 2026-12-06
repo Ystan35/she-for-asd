@@ -643,6 +643,8 @@
 
     window.addEventListener('msi:calmopen', function() { pausePromptTimer(); cancelDemo(); });
     window.addEventListener('msi:calmclose', function() { resumePromptTimer(); });
+    window.addEventListener('msi:consequenceopen', function() { pausePromptTimer(); cancelDemo(); });
+    window.addEventListener('msi:consequenceclose', function() { resumePromptTimer(); });
     window.addEventListener('msi:uxchange', function() {
         if (typeof currentPage === 'undefined') return;
         if (currentPage === 'gamePlay' && play && !play.finished) renderPlay();
@@ -652,6 +654,7 @@
     function finish() {
         clearPromptTimer();
         cancelDemo();
+        if (window.msiConsequence) msiConsequence.hide(true);
         if (play) play.finished = 1;
         var r = el('gameResult');
         r.innerHTML = '';
@@ -826,6 +829,7 @@
                 if (!say) {
                     say = step === 'hint' ? (rk ? t('gamesTry') + rule : t('gamesHint')) : step === 'correct' ? t('gamesYes') : t('gamesReveal') + rule;
                 }
+                p.lastSay = say;
                 var msg = (step === 'hint' ? '' : '✓ ') + say;
                 setHint(msg, step === 'hint' ? 'hint' : 'ok');
                 gameSpeak(say);
@@ -951,6 +955,7 @@
     function renderPlay() {
         clearPromptTimer();
         cancelDemo();
+        if (window.msiConsequence) msiConsequence.hide(true);
         var p = play, host = el('gamePlayHost');
         host.innerHTML = ''; host.className = '';
         el('gamePlayBackText').textContent = t('gamesBack');
@@ -994,6 +999,7 @@
     function open(id, tier) {
         clearPromptTimer();
         cancelDemo();
+        if (window.msiConsequence) msiConsequence.hide(true);
         var g = find(id), prof = uxProfile();
         var lv;
         if (tier === 0) lv = 0;
@@ -1007,7 +1013,7 @@
         }
         play = {
             g: g, tier: lv, round: g.build(lv),
-            wrong: {}, done: {}, last: {}, prompted: {},
+            wrong: {}, done: {}, last: {}, prompted: {}, lastSay: '',
             promptTimer: null, promptLeftMs: 0, promptStartedAt: 0, promptTargetFn: null,
             transitionUntil: 0, demoCancel: null
         };
@@ -1043,7 +1049,7 @@
         showList: function(m) { listModule = Number(m); showPage('gamesList'); },
         renderList: renderList, renderPlay: renderPlay,
         backFromList: function() { renderSubModules(listModule); },
-        backFromPlay: function() { clearPromptTimer(); cancelDemo(); play ? msiGames.showList(play.g.module) : msiGames.showList(listModule); },
+        backFromPlay: function() { clearPromptTimer(); cancelDemo(); if (window.msiConsequence) msiConsequence.hide(true); play ? msiGames.showList(play.g.module) : msiGames.showList(listModule); },
         addCard: function(listEl, moduleId) {
             if (!listFor(moduleId).length) return;
             var c = document.createElement('div');
@@ -1063,7 +1069,7 @@
     st.textContent += '@media(min-width:900px){#gamePlayHost{max-width:780px!important}.g-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important}.sort-card img,.match-pic img{height:170px!important}.sort-bucket{max-width:none}}';
     var origShow = window.showPage;
     window.showPage = function(id) {
-        if (id !== 'gamePlay') { clearPromptTimer(); cancelDemo(); }
+        if (id !== 'gamePlay') { clearPromptTimer(); cancelDemo(); if (window.msiConsequence) msiConsequence.hide(true); }
         var r = origShow.apply(this, arguments);
         document.body.classList.toggle('g-playing', id === 'gamePlay');
         return r;
@@ -2337,6 +2343,7 @@
             if (hasMore) {
                 next.textContent = t('pickNext') + ' ›';
                 next.onclick = function() {
+                    if (window.msiConsequence) msiConsequence.hide(true);
                     armTransitionLock();
                     updateDots(); setHint('', ''); window.scrollTo(0, 0);
                     host.innerHTML = ''; templates.pick(host, round, api);
@@ -2347,6 +2354,7 @@
             } else {
                 next.textContent = t('pickFinish') + ' ›';
                 next.onclick = function() {
+                    if (window.msiConsequence) msiConsequence.hide(true);
                     armTransitionLock();
                     next.style.display = 'none';
                     api.finish();
@@ -2366,18 +2374,47 @@
             wireInteractive(b, function() {
                 if (api.isDone(sc.id)) return;
                 var step = api.answer(sc.id, !!c.right, { tapped: c.key, ctx: { sceneKey: sc.sceneKey } });
-                if (step === 'hint' || step === 'reveal') { b.style.borderColor = 'var(--nu-line2)'; b.style.background = 'var(--nu-soft)'; }
-                if (step === 'hint') return;
                 if (!step) return;
-                var rb = els[sc.choices.filter(function(x) { return x.right; })[0].key];
-                rb.style.borderColor = '#43A047'; rb.style.background = '#E8F5E9';
-                var txtEl = rb.querySelector('.opt-txt');
-                if (txtEl && txtEl.textContent.indexOf('✓') < 0) txtEl.textContent = '✓ ' + txtEl.textContent;
-                if (step === 'reveal') rb.classList.add('g-pulse');
-                rb.scrollIntoView({ block: 'center', behavior: 'auto' });
-                wirePickNext();
-                next.style.display = 'block';
-                next.focus();
+                if (step === 'hint' || step === 'reveal') {
+                    b.classList.add('g-wrong-tried');
+                    b.style.borderColor = 'var(--nu-line2)'; b.style.background = 'var(--nu-soft)';
+                }
+                var rightChoice = sc.choices.filter(function(x) { return x.right; })[0];
+                if (step !== 'hint') {
+                    var rb = els[rightChoice.key];
+                    rb.style.borderColor = '#43A047'; rb.style.background = '#E8F5E9';
+                    var txtEl = rb.querySelector('.opt-txt');
+                    if (txtEl && txtEl.textContent.indexOf('✓') < 0) txtEl.textContent = '✓ ' + txtEl.textContent;
+                    if (step === 'reveal') rb.classList.add('g-pulse');
+                    rb.scrollIntoView({ block: 'center', behavior: 'auto' });
+                    wirePickNext();
+                    next.style.display = 'block';
+                }
+                if (window.msiConsequence) {
+                    msiConsequence.show({
+                        gameId: round.gid || (play && play.g && play.g.id),
+                        sceneKey: sc.sceneKey,
+                        choiceKey: c.key,
+                        rightKey: rightChoice && rightChoice.key,
+                        rightLabel: rightChoice ? choiceText(rightChoice.key) : '',
+                        pickedLabel: choiceText(c.key),
+                        step: step,
+                        reason: (play && play.lastSay) || (el('gameHint') && el('gameHint').textContent) || '',
+                        onClose: function(st) {
+                            setTimeout(function() {
+                                if (st === 'hint') {
+                                    var rem = host.querySelector('.pick-choice:not(.g-wrong-tried)');
+                                    if (rem) rem.focus();
+                                } else if (next.style.display !== 'none') {
+                                    next.scrollIntoView({ block: 'center', behavior: 'auto' });
+                                    next.focus();
+                                }
+                            }, 15);
+                        }
+                    });
+                } else if (step !== 'hint') {
+                    next.focus();
+                }
             });
             var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;align-items:center;';
             b.style.flex = '1'; row.appendChild(b); row.appendChild(speakBtn(t(c.key)));
@@ -2599,6 +2636,7 @@
             if (hasMore) {
                 next.textContent = t('pickNext') + ' ›';
                 next.onclick = function() {
+                    if (window.msiConsequence) msiConsequence.hide(true);
                     armTransitionLock();
                     updateDots(); setHint('', ''); window.scrollTo(0, 0);
                     host.innerHTML = ''; templates.meter(host, round, api);
@@ -2609,6 +2647,7 @@
             } else {
                 next.textContent = t('pickFinish') + ' ›';
                 next.onclick = function() {
+                    if (window.msiConsequence) msiConsequence.hide(true);
                     armTransitionLock();
                     next.style.display = 'none';
                     api.finish();
@@ -2686,16 +2725,43 @@
             wireInteractive(b, function() {
                 if (!round.sizeDone[sc.id] || api.isDone(sc.id)) return;
                 var step = api.answer(sc.id, !!tl.right, { tapped: tl.key, ctx: { sceneKey: sc.sceneKey } });
+                if (!step) return;
                 if (step === 'hint' || step === 'reveal') b.classList.add('g-wrong');
-                if (step === 'hint' || !step) return;
-                var rb = toolBtns[sc.tools.filter(function(x) { return x.right; })[0].key];
-                rb.classList.add('ok');
-                var txtEl = rb.querySelector('.opt-txt');
-                if (txtEl && txtEl.textContent.indexOf('✓') < 0) txtEl.textContent = '✓ ' + txtEl.textContent;
-                if (step === 'reveal') rb.classList.add('g-pulse');
-                wireMeterNext();
-                next.style.display = 'block';
-                next.focus();
+                var rightTool = sc.tools.filter(function(x) { return x.right; })[0];
+                if (step !== 'hint') {
+                    var rb = toolBtns[rightTool.key];
+                    rb.classList.add('ok');
+                    var txtEl = rb.querySelector('.opt-txt');
+                    if (txtEl && txtEl.textContent.indexOf('✓') < 0) txtEl.textContent = '✓ ' + txtEl.textContent;
+                    if (step === 'reveal') rb.classList.add('g-pulse');
+                    wireMeterNext();
+                    next.style.display = 'block';
+                }
+                if (window.msiConsequence) {
+                    msiConsequence.show({
+                        gameId: '3-4-meter',
+                        sceneKey: sc.sceneKey,
+                        choiceKey: tl.key,
+                        rightKey: rightTool && rightTool.key,
+                        rightLabel: rightTool ? choiceText(rightTool.key) : '',
+                        pickedLabel: choiceText(tl.key),
+                        step: step,
+                        reason: (play && play.lastSay) || (el('gameHint') && el('gameHint').textContent) || '',
+                        onClose: function(st) {
+                            setTimeout(function() {
+                                if (st === 'hint') {
+                                    var rem = toolsEl.querySelector('.meter-tool:not(.g-wrong)');
+                                    if (rem) rem.focus();
+                                } else if (next.style.display !== 'none') {
+                                    next.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+                                    next.focus();
+                                }
+                            }, 15);
+                        }
+                    });
+                } else if (step !== 'hint') {
+                    next.focus();
+                }
             });
             toolBtns[tl.key] = b; row.appendChild(b); row.appendChild(speakBtn(t(tl.key))); toolsEl.appendChild(row);
         });

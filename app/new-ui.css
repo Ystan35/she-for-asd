@@ -1963,3 +1963,265 @@ html.msi-large :is(#gamePrompt, #gameHint) { font-size: 20px !important; }
 
 .msi-ob-status.is-error { color: #b91919; }
 .msi-ob-status.is-error::before { content: '\26A0\FE0F  ' / ''; }
+
+/* ===== Visual Consequence Comic Popup (#consequenceModal) ===== */
+#consequenceModal.cq-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(var(--nu-shadow-rgb), 0.48) !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  overflow-y: auto;
+}
+#consequenceModal .cq-card.modal {
+  width: min(640px, 100%);
+  max-width: 640px !important;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  background: var(--nu-surface);
+  border: 1.5px solid var(--nu-line2) !important;
+  border-radius: 20px !important;
+  padding: 18px 20px;
+  text-align: left;
+  color: var(--nu-ink);
+  box-sizing: border-box;
+}
+#consequenceModal .cq-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+#consequenceModal .cq-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.25;
+  border: 1.5px solid var(--nu-line2);
+  background: var(--nu-soft);
+  color: var(--nu-ink);
+}
+#consequenceModal .cq-card[data-outcome="ok"] .cq-badge {
+  background: #E8F5E9;
+  border-color: #66BB6A;
+  color: #1B5E20;
+}
+#consequenceModal .cq-card[data-outcome="hint"] .cq-badge {
+  background: #FFF4E4;
+  border-color: var(--nu-hint);
+  color: #6E3211;
+}
+[data-msi-theme="warm"] #consequenceModal .cq-card[data-outcome="hint"] .cq-badge {
+  background: #FFF0DB;
+  border-color: #C7771A;
+  color: #6B3308;
+}
+#consequenceModal .cq-speak {
+  width: 48px !important;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 !important;
+  flex: none;
+  border-radius: 50% !important;
+  border: 1.5px solid var(--nu-line2) !important;
+  background: var(--nu-surface) !important;
+  color: var(--nu-ink) !important;
+  font-size: 20px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: none !important;
+}
+#consequenceModal .cq-speak:hover {
+  background: var(--nu-soft) !important;
+  border-color: var(--nu-green) !important;
+}
+#consequenceModal .cq-chosen {
+  font-size: 14px;
+  line-height: 1.4;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--nu-bg2);
+  border: 1px solid var(--nu-line);
+  margin-bottom: 12px;
+  color: var(--nu-ink);
+}
+#consequenceModal .cq-chosen-k {
+  font-weight: 700;
+  color: var(--nu-muted);
+}
+#consequenceModal .cq-chosen-v {
+  font-weight: 800;
+  color: var(--nu-ink);
+}
+#consequenceModal .cq-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+#consequenceModal .cq-panel {
+  background: var(--nu-bg);
+  border: 1.5px solid var(--nu-line2);
+  border-radius: 16px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+#consequenceModal .cq-card[data-outcome="ok"] .cq-panel.is-outcome {
+  border-color: #66BB6A;
+  background: #F3FBF4;
+}
+#consequenceModal .cq-card[data-outcome="hint"] .cq-panel.is-outcome {
+  border-color: var(--nu-hint);
+  background: #FFF8EE;
+}
+#consequenceModal .cq-panel-tag {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--nu-ink2);
+  text-align: center;
+  letter-spacing: 0.1px;
+}
+#consequenceModal .cq-svg-wrap,
+#consequenceModal .cq-img-wrap {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--nu-line);
+  background: var(--nu-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#consequenceModal .cq-svg-wrap svg,
+#consequenceModal .cq-img-wrap img.cq-panel-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+#consequenceModal .cq-arrow {
+  color: var(--nu-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+#consequenceModal .cq-desc {
+  margin: 0 0 14px !important;
+  font-size: 16.5px !important;
+  font-weight: 700;
+  line-height: 1.5 !important;
+  color: var(--nu-ink) !important;
+  text-align: left;
+}
+#consequenceModal .cq-summary {
+  margin: -4px 0 14px !important;
+  padding: 10px 12px !important;
+  border-radius: 12px;
+  background: var(--nu-soft);
+  border: 1px solid var(--nu-line2);
+  font-size: 14.5px !important;
+  font-weight: 600;
+  line-height: 1.45 !important;
+  color: var(--nu-ink2) !important;
+  text-align: left;
+}
+#consequenceModal .cq-foot {
+  display: flex;
+  justify-content: center;
+}
+#consequenceModal .cq-btn {
+  width: 100%;
+  max-width: 340px;
+  min-height: 52px;
+  padding: 12px 24px !important;
+  border: none !important;
+  border-radius: 14px !important;
+  background: var(--nu-green) !important;
+  color: #fff !important;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+#consequenceModal .cq-btn:hover {
+  background: var(--nu-green-dark) !important;
+}
+@media (max-width: 520px) {
+  #consequenceModal .cq-card.modal {
+    padding: 14px;
+  }
+  #consequenceModal .cq-chosen {
+    font-size: 13px;
+    padding: 7px 10px;
+    margin-bottom: 10px;
+  }
+  #consequenceModal .cq-panels {
+    grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  #consequenceModal .cq-panel {
+    padding: 6px;
+    gap: 4px;
+    border-radius: 12px;
+  }
+  #consequenceModal .cq-panel-tag {
+    font-size: 11.5px;
+    line-height: 1.2;
+  }
+  #consequenceModal .cq-arrow {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    transform: none;
+  }
+  #consequenceModal .cq-arrow svg {
+    width: 16px;
+    height: 16px;
+  }
+  #consequenceModal .cq-desc {
+    font-size: 15px !important;
+    margin: 0 0 10px !important;
+  }
+  #consequenceModal .cq-summary {
+    margin: -2px 0 10px !important;
+    padding: 8px 10px !important;
+    font-size: 13.5px !important;
+  }
+}
+html.msi-large #consequenceModal .cq-desc { font-size: 20px !important; }
+html.msi-large #consequenceModal .cq-summary { font-size: 17.5px !important; }
+html.msi-large #consequenceModal .cq-panel-tag { font-size: 14px; }
+html.msi-large #consequenceModal .cq-btn { font-size: 18px; }
+html.msi-soft #consequenceModal *,
+body.focus-mode #consequenceModal * {
+  transition: none !important;
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #consequenceModal * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+

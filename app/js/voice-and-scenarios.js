@@ -1084,6 +1084,7 @@ function showPage(pageId) {
     document.getElementById('gamePlayPage').style.display = 'none';
     document.getElementById('voiceNextPasswordModal').style.display = 'none';
     document.getElementById('girlPasswordModal').style.display = 'none';
+    if (window.msiConsequence) msiConsequence.hide(true);
     document.getElementById('homeBtn').style.background = 'transparent';
     document.getElementById('contentsBtn').style.background = 'transparent';
     document.getElementById('parentBtn').style.background = 'transparent';
@@ -1727,6 +1728,80 @@ function updateBodyEmotionScaredPage() {
     setTimeout(function() { msiAutoSpeak(t.bodyEmotionScaredSubtitle); }, 500);
 }
 
+function msiResetSocialScenarioPage(pageId, ids) {
+    var pg = document.getElementById(pageId);
+    if (pg) pg.scrollTop = 0;
+    document.getElementById(ids.feedback).style.display = 'none';
+    document.getElementById(ids.feedback).removeAttribute('data-result');
+    document.getElementById(ids.summary).style.display = 'none';
+    document.getElementById(ids.nextContainer).style.display = 'none';
+    document.getElementById(ids.optA).style.border = 'none';
+    document.getElementById(ids.optB).style.border = 'none';
+}
+
+function msiHandleSocialScenario(cfg, answer) {
+    var t = translations[currentLang] || {};
+    var isRight = answer === 'A';
+    var optA = document.getElementById(cfg.optA);
+    var optB = document.getElementById(cfg.optB);
+    if (isRight) {
+        if (optA) optA.style.border = '3px solid #357a38';
+        if (optB) optB.style.border = 'none';
+    } else {
+        if (optB) optB.style.border = '3px solid #bb1411';
+        if (optA) optA.style.border = 'none';
+    }
+
+    var optionText = isRight ? (t[cfg.optATextKey] || cfg.optAFallback) : (t[cfg.optBTextKey] || cfg.optBFallback);
+    var resultText = isRight ? (t[cfg.fbAKey] || cfg.fbAFallback) : (t[cfg.fbBKey] || cfg.fbBFallback);
+    var summaryText = t[cfg.sumKey] || cfg.sumFallback;
+
+    var fbEl = document.getElementById(cfg.feedback);
+    var sumEl = document.getElementById(cfg.summary);
+    var nextEl = document.getElementById(cfg.nextContainer);
+    var fbImg = document.getElementById(cfg.feedbackImage);
+    var fbTxt = document.getElementById(cfg.feedbackText);
+
+    if (window.msiConsequence) {
+        // Keep bottom feedback/summary/continue hidden so the popup replaces the bottom Continue flow
+        if (fbEl) { fbEl.dataset.result = isRight ? 'ok' : 'wrong'; fbEl.style.display = 'none'; }
+        if (sumEl) sumEl.style.display = 'none';
+        if (nextEl) nextEl.style.display = 'none';
+
+        msiConsequence.show({
+            gameId: '3-3-social',
+            sceneKey: cfg.sceneKey,
+            choiceKey: cfg.sceneKey + answer,
+            pickedLabel: optionText,
+            step: isRight ? 'correct' : 'hint',
+            reason: resultText,
+            summary: isRight ? summaryText : '',
+            onClose: function(st) {
+                if (st === 'hint') {
+                    setTimeout(function() {
+                        var el = document.getElementById(cfg.optA);
+                        if (el) try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+                    }, 15);
+                } else if (typeof cfg.onNext === 'function') {
+                    cfg.onNext();
+                }
+            }
+        });
+    } else {
+        if (fbImg) fbImg.src = isRight ? cfg.imgA : cfg.imgB;
+        if (fbTxt) fbTxt.textContent = resultText;
+        if (fbEl) { fbEl.dataset.result = isRight ? 'ok' : 'wrong'; fbEl.style.display = 'block'; }
+        if (sumEl) sumEl.style.display = 'block';
+        if (nextEl) nextEl.style.display = 'block';
+    }
+
+    speak(optionText, function() {
+        speak(resultText, function() {
+            if (isRight && summaryText) speak(summaryText);
+        });
+    });
+}
+
 function updateSocialScenarioPage() {
     var t = translations[currentLang];
     document.getElementById('backFromSocialScenarioText').textContent = t.back || 'Back';
@@ -1737,58 +1812,43 @@ function updateSocialScenarioPage() {
     document.getElementById('socialScenarioFeedbackText').textContent = '';
     document.getElementById('socialScenarioSummaryText').textContent = t.socialScenarioSummaryText || 'Choosing to express yourself calmly, though difficult, often leads to better problem-solving.';
     document.getElementById('socialScenarioNextBtnText').textContent = t.socialScenarioNext || 'Next';
-    
-    // Hide feedback, summary and next button initially
-    document.getElementById('socialScenarioFeedback').style.display = 'none';
-    document.getElementById('socialScenarioSummary').style.display = 'none';
-    document.getElementById('socialScenarioNextContainer').style.display = 'none';
-    
-    // Reset option styles
-    document.getElementById('socialScenarioOptionA').style.border = 'none';
-    document.getElementById('socialScenarioOptionB').style.border = 'none';
-    
+
+    msiResetSocialScenarioPage('socialScenarioPage', {
+        feedback: 'socialScenarioFeedback',
+        summary: 'socialScenarioSummary',
+        nextContainer: 'socialScenarioNextContainer',
+        optA: 'socialScenarioOptionA',
+        optB: 'socialScenarioOptionB'
+    });
+
     // Auto-play question
     setTimeout(function() { msiAutoSpeak(t.socialScenarioQuestion); }, 500);
 }
 
 function selectSocialScenarioAnswer(answer) {
-    var t = translations[currentLang];
-    var feedbackImage = document.getElementById('socialScenarioFeedbackImage');
-    var feedbackText = document.getElementById('socialScenarioFeedbackText');
-    
-    // Get option text
-    var optionText = answer === 'A' ? t.socialScenarioOptionAText : t.socialScenarioOptionBText;
-    var resultText = '';
-    
-    // Highlight selected option
-    if (answer === 'A') {
-        document.getElementById('socialScenarioOptionA').style.border = '3px solid #357a38';
-        document.getElementById('socialScenarioOptionB').style.border = 'none';
-        feedbackImage.src = '3.3 broken 1.jpg';
-        resultText = t.socialScenarioFeedbackA || 'The other person apologises, and they reconcile';
-    } else {
-        document.getElementById('socialScenarioOptionB').style.border = '3px solid #bb1411';
-        document.getElementById('socialScenarioOptionA').style.border = 'none';
-        feedbackImage.src = '3.3 broken 2.jpg';
-        resultText = t.socialScenarioFeedbackB || 'The other person gets angry, both are upset';
-    }
-    
-    // Show feedback, summary and next button
-    document.getElementById('socialScenarioFeedback').dataset.result = answer === 'A' ? 'ok' : 'wrong';
-    document.getElementById('socialScenarioFeedback').style.display = 'block';
-    document.getElementById('socialScenarioSummary').style.display = 'block';
-    document.getElementById('socialScenarioNextContainer').style.display = 'block';
-    feedbackText.textContent = resultText;
-    
-    // First speak the option text
-    var summaryText = t.socialScenarioSummaryText || 'Choosing to express yourself calmly, though difficult, often leads to better problem-solving.';
-    speak(optionText, function() {
-        // Then speak the result text after option text finishes
-        speak(resultText, function() {
-            // Finally speak the summary text
-            speak(summaryText);
-        });
-    });
+    msiHandleSocialScenario({
+        sceneKey: 'ss1',
+        optA: 'socialScenarioOptionA',
+        optB: 'socialScenarioOptionB',
+        feedback: 'socialScenarioFeedback',
+        feedbackImage: 'socialScenarioFeedbackImage',
+        feedbackText: 'socialScenarioFeedbackText',
+        summary: 'socialScenarioSummary',
+        nextContainer: 'socialScenarioNextContainer',
+        optATextKey: 'socialScenarioOptionAText',
+        optBTextKey: 'socialScenarioOptionBText',
+        optAFallback: 'Take a deep breath, then say "You need to apologise"',
+        optBFallback: 'Yell and break his things too',
+        fbAKey: 'socialScenarioFeedbackA',
+        fbBKey: 'socialScenarioFeedbackB',
+        fbAFallback: 'The other person apologises, and they reconcile',
+        fbBFallback: 'The other person gets angry, both are upset',
+        sumKey: 'socialScenarioSummaryText',
+        sumFallback: 'Choosing to express yourself calmly, though difficult, often leads to better problem-solving.',
+        imgA: '3.3 broken 1.jpg',
+        imgB: '3.3 broken 2.jpg',
+        onNext: goToNextSocialScenario
+    }, answer);
 }
 
 function goToNextSocialScenario() {
@@ -1805,58 +1865,43 @@ function updateSocialScenario2Page() {
     document.getElementById('socialScenario2FeedbackText').textContent = '';
     document.getElementById('socialScenario2SummaryText').textContent = t.socialScenario2SummaryText || "Asking calmly and accepting 'no' is hard. But yelling makes things worse. A calm question might lead to a 'yes' next time.";
     document.getElementById('socialScenario2NextBtnText').textContent = t.socialScenarioNext || 'Next';
-    
-    // Hide feedback, summary and next button initially
-    document.getElementById('socialScenario2Feedback').style.display = 'none';
-    document.getElementById('socialScenario2Summary').style.display = 'none';
-    document.getElementById('socialScenario2NextContainer').style.display = 'none';
-    
-    // Reset option styles
-    document.getElementById('socialScenario2OptionA').style.border = 'none';
-    document.getElementById('socialScenario2OptionB').style.border = 'none';
-    
+
+    msiResetSocialScenarioPage('socialScenario2Page', {
+        feedback: 'socialScenario2Feedback',
+        summary: 'socialScenario2Summary',
+        nextContainer: 'socialScenario2NextContainer',
+        optA: 'socialScenario2OptionA',
+        optB: 'socialScenario2OptionB'
+    });
+
     // Auto-play question
     setTimeout(function() { msiAutoSpeak(t.socialScenario2Question); }, 500);
 }
 
 function selectSocialScenario2Answer(answer) {
-    var t = translations[currentLang];
-    var feedbackImage = document.getElementById('socialScenario2FeedbackImage');
-    var feedbackText = document.getElementById('socialScenario2FeedbackText');
-    
-    // Get option text
-    var optionText = answer === 'A' ? t.socialScenario2OptionAText : t.socialScenario2OptionBText;
-    var summaryText = t.socialScenario2SummaryText || "Asking calmly and accepting 'no' is hard. But yelling makes things worse. A calm question might lead to a 'yes' next time.";
-    var resultText = '';
-    
-    // Highlight selected option
-    if (answer === 'A') {
-        document.getElementById('socialScenario2OptionA').style.border = '3px solid #357a38';
-        document.getElementById('socialScenario2OptionB').style.border = 'none';
-        feedbackImage.src = '3.3 yes.jpg';
-        resultText = t.socialScenario2FeedbackA || "Mom says 'Okay, maybe next week.' You feel a little better";
-    } else {
-        document.getElementById('socialScenario2OptionB').style.border = '3px solid #bb1411';
-        document.getElementById('socialScenario2OptionA').style.border = 'none';
-        feedbackImage.src = '3.3 upset.jpg';
-        resultText = t.socialScenario2FeedbackB || 'Mom gets upset, you leave the store without anything, both feel bad';
-    }
-    
-    // Show feedback, summary and next button
-    document.getElementById('socialScenario2Feedback').dataset.result = answer === 'A' ? 'ok' : 'wrong';
-    document.getElementById('socialScenario2Feedback').style.display = 'block';
-    document.getElementById('socialScenario2Summary').style.display = 'block';
-    document.getElementById('socialScenario2NextContainer').style.display = 'block';
-    feedbackText.textContent = resultText;
-    
-    // First speak the option text
-    speak(optionText, function() {
-        // Then speak the result text after option text finishes
-        speak(resultText, function() {
-            // Finally speak the summary text
-            speak(summaryText);
-        });
-    });
+    msiHandleSocialScenario({
+        sceneKey: 'ss2',
+        optA: 'socialScenario2OptionA',
+        optB: 'socialScenario2OptionB',
+        feedback: 'socialScenario2Feedback',
+        feedbackImage: 'socialScenario2FeedbackImage',
+        feedbackText: 'socialScenario2FeedbackText',
+        summary: 'socialScenario2Summary',
+        nextContainer: 'socialScenario2NextContainer',
+        optATextKey: 'socialScenario2OptionAText',
+        optBTextKey: 'socialScenario2OptionBText',
+        optAFallback: 'Take a deep breath, then ask: "Can we buy it next time?"',
+        optBFallback: 'Yell and cry, and throw things in the cart.',
+        fbAKey: 'socialScenario2FeedbackA',
+        fbBKey: 'socialScenario2FeedbackB',
+        fbAFallback: "Mom says 'Okay, maybe next week.' You feel a little better",
+        fbBFallback: 'Mom gets upset, you leave the store without anything, both feel bad',
+        sumKey: 'socialScenario2SummaryText',
+        sumFallback: "Asking calmly and accepting 'no' is hard. But yelling makes things worse. A calm question might lead to a 'yes' next time.",
+        imgA: '3.3 yes.jpg',
+        imgB: '3.3 upset.jpg',
+        onNext: goToNextSocialScenario2
+    }, answer);
 }
 
 function goToNextSocialScenario2() {
@@ -1873,58 +1918,43 @@ function updateSocialScenario3Page() {
     document.getElementById('socialScenario3FeedbackText').textContent = '';
     document.getElementById('socialScenario3SummaryText').textContent = t.socialScenario3SummaryText || "Waiting is hard, but grabbing makes everyone lose. Asking nicely and waiting for your turn is the better way.";
     document.getElementById('socialScenario3NextBtnText').textContent = t.socialScenarioNext || 'Next';
-    
-    // Hide feedback, summary and next button initially
-    document.getElementById('socialScenario3Feedback').style.display = 'none';
-    document.getElementById('socialScenario3Summary').style.display = 'none';
-    document.getElementById('socialScenario3NextContainer').style.display = 'none';
-    
-    // Reset option styles
-    document.getElementById('socialScenario3OptionA').style.border = 'none';
-    document.getElementById('socialScenario3OptionB').style.border = 'none';
-    
+
+    msiResetSocialScenarioPage('socialScenario3Page', {
+        feedback: 'socialScenario3Feedback',
+        summary: 'socialScenario3Summary',
+        nextContainer: 'socialScenario3NextContainer',
+        optA: 'socialScenario3OptionA',
+        optB: 'socialScenario3OptionB'
+    });
+
     // Auto-play question
     setTimeout(function() { msiAutoSpeak(t.socialScenario3Question); }, 500);
 }
 
 function selectSocialScenario3Answer(answer) {
-    var t = translations[currentLang];
-    var feedbackImage = document.getElementById('socialScenario3FeedbackImage');
-    var feedbackText = document.getElementById('socialScenario3FeedbackText');
-    
-    // Get option text
-    var optionText = answer === 'A' ? t.socialScenario3OptionAText : t.socialScenario3OptionBText;
-    var summaryText = t.socialScenario3SummaryText || "Waiting is hard, but grabbing makes everyone lose. Asking nicely and waiting for your turn is the better way.";
-    var resultText = '';
-    
-    // Highlight selected option
-    if (answer === 'A') {
-        document.getElementById('socialScenario3OptionA').style.border = '3px solid #357a38';
-        document.getElementById('socialScenario3OptionB').style.border = 'none';
-        feedbackImage.src = '3.3 toy share.jpg';
-        resultText = t.socialScenario3FeedbackA || "The classmate says 'Okay, I'll give it to you in 5 minutes.' You both keep playing happily";
-    } else {
-        document.getElementById('socialScenario3OptionB').style.border = '3px solid #bb1411';
-        document.getElementById('socialScenario3OptionA').style.border = 'none';
-        feedbackImage.src = '3.3 toy lost.jpg';
-        resultText = t.socialScenario3FeedbackB || 'The classmate falls and cries. The teacher comes and you both lose the toy';
-    }
-    
-    // Show feedback, summary and next button
-    document.getElementById('socialScenario3Feedback').dataset.result = answer === 'A' ? 'ok' : 'wrong';
-    document.getElementById('socialScenario3Feedback').style.display = 'block';
-    document.getElementById('socialScenario3Summary').style.display = 'block';
-    document.getElementById('socialScenario3NextContainer').style.display = 'block';
-    feedbackText.textContent = resultText;
-    
-    // First speak the option text
-    speak(optionText, function() {
-        // Then speak the result text after option text finishes
-        speak(resultText, function() {
-            // Finally speak the summary text
-            speak(summaryText);
-        });
-    });
+    msiHandleSocialScenario({
+        sceneKey: 'ss3',
+        optA: 'socialScenario3OptionA',
+        optB: 'socialScenario3OptionB',
+        feedback: 'socialScenario3Feedback',
+        feedbackImage: 'socialScenario3FeedbackImage',
+        feedbackText: 'socialScenario3FeedbackText',
+        summary: 'socialScenario3Summary',
+        nextContainer: 'socialScenario3NextContainer',
+        optATextKey: 'socialScenario3OptionAText',
+        optBTextKey: 'socialScenario3OptionBText',
+        optAFallback: 'Wait for your turn, then ask "Can I play next?"',
+        optBFallback: 'Snatch the toy away and push the classmate.',
+        fbAKey: 'socialScenario3FeedbackA',
+        fbBKey: 'socialScenario3FeedbackB',
+        fbAFallback: "The classmate says 'Okay, I'll give it to you in 5 minutes.' You both keep playing happily",
+        fbBFallback: 'The classmate falls and cries. The teacher comes and you both lose the toy',
+        sumKey: 'socialScenario3SummaryText',
+        sumFallback: "Waiting is hard, but grabbing makes everyone lose. Asking nicely and waiting for your turn is the better way.",
+        imgA: '3.3 toy share.jpg',
+        imgB: '3.3 toy lost.jpg',
+        onNext: goToNextSocialScenario3
+    }, answer);
 }
 
 function goToNextSocialScenario3() {
@@ -1941,58 +1971,47 @@ function updateSocialScenario4Page() {
     document.getElementById('socialScenario4FeedbackText').textContent = '';
     document.getElementById('socialScenario4SummaryText').textContent = t.socialScenario4SummaryText || "Using your words calmly is more effective than pushing. Sometimes people make mistakes. A polite reminder can fix the problem.";
     document.getElementById('socialScenario4NextBtnText').textContent = t.backToModule || 'Back to Module';
-    
-    // Hide feedback, summary and next button initially
-    document.getElementById('socialScenario4Feedback').style.display = 'none';
-    document.getElementById('socialScenario4Summary').style.display = 'none';
-    document.getElementById('socialScenario4NextContainer').style.display = 'none';
-    
-    // Reset option styles
-    document.getElementById('socialScenario4OptionA').style.border = 'none';
-    document.getElementById('socialScenario4OptionB').style.border = 'none';
-    
+
+    msiResetSocialScenarioPage('socialScenario4Page', {
+        feedback: 'socialScenario4Feedback',
+        summary: 'socialScenario4Summary',
+        nextContainer: 'socialScenario4NextContainer',
+        optA: 'socialScenario4OptionA',
+        optB: 'socialScenario4OptionB'
+    });
+
     // Auto-play question
     setTimeout(function() { msiAutoSpeak(t.socialScenario4Question); }, 500);
 }
 
 function selectSocialScenario4Answer(answer) {
-    var t = translations[currentLang];
-    var feedbackImage = document.getElementById('socialScenario4FeedbackImage');
-    var feedbackText = document.getElementById('socialScenario4FeedbackText');
-    
-    // Get option text
-    var optionText = answer === 'A' ? t.socialScenario4OptionAText : t.socialScenario4OptionBText;
-    var summaryText = t.socialScenario4SummaryText || "Using your words calmly is more effective than pushing. Sometimes people make mistakes. A polite reminder can fix the problem.";
-    var resultText = '';
-    
-    // Highlight selected option
-    if (answer === 'A') {
-        document.getElementById('socialScenario4OptionA').style.border = '3px solid #357a38';
-        document.getElementById('socialScenario4OptionB').style.border = 'none';
-        feedbackImage.src = '3.3 line c1.jpg';
-        resultText = t.socialScenario4FeedbackA || "The person says 'Sorry' and goes to the back. You get your lunch";
-    } else {
-        document.getElementById('socialScenario4OptionB').style.border = '3px solid #bb1411';
-        document.getElementById('socialScenario4OptionA').style.border = 'none';
-        feedbackImage.src = '3.3 line c2.jpg';
-        resultText = t.socialScenario4FeedbackB || 'The person pushes back. A teacher comes and you both get in trouble';
-    }
-    
-    // Show feedback, summary and next button
-    document.getElementById('socialScenario4Feedback').dataset.result = answer === 'A' ? 'ok' : 'wrong';
-    document.getElementById('socialScenario4Feedback').style.display = 'block';
-    document.getElementById('socialScenario4Summary').style.display = 'block';
-    document.getElementById('socialScenario4NextContainer').style.display = 'block';
-    feedbackText.textContent = resultText;
-    
-    // First speak the option text
-    speak(optionText, function() {
-        // Then speak the result text after option text finishes
-        speak(resultText, function() {
-            // Finally speak the summary text
-            speak(summaryText);
-        });
-    });
+    msiHandleSocialScenario({
+        sceneKey: 'ss4',
+        optA: 'socialScenario4OptionA',
+        optB: 'socialScenario4OptionB',
+        feedback: 'socialScenario4Feedback',
+        feedbackImage: 'socialScenario4FeedbackImage',
+        feedbackText: 'socialScenario4FeedbackText',
+        summary: 'socialScenario4Summary',
+        nextContainer: 'socialScenario4NextContainer',
+        optATextKey: 'socialScenario4OptionAText',
+        optBTextKey: 'socialScenario4OptionBText',
+        optAFallback: 'Say "Excuse me, I was here first. Please go to the back of the line"',
+        optBFallback: 'Push him out of the way and yell at him.',
+        fbAKey: 'socialScenario4FeedbackA',
+        fbBKey: 'socialScenario4FeedbackB',
+        fbAFallback: "The person says 'Sorry' and goes to the back. You get your lunch",
+        fbBFallback: 'The person pushes back. A teacher comes and you both get in trouble',
+        sumKey: 'socialScenario4SummaryText',
+        sumFallback: "Using your words calmly is more effective than pushing. Sometimes people make mistakes. A polite reminder can fix the problem.",
+        imgA: '3.3 line c1.jpg',
+        imgB: '3.3 line c2.jpg',
+        onNext: function() {
+            var p4 = document.getElementById('socialScenario4Page');
+            if (window.msiFinishTopic && p4) msiFinishTopic(p4);
+            else goBackFromSocialScenario4();
+        }
+    }, answer);
 }
 
 function goBackFromSocialScenario4() {
