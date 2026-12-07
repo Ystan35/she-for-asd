@@ -64,6 +64,8 @@
     "js/home-cards.js",
     "js/lesson-page-handlers.js",
     "js/my-circles.js",
+    "js/emotion-mirror.js",
+    "js/balloon-breath.js",
     "js/offline-and-backup.js",
     "js/parent-analytics.js",
     "js/caregiver-summary.js",
@@ -79,7 +81,12 @@
     "manifest.webmanifest",
     "new-ui.css",
     "test-mini13.html",
-    "vendor/d3.min.js"
+    "vendor/d3.min.js",
+    "vendor/face-api/face-api.js",
+    "vendor/face-api/models/face_expression_model-weights_manifest.json",
+    "vendor/face-api/models/face_expression_model.bin",
+    "vendor/face-api/models/tiny_face_detector_model-weights_manifest.json",
+    "vendor/face-api/models/tiny_face_detector_model.bin"
   ],
   "media": [
     "1.2 bedroom.jpg",

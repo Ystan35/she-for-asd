@@ -91,6 +91,13 @@
                 '<path d="M32 35c5.5-1.5 9.5-5.5 10.5-10.5-5.5 1-9.5 4.5-10.5 10.5z" fill="#f9cfd9" ' + STROKE + '/>' +
                 '<path d="M22 41c3.5 1.8 6.5 1.8 10 0 3.5 1.8 6.5 1.8 10 0" fill="none" stroke="var(--nu-green)" stroke-width="2.2" stroke-linecap="round"/>'
         },
+        '3-5': {
+            bg: '#ecdff5',
+            svg:
+                '<ellipse cx="32" cy="29" rx="10" ry="13" fill="#f3ecf9" ' + STROKE + '/>' +
+                '<path d="M27 25c1.5-2.5 3.5-3.5 6-3.5" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>' +
+                '<path d="M28 42l-3 7M36 42l3 7" fill="none" stroke="var(--nu-green)" stroke-width="2.2" stroke-linecap="round"/>'
+        },
         // Module 4 topics (no sprouts — wooden ruler + child/teen height growth)
         '4-1': {
             bg: '#fdecd8',

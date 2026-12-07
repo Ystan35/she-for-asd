@@ -22,7 +22,8 @@ var subModulesData = {
             { id: '3-1', icon: '🏷️', titleKey: 'sub3_1', title: 'Naming and Recognising Emotions', color: '#b12a00' },
             { id: '3-2', icon: '💪', titleKey: 'sub3_2', title: 'Body and Emotion Awareness', color: '#da3400' },
             { id: '3-3', icon: '🧘', titleKey: 'sub3_3', title: 'Coping with Strong Emotions', color: '#b12a00' },
-            { id: '3-4', icon: '🌸', titleKey: 'sub3_4', title: 'Calming Tools', color: '#ad4cbe' }
+            { id: '3-4', icon: '🌸', titleKey: 'sub3_4', title: 'Calming Tools', color: '#ad4cbe' },
+            { id: '3-5', icon: '🪞', titleKey: 'sub3_5', title: 'Emotion Mirror', color: '#ad4cbe' }
         ]
     },
     4: {
@@ -130,7 +131,7 @@ var translations = {
         scenarioTitle: 'In-Depth Scenario Judgment Practice: "Is this Green, Yellow, or Red?"', scenarioSubtitle: 'Please select, is this Green, Yellow, or Red?', scenarioListen: 'Listen', scenarioDefaultText: 'Tap to hear the scenario',
         greenOption: 'Green', yellowOption: 'Yellow', redOption: 'Red',
         correctAnswer: 'Correct!', wrongAnswer: 'Not quite, try again!', checkAnswer: 'Check Answer', next: 'Next',
-        sub3_1: 'Name the Feeling', sub3_2: 'Feelings in My Body', sub3_3: 'When Feelings Are Strong', sub3_4: 'Calm Down Tools',
+        sub3_1: 'Name the Feeling', sub3_2: 'Feelings in My Body', sub3_3: 'When Feelings Are Strong', sub3_4: 'Calm Down Tools', sub3_5: 'Emotion Mirror',
         deepBreathingTitle: 'The "Deep Breathing" Tool', deepBreathingSubtitle: 'Follow the flower and breathe in rhythm. Breathe in when the flower grows larger and breathe out when the flower grows smaller.',
         startBtn: 'Start', stopBtn: 'Stop', nextBtn: 'Next',
         groundingTitle: 'Grounding Technique Practice', groundingSubtitle: "Let's try to use your senses to firmly anchor yourself in the here and now",
@@ -537,7 +538,7 @@ var translations = {
         scenarioTitle: 'Latihan Penghakiman Senario', scenarioSubtitle: 'Sila pilih, adakah ini Hijau, Kuning, atau Merah?', scenarioListen: 'Dengar', scenarioDefaultText: 'Sila sentuh untuk mendengar senario',
         greenOption: 'Hijau', yellowOption: 'Kuning', redOption: 'Merah',
         correctAnswer: 'Betul!', wrongAnswer: 'Tidak berapa tepat, cuba lagi!', checkAnswer: 'Semak Jawapan', next: 'Seterusnya',
-        sub3_1: 'Namakan Perasaan', sub3_2: 'Perasaan dalam Badan Saya', sub3_3: 'Apabila Perasaan Kuat', sub3_4: 'Alat Menenangkan',
+        sub3_1: 'Namakan Perasaan', sub3_2: 'Perasaan dalam Badan Saya', sub3_3: 'Apabila Perasaan Kuat', sub3_4: 'Alat Menenangkan', sub3_5: 'Cermin Emosi',
         deepBreathingTitle: 'Alat "Pernafasan Dalam"', deepBreathingSubtitle: 'Ikuti bunga dan bernafaspada irama. Tarik nafas apabila bunga membesar dan hembus nafas apabila bunga mengecil.',
         startBtn: 'Mula', stopBtn: 'Berhenti', nextBtn: 'Seterusnya',
         groundingTitle: 'Amalan Teknik Pembumian', groundingSubtitle: 'Mari cuba gunakan deria anda untuk mengukuhkan kehadiran anda di masa sekarang',
@@ -945,7 +946,7 @@ var translations = {
         scenarioTitle: '深入情景判断练习："这是绿灯、黄灯还是红灯？"', scenarioSubtitle: '请选择，这是绿灯、黄灯还是红灯？', scenarioListen: '听', scenarioDefaultText: '点击听取情景',
         greenOption: '绿灯', yellowOption: '黄灯', redOption: '红灯',
         correctAnswer: '正确！', wrongAnswer: '不太对，再试一次！', checkAnswer: '检查答案', next: '下一页',
-        sub3_1: '说出情绪', sub3_2: '身体里的情绪', sub3_3: '情绪很强烈时', sub3_4: '冷静工具',
+        sub3_1: '说出情绪', sub3_2: '身体里的情绪', sub3_3: '情绪很强烈时', sub3_4: '冷静工具', sub3_5: '情绪镜子',
         deepBreathingTitle: '"深呼吸"工具', deepBreathingSubtitle: '跟着花朵一起呼吸。花朵变大时吸气，花朵变小时呼气。',
         startBtn: '开始', stopBtn: '停止', nextBtn: '下一页',
         groundingTitle: '接地技术练习', groundingSubtitle: '让我们尝试用你的感官将自己牢牢的锚定在此时此刻',

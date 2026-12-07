@@ -298,6 +298,306 @@ async function appTests() {
     noErrors();
   });
 
+  await test('Emotion Mirror: score mapping', async () => {
+    const s = await page.evaluate(() => [
+      msiMirrorScore({ happy: 0.9 }, 'Happy'),
+      msiMirrorScore({ sad: 0.3 }, 'Sad'),
+      msiMirrorScore({ fearful: 0.4, surprised: 0.4 }, 'Scared'),
+      msiMirrorScore({ fearful: 0.9, surprised: 0.9 }, 'Scared'),
+      msiMirrorScore({}, 'Angry')
+    ]);
+    eq(s.map((v) => +v.toFixed(2)), [0.9, 0.3, 0.6, 1, 0]);
+  });
+
+  await test('Emotion Mirror: opens from Module 3 in every language', async () => {
+    await page.evaluate(() => { window.faceapi = { nets: { tinyFaceDetector: { loadFromUri: () => Promise.resolve() }, faceExpressionNet: { loadFromUri: () => Promise.resolve() } }, TinyFaceDetectorOptions: function () {}, detectSingleFace: () => ({ withFaceExpressions: () => Promise.resolve(window.__faceResult || null) }) }; });  // stub: the 1.3 MB bundle is never loaded in the suite
+    for (const lang of ['en', 'my', 'zh']) {
+      await page.evaluate((l) => { updateLanguage(l); renderSubModules(3); }, lang);
+      ok(await page.evaluate(() => [...document.querySelectorAll('#subModuleList .submenu-card')].length >= 5), 'module 3 lists 5 topics');
+      await page.evaluate(() => openSubModule('3-5'));
+      eq(await page.evaluate(() => currentPage), 'emotionMirror');
+      const r = await page.evaluate(() => {
+        const p = document.getElementById('emotionMirrorPage');
+        const b = document.getElementById('emStart').getBoundingClientRect();
+        const pr = p.getBoundingClientRect();
+        return { shown: getComputedStyle(p).display !== 'none', faces: p.querySelectorAll('.em-face').length, start: document.getElementById('emStart').textContent.trim(),
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1, boxOk: pr.width > 10 && pr.right <= window.innerWidth + 1, tall: b.height >= 44 };
+      });
+      eq([r.shown, r.faces, r.start.length > 0, r.overflow, r.boxOk, r.tall], [true, 4, true, false, true, true], 'mirror page layout ' + lang);
+    }
+    await page.evaluate(() => { updateLanguage('en'); showPage('welcome'); });
+  });
+
+  await test('Emotion Mirror: camera blocked shows friendly message', async () => {
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: () => Promise.reject(new Error('NotAllowedError')) }, configurable: true });
+      showPage('emotionMirror');
+    });
+    await page.click('#emStart');
+    await page.waitForTimeout(300);
+    const r = await page.evaluate(() => {
+      const m = document.getElementById('emMsg');
+      return { vis: m.offsetParent !== null, txt: m.textContent.trim().length > 0, bad: /wrong|fail|you look/i.test(m.textContent) };
+    });
+    eq(r, { vis: true, txt: true, bad: false });
+    await page.click('.em-face[data-emo="Sad"]');
+    eq(await page.evaluate(() => document.querySelector('.em-face[data-emo="Sad"]').getAttribute('aria-pressed')), 'true');
+    await page.evaluate(() => showPage('welcome'));
+  });
+
+  await test('Emotion Mirror: a held face celebrates only once', async () => {
+    await page.evaluate(() => {
+      window.__faceResult = { expressions: { happy: 0.9 } };
+      const c = document.createElement('canvas'); c.width = c.height = 16; c.getContext('2d').fillRect(0, 0, 4, 4);
+      Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: () => Promise.resolve(c.captureStream()) }, configurable: true });
+      showPage('emotionMirror');
+      Object.defineProperty(document.getElementById('emVideo'), 'readyState', { value: 4, configurable: true });
+      msiMirrorCelebrations = 0;
+    });
+    await page.click('.em-face[data-emo="Happy"]');
+    await page.click('#emStart');
+    await page.waitForTimeout(6000); // past the 2.5 s praise window, face still held
+    const r = await page.evaluate(() => ({ n: msiMirrorCelebrations, pct: document.getElementById('emMeter').getAttribute('aria-valuenow'), msg: document.getElementById('emMsg').textContent, hid: document.hidden, cur: currentPage }));
+    eq(r.n, 1, 'one celebration while the face is held ' + JSON.stringify(r));
+    await page.evaluate(() => { window.__faceResult = null; });
+    await page.waitForTimeout(3500); // praise window ends, meter decays, face dropped re-arms
+    await page.evaluate(() => { window.__faceResult = { expressions: { happy: 0.9 } }; });
+    await page.waitForTimeout(2500);
+    eq(await page.evaluate(() => msiMirrorCelebrations), 2, 'a new success celebrates again');
+    await page.evaluate(() => { window.__faceResult = null; showPage('welcome'); });
+  });
+
+  await test('Emotion Mirror: four successes show My faces, leaving clears them', async () => {
+    await page.evaluate(() => {
+      window.__faceResult = null;
+      const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); let k = 0; setInterval(() => { g.fillStyle = k++ % 2 ? '#c33' : '#3c3'; g.fillRect(0, 0, 16, 16); }, 40); // a moving canvas, so the stream really delivers frames
+      Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: () => Promise.resolve(c.captureStream()) }, configurable: true });
+      showPage('emotionMirror');
+      Object.defineProperty(document.getElementById('emVideo'), 'readyState', { value: 4, configurable: true });
+    });
+    await page.click('#emStart');
+    const hi = { Happy: { happy: 0.9 }, Sad: { sad: 0.9 }, Angry: { angry: 0.9 }, Scared: { fearful: 0.9 } };
+    let n = 0;
+    for (const emo of ['Happy', 'Sad', 'Angry', 'Scared']) {
+      await page.click('.em-face[data-emo="' + emo + '"]');
+      await page.evaluate((x) => { window.__faceResult = { expressions: x }; }, hi[emo]);
+      n++;
+      await page.waitForFunction((k) => msiMirrorPhotoCount() >= k, n, { timeout: 8000 });
+    }
+    await page.evaluate(() => { window.__faceResult = null; });
+    await page.waitForFunction(() => getComputedStyle(document.getElementById('emDone')).display !== 'none', null, { timeout: 6000 });
+    const r = await page.evaluate(() => ({
+      imgs: [...document.querySelectorAll('#emDone img')].map((i) => i.src.slice(0, 23)),
+      overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+      btn: document.getElementById('emAgain').getBoundingClientRect().height >= 44,
+      cam: !!document.getElementById('emVideo').srcObject
+    }));
+    eq(r, { imgs: Array(4).fill('data:image/jpeg;base64,'), overflow: false, btn: true, cam: false }, 'panel');
+    await page.click('#emAgain');
+    eq(await page.evaluate(() => [msiMirrorPhotoCount(), getComputedStyle(document.getElementById('emDone')).display]), [0, 'none'], 'play again clears');
+    await page.click('.em-face[data-emo="Happy"]');
+    await page.evaluate(() => { window.__faceResult = { expressions: { happy: 0.9 } }; });
+    await page.click('#emStart');
+    await page.waitForFunction(() => msiMirrorPhotoCount() === 1, null, { timeout: 8000 });
+    await page.evaluate(() => { window.__faceResult = null; showPage('welcome'); showPage('emotionMirror'); });
+    eq(await page.evaluate(() => [msiMirrorPhotoCount(), getComputedStyle(document.getElementById('emDone')).display]), [0, 'none'], 'leaving clears');
+    await page.evaluate(() => showPage('welcome'));
+  });
+
+  await test('Emotion Mirror: leaving stops the camera, including a late stream', async () => {
+    await page.evaluate(() => {
+      window.__stops = 0;
+      const track = { stop: () => { window.__stops++; } };
+      Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: () => new Promise((res) => setTimeout(() => res({ getTracks: () => [track] }), 300)) }, configurable: true });
+      showPage('emotionMirror');
+    });
+    await page.click('#emStart');
+    await page.evaluate(() => showPage('welcome'));
+    await page.waitForTimeout(500);
+    eq(await page.evaluate(() => window.__stops), 1, 'late stream stopped once');
+    eq(await page.evaluate(() => getComputedStyle(document.getElementById('emotionMirrorPage')).display), 'none');
+  });
+
+  await test('Balloon Breath: rms and step', async () => {
+    const r = await page.evaluate(() => {
+      const s1 = msiBalloonStep({ fill: 0, count: 0 }, true, 2000), s2 = msiBalloonStep(s1, false, 2000), s3 = msiBalloonStep(s2, true, 2000);
+      return { rms: msiBreathRms(new Float32Array([0.5, -0.5, 0.5, -0.5])), zero: msiBreathRms(new Float32Array(8)), s1, s2, s3 };
+    });
+    eq([r.rms, r.zero, r.s1, r.s2, r.s3], [0.5, 0, { fill: 0.5, count: 0 }, { fill: 0.5, count: 0 }, { fill: 0, count: 1 }]);
+  });
+
+  await test('Balloon Breath: mic blocked → hold works', async () => {
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: () => Promise.reject(new Error('NotAllowedError')) }, configurable: true });
+      showPage('deepBreathing');
+    });
+    await page.click('#bbToggle');
+    eq(await page.evaluate(() => getComputedStyle(document.getElementById('breathingFlower').parentNode).display), 'none', 'flower hidden');
+    await page.click('#bbStart');
+    await page.waitForTimeout(300);
+    const m = await page.evaluate(() => { const e = document.getElementById('bbMsg'); return { vis: e.offsetParent !== null, txt: e.textContent.trim().length > 0, bad: /wrong|fail|too loud/i.test(e.textContent) }; });
+    eq(m, { vis: true, txt: true, bad: false });
+    const b = await page.locator('#bbBalloon').boundingBox();
+    ok(b.width >= 44 && b.height >= 44, 'balloon touch target >= 44px');
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(2000);
+    await page.mouse.up();
+    const s = await page.evaluate(() => msiBalloonState());
+    ok(s.fill > 0.3 || s.count > 0, 'holding inflated the balloon ' + JSON.stringify(s));
+    eq(s.holding, false, 'released');
+    await page.evaluate(() => showPage('welcome'));
+  });
+
+  await test('Balloon Breath: leaving stops the mic, including a late stream', async () => {
+    await page.evaluate(() => {
+      window.__stops = 0; window.__closes = 0; window.__ctxs = 0;
+      const track = { stop: () => { window.__stops++; } };
+      window.AudioContext = function () {
+        window.__ctxs++;
+        this.state = 'running';
+        this.createMediaStreamSource = () => ({ connect: () => {} });
+        this.createAnalyser = () => ({ fftSize: 1024, getFloatTimeDomainData: (a) => a.fill(0) });
+        this.close = () => { window.__closes++; return Promise.resolve(); };
+      };
+      Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: () => new Promise((res) => setTimeout(() => res({ getTracks: () => [track] }), 300)) }, configurable: true });
+      showPage('deepBreathing');
+    });
+    await page.click('#bbToggle');
+    await page.click('#bbStart');
+    await page.evaluate(() => showPage('welcome'));
+    await page.waitForTimeout(500);
+    eq(await page.evaluate(() => [window.__stops, window.__ctxs, window.__closes]), [1, 1, 1], 'late stream stopped once, the early context closed');
+    eq(await page.evaluate(() => getComputedStyle(document.getElementById('deepBreathingPage')).display), 'none');
+    // stream that arrives in time, then the child leaves: track stopped and context closed
+    await page.evaluate(() => { window.__stops = 0; window.__ctxs = 0; window.__closes = 0; showPage('deepBreathing'); });
+    await page.click('#bbToggle');
+    await page.click('#bbStart');
+    await page.waitForTimeout(600);
+    eq(await page.evaluate(() => msiBalloonState().mic), true, 'mic running');
+    await page.evaluate(() => showPage('welcome'));
+    eq(await page.evaluate(() => [window.__stops, window.__ctxs, window.__closes, msiBalloonState().mic]), [1, 1, 1, false], 'stopped and closed on leaving');
+    await page.evaluate(() => { delete window.AudioContext; });
+  });
+
+  await test('Balloon Breath: loud room still detects a breath, app speech is ignored', async () => {
+    await page.evaluate(() => {
+      window.__lvl = 0.04;
+      window.AudioContext = function () {
+        this.state = 'running';
+        this.createMediaStreamSource = () => ({ connect: () => {} });
+        this.createAnalyser = () => ({ fftSize: 1024, getFloatTimeDomainData: (a) => a.fill(window.__lvl) });
+        this.close = () => Promise.resolve();
+      };
+      Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: () => Promise.resolve({ getTracks: () => [{ stop: () => {} }] }) }, configurable: true });
+      Object.defineProperty(window.speechSynthesis, 'speaking', { get: () => !!window.__talk, configurable: true });
+      Object.defineProperty(window.speechSynthesis, 'pending', { get: () => false, configurable: true });
+      window.__talk = false; showPage('deepBreathing');
+    });
+    await page.click('#bbToggle');
+    await page.click('#bbStart');
+    await page.waitForTimeout(1300); // calibrated on a loud floor of 0.04: 3x would be 0.12
+    eq(await page.evaluate(() => msiBalloonState().fill), 0, 'steady room noise is not blowing');
+    await page.evaluate(() => { window.__lvl = 0.11; });
+    await page.waitForTimeout(800);
+    ok(await page.evaluate(() => msiBalloonState().fill) > 0.1, 'threshold is capped at 0.1');
+    // our own speech: the balloon freezes (fill and prompt unchanged) while the speaking flag is up
+    await page.evaluate(() => { showPage('deepBreathing'); window.__lvl = 0.01; window.msiBalloonSpeechWindowMs = 8000; });
+    await page.click('#bbToggle');
+    await page.click('#bbStart');
+    await page.waitForTimeout(1300); // calibrated on a quiet room
+    await page.evaluate(() => { window.__lvl = 0.3; });
+    await page.waitForTimeout(500);
+    const f0 = await page.evaluate(() => { window.__talk = true; window.__lvl = 0.01; return [msiBalloonState().fill, document.getElementById('bbMsg').textContent]; });
+    ok(f0[0] > 0, 'blowing filled the balloon first');
+    await page.waitForTimeout(600);
+    eq(await page.evaluate(() => [msiBalloonState().fill, document.getElementById('bbMsg').textContent]), f0, 'speech freezes fill and prompt');
+    // a speaking flag stuck on is ignored once the window after our last voice line has passed
+    await page.evaluate(() => { window.__lvl = 0.3; window.msiBalloonSpeechWindowMs = 100; });
+    await page.waitForTimeout(1000);
+    ok(await page.evaluate(() => msiBalloonState().fill) > f0[0] + 0.05, 'stuck speaking flag no longer blocks blowing');
+    await page.evaluate(() => { window.__talk = false; showPage('welcome'); delete window.AudioContext; delete window.speechSynthesis.speaking; delete window.speechSynthesis.pending; });
+  });
+
+  await test('Balloon Breath: audio contexts are closed on a second tap, a refusal, and a suspended context', async () => {
+    const fake = (state) => {
+      window.__ctxs = 0; window.__closes = 0; window.__stops = 0; window.__lvl = 0.01;
+      window.AudioContext = function () {
+        window.__ctxs++; this.state = state;
+        this.resume = () => Promise.resolve();
+        this.createMediaStreamSource = () => ({ connect: () => {} });
+        this.createAnalyser = () => ({ fftSize: 1024, getFloatTimeDomainData: (a) => a.fill(window.__lvl) });
+        this.close = () => { window.__closes++; return Promise.resolve(); };
+      };
+    };
+    // (b) second Start tap while the permission prompt is pending
+    await page.evaluate((src) => {
+      eval('(' + src + ')')('running');
+      Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: () => new Promise((res) => setTimeout(() => res({ getTracks: () => [{ stop: () => { window.__stops++; } }] }), 300)) }, configurable: true });
+      showPage('deepBreathing');
+    }, fake.toString());
+    await page.click('#bbToggle');
+    await page.click('#bbStart'); await page.click('#bbStart');
+    await page.waitForTimeout(500);
+    await page.evaluate(() => showPage('welcome'));
+    eq(await page.evaluate(() => [window.__ctxs, window.__closes, window.__stops]), [2, 2, 2], 'both contexts closed, both streams stopped');
+    // (c) getUserMedia rejects
+    await page.evaluate((src) => {
+      eval('(' + src + ')')('running');
+      Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: () => Promise.reject(new Error('NotAllowedError')) }, configurable: true });
+      showPage('deepBreathing');
+    }, fake.toString());
+    await page.click('#bbToggle');
+    await page.click('#bbStart');
+    await page.waitForTimeout(300);
+    eq(await page.evaluate(() => [window.__ctxs, window.__closes]), [1, 1], 'context closed after a refusal');
+    await page.evaluate(() => showPage('welcome'));
+    // (d) context still suspended after calibration -> friendly message, hold still possible
+    await page.evaluate((src) => {
+      eval('(' + src + ')')('suspended');
+      Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: () => Promise.resolve({ getTracks: () => [{ stop: () => { window.__stops++; } }] }) }, configurable: true });
+      showPage('deepBreathing');
+    }, fake.toString());
+    await page.click('#bbToggle');
+    await page.click('#bbStart');
+    await page.waitForTimeout(1400);
+    eq(await page.evaluate(() => [msiBalloonState().mic, /not ready/.test(document.getElementById('bbMsg').textContent), window.__closes, window.__stops]), [false, true, 1, 1], 'suspended context -> friendly message');
+    await page.evaluate(() => { showPage('welcome'); delete window.AudioContext; });
+  });
+
+  await test('Flower Start/Stop label resets after switching modes', async () => {
+    await page.evaluate(() => showPage('deepBreathing'));
+    const lab = () => page.evaluate(() => [document.getElementById('startStopText').textContent.trim(), document.getElementById('startStopBtn').style.background.includes('94, 53, 177') || document.getElementById('startStopBtn').style.background.includes('5e35b1')]);
+    const start = (await lab())[0];
+    await page.click('#startStopBtn');
+    ok((await lab())[0] !== start, 'label changes to Stop');
+    await page.click('#bbToggle');
+    eq(await lab(), [start, true], 'reset after switching to balloon');
+    await page.click('#bbToggle');
+    await page.click('#startStopBtn');
+    ok((await lab())[0] !== start, 'Start works again');
+    await page.click('#startStopBtn');
+    eq(await lab(), [start, true], 'Stop returns to Start');
+    await page.evaluate(() => showPage('welcome'));
+  });
+
+  await test('Balloon Breath: layout at 375px in every language', async () => {
+    await page.evaluate(() => { showPage('deepBreathing'); });
+    await page.click('#bbToggle');
+    for (const lang of ['en', 'my', 'zh']) {
+      await page.evaluate((l) => { updateLanguage(l); window.scrollTo(0, 0); document.getElementById('deepBreathingPage').scrollTop = 0; }, lang);
+      const r = await page.evaluate(() => {
+        const box = (id) => { const r = document.getElementById(id).getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+        const hit = (a, b) => Math.min(a.r, b.r) > Math.max(a.l, b.l) + 1 && Math.min(a.b, b.b) > Math.max(a.t, b.t) + 1;
+        const calm = box('calmBtn');
+        return { overflow: document.documentElement.scrollWidth > window.innerWidth + 1, shown: getComputedStyle(document.getElementById('bbPanel')).display !== 'none',
+          start: box('bbStart').h >= 44, toggle: box('bbToggle').h >= 44, calmHit: ['bbStart', 'bbToggle', 'bbBalloon', 'nextToGroundingBtn'].filter((id) => hit(calm, box(id))) };
+      });
+      eq(r, { overflow: false, shown: true, start: true, toggle: true, calmHit: [] }, 'balloon layout ' + lang);
+    }
+    await page.evaluate(() => { updateLanguage('en'); showPage('welcome'); });
+  });
+
   await test('Translations: en, my and zh have identical keys', async () => {
     const r = await page.evaluate(() => {
       const k = (l) => Object.keys(translations[l]); const en = new Set(k('en')), out = {};

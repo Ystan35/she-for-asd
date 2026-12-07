@@ -1330,6 +1330,8 @@ function openSubModule(subId) {
         updateDeepBreathingPage();
         // Auto-play subtitle
         setTimeout(function() { (window.msiAutoSpeak || speak)(translations[currentLang].deepBreathingSubtitle); }, 500);
+    } else if (subId === '3-5') {
+        showPage('emotionMirror');
     } else if (subId === '4-1') {
         // Show Common Changes - Body Growth page
         showPage('commonChangesBodyGrowth');

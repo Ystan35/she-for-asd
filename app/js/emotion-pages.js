@@ -41,6 +41,7 @@
         if (line[2]) out += P.extra[line[2]](hi);
         return out + '</svg>';
     }
+    window.msiFaceSvg = function(emo) { return svg(FACE[emo], FACE[emo].lines[0]); };
     Object.keys(FACE).forEach(function(emo) {
         FACE[emo].lines.forEach(function(line, i) {
             var span = document.getElementById('emotion' + emo + 'Text' + (i + 1));

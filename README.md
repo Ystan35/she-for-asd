@@ -14,7 +14,7 @@ The app works in English, Bahasa Melayu and Chinese. It is a static web app (`ap
 |---|--------|--------|
 | 1 | Public vs Private Body Parts | Identifying private body parts · Public vs private situations |
 | 2 | OK vs NOT OK to Touch | Types of touch · Safe-touch traffic light · Green/Yellow/Red scenario practice · How to respond |
-| 3 | Recognising and Expressing Emotions | Naming emotions · Body and emotion awareness · Coping with strong emotions · Calming tools |
+| 3 | Recognising and Expressing Emotions | Naming emotions · Body and emotion awareness · Coping with strong emotions · Calming tools (incl. Balloon Breath: blow into the mic to fill a balloon) · Emotion Mirror (copy a feeling face in the camera) |
 | 4 | Puberty Changes Awareness | Common changes · Daily hygiene habits · Boy-specific changes · Girl-specific changes |
 | 5 | Relationships and Personal Boundaries | Relationship categories · Boundary rules |
 
@@ -74,6 +74,10 @@ Learning progress, profiles, and parent voice recordings stay **on the device th
 | Parent voice recordings | Browser IndexedDB (Parent Portal → Voice → *Delete all recordings*) |
 
 Because of this, progress and recordings do not sync between devices, and clearing the browser's site data erases them. The parent password only keeps young children out of parent areas; it is not account security.
+
+**Camera:** only the Emotion Mirror page uses the camera, and only after the child taps Start. Faces are read on the device by a small built-in model (face-api). Each time the child matches a face, the game keeps one photo in memory to show on the "All done" screen. Photos are never stored, put in backups or sent anywhere, and they are deleted when the child leaves the page. The camera turns off when the child leaves the page or finishes. A parent can hide the page with the topic switch in the Parent Portal.
+
+**Microphone:** Balloon Breath (on the Deep Breathing page) listens only after the child taps Start. It measures loudness live and never records, stores or sends sound. The microphone turns off when the child leaves the page. Holding the balloon works without a microphone.
 
 ---
 
