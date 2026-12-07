@@ -126,6 +126,7 @@
         en: {
             '1-1': 'Tap the boy or girl body picture to learn private and public parts, then practise.',
             '1-2': 'Choose whether changing clothes, using the toilet, or taking photos belongs in public or private places.',
+            '1-3': 'Tap a picture, then tap the right room in the house. Close the door for private things.',
             '2-1': 'Learn four kinds of touch: friendly, caring, medical, and harmful.',
             '2-2': 'Learn the Green, Yellow, and Red touch traffic light examples.',
             '2-3': 'Look at real situations and choose Green, Yellow, or Red light.',
@@ -145,6 +146,7 @@
         my: {
             '1-1': 'Ketik gambar badan lelaki atau perempuan untuk belajar bahagian peribadi dan awam, kemudian berlatih.',
             '1-2': 'Pilih sama ada menukar baju, ke tandas atau mengambil gambar sesuai di tempat awam atau peribadi.',
+            '1-3': 'Ketik gambar, kemudian ketik bilik yang betul di dalam rumah. Tutup pintu untuk perkara peribadi.',
             '2-1': 'Belajar empat jenis sentuhan: mesra, penyayang, perubatan dan merbahaya.',
             '2-2': 'Belajar contoh lampu isyarat sentuhan Hijau, Kuning dan Merah.',
             '2-3': 'Lihat situasi sebenar dan pilih lampu Hijau, Kuning atau Merah.',
@@ -164,6 +166,7 @@
         zh: {
             '1-1': '点击男孩或女孩身体图示认识私密部位和公共部位，然后做练习。',
             '1-2': '判断换衣服、上厕所、洗澡或拍照应该在公共还是私密的地方。',
+            '1-3': '点一张图片，再点房子里合适的房间。私密的事要关上门。',
             '2-1': '了解四种触碰：友好、关爱、医疗和有害的触碰。',
             '2-2': '学习绿灯、黄灯和红灯触碰交通灯的例子。',
             '2-3': '看生活情景图，判断它是绿灯、黄灯还是红灯。',

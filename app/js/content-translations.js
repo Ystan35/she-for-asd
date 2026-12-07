@@ -4,7 +4,8 @@ var subModulesData = {
         titleKey: 'module1', title: 'Public vs Private Body Parts Education', subtitle: 'Learn about private body parts and situations',
         items: [
             { id: '1-1', icon: '🔍', titleKey: 'sub1_1', title: 'Identifying Private Body Parts', color: '#7E57C2' },
-            { id: '1-2', icon: '🏠', titleKey: 'sub1_2', title: 'Public vs Private Situations', color: '#9575CD' }
+            { id: '1-2', icon: '🏠', titleKey: 'sub1_2', title: 'Public vs Private Situations', color: '#9575CD' },
+            { id: '1-3', icon: '🏡', titleKey: 'sub1_3', title: 'Privacy House', color: '#8D6BC8' }
         ]
     },
     2: {
@@ -55,7 +56,7 @@ var translations = {
         module1: 'My Body: Public and Private', module2: 'OK and Not OK Touch',
         module3: 'My Feelings', module4: 'Growing Up',
         module5: 'People and Boundaries',
-        sub1_1: 'My Private Parts', sub1_2: 'Public or Private Place?',
+        sub1_1: 'My Private Parts', sub1_2: 'Public or Private Place?', sub1_3: 'Privacy House',
         sub2_1: 'Types of Touch', sub2_2: 'The Touch Traffic Light',
         sub2_3: 'Green, Yellow or Red?', sub2_4: 'What to Do at Yellow and Red',
         typesOfTouchTitle: 'Types of Touch',
@@ -462,7 +463,7 @@ var translations = {
         module1: 'Badan Saya: Awam dan Peribadi', module2: 'Sentuhan OK dan Tidak OK',
         module3: 'Perasaan Saya', module4: 'Membesar',
         module5: 'Orang Sekeliling dan Sempadan',
-        sub1_1: 'Bahagian Peribadi Saya', sub1_2: 'Tempat Awam atau Peribadi?',
+        sub1_1: 'Bahagian Peribadi Saya', sub1_2: 'Tempat Awam atau Peribadi?', sub1_3: 'Rumah Privasi',
         sub2_1: 'Jenis Sentuhan', sub2_2: 'Lampu Isyarat Sentuhan',
         sub2_3: 'Hijau, Kuning atau Merah?', sub2_4: 'Apa Perlu Buat pada Kuning dan Merah',
         typesOfTouchTitle: 'Jenis Sentuhan',
@@ -870,7 +871,7 @@ var translations = {
         module1: '我的身体：公共与私密', module2: '可以和不可以的触碰',
         module3: '我的情绪', module4: '长大了',
         module5: '人际关系与边界',
-        sub1_1: '我的私密部位', sub1_2: '公共还是私密的地方？',
+        sub1_1: '我的私密部位', sub1_2: '公共还是私密的地方？', sub1_3: '隐私小屋',
         sub2_1: '触碰的类型', sub2_2: '触碰红绿灯',
         sub2_3: '绿灯、黄灯还是红灯？', sub2_4: '遇到黄灯和红灯怎么做',
         typesOfTouchTitle: '触碰的类型',

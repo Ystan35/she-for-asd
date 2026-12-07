@@ -598,6 +598,151 @@ async function appTests() {
     await page.evaluate(() => { updateLanguage('en'); showPage('welcome'); });
   });
 
+  const calmStub = (page_, lateMs) => page_.evaluate((ms) => {
+    window.__stops = 0; window.__closes = 0; window.__ctxs = 0; window.__lvl = 0.01;
+    window.AudioContext = function () {
+      window.__ctxs++; this.state = 'running'; this.resume = () => Promise.resolve();
+      this.createMediaStreamSource = () => ({ connect: () => {} });
+      this.createAnalyser = () => ({ fftSize: 1024, getFloatTimeDomainData: (a) => a.fill(window.__lvl) });
+      this.close = () => { window.__closes++; return Promise.resolve(); };
+    };
+    Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: () => new Promise((res) => setTimeout(() => res({ getTracks: () => [{ stop: () => { window.__stops++; } }] }), ms)) }, configurable: true });
+  }, lateMs);
+
+  await test('Calm dialog: opens on the ring, balloon swaps in and out, count resets', async () => {
+    await calmStub(page, 50);
+    await page.evaluate(() => { showPage('welcome'); document.getElementById('calmBtn').click(); });
+    eq(await page.evaluate(() => [!!document.getElementById('calmRing'), !!document.getElementById('cbbBalloon'), document.getElementById('calmBalloonBtn').textContent]), [true, false, '🎈 Use my breath'], 'opens on the ring');
+    await page.click('#calmBalloonBtn');
+    eq(await page.evaluate(() => [!!document.getElementById('calmRing'), !!document.getElementById('cbbBalloon'), document.getElementById('calmBalloonBtn').textContent, msiBalloonState().active]), [false, true, 'Back to the circle', true], 'balloon shown');
+    const b = await page.locator('#cbbBalloon').boundingBox();
+    ok(b.width >= 44 && b.height >= 44, 'touch target');
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.waitForTimeout(4400); await page.mouse.up();
+    ok(await page.evaluate(() => msiBalloonState().count) >= 1, 'holding filled a balloon');
+    // soft toggle repaints the dialog: balloon stays (count kept), mic stopped
+    await page.click('#cbbStart'); await page.waitForTimeout(300);
+    eq(await page.evaluate(() => msiBalloonState().mic), true, 'mic on');
+    await page.click('#calmSoft');
+    eq(await page.evaluate(() => [!!document.getElementById('cbbBalloon'), msiBalloonState().mic, msiBalloonState().count >= 1, window.__stops, window.__closes]), [true, false, true, 1, 1], 'repaint: balloon re-mounted, mic stopped');
+    await page.click('#calmSoft');
+    await page.click('#calmBalloonBtn');
+    eq(await page.evaluate(() => [!!document.getElementById('calmRing'), msiBalloonState().active]), [true, false], 'back to the circle');
+    // close with "I'm ready" while the mic runs, then reopen: ring again, count reset
+    await page.click('#calmBalloonBtn'); await page.click('#cbbStart'); await page.waitForTimeout(300);
+    await page.evaluate(() => { window.__stops = 0; window.__closes = 0; });
+    await page.click('#calmReady');
+    eq(await page.evaluate(() => [window.__stops, window.__closes, msiBalloonState().mic, msiBalloonState().active]), [1, 1, false, false], 'closed -> mic stopped');
+    await page.evaluate(() => document.getElementById('calmBtn').click());
+    eq(await page.evaluate(() => [!!document.getElementById('calmRing'), !!document.getElementById('cbbBalloon')]), [true, false], 'reopens on the ring');
+    await page.click('#calmBalloonBtn');
+    eq(await page.evaluate(() => msiBalloonState().count), 0, 'count reset per open');
+    await page.click('#calmReady');
+  });
+
+  await test('Calm dialog: Escape while the mic is still starting stops it', async () => {
+    await calmStub(page, 400);
+    await page.evaluate(() => document.getElementById('calmBtn').click());
+    await page.click('#calmBalloonBtn'); await page.click('#cbbStart');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(700);
+    eq(await page.evaluate(() => [window.__stops, window.__ctxs, window.__closes, msiBalloonState().mic, getComputedStyle(document.getElementById('calmNow')).display]), [1, 1, 1, false, 'none'], 'late stream stopped, context closed');
+    // running mic + Escape
+    await calmStub(page, 50);
+    await page.evaluate(() => document.getElementById('calmBtn').click());
+    await page.click('#calmBalloonBtn'); await page.click('#cbbStart'); await page.waitForTimeout(300);
+    await page.keyboard.press('Escape');
+    eq(await page.evaluate(() => [window.__stops, window.__closes, msiBalloonState().mic]), [1, 1, false], 'Escape stops a running mic');
+  });
+
+  await test('Balloon Breath: one engine at a time between the page and the Calm dialog', async () => {
+    await calmStub(page, 50);
+    await page.evaluate(() => showPage('deepBreathing'));
+    await page.click('#bbToggle'); await page.click('#bbStart'); await page.waitForTimeout(300);
+    eq(await page.evaluate(() => msiBalloonState().mic), true, 'page mic running');
+    await page.evaluate(() => document.getElementById('calmBtn').click());
+    eq(await page.evaluate(() => [window.__stops, msiBalloonState().mic]), [1, false], 'opening Calm stops the page mic');
+    await page.click('#calmBalloonBtn'); await page.click('#cbbStart'); await page.waitForTimeout(300);
+    eq(await page.evaluate(() => [window.__ctxs, msiBalloonState().mic]), [2, true], 'calm mic running');
+    await page.click('#calmReady');
+    eq(await page.evaluate(() => [window.__stops, window.__closes, msiBalloonState().mic]), [2, 2, false], 'all stopped');
+    await page.evaluate(() => { showPage('welcome'); delete window.AudioContext; });
+  });
+
+  // ---- Privacy House (topic 1-3) ----
+  await test('Privacy House: msiPrivacyCheck decision table', async () => {
+    const got = await page.evaluate(() => {
+      const out = {};
+      for (const priv of [true, false]) for (const room of ['living', 'bedroom', 'bathroom']) for (const door of [true, false]) out[priv + '|' + room + '|' + door] = msiPrivacyCheck({ private: priv }, room, door);
+      return out;
+    });
+    const exp = {};
+    for (const room of ['living', 'bedroom', 'bathroom']) for (const door of [true, false]) {
+      exp['true|' + room + '|' + door] = room === 'living' ? 'tryPrivate' : (door ? 'ok' : 'closeDoor');
+      exp['false|' + room + '|' + door] = room === 'living' ? 'ok' : 'anywhere';
+    }
+    eq(Object.keys(exp).sort().map((k) => k + '=' + got[k]), Object.keys(exp).sort().map((k) => k + '=' + exp[k]));
+  });
+
+  const phCard = (p) => p.evaluate(() => { const c = document.getElementById('phCard'); return c && c.offsetParent ? { id: c.dataset.id, priv: c.dataset.private === 'true' } : null; });
+  await test('Privacy House: full play-through of 6 cards, rooms, doors and Play again', async () => {
+    await page.evaluate(() => { updateLanguage('en'); renderSubModules(1); openSubModule('1-3'); });
+    eq(await page.evaluate(() => [currentPage, msiPrivacyHouseStep()]), ['privacyHouse', 0], 'opens with no card picked');
+    const seen = [];
+    for (let i = 0; i < 6; i++) {
+      const c = await phCard(page); ok(c, 'card ' + i); seen.push(c.id);
+      await page.click('#phCard');
+      const anyClosed = await page.evaluate(() => ['bedroom', 'bathroom'].some((r) => document.getElementById('phDoor-' + r).getAttribute('aria-pressed') === 'true'));
+      eq(await page.evaluate(() => msiPrivacyHouseStep()), c.priv && !anyClosed ? 1 : 2, 'step after picking ' + c.id);
+      if (c.priv) {
+        if (i % 2) { await page.click('#phRoom-bedroom'); } // door still open: it closes itself and the card is placed
+        else { if ((await page.getAttribute('#phDoor-bathroom', 'aria-pressed')) !== 'true') await page.click('#phDoor-bathroom'); eq(await page.evaluate(() => msiPrivacyHouseStep()), 2, 'door closed -> ready'); await page.click('#phRoom-bathroom'); }
+      } else await page.click('#phRoom-living');
+    }
+    eq(new Set(seen).size, 6, 'six different cards');
+    const r = await page.evaluate(() => ({ done: getComputedStyle(document.getElementById('phDone')).display !== 'none', items: document.querySelectorAll('#phDone li').length, again: document.getElementById('phAgain').textContent.trim().length > 0, living: document.querySelectorAll('#phDone [data-room="living"] li').length }));
+    eq([r.done, r.items, r.again, r.living], [true, 6, true, 2], 'House done panel');
+    await page.click('#phAgain');
+    eq(await page.evaluate(() => [getComputedStyle(document.getElementById('phDone')).display, !!document.getElementById('phCard').offsetParent, msiPrivacyHouseStep()]), ['none', true, 0], 'Play again');
+    await page.evaluate(() => showPage('welcome'));
+  });
+
+  await test('Privacy House: tapping a room with no card picked, or a private card in the living room, does nothing bad', async () => {
+    const errs = []; const onErr = (e) => errs.push(String(e)); page.on('pageerror', onErr);
+    await page.evaluate(() => openSubModule('1-3'));
+    await page.click('#phRoom-bedroom');
+    const c = await phCard(page);
+    eq(await page.evaluate(() => [document.getElementById('phCount').textContent, document.getElementById('phMsg').textContent.trim().length > 0]), ['0 / 6', true], 'hint shown, nothing placed');
+    // a private card in the living room: the card stays
+    for (let i = 0; i < 6 && !(await phCard(page)).priv; i++) { await page.click('#phCard'); await page.click('#phRoom-living'); }
+    const p = await phCard(page);
+    await page.click('#phCard'); await page.click('#phRoom-living');
+    eq([(await phCard(page)).id, await page.evaluate(() => /wrong|fail/i.test(document.getElementById('phMsg').textContent))], [p.id, false], 'private card stays, never "wrong"');
+    page.off('pageerror', onErr); eq(errs, [], 'no page errors');
+    await page.evaluate(() => showPage('welcome'));
+  });
+
+  await test('Privacy House: opens from Module 1 and fits 375px in en, my and zh', async () => {
+    for (const lang of ['en', 'my', 'zh']) {
+      await page.evaluate((l) => { updateLanguage(l); renderSubModules(1); }, lang);
+      eq(await page.evaluate(() => [...document.querySelectorAll('#subModuleList .submenu-card')].length >= 3), true, 'module 1 lists the new topic');
+      await page.evaluate(() => { [...document.querySelectorAll('#subModuleList .submenu-card')].find((c) => c.querySelector('[data-key="sub1_3"]')).click(); });
+      await page.click('#phCard'); await page.click('#phDoor-bedroom');
+      const r = await page.evaluate(() => {
+        const box = (el) => { const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+        const hit = (a, b) => Math.min(a.r, b.r) > Math.max(a.l, b.l) + 1 && Math.min(a.b, b.b) > Math.max(a.t, b.t) + 1;
+        window.scrollTo(0, 0);
+        const ids = ['phCard', 'phRoom-living', 'phRoom-bedroom', 'phRoom-bathroom', 'phDoor-bedroom', 'phDoor-bathroom', 'phBack'];
+        const els = ids.map((i) => document.getElementById(i));
+        const calm = document.getElementById('calmBtn'), cb = calm && getComputedStyle(calm).display !== 'none' ? box(calm) : null;
+        return { page: currentPage, overflow: document.documentElement.scrollWidth > window.innerWidth + 1, small: ids.filter((_, i) => box(els[i]).h < 44 || box(els[i]).w < 44), out: ids.filter((_, i) => box(els[i]).r > window.innerWidth + 1),
+          calmHit: cb ? ids.filter((_, i) => hit(cb, box(els[i]))) : [], title: document.getElementById('phTitle').textContent.trim().length > 0 };
+      });
+      eq(r, { page: 'privacyHouse', overflow: false, small: [], out: [], calmHit: [], title: true }, 'privacy house layout ' + lang);
+      await page.evaluate(() => showPage('welcome'));
+    }
+    await page.evaluate(() => updateLanguage('en'));
+  });
+
   await test('Translations: en, my and zh have identical keys', async () => {
     const r = await page.evaluate(() => {
       const k = (l) => Object.keys(translations[l]); const en = new Set(k('en')), out = {};

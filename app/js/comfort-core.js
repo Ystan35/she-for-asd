@@ -2,7 +2,7 @@
 (function() {
     var KEY = 'msiUx';
     var S = { en: {
-        calm: '🌿 Calm', calmT: 'Take a break', calmD: 'Nothing is lost. Breathe with the circle.', inh: 'Breathe in', exh: 'Breathe out', ready: "I'm ready", quiet: 'Softer screen', loud: 'Normal colours',
+        calmBal: '🎈 Use my breath', calmBack: 'Back to the circle', calm: '🌿 Calm', calmT: 'Take a break', calmD: 'Nothing is lost. Breathe with the circle.', inh: 'Breathe in', exh: 'Breathe out', ready: "I'm ready", quiet: 'Softer screen', loud: 'Normal colours',
         plan: 'Activity {n} of {t} · then a break', lesson: 'Page {n} of {t} in this lesson', lessonShort: 'Page {n} of {t}', extra: 'Extra activity', brT: 'Great work!', brD: 'You did {n} activities. Time for a break.', brCalm: 'Calm break', brMore: 'One more activity', brMore3: 'Three more activities', brDone: "I'm finished",
         moodT: 'How do I feel right now?', moodSkip: 'Skip', moodBig: 'That is a big feeling. Do you want a calm break first?', moodGo: 'Keep going', endT: 'How do I feel now?',
         faces: ['Very good', 'Good', 'Okay', 'Worried', 'Upset'], confirm: '✓ This one?',
@@ -18,7 +18,7 @@
         gpTierCtrl: 'Game level progression', gpTierAuto: 'Auto (80% independent)', gpTierStage0: 'Start Stage 0 (2 choices)', gpTierPinned: 'Keep current level',
         gpCustomNote: 'Custom mix active — tuned with the options below.' },
     my: {
-        calm: '🌿 Tenang', calmT: 'Berehat sebentar', calmD: 'Tiada apa yang hilang. Bernafas bersama bulatan.', inh: 'Tarik nafas', exh: 'Hembus nafas', ready: 'Saya sudah bersedia', quiet: 'Skrin lebih lembut', loud: 'Warna biasa',
+        calmBal: '🎈 Guna nafas saya', calmBack: 'Kembali ke bulatan', calm: '🌿 Tenang', calmT: 'Berehat sebentar', calmD: 'Tiada apa yang hilang. Bernafas bersama bulatan.', inh: 'Tarik nafas', exh: 'Hembus nafas', ready: 'Saya sudah bersedia', quiet: 'Skrin lebih lembut', loud: 'Warna biasa',
         plan: 'Aktiviti {n} daripada {t} · kemudian rehat', lesson: 'Halaman {n} daripada {t} dalam pelajaran ini', lessonShort: 'Halaman {n} daripada {t}', extra: 'Aktiviti tambahan', brT: 'Bagus!', brD: 'Anda telah buat {n} aktiviti. Masa untuk berehat.', brCalm: 'Rehat tenang', brMore: 'Satu lagi aktiviti', brMore3: 'Tiga aktiviti lagi', brDone: 'Saya sudah selesai',
         moodT: 'Bagaimana perasaan saya sekarang?', moodSkip: 'Langkau', moodBig: 'Perasaan itu kuat. Mahu rehat tenang dahulu?', moodGo: 'Teruskan', endT: 'Bagaimana perasaan saya sekarang?',
         faces: ['Sangat baik', 'Baik', 'Biasa', 'Risau', 'Kecewa'], confirm: '✓ Yang ini?',
@@ -34,7 +34,7 @@
         gpTierCtrl: 'Kenaikan tahap permainan', gpTierAuto: 'Auto (80% kendiri)', gpTierStage0: 'Mula Tahap 0 (2 pilihan)', gpTierPinned: 'Kekalkan tahap semasa',
         gpCustomNote: 'Campuran tersuai aktif — dilaras dengan pilihan di bawah.' },
     zh: {
-        calm: '🌿 平静', calmT: '休息一下', calmD: '什么都不会丢失。跟着圆圈一起呼吸。', inh: '吸气', exh: '呼气', ready: '我准备好了', quiet: '柔和画面', loud: '正常颜色',
+        calmBal: '🎈 用我的呼吸', calmBack: '回到圆圈', calm: '🌿 平静', calmT: '休息一下', calmD: '什么都不会丢失。跟着圆圈一起呼吸。', inh: '吸气', exh: '呼气', ready: '我准备好了', quiet: '柔和画面', loud: '正常颜色',
         plan: '第 {n} 个活动，共 {t} 个 · 然后休息', lesson: '本课第 {n} 页，共 {t} 页', lessonShort: '第 {n} / {t} 页', extra: '额外活动', brT: '做得好！', brD: '你完成了 {n} 个活动。该休息了。', brCalm: '平静休息', brMore: '再做一个', brMore3: '再做三个', brDone: '我完成了',
         moodT: '我现在感觉怎么样？', moodSkip: '跳过', moodBig: '这是很强烈的感觉。要先平静地休息一下吗？', moodGo: '继续', endT: '我现在感觉怎么样？',
         faces: ['很好', '好', '一般', '担心', '难过'], confirm: '✓ 是这个吗？',
@@ -229,17 +229,25 @@
     // ---------- Calm button and overlay ----------
     var calmBtn = el('button', { id: 'calmBtn', type: 'button' }); calmBtn.style.display = 'none'; document.body.appendChild(calmBtn);
     var calm = shell('calmNow', 'Calm'), tick = null, anim = null;
-    function paintCalm() {
+    var calmBalloon = false, calmBal = null; // the dialog opens on the ring; the balloon is a choice
+    function stopCalmBalloon() { if (calmBal) { calmBal.stop(); calmBal = null; } }
+    function paintCalm(keep) {
         var t = L(), soft = get().soft;
+        stopCalmBalloon(); // the old balloon DOM is about to be replaced
         calm.setAttribute('aria-label', t.calmT);
-        calm.innerHTML = '<div class="ux-card"><h2>' + t.calmT + '</h2><p>' + t.calmD + '</p><div id="calmRing" aria-hidden="true"></div><div id="calmCue" role="status"></div>' +
-            '<div class="ux-row"><button type="button" id="calmReady" class="ux-primary">' + t.ready + '</button><button type="button" id="calmSoft">' + (soft ? t.loud : t.quiet) + '</button></div></div>';
+        calm.innerHTML = '<div class="ux-card"><h2>' + t.calmT + '</h2><p>' + t.calmD + '</p>' +
+            (calmBalloon ? '<div id="calmBalloonHost"></div>' : '<div id="calmRing" aria-hidden="true"></div><div id="calmCue" role="status"></div>') +
+            '<div class="ux-row"><button type="button" id="calmReady" class="ux-primary">' + t.ready + '</button><button type="button" id="calmSoft">' + (soft ? t.loud : t.quiet) + '</button>' +
+            (window.msiBalloonMount ? '<button type="button" id="calmBalloonBtn">' + (calmBalloon ? t.calmBack : t.calmBal) + '</button>' : '') + '</div></div>';
         document.getElementById('calmReady').onclick = closeCalm;
-        document.getElementById('calmSoft').onclick = function() { var u = get(); u.soft = !u.soft; put(u); applyComfort(); paintCalm(); startRing(); var f = document.getElementById('calmSoft'); if (f) f.focus(); };
+        document.getElementById('calmSoft').onclick = function() { var u = get(); u.soft = !u.soft; put(u); applyComfort(); paintCalm(true); startRing(); var f = document.getElementById('calmSoft'); if (f) f.focus(); };
+        var bb = document.getElementById('calmBalloonBtn');
+        if (bb) bb.onclick = function() { calmBalloon = !calmBalloon; paintCalm(false); startRing(); var f = document.getElementById('calmBalloonBtn'); if (f) f.focus(); };
+        if (calmBalloon) calmBal = window.msiBalloonMount(document.getElementById('calmBalloonHost'), { keep: !!keep });
     }
     function startRing() {
+        clearInterval(tick); if (anim) { try { anim.cancel(); } catch (e) {} anim = null; }
         var ring = document.getElementById('calmRing'), cue = document.getElementById('calmCue'); if (!ring) return;
-        clearInterval(tick); if (anim) { try { anim.cancel(); } catch (e) {} }
         var t0 = Date.now();
         function say() { var s = ((Date.now() - t0) / 1000) % 10; cue.textContent = s < 4 ? L().inh : L().exh; }
         say(); tick = setInterval(say, 500);
@@ -250,11 +258,12 @@
         onCalmDone = typeof onDone === 'function' ? onDone : null;
         var d = document.querySelector('.ld-stop'); if (d) d.click();
         try { window.dispatchEvent(new CustomEvent('msi:calmopen')); } catch (e) {}
-        paintCalm(); openDlg(calm); startRing();
+        calmBalloon = false; paintCalm(); openDlg(calm); startRing();
     }
     function closeCalm() {
         var fn = onCalmDone; onCalmDone = null;
         clearInterval(tick); if (anim) { try { anim.cancel(); } catch (e) {} anim = null; }
+        stopCalmBalloon(); calmBalloon = false;
         closeDlg(calm);
         try { window.dispatchEvent(new CustomEvent('msi:calmclose')); } catch (e) {}
         if (fn) fn();
@@ -497,7 +506,7 @@
     var oo = window.openSubModule;
     window.openSubModule = function(id) { window.__msiTopic = id; var r = oo.apply(this, arguments); paintStrip(); return r; };
     var ol = window.updateLanguage;
-    window.updateLanguage = function() { var r = ol.apply(this, arguments); paintBtn(); paintStrip(); if (document.getElementById('comfortCard')) renderPortal(); if (calm.hasAttribute('data-msi-open')) { paintCalm(); startRing(); } return r; };
+    window.updateLanguage = function() { var r = ol.apply(this, arguments); paintBtn(); paintStrip(); if (document.getElementById('comfortCard')) renderPortal(); if (calm.hasAttribute('data-msi-open')) { paintCalm(true); startRing(); } return r; };
     document.addEventListener('keydown', function(e) {
         if (e.key !== 'Escape') return;
         var d = [calm, mood].filter(function(x) { return x.hasAttribute('data-msi-open'); })[0]; if (!d) return;

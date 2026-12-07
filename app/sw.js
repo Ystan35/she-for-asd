@@ -1,5 +1,5 @@
 // Service Worker for My Safety Island — enables offline classroom/home use
-var CACHE_NAME = 'msi-offline-v19';
+var CACHE_NAME = 'msi-offline-v20';
 var FALLBACK_CORE = [
   './',
   'test-mini13.html',
