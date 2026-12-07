@@ -2263,3 +2263,205 @@ body.focus-mode #consequenceModal * {
   #msiCrumbs ol > li:last-child .crumb-label { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #msiAssistBar { flex: none !important; flex-wrap: nowrap !important; }
 }
+
+/* Guide-that-doubles-as-the-hint on interactive activities (Privacy House, Stop! Sign, Emotion Mirror, Balloon Breath) */
+.howto.howto-activity {
+  padding: 6px 10px;
+  margin: 2px auto 6px;
+  border-radius: 14px;
+  max-width: 420px;
+}
+.howto.howto-activity.howto-bar {
+  padding: 4px 8px;
+  margin: 2px auto 6px;
+}
+.howto.howto-activity .howto-head {
+  font-size: 13.5px;
+  gap: 5px;
+}
+.howto.howto-activity .howto-head > span {
+  gap: 5px;
+}
+.howto.howto-activity button {
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 12.5px;
+}
+.howto.howto-activity .howto-steps {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.32;
+}
+.howto.howto-activity .howto-steps li {
+  margin: 2px 0;
+  padding: 1px 5px;
+  border-radius: 8px;
+}
+.howto-step-active {
+  background: rgba(var(--nu-hint-rgb), 0.14);
+  outline: 2px solid var(--nu-hint);
+  font-weight: 800;
+  color: var(--nu-ink);
+}
+.howto-static-cue {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--nu-surface);
+  border: 1px solid var(--nu-hint);
+  font-style: normal;
+}
+.howto-cue-ring {
+  outline: 4px solid var(--nu-hint) !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 6px rgba(var(--nu-hint-rgb), 0.25) !important;
+}
+.howto-float-hand {
+  position: fixed;
+  z-index: 95;
+  font-size: 38px;
+  line-height: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 6px rgba(var(--nu-shadow-rgb), 0.3));
+  animation: howtoTapPulse 1.1s ease-in-out infinite;
+}
+@keyframes howtoTapPulse {
+  0%, 100% { transform: translate(-25%, -25%) scale(1); }
+  50% { transform: translate(-25%, -10%) scale(0.86); }
+}
+.howto-palm-cue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 8px auto;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--nu-surface);
+  border: 2px solid var(--nu-hint);
+  color: var(--nu-ink);
+  pointer-events: none;
+}
+.howto-palm-vis {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.howto-palm-vis > svg:first-child {
+  position: relative;
+  z-index: 1;
+  animation: howtoPalmHold 1.4s ease-in-out infinite;
+}
+.howto-palm-ring {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.howto-palm-arc {
+  animation: howtoPalmArc 1s linear infinite;
+}
+@keyframes howtoPalmHold {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+@keyframes howtoPalmArc {
+  0% { stroke-dashoffset: 169.65; }
+  85%, 100% { stroke-dashoffset: 0; }
+}
+.howto-palm-cue.is-still .howto-palm-vis > svg:first-child,
+.howto-palm-cue.is-still .howto-palm-arc {
+  animation: none !important;
+  stroke-dashoffset: 0 !important;
+}
+.howto-palm-cap {
+  font-size: 13.5px;
+  font-weight: 800;
+  text-align: left;
+  line-height: 1.3;
+}
+.howto-part-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px auto;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--nu-surface);
+  border: 2px solid var(--nu-hint);
+  color: var(--nu-ink);
+  font-size: 14px;
+  font-weight: 800;
+  pointer-events: none;
+}
+.howto-part-cue svg {
+  width: 34px;
+  height: 34px;
+  flex: none;
+}
+.ld-palm-demo {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 22px;
+  border-radius: 20px;
+  background: var(--nu-surface);
+  border: 3px solid var(--nu-hint);
+  box-shadow: 0 12px 32px rgba(var(--nu-shadow-rgb), 0.28);
+  pointer-events: none;
+}
+.ld-palm-demo .howto-palm-vis {
+  width: 64px;
+  height: 64px;
+}
+.ld-palm-txt {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--nu-ink);
+  text-align: center;
+}
+.ld-palm-demo.is-still .howto-palm-vis > svg:first-child,
+.ld-palm-demo.is-still .howto-palm-arc {
+  animation: none !important;
+  stroke-dashoffset: 0 !important;
+}
+.ux-card .howto.howto-activity {
+  margin: 0 auto 8px;
+  background: var(--nu-soft);
+}
+.ux-card .howto.howto-activity button {
+  margin: 0;
+  background: var(--nu-surface);
+  color: var(--nu-green) !important;
+  border: 1.5px solid var(--nu-green);
+}
+.ux-card .howto.howto-activity button.howto-replay {
+  background: var(--nu-green) !important;
+  color: #fff !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .howto-float-hand,
+  .howto-palm-vis > svg:first-child,
+  .howto-palm-arc {
+    animation: none !important;
+  }
+}
+html.msi-soft .howto-float-hand,
+html.msi-soft .howto-palm-vis > svg:first-child,
+html.msi-soft .howto-palm-arc,
+body.focus-mode .howto-float-hand,
+body.focus-mode .howto-palm-vis > svg:first-child,
+body.focus-mode .howto-palm-arc {
+  animation: none !important;
+}
+

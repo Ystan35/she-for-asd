@@ -53,8 +53,11 @@
     var st = document.createElement('style');
     st.textContent =
         '.bb-panel{text-align:center}' +
-        '.bb-balloon{position:relative;width:160px;height:170px;margin:0 auto;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;' +
+        '.bb-balloon{position:relative;width:96px;height:90px;margin:0 auto;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;' +
             'user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;-webkit-tap-highlight-color:transparent;border-radius:24px;outline-offset:4px}' +
+        '#deepBreathingPage.bb-on{padding-top:8px!important}' +
+        '#deepBreathingPage.bb-on #backFromDeepBreathingBtn{margin-bottom:4px!important}' +
+        '#deepBreathingPage.bb-on #deepBreathingTitle{font-size:19px!important;margin-bottom:2px!important}' +
         '.bb-balloon:focus-visible{outline:3px solid var(--nu-green,#2e7d32)}' +
         '.bb-inner{width:100%;height:100%;transform-origin:50% 100%;transform:scale(.35);transition:transform .06s linear;pointer-events:none}' +
         '.bb-inner svg,.bb-ghost svg{width:100%;height:100%;display:block}' +
@@ -72,21 +75,23 @@
     // One engine, many hosts: W is the widget (page or Calm dialog) that currently owns the mic and the loop.
     var W = null;
     var state = { fill: 0, count: 0 }, holding = false, micOn = false, blowing = false;
-    var lastSayAt = 0, run = 0, calibrated = false, quietUntil = 0, stream = null, ctx = null, analyser = null, buf = null, timer = 0, last = 0, t0 = 0, floorSum = 0, floorN = 0, floor = 0, lastSpeak = 0, lastPrompt = '';
+    var lastSayAt = 0, lastBlowAt = 0, run = 0, calibrated = false, quietUntil = 0, stream = null, ctx = null, analyser = null, buf = null, timer = 0, last = 0, t0 = 0, floorSum = 0, floorN = 0, floor = 0, lastSpeak = 0, lastPrompt = '';
     window.msiBalloonSpeechWindowMs = 8000; // the speaking flag is only trusted this long after our own voice line (a Chrome bug can leave it stuck)
     window.msiBalloonState = function() { return { fill: state.fill, count: state.count, mic: micOn, holding: holding, active: !!W }; };
+    window.msiBalloonLastBlowAt = function() { return W ? lastBlowAt : 0; };
+    window.msiBalloonHostId = function() { return W && W.panel ? W.panel.id : ''; };
 
     // Builds the balloon UI for one host. p is the id prefix ('bb' on the page, 'cbb' in the Calm dialog).
     function build(p) {
         var panel = document.createElement('div');
         panel.className = 'bb-panel'; panel.id = p + 'Panel';
         panel.innerHTML =
-            '<p id="' + p + 'Intro" style="font-size:15px;margin:0 0 6px;"></p>' +
+            '<p id="' + p + 'Intro" style="font-size:13.5px;line-height:1.25;margin:0 0 2px;"></p>' +
             '<div id="' + p + 'Balloon" class="bb-balloon" role="button" tabindex="0"><div class="bb-inner">' + BALLOON_SVG + '</div></div>' +
-            '<p id="' + p + 'Count" style="font-weight:800;font-size:16px;margin:4px 0;"></p>' +
-            '<p id="' + p + 'Msg" role="status" aria-live="polite" style="font-size:16px;font-weight:700;line-height:1.4;margin:4px 0;min-height:1.4em;color:#276a2b;"></p>' +
-            '<button id="' + p + 'Start" type="button" style="min-height:48px;padding:12px 28px;border:none;border-radius:26px;background:linear-gradient(145deg,#7E57C2,#5E35B1);color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer;margin:4px 0 8px;"></button>' +
-            '<p id="' + p + 'Priv" style="font-size:13px;color:#3f6723;margin:0 0 10px;"></p>';
+            '<p id="' + p + 'Count" style="font-weight:800;font-size:14px;margin:1px 0;"></p>' +
+            '<p id="' + p + 'Msg" role="status" aria-live="polite" style="font-size:14px;font-weight:700;line-height:1.25;margin:1px 0;min-height:1.25em;color:#276a2b;"></p>' +
+            '<button id="' + p + 'Start" type="button" style="min-height:44px;padding:8px 22px;border:none;border-radius:26px;background:linear-gradient(145deg,#7E57C2,#5E35B1);color:#fff;font:inherit;font-size:15.5px;font-weight:600;cursor:pointer;margin:2px 0;"></button>' +
+            '<p id="' + p + 'Priv" style="font-size:12px;margin:0 0 4px;color:#3f6723;"></p>';
         var q = function(n) { return panel.querySelector('#' + p + n); };
         var w = { panel: panel, intro: q('Intro'), balloon: q('Balloon'), inner: panel.querySelector('.bb-inner'), count: q('Count'), msg: q('Msg'), start: q('Start'), priv: q('Priv'), onLeave: null };
         var b = w.balloon;
@@ -111,7 +116,7 @@
 
     var toggle = document.createElement('button');
     toggle.id = 'bbToggle'; toggle.type = 'button';
-    toggle.style.cssText = 'display:block;margin:0 auto 14px;min-height:44px;padding:10px 22px;border:2px solid var(--nu-green,#2e7d32);border-radius:26px;background:#fff;color:#276a2b;font:inherit;font-size:16px;font-weight:700;cursor:pointer;';
+    toggle.style.cssText = 'display:block;margin:0 auto 6px;min-height:44px;padding:8px 20px;border:2px solid var(--nu-green,#2e7d32);border-radius:26px;background:#fff;color:#276a2b;font:inherit;font-size:15.5px;font-weight:700;cursor:pointer;';
     var flowerWrap = flower.parentNode;
     flowerWrap.parentNode.insertBefore(toggle, flowerWrap);
     var pageW = build('bb');
@@ -150,12 +155,14 @@
     function mount(w) {
         if (W === w) return;
         var o = W; stopAll(); W = w;
+        lastBlowAt = Date.now();
         if (o && o.onLeave) o.onLeave();
     }
-    function unmount() { stopAll(); W = null; }
+    function unmount() { stopAll(); W = null; lastBlowAt = 0; if (window.msiClearActivityHint) window.msiClearActivityHint('balloon'); }
 
     // The Deep Breathing page: swap the flower for the balloon.
     function pageUI(v) {
+        anchor.classList.toggle('bb-on', !!v);
         flowerWrap.style.display = v ? 'none' : '';
         var cue = $('breathCue'); if (cue) cue.style.display = v ? 'none' : '';
         $('startStopBtn').style.display = v ? 'none' : '';
@@ -170,8 +177,9 @@
             if (window.breathingActive) window.breathingActive = false;
             if (window.stopBreathingCycle) stopBreathingCycle();
             pageUI(true);
-        } else { unmount(); pageUI(false); }
-        setMsg(''); paint();
+            setMsg(''); paint();
+            if (window.msiGuideScan) window.msiGuideScan();
+        } else { unmount(); pageUI(false); setMsg(''); paint(); }
     }
     function resetBalloon() { state = { fill: 0, count: 0 }; lastSpeak = 0; lastPrompt = ''; }
 
@@ -182,6 +190,7 @@
         mount(w);
         if (!(opts && opts.keep)) resetBalloon();
         setMsg(''); paint();
+        if (window.msiGuideScan) window.msiGuideScan();
         return { stop: function() {
             if (W === w) unmount();
             if (w.panel.parentNode) w.panel.parentNode.removeChild(w.panel);
@@ -210,7 +219,7 @@
             src.connect(analyser);
             if (c.state !== 'running' && c.resume) { try { var rp2 = c.resume(); if (rp2 && rp2.catch) rp2.catch(function() {}); } catch (e) {} }
             buf = new Float32Array(analyser.fftSize);
-            micOn = true; calibrated = false; quietUntil = 0; t0 = Date.now(); floorSum = 0; floorN = 0; floor = 0; blowing = false;
+            micOn = true; calibrated = false; quietUntil = 0; t0 = Date.now(); lastBlowAt = t0; floorSum = 0; floorN = 0; floor = 0; blowing = false;
             if (W) W.start.textContent = X().stopBtn;
             loop();
         }).catch(function(e) { if (e !== 0 && tok === run) friendly(); });
@@ -241,6 +250,7 @@
             state = window.msiBalloonStep(state, blowing || holding, dt);
             render();
             var active = blowing || holding;
+            if (active) { lastBlowAt = now; if (window.msiClearActivityHint) window.msiClearActivityHint('balloon'); }
             if (state.count > before) celebrate();
             else if (active) prompt(X().blow); else if (micOn) prompt(X().inhale);
             timer = setTimeout(tick, 50);
@@ -260,11 +270,11 @@
         var t = X(), g = document.createElement('div');
         g.className = 'bb-ghost' + (calm() ? ' bb-fade' : ''); g.innerHTML = BALLOON_SVG;
         W.balloon.appendChild(g); setTimeout(function() { if (g.parentNode) g.parentNode.removeChild(g); }, 1500);
-        lastSpeak = Date.now(); lastPrompt = t.praise; setMsg(t.praise); say(t.praise);
+        lastSpeak = Date.now(); lastBlowAt = lastSpeak; lastPrompt = t.praise; setMsg(t.praise); say(t.praise);
         W.count.textContent = t.balloons(state.count);
     }
 
-    function hold(v) { holding = v; if (v && W) loop(); }
+    function hold(v) { holding = v; if (v && W) { lastBlowAt = Date.now(); if (window.msiClearActivityHint) window.msiClearActivityHint('balloon'); loop(); } }
 
     toggle.onclick = function() { setMode(W !== pageW); };
     $('backFromDeepBreathingBtn').addEventListener('click', function() { stopAll(); });

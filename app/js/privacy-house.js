@@ -48,14 +48,14 @@
     var st = document.createElement('style');
     st.textContent =
         '#privacyHousePage button{font:inherit;color:var(--nu-ink,#333)}' +
-        '#privacyHousePage .ph-room{min-height:96px;padding:8px;border:3px solid transparent;border-radius:18px;background:var(--nu-surface,#fff);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:15px;min-width:0;width:100%;box-sizing:border-box}' +
+        '#privacyHousePage .ph-room{min-height:64px;padding:5px;border:3px solid transparent;border-radius:16px;background:var(--nu-surface,#fff);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;font-size:14px;min-width:0;width:100%;box-sizing:border-box}' +
         '#privacyHousePage .ph-room[data-ready="true"]{border-color:var(--nu-green,#2e7d32)}' +
-        '#privacyHousePage .ph-door{min-height:44px;min-width:44px;padding:6px 10px;border:2px solid #b39ddb;border-radius:14px;background:#fff;cursor:pointer;font-weight:700;font-size:13px;width:100%;box-sizing:border-box}' +
+        '#privacyHousePage .ph-door{min-height:44px;min-width:44px;padding:5px 6px;border:2px solid #b39ddb;border-radius:14px;background:#fff;cursor:pointer;font-weight:700;font-size:12.5px;width:100%;box-sizing:border-box}' +
         '#privacyHousePage .ph-door[aria-pressed="true"]{background:#e8f5e9;border-color:var(--nu-green,#2e7d32)}' +
-        '#privacyHousePage .ph-slot{min-height:20px;font-size:22px;line-height:1.2}' +
-        '#phCard{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:44px;min-height:44px;padding:10px;border:3px solid transparent;border-radius:20px;background:var(--nu-surface,#fff);cursor:pointer;font-weight:700;font-size:18px;margin:8px auto;max-width:100%;box-sizing:border-box}' +
+        '#privacyHousePage .ph-slot{min-height:16px;font-size:18px;line-height:1.1}' +
+        '#phCard{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:44px;min-height:44px;padding:6px 10px;border:3px solid transparent;border-radius:18px;background:var(--nu-surface,#fff);cursor:pointer;font-weight:700;font-size:16px;margin:2px auto;max-width:100%;box-sizing:border-box}' +
         '#phCard[aria-pressed="true"]{border-color:var(--nu-green,#2e7d32)}' +
-        '#phCard img{width:160px;max-width:100%;height:120px;object-fit:cover;border-radius:12px}#phCard .ph-emoji{font-size:72px;line-height:120px}' +
+        '#phCard img{width:116px;max-width:100%;height:72px;object-fit:cover;border-radius:12px}#phCard .ph-emoji{font-size:48px;line-height:72px}' +
         '#phDone ul{list-style:none;margin:6px 0 0;padding:0;font-size:14px;text-align:left}' +
         '#phDone .ph-box{background:var(--nu-surface,#fff);border-radius:16px;padding:10px;margin:8px 0}' +
         '@media (prefers-reduced-motion:reduce){#privacyHousePage *{transition:none!important}}';
@@ -63,15 +63,15 @@
 
     var page = document.createElement('div');
     page.id = 'privacyHousePage';
-    page.style.cssText = 'display:none;position:absolute;top:0;left:0;right:0;min-height:100vh;padding:20px 20px 200px 20px;background:linear-gradient(180deg,#EDE7F6 0%,#D1C4E9 100%);overflow-y:auto;z-index:1;box-sizing:border-box;';
+    page.style.cssText = 'display:none;position:absolute;top:0;left:0;right:0;min-height:100vh;padding:12px 16px 200px 16px;background:linear-gradient(180deg,#EDE7F6 0%,#D1C4E9 100%);overflow-y:auto;z-index:1;box-sizing:border-box;';
     page.innerHTML =
-        '<button id="phBack" type="button" style="display:flex;align-items:center;gap:8px;min-height:44px;padding:10px 20px;background:white;border:none;border-radius:30px;cursor:pointer;font-weight:600;font-size:14px;color:#718096;box-shadow:0 2px 10px rgba(0,0,0,0.1);margin-bottom:16px;"><span>←</span><span id="phBackText"></span></button>' +
+        '<button id="phBack" type="button" style="display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;background:white;border:none;border-radius:30px;cursor:pointer;font-weight:600;font-size:14px;color:#718096;box-shadow:0 2px 10px rgba(0,0,0,0.1);margin-bottom:8px;"><span>←</span><span id="phBackText"></span></button>' +
         '<div style="max-width:420px;margin:0 auto;text-align:center;">' +
-            '<h1 id="phTitle" style="font-size:22px;margin:0 0 8px;color:#4527a0;"></h1>' +
+            '<h1 id="phTitle" style="font-size:21px;margin:0 0 4px;color:#4527a0;"></h1>' +
             '<div id="phMain">' +
-                '<div id="phCount" style="font-weight:700;color:#4527a0;"></div>' +
+                '<div id="phCount" style="font-weight:700;font-size:14px;color:#4527a0;"></div>' +
                 '<button id="phCard" type="button" aria-pressed="false"></button>' +
-                '<p id="phMsg" role="status" aria-live="polite" style="font-size:16px;line-height:1.4;margin:8px 0;min-height:2.8em;"></p>' +
+                '<p id="phMsg" role="status" aria-live="polite" style="font-size:14.5px;line-height:1.3;margin:2px 0;min-height:1.3em;"></p>' +
                 '<div id="phRooms" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start;"></div>' +
             '</div>' +
             '<div id="phDone" style="display:none;">' +
@@ -86,18 +86,23 @@
     ROOMS.forEach(function(r) {
         var col = document.createElement('div');
         col.innerHTML = '<button type="button" class="ph-room" id="phRoom-' + r + '"><span class="ph-icon" aria-hidden="true">' + (r === 'living' ? '🛋️' : r === 'bedroom' ? '🛏️' : '🛁') + '</span><span class="ph-name"></span><span class="ph-slot" aria-hidden="true"></span></button>' +
-            (r === 'living' ? '' : '<button type="button" class="ph-door" id="phDoor-' + r + '" aria-pressed="false" style="margin-top:6px;"></button>');
+            (r === 'living' ? '' : '<button type="button" class="ph-door" id="phDoor-' + r + '" aria-pressed="false" style="margin-top:4px;"></button>');
         rooms.appendChild(col);
         $('phRoom-' + r).onclick = function() { tapRoom(r); };
-        if (r !== 'living') $('phDoor-' + r).onclick = function() { doors[r] = !doors[r]; paint(); };
+        if (r !== 'living') $('phDoor-' + r).onclick = function() {
+            doors[r] = !doors[r]; lastActAt = Date.now();
+            if (window.msiClearActivityHint) window.msiClearActivityHint('privacy-house');
+            paint();
+        };
     });
 
-    var queue = [], idx = 0, picked = false, doors = {}, placed = {}, finished = false;
+    var queue = [], idx = 0, picked = false, doors = {}, placed = {}, finished = false, lastActAt = Date.now();
     function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
     function reset() {
-        queue = shuffle(ACTIONS); idx = 0; picked = false; finished = false;
+        queue = shuffle(ACTIONS); idx = 0; picked = false; finished = false; lastActAt = Date.now();
         doors = { bedroom: false, bathroom: false }; placed = { living: [], bedroom: [], bathroom: [] };
         $('phDone').style.display = 'none'; $('phMain').style.display = '';
+        if (window.msiClearActivityHint) window.msiClearActivityHint('privacy-house');
     }
     function cur() { return queue[idx]; }
     function privateDoorClosed() { return doors.bedroom || doors.bathroom; }
@@ -107,6 +112,7 @@
         return cur().priv && !privateDoorClosed() ? 1 : 2;
     };
     window.msiPrivacyHouseOpen = function() { return page.style.display !== 'none'; };
+    window.msiPrivacyHouseLastActAt = function() { return (page.style.display !== 'none' && !finished) ? lastActAt : 0; };
 
     function setMsg(t) { $('phMsg').textContent = t; }
     function paint() {
@@ -115,10 +121,11 @@
         $('phCount').textContent = idx + ' / ' + ACTIONS.length;
         var card = $('phCard');
         if (a) {
+            var imgSrc = a.img ? (window.msiGenderSrc ? window.msiGenderSrc(a.img) : a.img) : '';
             card.dataset.id = a.id; card.dataset.private = a.priv ? 'true' : 'false';
             card.setAttribute('aria-pressed', picked ? 'true' : 'false');
             card.setAttribute('aria-label', t.acts[a.id]);
-            card.innerHTML = (a.img ? '<img src="' + a.img + '" alt="">' : '<span class="ph-emoji" aria-hidden="true">' + a.emoji + '</span>') + '<span class="ph-label"></span>';
+            card.innerHTML = (a.img ? '<img src="' + imgSrc + '" alt="">' : '<span class="ph-emoji" aria-hidden="true">' + a.emoji + '</span>') + '<span class="ph-label"></span>';
             card.lastChild.textContent = t.acts[a.id];
         }
         ROOMS.forEach(function(r) {
@@ -154,6 +161,8 @@
     }
     function pick() {
         if (finished) return;
+        lastActAt = Date.now();
+        if (window.msiClearActivityHint) window.msiClearActivityHint('privacy-house');
         picked = !picked; paint();
         setMsg(picked ? X().next : X().pick);
         if (picked) say(X().acts[cur().id] + '. ' + X().next);
@@ -161,15 +170,27 @@
     function tapRoom(room) {
         var t = X();
         if (finished) return;
-        if (!picked) { setMsg(t.pick); say(t.pick); return; } // no card yet: the hint, never an error
+        lastActAt = Date.now();
+        if (!picked) {
+            setMsg(t.pick);
+            if (window.msiGuideHint) window.msiGuideHint('privacy-house', 0);
+            else say(t.pick);
+            return; // no card yet: the hint, never an error
+        }
         var a = cur(), door = room === 'living' ? false : !!doors[room];
         var res = window.msiPrivacyCheck({ private: a.priv }, room, door);
-        if (res === 'tryPrivate') { setMsg(t.tryPrivate); say(t.tryPrivate); return; } // the card stays
+        if (res === 'tryPrivate') {
+            setMsg(t.tryPrivate);
+            if (window.msiGuideHint) window.msiGuideHint('privacy-house', privateDoorClosed() ? 2 : 1);
+            else say(t.tryPrivate);
+            return; // the card stays
+        }
+        if (window.msiClearActivityHint) window.msiClearActivityHint('privacy-house');
         if (res === 'closeDoor') doors[room] = true; // the door closes by itself and the action counts as placed
         placed[room].push(a.id);
         var msg = res === 'closeDoor' ? t.close + ' ' + t.ok : res === 'ok' ? (a.priv ? t.ok : t.okPublic) : t.anywhere;
         idx++; picked = false;
-        if (idx >= queue.length) { finish(); say(msg); return; }
+        if (idx >= queue.length) { finish(); return; }
         paint(); setMsg(msg); say(msg);
     }
 

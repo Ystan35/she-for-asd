@@ -1314,6 +1314,8 @@ function openSubModule(subId) {
         // Show Skill Trainer page
         showPage('skillTrainer');
         updateSkillTrainerPage();
+    } else if (subId === '2-5') {
+        showPage('stopSign');
     } else if (subId === '3-1') {
         // Show Emotion Happy page
         showPage('emotionHappy');

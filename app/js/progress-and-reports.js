@@ -8,6 +8,7 @@
         '2-2': ['greenLightPage', 'greenLightPage2', 'yellowLightPage', 'yellowLightPage2', 'redLightPage', 'redLightPage2'],
         '2-3': ['scenarioPage'],
         '2-4': ['skillTrainerPage'],
+        '2-5': ['stopSignPage'],
         '3-1': ['emotionHappyPage', 'emotionMatchPage', 'emotionSadPage', 'emotionSadMatchPage', 'emotionAngryPage', 'emotionAngryMatchPage', 'emotionScaredPage', 'emotionScaredMatchPage'],
         '3-2': ['bodyEmotionHappyPage', 'bodyEmotionSadPage', 'bodyEmotionAngryPage', 'bodyEmotionScaredPage'],
         '3-3': ['socialScenarioPage', 'socialScenario2Page', 'socialScenario3Page', 'socialScenario4Page'],

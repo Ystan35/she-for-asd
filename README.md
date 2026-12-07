@@ -12,8 +12,8 @@ The app works in English, Bahasa Melayu and Chinese. It is a static web app (`ap
 
 | # | Module | Topics |
 |---|--------|--------|
-| 1 | Public vs Private Body Parts | Identifying private body parts · Public vs private situations |
-| 2 | OK vs NOT OK to Touch | Types of touch · Safe-touch traffic light · Green/Yellow/Red scenario practice · How to respond |
+| 1 | Public vs Private Body Parts | Identifying private body parts · Public vs private situations · Privacy House (public vs private rooms) |
+| 2 | OK vs NOT OK to Touch | Types of touch · Safe-touch traffic light · Green/Yellow/Red scenario practice · How to respond · Stop! Hand Sign (show an open palm and say "Stop, I don't like that!") |
 | 3 | Recognising and Expressing Emotions | Naming emotions · Body and emotion awareness · Coping with strong emotions · Calming tools (incl. Balloon Breath: blow into the mic to fill a balloon) · Emotion Mirror (copy a feeling face in the camera) |
 | 4 | Puberty Changes Awareness | Common changes · Daily hygiene habits · Boy-specific changes · Girl-specific changes |
 | 5 | Relationships and Personal Boundaries | Relationship categories · Boundary rules |
@@ -75,9 +75,9 @@ Learning progress, profiles, and parent voice recordings stay **on the device th
 
 Because of this, progress and recordings do not sync between devices, and clearing the browser's site data erases them. The parent password only keeps young children out of parent areas; it is not account security.
 
-**Camera:** only the Emotion Mirror page uses the camera, and only after the child taps Start. Faces are read on the device by a small built-in model (face-api). Each time the child matches a face, the game keeps one photo in memory to show on the "All done" screen. Photos are never stored, put in backups or sent anywhere, and they are deleted when the child leaves the page. The camera turns off when the child leaves the page or finishes. A parent can hide the page with the topic switch in the Parent Portal.
+**Camera:** only the **Emotion Mirror** and **Stop! Hand Sign** pages use the camera, and only after the child taps Start. Emotion Mirror reads faces on the device using `face-api`, keeping one temporary photo per feeling in memory for the "All done" screen and deleting them as soon as the child leaves the page. Stop! Hand Sign reads an open palm on the device using MediaPipe Gesture Recognizer (`app/vendor/mediapipe/`, which downloads a ~23 MB hand model the first time the page opens and caches it for offline use) and never captures or keeps photos. Neither page saves, backs up, or sends camera frames anywhere, and the camera turns off when the child leaves the page, switches language/tabs, or finishes. Parents can hide either page with its topic switch in the Parent Portal.
 
-**Microphone:** Balloon Breath (on the Deep Breathing page) listens only after the child taps Start. It measures loudness live and never records, stores or sends sound. The microphone turns off when the child leaves the page. Holding the balloon works without a microphone.
+**Microphone:** Balloon Breath (both on the Deep Breathing page and via the **Use my breath** option in the Calm dialog) listens only after the child taps Start. It measures loudness live in memory and never records, stores, or sends sound. The microphone turns off when the child closes the dialog, switches back, hides the tab, changes language, or leaves the page. Pressing and holding the balloon works without a microphone.
 
 ---
 
