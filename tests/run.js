@@ -3238,6 +3238,47 @@ async function appTests() {
     await ctx.close();
   });
 
+  await test('Gentle Hints spotlight: stays clear of sticky #msiCrumbs, #planStrip, and <nav> across 840x460, 1024x550, and 390x720', async () => {
+    for (const vp of [{ w: 840, h: 460 }, { w: 1024, h: 550 }, { w: 390, h: 720 }]) {
+      const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h } });
+      await ctx.addInitScript(() => {
+        localStorage.setItem('msiProfile', JSON.stringify({ role: 'parent', child: 'boy', voice: 'female', setupDone: true }));
+      });
+      const pg = await ctx.newPage();
+      await pg.goto('file://' + APP_FILE);
+      await pg.waitForFunction(() => typeof showPage === 'function' && typeof msiIdleShowNow === 'function');
+      await pg.evaluate(() => { openSubModule('3-3'); showPage('socialScenario3'); msiIdleShowNow(); });
+      await pg.waitForTimeout(430);
+      const res = await pg.evaluate(() => {
+        const cr = document.getElementById('msiCrumbs').getBoundingClientRect();
+        const nav = document.querySelector('body > nav').getBoundingClientRect();
+        const ring = document.querySelector('.idle-ring')?.getBoundingClientRect();
+        const tip = document.querySelector('.idle-tip')?.getBoundingClientRect();
+        const calm = document.getElementById('calmBtn').getBoundingClientRect();
+        const headerBottom = (cr.height > 0 && cr.top <= 8 && cr.bottom > 0) ? Math.round(cr.bottom) : 0;
+        const navTop = (nav.height > 0 && nav.top > window.innerHeight * 0.5 && nav.width > window.innerWidth * 0.5) ? Math.round(nav.top) : window.innerHeight;
+        const ringClearsCalm = ring.right <= calm.left + 1 || ring.bottom <= calm.top + 1 || ring.top >= calm.bottom - 1;
+        return {
+          hasActiveCls: document.body.classList.contains('msi-idle-active'),
+          planOpacity: getComputedStyle(document.getElementById('planStrip')).opacity,
+          ringAboveNav: !!ring && ring.bottom <= navTop + 4,
+          ringBelowHeader: !!ring && ring.top >= headerBottom,
+          tipBelowHeader: !!tip && tip.top >= headerBottom,
+          tipAboveNav: !!tip && tip.bottom <= navTop,
+          ringClearsCalm
+        };
+      });
+      eq(res.hasActiveCls, true, `${vp.w}x${vp.h} sets msi-idle-active class`);
+      eq(res.planOpacity, '0', `${vp.w}x${vp.h} hides #planStrip during active spotlight`);
+      eq(res.ringBelowHeader, true, `${vp.w}x${vp.h} ring stays below #msiCrumbs`);
+      eq(res.ringAboveNav, true, `${vp.w}x${vp.h} ring stays above <nav>`);
+      eq(res.tipBelowHeader, true, `${vp.w}x${vp.h} Tap here banner stays below #msiCrumbs`);
+      eq(res.tipAboveNav, true, `${vp.w}x${vp.h} Tap here banner stays above <nav>`);
+      eq(res.ringClearsCalm, true, `${vp.w}x${vp.h} ring clears #calmBtn`);
+      await ctx.close();
+    }
+  });
+
   await browser.close();
 }
 

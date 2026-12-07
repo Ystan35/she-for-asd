@@ -755,11 +755,29 @@ svg circle[data-part] { stroke: transparent; stroke-width: 16px; pointer-events:
 @media (min-width: 900px) {
   main > div[id]:not(#welcome):not(#setupWizard):not(#recBar):not(#feedbackPopup):not([id*="Modal"]):not([id*="opup"]) { box-sizing: border-box !important; padding-bottom: 108px !important; }
 }
-@media (min-width: 900px) and (max-height: 820px) {
+@media (min-width: 601px) and (max-height: 820px) {
   main > div[id] > h1 { margin-bottom: 4px !important; }
   main > div[id] > p[id$="Subtitle"] { margin-bottom: 12px !important; }
-  body [id^="socialScenario"] img { max-height: 19vh !important; }
-  body [id^="socialScenario"] [id$="OptionA"] img, body [id^="socialScenario"] [id$="OptionB"] img { height: clamp(130px, 19vh, 200px) !important; }
+  body [id^="socialScenario"] img { max-height: 18vh !important; }
+  body [id^="socialScenario"] [id$="OptionA"] img, body [id^="socialScenario"] [id$="OptionB"] img { height: clamp(96px, 19vh, 190px) !important; }
+  body .situation-card img { height: clamp(130px, 24vh, 250px) !important; }
+}
+@media (min-width: 601px) and (max-height: 600px) {
+  body [id^="socialScenario"] [id$="OptionA"] > div:first-child,
+  body [id^="socialScenario"] [id$="OptionB"] > div:first-child { padding: 4px 8px !important; font-size: 15px !important; }
+  body [id^="socialScenario"] [id$="OptionA"] img,
+  body [id^="socialScenario"] [id$="OptionB"] img { height: clamp(78px, 16vh, 128px) !important; }
+  body [id^="socialScenario"] [id$="OptionA"] > div:last-child,
+  body [id^="socialScenario"] [id$="OptionB"] > div:last-child {
+    display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 10px !important; text-align: left;
+  }
+  body [id^="socialScenario"] [id$="OptionA"] > div:last-child button,
+  body [id^="socialScenario"] [id$="OptionB"] > div:last-child button { margin-top: 0 !important; flex-shrink: 0; }
+}
+body [id^="socialScenario"][id$="Options"],
+body [id^="socialScenario"] [id$="Options"] {
+  width: fit-content;
+  max-width: min(700px, 100%);
 }
 
 /* ===== "I need help" cards ===== */
@@ -1434,6 +1452,14 @@ html.msi-soft .idle-hand {
 }
 @media (prefers-reduced-motion: reduce) {
   .idle-hand { display: none !important; }
+}
+body.msi-idle-active #calmBtn {
+  z-index: 1590 !important;
+}
+body.msi-idle-active #planStrip {
+  z-index: 1590 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 .tap-hint {
   font-family: 'DM Sans', 'Segoe UI', sans-serif;

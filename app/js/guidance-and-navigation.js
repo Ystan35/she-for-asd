@@ -161,6 +161,61 @@
         layer.push(d);
         return d;
     }
+    function viewportSafeBounds() {
+        var safeTop = 10, safeBottom = innerHeight - 10, safeLeft = 10, safeRight = innerWidth - 10;
+        var crumbs = document.getElementById('msiCrumbs');
+        if (crumbs && crumbs.getClientRects().length) {
+            var cs = getComputedStyle(crumbs);
+            if (cs.display !== 'none' && cs.visibility !== 'hidden') {
+                var cr = crumbs.getBoundingClientRect();
+                if (cr.height > 0 && cr.top <= 8 && cr.bottom > 0 && cr.bottom < innerHeight * 0.55) {
+                    safeTop = Math.max(safeTop, Math.ceil(cr.bottom) + 6);
+                }
+            }
+        }
+        var nav = document.querySelector('body > nav');
+        if (nav && nav.getClientRects().length) {
+            var ns = getComputedStyle(nav);
+            if (ns.display !== 'none' && ns.visibility !== 'hidden') {
+                var nr = nav.getBoundingClientRect();
+                if (nr.width > 0 && nr.width < innerWidth * 0.45 && nr.left <= 4 && nr.height >= innerHeight * 0.6) {
+                    safeLeft = Math.max(safeLeft, Math.ceil(nr.right) + 8);
+                } else if (nr.height > 0 && nr.top > innerHeight * 0.5 && nr.bottom >= innerHeight - 6 && nr.width >= innerWidth * 0.5) {
+                    safeBottom = Math.min(safeBottom, Math.floor(nr.top) - 6);
+                }
+            }
+        }
+        return { top: safeTop, bottom: safeBottom, left: safeLeft, right: safeRight };
+    }
+    function scrollIntoSafeBand(target, bounds) {
+        var r = target.getBoundingClientRect();
+        var availH = Math.max(60, bounds.bottom - bounds.top);
+        var tipSlot = availH < 320 ? 68 : 74;
+        var desiredTop;
+        if (r.height > availH) {
+            desiredTop = bounds.top + 8;
+        } else {
+            desiredTop = bounds.top + (availH - r.height) / 2;
+            if (r.height + tipSlot + 6 <= availH) {
+                var padRoom = (availH - r.height) / 2;
+                if (padRoom < tipSlot) {
+                    if (bounds.bottom - 6 - (bounds.top + tipSlot + r.height) >= 0) {
+                        desiredTop = bounds.top + tipSlot;
+                    } else {
+                        desiredTop = Math.max(bounds.top + 6, bounds.bottom - tipSlot - r.height);
+                    }
+                }
+            }
+        }
+        var deltaY = Math.round(r.top - desiredTop);
+        if (Math.abs(deltaY) > 2) {
+            try { window.scrollBy(0, deltaY); } catch (e) {}
+            var rAfter = target.getBoundingClientRect();
+            if (Math.abs(deltaY) > 12 && Math.abs(rAfter.top - r.top) < 2) {
+                try { target.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+            }
+        }
+    }
     function show() {
         var page = currentPageEl();
         if (!page || SKIP.test(page.id)) return;
@@ -168,13 +223,23 @@
         if (!target) return;
         clear();
         active = true;
-        try { target.scrollIntoView({ block: 'center' }); } catch (e) {}
+        document.body.classList.add('msi-idle-active');
+        scrollIntoSafeBand(target, viewportSafeBounds());
         setTimeout(function() {
             if (!active) return;
+            var bounds = viewportSafeBounds();
+            scrollIntoSafeBand(target, bounds);
             var r = target.getBoundingClientRect();
             if (!r.width || !r.height) { clear(); return; }
             var pad = Math.min(r.width, r.height) < 40 ? 14 : 8;
-            var x1 = Math.max(0, r.left - pad), y1 = Math.max(0, r.top - pad), x2 = Math.min(innerWidth, r.right + pad), y2 = Math.min(innerHeight, r.bottom + pad);
+            var x1 = Math.max(bounds.left - 4, r.left - pad);
+            var y1 = Math.max(bounds.top - 2, r.top - pad);
+            var x2 = Math.min(bounds.right + 4, r.right + pad);
+            var y2 = Math.min(bounds.bottom + 2, r.bottom + pad);
+            if (y2 - y1 < 24 || x2 - x1 < 24) {
+                x1 = Math.max(0, r.left - pad); y1 = Math.max(0, r.top - pad);
+                x2 = Math.min(innerWidth, r.right + pad); y2 = Math.min(innerHeight, r.bottom + pad);
+            }
             // four blurred panels around the target so the target itself stays sharp and tappable
             piece('top:0;left:0;right:0;height:' + y1 + 'px');
             piece('top:' + y2 + 'px;left:0;right:0;bottom:0');
@@ -187,10 +252,10 @@
 
             var showHand = isInteractiveTarget(page, target) && !calmMotion();
             if (showHand) {
-                var cx = (r.left + r.right) / 2;
-                var cy = (r.top + r.bottom) / 2 + (Math.min(r.width, r.height) < 40 ? 6 : 0);
-                var sx = Math.min(innerWidth - 34, cx + 68);
-                var sy = Math.min(innerHeight - 34, cy + 78);
+                var cx = Math.max(bounds.left + 18, Math.min(bounds.right - 22, (x1 + x2) / 2));
+                var cy = Math.max(bounds.top + 18, Math.min(bounds.bottom - 22, (y1 + y2) / 2 + (Math.min(r.width, r.height) < 40 ? 6 : 0)));
+                var sx = Math.min(bounds.right - 24, cx + 68);
+                var sy = Math.min(bounds.bottom - 24, cy + 78);
                 var hand = document.createElement('span');
                 hand.className = 'idle-hand';
                 hand.setAttribute('aria-hidden', 'true');
@@ -226,13 +291,27 @@
             else tip.textContent = T().tap;
             document.body.appendChild(tip); layer.push(tip);
             var tipW = tip.offsetWidth, tipH = tip.offsetHeight;
-            var aboveRoom = y1 - tipH - 18 >= 12;
-            var belowRoom = y2 + tipH + 22 < innerHeight - 96;
-            var below = showHand ? !aboveRoom : (belowRoom || !aboveRoom);
-            tip.setAttribute('data-pos', below ? 'below' : 'above');
-            tip.style.top = (below ? Math.min(innerHeight - tipH - 12, y2 + (showHand ? 46 : 14)) : Math.max(12, y1 - tipH - 14)) + 'px';
-            var left = Math.max(12, Math.min(innerWidth - tipW - 12, (x1 + x2) / 2 - tipW / 2));
-            tip.style.left = left + 'px';
+            var gap = (bounds.bottom - bounds.top) < 320 ? 10 : 14;
+            var handExtra = (showHand && (bounds.bottom - y2) >= tipH + 56) ? 46 : gap;
+            var aboveTop = y1 - tipH - gap;
+            var belowTop = y2 + handExtra;
+            var aboveFits = aboveTop >= bounds.top;
+            var belowFits = belowTop + tipH <= bounds.bottom;
+            var pos;
+            if (showHand) {
+                pos = aboveFits ? 'above' : (belowFits ? 'below' : 'inside');
+            } else {
+                pos = belowFits ? 'below' : (aboveFits ? 'above' : 'inside');
+            }
+            var tipTop;
+            if (pos === 'above') tipTop = aboveTop;
+            else if (pos === 'below') tipTop = belowTop;
+            else tipTop = Math.max(bounds.top + 4, bounds.bottom - tipH - 4);
+            tipTop = Math.max(bounds.top, Math.min(bounds.bottom - tipH, tipTop));
+            tip.setAttribute('data-pos', pos);
+            tip.style.top = Math.round(tipTop) + 'px';
+            var left = Math.max(bounds.left, Math.min(bounds.right - tipW, (x1 + x2) / 2 - tipW / 2));
+            tip.style.left = Math.round(left) + 'px';
             var beakX = Math.max(20, Math.min(tipW - 20, (x1 + x2) / 2 - left));
             tip.style.setProperty('--beak-x', Math.round(beakX) + 'px');
             speak(T().tap); spokenAt = Date.now(); repeats = 0;
@@ -240,6 +319,7 @@
     }
     function clear() {
         active = false;
+        document.body.classList.remove('msi-idle-active');
         handAnims.forEach(function(a) { try { a.cancel(); } catch (e) {} });
         handAnims = [];
         handTimers.forEach(function(t) { clearTimeout(t); clearInterval(t); });
