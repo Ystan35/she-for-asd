@@ -12,7 +12,7 @@ const APP_DIR = path.join(__dirname, 'app');
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('Permissions-Policy', 'camera=(), geolocation=()');
+  res.setHeader('Permissions-Policy', 'camera=(self), geolocation=()');
   if (/\/team(?:\.html)?$/.test(req.path || '')) {
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Cache-Control', 'no-store');

@@ -11,6 +11,7 @@
         '3-2': ['bodyEmotionHappyPage', 'bodyEmotionSadPage', 'bodyEmotionAngryPage', 'bodyEmotionScaredPage'],
         '3-3': ['socialScenarioPage', 'socialScenario2Page', 'socialScenario3Page', 'socialScenario4Page'],
         '3-4': ['deepBreathingPage', 'groundingPage'],
+        '3-5': ['emotionMirrorPage'],
         '4-1': ['commonChangesBodyGrowthPage', 'commonChangesHairChangesPage', 'commonChangesSkinChangesPage', 'commonChangesEmotionalChangesPage', 'commonChangesOtherChangesPage', 'completeLearningPage'],
         '4-1a': ['morningHygienePage', 'morningHygienePage2', 'toiletRoutinePage', 'handWashingPage', 'handWashingQuizPage', 'toothBrushingPage', 'toothBrushingQuizPage', 'showerStepsPage', 'showeringQuizPage'],
         '4-2': ['voiceChangesPage', 'wetDreamPage', 'masturbationRulesPage', 'masturbationHygienePage', 'masturbationPrivacyPage'],

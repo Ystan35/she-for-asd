@@ -447,6 +447,9 @@
         run++; clearInterval(tick); clearTimeout(timer);
         if (anim) { try { anim.cancel(); } catch (e) {} anim = null; }
         flower.style.transform = 'scale(1)'; idle();
+        var b = document.getElementById('startStopBtn'), bt = document.getElementById('startStopText'), tr = window.translations && translations[window.currentLang] || {};
+        if (bt) bt.textContent = tr.startBtn || 'Start';
+        if (b) b.style.background = 'linear-gradient(145deg, #7E57C2, #5E35B1)';
     }
     window.startBreathingCycle = function() {
         var id = ++run, phases = [{ k: 'inh', ms: 4000, to: 1.8 }, { k: 'exh', ms: 6000, to: 1 }], i = 0, from = 1;
