@@ -1289,6 +1289,8 @@ function openSubModule(subId) {
     } else if (subId === '1-2') {
         // Show Public vs Private Situations page
         showPage('situations');
+    } else if (subId === '1-3') {
+        showPage('privacyHouse');
     } else if (subId === '2-1') {
         // Show Types of Touch page
         showPage('typesOfTouch');

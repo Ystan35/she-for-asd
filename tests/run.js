@@ -668,6 +668,81 @@ async function appTests() {
     await page.evaluate(() => { showPage('welcome'); delete window.AudioContext; });
   });
 
+  // ---- Privacy House (topic 1-3) ----
+  await test('Privacy House: msiPrivacyCheck decision table', async () => {
+    const got = await page.evaluate(() => {
+      const out = {};
+      for (const priv of [true, false]) for (const room of ['living', 'bedroom', 'bathroom']) for (const door of [true, false]) out[priv + '|' + room + '|' + door] = msiPrivacyCheck({ private: priv }, room, door);
+      return out;
+    });
+    const exp = {};
+    for (const room of ['living', 'bedroom', 'bathroom']) for (const door of [true, false]) {
+      exp['true|' + room + '|' + door] = room === 'living' ? 'tryPrivate' : (door ? 'ok' : 'closeDoor');
+      exp['false|' + room + '|' + door] = room === 'living' ? 'ok' : 'anywhere';
+    }
+    eq(Object.keys(exp).sort().map((k) => k + '=' + got[k]), Object.keys(exp).sort().map((k) => k + '=' + exp[k]));
+  });
+
+  const phCard = (p) => p.evaluate(() => { const c = document.getElementById('phCard'); return c && c.offsetParent ? { id: c.dataset.id, priv: c.dataset.private === 'true' } : null; });
+  await test('Privacy House: full play-through of 6 cards, rooms, doors and Play again', async () => {
+    await page.evaluate(() => { updateLanguage('en'); renderSubModules(1); openSubModule('1-3'); });
+    eq(await page.evaluate(() => [currentPage, msiPrivacyHouseStep()]), ['privacyHouse', 0], 'opens with no card picked');
+    const seen = [];
+    for (let i = 0; i < 6; i++) {
+      const c = await phCard(page); ok(c, 'card ' + i); seen.push(c.id);
+      await page.click('#phCard');
+      const anyClosed = await page.evaluate(() => ['bedroom', 'bathroom'].some((r) => document.getElementById('phDoor-' + r).getAttribute('aria-pressed') === 'true'));
+      eq(await page.evaluate(() => msiPrivacyHouseStep()), c.priv && !anyClosed ? 1 : 2, 'step after picking ' + c.id);
+      if (c.priv) {
+        if (i % 2) { await page.click('#phRoom-bedroom'); } // door still open: it closes itself and the card is placed
+        else { if ((await page.getAttribute('#phDoor-bathroom', 'aria-pressed')) !== 'true') await page.click('#phDoor-bathroom'); eq(await page.evaluate(() => msiPrivacyHouseStep()), 2, 'door closed -> ready'); await page.click('#phRoom-bathroom'); }
+      } else await page.click('#phRoom-living');
+    }
+    eq(new Set(seen).size, 6, 'six different cards');
+    const r = await page.evaluate(() => ({ done: getComputedStyle(document.getElementById('phDone')).display !== 'none', items: document.querySelectorAll('#phDone li').length, again: document.getElementById('phAgain').textContent.trim().length > 0, living: document.querySelectorAll('#phDone [data-room="living"] li').length }));
+    eq([r.done, r.items, r.again, r.living], [true, 6, true, 2], 'House done panel');
+    await page.click('#phAgain');
+    eq(await page.evaluate(() => [getComputedStyle(document.getElementById('phDone')).display, !!document.getElementById('phCard').offsetParent, msiPrivacyHouseStep()]), ['none', true, 0], 'Play again');
+    await page.evaluate(() => showPage('welcome'));
+  });
+
+  await test('Privacy House: tapping a room with no card picked, or a private card in the living room, does nothing bad', async () => {
+    const errs = []; const onErr = (e) => errs.push(String(e)); page.on('pageerror', onErr);
+    await page.evaluate(() => openSubModule('1-3'));
+    await page.click('#phRoom-bedroom');
+    const c = await phCard(page);
+    eq(await page.evaluate(() => [document.getElementById('phCount').textContent, document.getElementById('phMsg').textContent.trim().length > 0]), ['0 / 6', true], 'hint shown, nothing placed');
+    // a private card in the living room: the card stays
+    for (let i = 0; i < 6 && !(await phCard(page)).priv; i++) { await page.click('#phCard'); await page.click('#phRoom-living'); }
+    const p = await phCard(page);
+    await page.click('#phCard'); await page.click('#phRoom-living');
+    eq([(await phCard(page)).id, await page.evaluate(() => /wrong|fail/i.test(document.getElementById('phMsg').textContent))], [p.id, false], 'private card stays, never "wrong"');
+    page.off('pageerror', onErr); eq(errs, [], 'no page errors');
+    await page.evaluate(() => showPage('welcome'));
+  });
+
+  await test('Privacy House: opens from Module 1 and fits 375px in en, my and zh', async () => {
+    for (const lang of ['en', 'my', 'zh']) {
+      await page.evaluate((l) => { updateLanguage(l); renderSubModules(1); }, lang);
+      eq(await page.evaluate(() => [...document.querySelectorAll('#subModuleList .submenu-card')].length >= 3), true, 'module 1 lists the new topic');
+      await page.evaluate(() => { [...document.querySelectorAll('#subModuleList .submenu-card')].find((c) => c.querySelector('[data-key="sub1_3"]')).click(); });
+      await page.click('#phCard'); await page.click('#phDoor-bedroom');
+      const r = await page.evaluate(() => {
+        const box = (el) => { const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+        const hit = (a, b) => Math.min(a.r, b.r) > Math.max(a.l, b.l) + 1 && Math.min(a.b, b.b) > Math.max(a.t, b.t) + 1;
+        window.scrollTo(0, 0);
+        const ids = ['phCard', 'phRoom-living', 'phRoom-bedroom', 'phRoom-bathroom', 'phDoor-bedroom', 'phDoor-bathroom', 'phBack'];
+        const els = ids.map((i) => document.getElementById(i));
+        const calm = document.getElementById('calmBtn'), cb = calm && getComputedStyle(calm).display !== 'none' ? box(calm) : null;
+        return { page: currentPage, overflow: document.documentElement.scrollWidth > window.innerWidth + 1, small: ids.filter((_, i) => box(els[i]).h < 44 || box(els[i]).w < 44), out: ids.filter((_, i) => box(els[i]).r > window.innerWidth + 1),
+          calmHit: cb ? ids.filter((_, i) => hit(cb, box(els[i]))) : [], title: document.getElementById('phTitle').textContent.trim().length > 0 };
+      });
+      eq(r, { page: 'privacyHouse', overflow: false, small: [], out: [], calmHit: [], title: true }, 'privacy house layout ' + lang);
+      await page.evaluate(() => showPage('welcome'));
+    }
+    await page.evaluate(() => updateLanguage('en'));
+  });
+
   await test('Translations: en, my and zh have identical keys', async () => {
     const r = await page.evaluate(() => {
       const k = (l) => Object.keys(translations[l]); const en = new Set(k('en')), out = {};

@@ -6,7 +6,7 @@
                 zh: { tap: '点这里', title: '温和提示', desc: '如果孩子一段时间没有点击，温和地高亮下一步。', wait: '等待', sec: '秒' } };
     function T() { return TXT[currentLang] || TXT.en; }
     function enabled() { try { return localStorage.getItem(KEY) !== '0'; } catch (e) { return true; } }
-    var SKIP = /^(parent|progressReport|setupWizard|recBar|deepBreathingPage|groundingPage|emotionMirrorPage)/;
+    var SKIP = /^(parent|progressReport|setupWizard|recBar|deepBreathingPage|groundingPage|emotionMirrorPage|privacyHousePage)/;
     var last = Date.now(), active = false, layer = [], handAnims = [], handTimers = [], spokenAt = 0, repeats = 0;
 
     function currentPageEl() {

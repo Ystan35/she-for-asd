@@ -3,6 +3,7 @@
     var SUB_PAGES = {
         '1-1': ['bodyPartsPage'],
         '1-2': ['situationsPage', 'toiletPage', 'showerPage', 'underwearPage', 'discussPage', 'picturePage', 'videoPage'],
+        '1-3': ['privacyHousePage'],
         '2-1': ['typesOfTouchPage'],
         '2-2': ['greenLightPage', 'greenLightPage2', 'yellowLightPage', 'yellowLightPage2', 'redLightPage', 'redLightPage2'],
         '2-3': ['scenarioPage'],

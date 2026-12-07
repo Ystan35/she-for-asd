@@ -26,6 +26,14 @@
                 '<circle cx="34.5" cy="39" r="1.3" fill="#4a3b35"/>' +
                 '<path d="M32 24.5a2 2 0 0 1 2 2c0 1.3-2 2.8-2 2.8s-2-1.5-2-2.8a2 2 0 0 1 2-2z" fill="#f4a384" stroke="#4a3b35" stroke-width="1.5"/>'
         },
+        '1-3': {
+            bg: '#ece3f7',
+            svg:
+                '<path d="M17 31 32 18l15 13" fill="none" ' + STROKE + '/>' +
+                '<path d="M20 29v17h24V29" fill="#fcf5eb" ' + STROKE + '/>' +
+                '<rect x="26" y="34" width="6" height="12" rx="1.5" fill="#f4a384" ' + STROKE + '/>' +
+                '<rect x="35" y="33" width="6" height="6" rx="1" fill="#b9dc9c" ' + STROKE + '/>'
+        },
         // Module 2 topics
         '2-1': {
             bg: '#fae3d4',
