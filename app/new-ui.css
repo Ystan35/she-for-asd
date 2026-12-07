@@ -1893,7 +1893,7 @@ html.msi-motor-safe .order-card {
 .cg-table thead th { background: #e3eef5; }
 .cg-kv th { width: 45%; background: #f3f8fb; font-weight: 700; }
 @media print {
-  body > *:not(#cgSummary) { display: none !important; }
+  body:has(> #cgSummary) > *:not(#cgSummary) { display: none !important; }
   #cgSummary { position: static !important; background: none !important; padding: 0 !important; overflow: visible !important; display: block !important; }
   .cg-actions, .cg-status { display: none !important; }
   .cg-page { border-radius: 0; padding: 0; }
@@ -1946,7 +1946,8 @@ html.msi-large :is(#gamePrompt, #gameHint) { font-size: 20px !important; }
 
 /* ===== Mobile header: one compact row, nothing under the language button ===== */
 @media (max-width: 600px) {
-  #msiCrumbs { position: relative !important; flex-wrap: nowrap !important; min-height: 62px; padding: 8px 12px !important; align-items: flex-start !important; box-sizing: border-box !important; }
+  /* sticky (not relative) so the header stays with the fixed language/Back buttons; still anchors the absolute #msiAssistBar */
+  #msiCrumbs { position: sticky !important; top: 0 !important; flex-wrap: nowrap !important; min-height: 62px; padding: 8px 12px !important; align-items: flex-start !important; box-sizing: border-box !important; }
   #msiCrumbs ol { flex: 1 1 auto !important; min-width: 0 !important; width: auto !important; max-width: calc(100% - 192px) !important; padding-right: 0 !important; flex-wrap: nowrap !important; overflow: hidden !important; min-height: 44px; align-items: center !important; }
   /* show only the current page; Home and Contents stay one tap away in the bottom bar */
   #msiCrumbs ol > li:not(:last-child) { display: none !important; }
@@ -2225,3 +2226,14 @@ body.focus-mode #consequenceModal * {
   }
 }
 
+/* Tablet/desktop header: one row. The last crumb shrinks with an ellipsis instead of wrapping the
+   Hear page / Stop button onto a second row (that wrap moved the whole page while the child was tapping). */
+@media (min-width: 601px) {
+  #msiCrumbs { flex-wrap: nowrap !important; }
+  #msiCrumbs ol { flex: 1 1 auto; min-width: 0; }
+  #msiCrumbs ol > li:not(:last-child) { flex-shrink: 0 !important; }
+  #msiCrumbs ol > li:last-child { min-width: 0; flex: 0 1 auto; }
+  #msiCrumbs ol > li:last-child .crumb-mod-wrap { min-width: 0; max-width: 100%; }
+  #msiCrumbs ol > li:last-child .crumb-label { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #msiAssistBar { flex: none !important; flex-wrap: nowrap !important; }
+}

@@ -318,6 +318,9 @@
         if (ux.length) {
             var top = ux[ux.length - 1];
             if (top.id === 'calmNow') { var cr = document.getElementById('calmReady'); if (cr) { cr.click(); return true; } }
+            // These popups have their own close logic (Continue flow, listeners); run it instead of only hiding
+            if (top.id === 'consequenceModal' && window.msiConsequence) { msiConsequence.hide(false); return true; }
+            if (top.id === 'cgSummary') { var cg = document.getElementById('cgClose'); if (cg) { cg.click(); return true; } }
             if (top.id === 'moodStart') { var ms = document.getElementById('mdSkip'); if (ms) { ms.click(); return true; } }
             top.style.display = 'none'; top.removeAttribute('data-msi-open'); return true;
         }

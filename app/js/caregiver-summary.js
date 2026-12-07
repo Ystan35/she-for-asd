@@ -161,7 +161,7 @@
         dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-labelledby', 'cgTitle');
         dlg.setAttribute('data-msi-open', '1');
         var rows = d.rows.map(function(r) {
-            return '<tr><th scope="row">' + esc(r.name) + '</th><td>' + r.plays + '</td><td>' + esc(levelLabel(r.level)) + '</td><td>' + esc(accLabel(r.indep)) + '</td><td>' + esc(accLabel(r.first)) + '</td><td>' + esc(r.last ? ymd(r.last) : '–') + '</td></tr>';
+            return '<tr><th scope="row">' + esc(r.name) + '</th><td>' + esc(r.plays) + '</td><td>' + esc(levelLabel(r.level)) + '</td><td>' + esc(accLabel(r.indep)) + '</td><td>' + esc(accLabel(r.first)) + '</td><td>' + esc(r.last ? ymd(r.last) : '–') + '</td></tr>';
         }).join('');
         dlg.innerHTML =
             '<div class="cg-sheet">' +
