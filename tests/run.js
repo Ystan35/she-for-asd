@@ -298,7 +298,7 @@ async function appTests() {
     noErrors();
   });
 
-  await test('Password fields: hidden by default, eye button shows/hides, clear hint above, translated, reset on close', async () => {
+  await test('Password fields: hidden by default, eye button shows/hides, floating hint, translated, reset on close', async () => {
     const r = await page.evaluate(() => {
       const ids = ['enterPassword', 'newPassword', 'confirmPassword', 'guidedPass', 'voiceNextPassword', 'girlPassword'];
       const out = {};

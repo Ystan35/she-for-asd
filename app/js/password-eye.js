@@ -1,15 +1,15 @@
 // Password fields: hidden by default, with an eye button inside the field to show or hide what was typed.
-// Fields that only had a placeholder ("Enter password") get a clear hint label above the field instead,
-// because a placeholder disappears as soon as the parent starts typing.
+// Fields that only had a placeholder ("Enter password") get a floating hint instead: it starts inside the
+// field and moves to the upper left when the parent starts typing, so they still see what to enter.
 // Works for fields that exist at load and for fields drawn later (setup wizard re-renders).
 (function() {
     var L = {
         en: { show: 'Show password', hide: 'Hide password',
-              enter: 'Type the parent password', create: 'Create a password', again: 'Type the same password again' },
+              enter: 'Type the parent password', create: 'Create a password', again: 'Confirm password' },
         my: { show: 'Tunjuk kata laluan', hide: 'Sembunyi kata laluan',
-              enter: 'Taip kata laluan ibu bapa', create: 'Cipta kata laluan', again: 'Taip kata laluan yang sama sekali lagi' },
+              enter: 'Taip kata laluan ibu bapa', create: 'Cipta kata laluan', again: 'Sahkan kata laluan' },
         zh: { show: '显示密码', hide: '隐藏密码',
-              enter: '输入家长密码', create: '设置密码', again: '再输入一次同样的密码' }
+              enter: '输入家长密码', create: '设置密码', again: '确认密码' }
     };
     // Hint shown above fields that had only a placeholder
     var HINT = { enterPassword: 'enter', guidedPass: 'enter', voiceNextPassword: 'enter', girlPassword: 'enter',
@@ -40,7 +40,12 @@
         if (input.getAttribute('data-pw-eye')) return;
         input.setAttribute('data-pw-eye', '1');
         if (!input.id) input.id = 'pw' + Math.random().toString(36).slice(2, 8);
-        // Clear hint above the field when the field had no visible label
+        var wrap = document.createElement('span');
+        wrap.className = 'pw-wrap';
+        input.parentNode.insertBefore(wrap, input);
+        wrap.appendChild(input);
+        // Fields that only had a placeholder get a floating hint: it sits inside the field and
+        // moves to the upper left once the parent taps or types, so it never disappears
         var key = HINT[input.id];
         if (key && !input.closest('label') && !document.querySelector('label[for="' + input.id + '"]')) {
             var hint = document.createElement('label');
@@ -48,13 +53,15 @@
             hint.htmlFor = input.id;
             hint.setAttribute('data-pw-hint', key);
             hint.textContent = t(key);
-            input.parentNode.insertBefore(hint, input);
+            wrap.insertBefore(hint, input);
+            wrap.classList.add('pw-float');
             input.removeAttribute('placeholder');
+            var mark = function() { wrap.classList.toggle('has-value', !!input.value); };
+            input.addEventListener('input', mark);
+            input.addEventListener('change', mark);
+            input.addEventListener('blur', mark);
+            mark();
         }
-        var wrap = document.createElement('span');
-        wrap.className = 'pw-wrap';
-        input.parentNode.insertBefore(wrap, input);
-        wrap.appendChild(input);
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'pw-eye';
@@ -82,7 +89,10 @@
     }
     // A password dialog that closes or opens again starts hidden
     function hideAllIn(el) {
-        el.querySelectorAll('input[data-pw-eye]').forEach(function(i) { if (i.type === 'text') setShown(i, false); });
+        el.querySelectorAll('input[data-pw-eye]').forEach(function(i) {
+            if (i.type === 'text') setShown(i, false);
+            i.parentNode.classList.toggle('has-value', !!i.value); // the dialog clears the field when it opens
+        });
     }
 
     function start() {
