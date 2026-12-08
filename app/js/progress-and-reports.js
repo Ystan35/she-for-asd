@@ -139,7 +139,7 @@
     }, true);
 
     // Topics with a practice task are done only when the task is finished, not just opened
-    var TASKS = { '1-1': 1, '1-2': 1, '2-3': 1, '3-1': 1, '4-1a': 1, '5-1': 1, '5-2': 1 };
+    var TASKS = { '1-1': 1, '1-2': 1, '2-3': 1, '2-5': 1, '3-1': 1, '4-1a': 1, '5-1': 1, '5-2': 1 };
     window.msiTaskDone = function(id) { var s = sub(id); if (!s.task) { s.task = 1; save(); } };
     window.msiEmotionMatchDone = function(key) {
         var s = sub('3-1'); s.matches = s.matches || {}; s.matches[key] = 1;

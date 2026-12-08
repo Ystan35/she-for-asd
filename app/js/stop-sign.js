@@ -181,6 +181,7 @@
     }
     function finish() {
         stop(); finished = true;
+        if (window.msiTaskDone) msiTaskDone('2-5');
         $('ssMain').style.display = 'none'; $('ssDone').style.display = 'block';
         say(X().doneSay);
     }
