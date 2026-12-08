@@ -298,6 +298,34 @@ async function appTests() {
     noErrors();
   });
 
+  await test('Password fields: hidden by default, eye button shows/hides, floating hint, translated, reset on close', async () => {
+    const r = await page.evaluate(() => {
+      const ids = ['enterPassword', 'newPassword', 'confirmPassword', 'guidedPass', 'voiceNextPassword', 'girlPassword'];
+      const out = {};
+      ids.forEach((id) => {
+        const i = document.getElementById(id), b = i.parentNode.querySelector('.pw-eye'), h = document.querySelector('label.pw-hint[for="' + id + '"]');
+        out[id] = [i.type, !!b && b.getAttribute('aria-pressed'), !!b && b.getAttribute('aria-controls') === id, !!h && h.textContent.length > 0, i.hasAttribute('placeholder')];
+      });
+      return out;
+    });
+    Object.entries(r).forEach(([id, v]) => eq(v, ['password', 'false', true, true, false], id));
+    const m = await page.evaluate(() => {
+      const ov = document.getElementById('enterPasswordModal'); ov.classList.add('active');
+      const i = document.getElementById('enterPassword'), b = i.parentNode.querySelector('.pw-eye');
+      const box = b.getBoundingClientRect();
+      b.click(); const shown = [i.type, b.getAttribute('aria-pressed'), b.getAttribute('aria-label')];
+      updateLanguage('zh'); const zh = [b.getAttribute('aria-label'), document.querySelector('label[for="enterPassword"]').textContent];
+      updateLanguage('en'); ov.classList.remove('active');
+      return { shown, zh, size: [box.width >= 44, box.height >= 44] };
+    });
+    await page.waitForTimeout(50);
+    eq(m.shown, ['text', 'true', 'Hide password']);
+    eq(m.zh, ['隐藏密码', '输入家长密码']);
+    eq(m.size, [true, true], 'eye button at least 44px');
+    eq(await page.$eval('#enterPassword', (i) => i.type), 'password', 'hidden again after the dialog closes');
+    noErrors();
+  });
+
   await test('Emotion Mirror: score mapping', async () => {
     const s = await page.evaluate(() => [
       msiMirrorScore({ happy: 0.9 }, 'Happy'),
@@ -743,6 +771,7 @@ async function appTests() {
     await page.evaluate(() => updateLanguage('en'));
   });
 
+
   // ---- Stop! hand sign (topic 2-5) ----
   // The recognizer is stubbed on window so the ~23 MB MediaPipe bundle and model are never loaded in the suite.
   const ssOriginalMediaDevices = Object.getOwnPropertyDescriptor(Navigator.prototype, 'mediaDevices')
@@ -811,10 +840,12 @@ async function appTests() {
       const track = { stop: () => { window.__stops++; } };
       Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: () => new Promise((res) => setTimeout(() => res({ getTracks: () => [track] }), 300)) }, configurable: true });
       openSubModule('2-5');
+
     });
     await page.click('#ssStart');
     await page.evaluate(() => showPage('welcome'));
     await page.waitForTimeout(500);
+
     eq(await page.evaluate(() => window.__stops), 1, 'late stream stopped once');
     eq(await page.evaluate(() => getComputedStyle(document.getElementById('stopSignPage')).display), 'none');
     // a running camera stops on Back and on a language change
@@ -852,6 +883,267 @@ async function appTests() {
     await page.evaluate(() => updateLanguage('en'));
     await ssRestoreMediaDevices(page);
   });
+
+  await test('Calm dialog: tapping outside stops running mic', async () => {
+    await calmStub(page, 50);
+    await page.evaluate(() => { showPage('welcome'); document.getElementById('calmBtn').click(); });
+    await page.click('#calmBalloonBtn');
+    await page.click('#cbbStart');
+    await page.waitForTimeout(250);
+    eq(await page.evaluate(() => msiBalloonState().mic), true, 'mic started before backdrop click');
+    await page.mouse.click(5, 5);
+    await page.waitForTimeout(150);
+    eq(await page.evaluate(() => [
+      getComputedStyle(document.getElementById('calmNow')).display,
+      window.__stops, window.__closes, msiBalloonState().mic, msiBalloonState().active
+    ]), ['none', 1, 1, false, false], 'clicking outside closes Calm dialog and stops mic');
+    await page.evaluate(() => { delete window.AudioContext; });
+  });
+
+  // ---- Guide that doubles as the hint (all 4 interactive activities) ----
+  await test('Game guides (4 activities): first visit auto-opens, second visit collapsed, Steps reopens, Show me works', async () => {
+    await page.evaluate(() => { localStorage.removeItem('msiHowSeen'); updateLanguage('en'); showPage('privacyHouse'); });
+    const first = await page.evaluate(() => {
+      const b = document.querySelector('#privacyHousePage .howto');
+      return {
+        open: !!b && !!b.querySelector('.howto-steps'),
+        steps: b ? b.querySelectorAll('.howto-steps li').length : 0,
+        replayTxt: b ? b.querySelector('.howto-replay').textContent : '',
+        bad: /wrong|fail|you look/i.test(b ? b.textContent : '')
+      };
+    });
+    eq(first.open, true, 'Privacy House first visit auto-opens');
+    eq(first.steps, 3, 'Privacy House has 3 steps');
+    ok(/Show me/.test(first.replayTxt), 'starts with Show me before demo runs: ' + first.replayTxt);
+    eq(first.bad, false, 'no negative wording in guide');
+
+    // Second visit stays collapsed; Steps reopens; Show me runs liveDemo and swaps label to Replay
+    await page.evaluate(() => { showPage('welcome'); showPage('privacyHouse'); });
+    eq(await page.evaluate(() => !!document.querySelector('#privacyHousePage .howto .howto-steps')), false, 'second visit collapsed');
+    await page.click('#privacyHousePage .howto-open');
+    eq(await page.evaluate(() => !!document.querySelector('#privacyHousePage .howto .howto-steps')), true, 'Steps reopens');
+    await page.click('#privacyHousePage .howto-replay');
+    await page.waitForSelector('#liveDemo', { timeout: 3000 });
+    await page.click('#liveDemo .ld-stop');
+    ok(await page.evaluate(() => /Replay/.test(document.querySelector('#privacyHousePage .howto-replay').textContent)), 'after demo label is Replay');
+
+    // Stop! Sign, Emotion Mirror, Balloon (page + Calm dialog) all auto-open once then collapse on revisit
+    for (const [pg, act] of [['stopSign', 'stop-sign'], ['emotionMirror', 'emotion-mirror']]) {
+      await page.evaluate((p) => showPage(p), pg);
+      eq(await page.evaluate((a) => !!document.querySelector('.howto[data-type="' + a + '"] .howto-steps'), act), true, pg + ' auto-opens');
+      await page.evaluate((p) => { showPage('welcome'); showPage(p); }, pg);
+      eq(await page.evaluate((a) => !!document.querySelector('.howto[data-type="' + a + '"] .howto-steps'), act), false, pg + ' revisit collapsed');
+      await page.click('.howto[data-type="' + act + '"] .howto-replay');
+      await page.waitForSelector('#liveDemo', { timeout: 3000 });
+      if (act === 'stop-sign') {
+        await page.waitForSelector('#liveDemo .ld-palm-demo', { timeout: 5000 });
+        ok(await page.evaluate(() => !!document.querySelector('#liveDemo .ld-palm-demo')), 'Stop! Show me shows open-palm demo');
+      }
+      await page.click('#liveDemo .ld-stop');
+    }
+
+    // Emotion Mirror fits 375px across EN/MY/ZH without overflow or hitting calmBtn
+    for (const lang of ['en', 'my', 'zh']) {
+      await page.evaluate((l) => { updateLanguage(l); showPage('emotionMirror'); }, lang);
+      const emLay = await page.evaluate(() => {
+        const box = (el) => { const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+        const hit = (a, b) => Math.min(a.r, b.r) > Math.max(a.l, b.l) + 1 && Math.min(a.b, b.b) > Math.max(a.t, b.t) + 1;
+        const cb = box(document.getElementById('calmBtn'));
+        const ids = ['emBack', 'emStart'];
+        return {
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+          small: ids.filter((i) => box(document.getElementById(i)).h < 44),
+          calmHit: ids.filter((i) => hit(cb, box(document.getElementById(i)))),
+          stepsCount: document.querySelectorAll('#emotionMirrorPage .howto li').length || document.querySelectorAll('.howto[data-type="emotion-mirror"] .howto-open').length
+        };
+      });
+      eq(emLay.overflow, false, 'emotionMirror overflow ' + lang);
+      eq(emLay.small, [], 'emotionMirror button size ' + lang);
+      eq(emLay.calmHit, [], 'emotionMirror calmHit ' + lang);
+    }
+
+    // Balloon: page host and Calm dialog host
+    await page.evaluate(() => { updateLanguage('en'); showPage('deepBreathing'); });
+    await page.click('#bbToggle');
+    await page.waitForSelector('#bbPanel .howto .howto-steps', { timeout: 2000 });
+    await page.click('#bbPanel .howto-got');
+    eq(await page.evaluate(() => !!document.querySelector('#bbPanel .howto-steps')), false, 'Got it collapses balloon guide');
+    await page.evaluate(() => { document.getElementById('calmBtn').click(); });
+    await page.click('#calmBalloonBtn');
+    await page.waitForSelector('#cbbPanel .howto', { timeout: 2000 });
+    await page.click('#cbbPanel .howto-open');
+    eq(await page.evaluate(() => document.querySelectorAll('#cbbPanel .howto li').length), 3, 'Calm balloon guide has 3 steps');
+    await page.click('#calmReady');
+    await page.evaluate(() => { showPage('welcome'); localStorage.removeItem('msiHowSeen'); });
+  });
+
+  await test('Game guides: Privacy House redirect & hesitation highlight right step, non-blocking', async () => {
+    await page.evaluate(() => {
+      window.msiAutoDemoDelayMs = 240;
+      localStorage.setItem('msiHowSeen', JSON.stringify({ 'privacy-house': 1, 'open_privacy-house': 1 }));
+      showPage('privacyHouse');
+    });
+    // Redirect when tapping room before card: highlights step 0 + #phCard, and #phCard remains clickable immediately
+    await page.click('#phRoom-bedroom');
+    const red = await page.evaluate(() => {
+      const box = document.querySelector('#privacyHousePage .howto');
+      const acts = [...box.querySelectorAll('.howto-steps li')].map((li) => li.classList.contains('howto-step-active'));
+      return {
+        acts,
+        ring: document.getElementById('phCard').classList.contains('howto-cue-ring'),
+        nonBlock: !!document.querySelector('.howto-float-hand') && getComputedStyle(document.querySelector('.howto-float-hand')).pointerEvents === 'none'
+      };
+    });
+    eq(red, { acts: [true, false, false], ring: true, nonBlock: true }, 'redirect highlights step 0 & card without blocking');
+
+    // Picking the card works immediately and clears the hint
+    await page.click('#phCard');
+    eq(await page.evaluate(() => [
+      document.getElementById('phCard').getAttribute('aria-pressed'),
+      document.getElementById('phCard').classList.contains('howto-cue-ring'),
+      !!document.querySelector('.howto-float-hand')
+    ]), ['true', false, false], 'picking card works immediately and clears hint');
+
+    // Navigate forward if needed until a private card is active so we can verify step 1 & step 2 hesitation
+    for (let i = 0; i < 6 && !(await phCard(page)).priv; i++) {
+      await page.click('#phRoom-living');
+      await page.click('#phCard');
+    }
+    await page.click('#privacyHousePage .howto-got');
+    await page.waitForTimeout(750);
+    eq(await page.evaluate(() => ({
+      step1Active: document.querySelectorAll('#privacyHousePage .howto-steps li')[1]?.classList.contains('howto-step-active'),
+      doorRing: document.getElementById('phDoor-bedroom').classList.contains('howto-cue-ring')
+    })), { step1Active: true, doorRing: true }, 'hesitating on private card with open doors highlights step 1 (close door)');
+
+    // Close bedroom door (step becomes 2), collapse guide, hesitate -> highlights step 2 (tap room)
+    await page.click('#phDoor-bedroom');
+    await page.click('#privacyHousePage .howto-got');
+    await page.waitForTimeout(750);
+    eq(await page.evaluate(() => ({
+      step2Active: document.querySelectorAll('#privacyHousePage .howto-steps li')[2]?.classList.contains('howto-step-active'),
+      roomRing: document.getElementById('phRoom-bedroom').classList.contains('howto-cue-ring')
+    })), { step2Active: true, roomRing: true }, 'hesitating with closed door highlights step 2 (tap room)');
+    await page.evaluate(() => { window.msiAutoDemoDelayMs = 12000; showPage('welcome'); });
+  });
+
+  await test('Game guides: 8s inactivity hints for Stop! Sign, Emotion Mirror, and Balloon (page & Calm dialog)', async () => {
+    await page.evaluate(() => {
+      window.msiActivityHintDelayMs = 240;
+      window.msiAutoDemoDelayMs = 240;
+      localStorage.setItem('msiHowSeen', JSON.stringify({
+        'stop-sign': 1, 'open_stop-sign': 1,
+        'emotion-mirror': 1, 'open_emotion-mirror': 1,
+        balloon: 1, open_balloon: 1
+      }));
+    });
+
+    // 1. Stop! Sign: palm hint appears beside camera view after 8s (240ms) without Open_Palm, then clears on Open_Palm
+    await page.evaluate(() => {
+      window.__ssG = { gestures: [[{ categoryName: 'None', score: 0.9 }]] };
+      window.msiGestureRecognizerStub = { recognizeForVideo: () => window.__ssG };
+      const c = document.createElement('canvas'); c.width = c.height = 16; c.getContext('2d').fillRect(0, 0, 8, 8);
+      Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: () => Promise.resolve(c.captureStream()) }, configurable: true });
+      showPage('stopSign');
+      Object.defineProperty(document.getElementById('ssVideo'), 'readyState', { value: 4, configurable: true });
+    });
+    await page.click('#ssStart');
+    await page.waitForSelector('#ssPalmCue.howto-palm-cue', { timeout: 3000 });
+    eq(await page.evaluate(() => document.querySelectorAll('#stopSignPage .howto-steps li')[1].classList.contains('howto-step-active')), true, 'Stop! hint highlights step 1 + shows palm cue');
+    await page.evaluate(() => { window.__ssG = { gestures: [[{ categoryName: 'Open_Palm', score: 0.9 }]] }; });
+    await page.waitForTimeout(300);
+    eq(await page.evaluate(() => !!document.getElementById('ssPalmCue')), false, 'detecting Open_Palm clears palm cue');
+    await page.evaluate(() => { showPage('welcome'); delete window.msiGestureRecognizerStub; delete window.__ssG; });
+
+    // 2. Emotion Mirror: face part cue highlights #emTarget after 8s without match
+    await page.evaluate(() => {
+      window.faceapi = {
+        TinyFaceDetectorOptions: function () {},
+        nets: { tinyFaceDetector: { loadFromUri: () => Promise.resolve() }, faceExpressionNet: { loadFromUri: () => Promise.resolve() } },
+        detectSingleFace: () => ({ withFaceExpressions: () => Promise.resolve({ expressions: { neutral: 0.9 } }) })
+      };
+      const c = document.createElement('canvas'); c.width = c.height = 16; c.getContext('2d').fillRect(0, 0, 8, 8);
+      Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: () => Promise.resolve(c.captureStream()) }, configurable: true });
+      showPage('emotionMirror');
+      Object.defineProperty(document.getElementById('emVideo'), 'readyState', { value: 4, configurable: true });
+    });
+    await page.click('#emStart');
+    await page.waitForSelector('#emPartCue', { timeout: 3000 });
+    eq(await page.evaluate(() => [
+      document.getElementById('emTarget').classList.contains('howto-cue-ring'),
+      document.querySelectorAll('#emotionMirrorPage .howto-steps li')[2].classList.contains('howto-step-active')
+    ]), [true, true], 'Emotion Mirror highlights target face & step 2');
+    await page.click('#emotionMirrorPage .em-face[data-emo="Sad"]');
+    eq(await page.evaluate(() => !!document.getElementById('emPartCue')), false, 'choosing another face clears mirror cue');
+    await page.evaluate(() => { showPage('welcome'); delete window.faceapi; });
+
+    // 3. Balloon: step 2 ("hold the balloon") cue on page AND in Calm dialog, cleared on pointerdown
+    await page.evaluate(() => showPage('deepBreathing'));
+    await page.click('#bbToggle');
+    await page.waitForSelector('#bbBalloon.howto-cue-ring', { timeout: 3000 });
+    eq(await page.evaluate(() => document.querySelectorAll('#bbPanel .howto-steps li')[2].classList.contains('howto-step-active')), true, 'Balloon page highlights hold step');
+    const boxP = await page.locator('#bbBalloon').boundingBox();
+    await page.mouse.move(boxP.x + boxP.width / 2, boxP.y + boxP.height / 2);
+    await page.mouse.down();
+    await page.mouse.up();
+    eq(await page.evaluate(() => document.getElementById('bbBalloon').classList.contains('howto-cue-ring')), false, 'holding clears balloon page cue');
+
+    await page.evaluate(() => { document.getElementById('calmBtn').click(); });
+    await page.click('#calmBalloonBtn');
+    await page.waitForSelector('#cbbBalloon.howto-cue-ring', { timeout: 3000 });
+    eq(await page.evaluate(() => document.querySelectorAll('#cbbPanel .howto-steps li')[2].classList.contains('howto-step-active')), true, 'Calm dialog balloon highlights hold step');
+    await page.click('#calmReady');
+
+    await page.evaluate(() => { window.msiActivityHintDelayMs = 8000; window.msiAutoDemoDelayMs = 12000; showPage('welcome'); });
+  });
+
+  await test('Game guides: reduced motion / Softer screen renders still picture without animations', async () => {
+    await page.evaluate(() => {
+      document.documentElement.classList.add('msi-soft');
+      localStorage.setItem('msiHowSeen', JSON.stringify({ 'stop-sign': 1, 'open_stop-sign': 1 }));
+      showPage('stopSign');
+      window.msiGuideHint('stop-sign', 1, { silent: true });
+    });
+    const st = await page.evaluate(() => ({
+      noFloat: !document.querySelector('.howto-float-hand'),
+      stillCue: !!document.querySelector('#ssPalmCue.is-still'),
+      staticBadge: !!document.querySelector('#stopSignPage .howto-step-active .howto-static-cue'),
+      animName: document.querySelector('#ssPalmCue .howto-palm-arc') ? getComputedStyle(document.querySelector('#ssPalmCue .howto-palm-arc')).animationName : ''
+    }));
+    eq(st.noFloat, true, 'no floating moving hand in softer screen');
+    eq(st.stillCue, true, 'palm cue has still class');
+    eq(st.staticBadge, true, 'active step renders still picture badge');
+    ok(st.animName === 'none' || st.animName === '', 'animation disabled in softer screen: ' + st.animName);
+
+    await page.click('#stopSignPage .howto-replay');
+    await page.waitForSelector('#liveDemo .ld-palm-demo.is-still', { timeout: 5000 });
+    eq(await page.evaluate(() => [
+      !!document.querySelector('#liveDemo .ld-f'),
+      !!document.querySelector('#liveDemo .ld-palm-demo.is-still')
+    ]), [false, true], 'liveDemo shows still picture without moving finger in softer screen');
+    await page.click('#liveDemo .ld-stop');
+    await page.evaluate(() => { document.documentElement.classList.remove('msi-soft'); showPage('welcome'); localStorage.removeItem('msiHowSeen'); });
+  });
+
+  await test('Game guides: hesitation hint never fires while guide (.howto-steps) or dialog is open', async () => {
+    await page.evaluate(() => {
+      window.msiActivityHintDelayMs = 100;
+      window.msiAutoDemoDelayMs = 100;
+      localStorage.removeItem('msiHowSeen');
+      showPage('privacyHouse'); // first visit -> guide (.howto-steps) is already open
+    });
+    await page.waitForTimeout(650);
+    eq(await page.evaluate(() => !!document.querySelector('#privacyHousePage .howto-step-active, #privacyHousePage .howto-cue-ring')), false, 'no hint while guide open');
+
+    await page.click('#privacyHousePage .howto-got');
+    await page.evaluate(() => document.getElementById('calmBtn').click());
+    await page.waitForTimeout(650);
+    eq(await page.evaluate(() => !!document.querySelector('#privacyHousePage .howto-step-active, #privacyHousePage .howto-cue-ring')), false, 'no page hint while Calm dialog open');
+    await page.click('#calmReady');
+    await page.evaluate(() => { window.msiActivityHintDelayMs = 8000; window.msiAutoDemoDelayMs = 12000; showPage('welcome'); localStorage.removeItem('msiHowSeen'); });
+  });
+
+
 
   await test('Translations: en, my and zh have identical keys', async () => {
     const r = await page.evaluate(() => {
@@ -3346,6 +3638,47 @@ async function appTests() {
 
     eq(errs, [], 'No page errors during When Feelings Are Strong popup flow');
     await ctx.close();
+  });
+
+  await test('Gentle Hints spotlight: stays clear of sticky #msiCrumbs, #planStrip, and <nav> across 840x460, 1024x550, and 390x720', async () => {
+    for (const vp of [{ w: 840, h: 460 }, { w: 1024, h: 550 }, { w: 390, h: 720 }]) {
+      const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h } });
+      await ctx.addInitScript(() => {
+        localStorage.setItem('msiProfile', JSON.stringify({ role: 'parent', child: 'boy', voice: 'female', setupDone: true }));
+      });
+      const pg = await ctx.newPage();
+      await pg.goto('file://' + APP_FILE);
+      await pg.waitForFunction(() => typeof showPage === 'function' && typeof msiIdleShowNow === 'function');
+      await pg.evaluate(() => { openSubModule('3-3'); showPage('socialScenario3'); msiIdleShowNow(); });
+      await pg.waitForTimeout(430);
+      const res = await pg.evaluate(() => {
+        const cr = document.getElementById('msiCrumbs').getBoundingClientRect();
+        const nav = document.querySelector('body > nav').getBoundingClientRect();
+        const ring = document.querySelector('.idle-ring')?.getBoundingClientRect();
+        const tip = document.querySelector('.idle-tip')?.getBoundingClientRect();
+        const calm = document.getElementById('calmBtn').getBoundingClientRect();
+        const headerBottom = (cr.height > 0 && cr.top <= 8 && cr.bottom > 0) ? Math.round(cr.bottom) : 0;
+        const navTop = (nav.height > 0 && nav.top > window.innerHeight * 0.5 && nav.width > window.innerWidth * 0.5) ? Math.round(nav.top) : window.innerHeight;
+        const ringClearsCalm = ring.right <= calm.left + 1 || ring.bottom <= calm.top + 1 || ring.top >= calm.bottom - 1;
+        return {
+          hasActiveCls: document.body.classList.contains('msi-idle-active'),
+          planOpacity: getComputedStyle(document.getElementById('planStrip')).opacity,
+          ringAboveNav: !!ring && ring.bottom <= navTop + 4,
+          ringBelowHeader: !!ring && ring.top >= headerBottom,
+          tipBelowHeader: !!tip && tip.top >= headerBottom,
+          tipAboveNav: !!tip && tip.bottom <= navTop,
+          ringClearsCalm
+        };
+      });
+      eq(res.hasActiveCls, true, `${vp.w}x${vp.h} sets msi-idle-active class`);
+      eq(res.planOpacity, '0', `${vp.w}x${vp.h} hides #planStrip during active spotlight`);
+      eq(res.ringBelowHeader, true, `${vp.w}x${vp.h} ring stays below #msiCrumbs`);
+      eq(res.ringAboveNav, true, `${vp.w}x${vp.h} ring stays above <nav>`);
+      eq(res.tipBelowHeader, true, `${vp.w}x${vp.h} Tap here banner stays below #msiCrumbs`);
+      eq(res.tipAboveNav, true, `${vp.w}x${vp.h} Tap here banner stays above <nav>`);
+      eq(res.ringClearsCalm, true, `${vp.w}x${vp.h} ring clears #calmBtn`);
+      await ctx.close();
+    }
   });
 
   await browser.close();

@@ -7,8 +7,27 @@
    ['faces', ['emotionMatchPage', 'emotionSadMatchPage', 'emotionAngryMatchPage', 'emotionScaredMatchPage']],
    ['light', ['scenarioPage']], ['circle', ['relationshipPracticePage']], ['body', ['practiceMode']]
   ].forEach(function(r) { r[1].forEach(function(id) { TYPE[id] = r[0]; }); });
+  var ACT = {
+    privacyHousePage: 'privacy-house',
+    stopSignPage: 'stop-sign',
+    emotionMirrorPage: 'emotion-mirror',
+    bbPanel: 'balloon',
+    cbbPanel: 'balloon'
+  };
   var TX = {
-    en: { title: 'How to play', got: 'Got it', open: 'Steps', listen: 'Listen', show: 'Show me', replay: 'Replay', stop: 'Stop', ld: { drag: 'Watch: drag the picture to its box.', tap: 'Or: tap the picture, then tap its box.', pick2: 'Tap the picture you choose.', social: 'Tap the answer you choose.', faces: 'Tap each face that shows this feeling.', light: 'Tap a colour.', circle: 'Tap the circle where they belong.', body: 'Tap each private body part on the picture.', tryit: 'Now you try!', done: 'All pictures are in place.' },
+    en: { title: 'How to play', got: 'Got it', open: 'Steps', listen: 'Listen', show: 'Show me', replay: 'Replay', stop: 'Stop',
+      ld: {
+        drag: 'Watch: drag the picture to its box.',
+        tap: 'Or: tap the picture, then tap its box.',
+        pick2: 'Tap the picture you choose.',
+        social: 'Tap the answer you choose.',
+        faces: 'Tap each face that shows this feeling.',
+        light: 'Tap a colour.',
+        circle: 'Tap the circle where they belong.',
+        body: 'Tap each private body part on the picture.',
+        tryit: 'Now you try!',
+        done: 'All pictures are in place.'
+      },
       order: ['Tap a picture, then tap its box. Or drag the picture to its box.', 'Right box: the picture stays. Wrong box: try another box.', 'Put all the pictures in order.'],
       pick2: ['Look at the two pictures.', 'Tap the picture that answers the question.', 'Read why. Then press Next.'],
       social: ['Read the story.', 'Tap A or B. Pick the reaction you think is better.', 'Read why. Then press Next.'],
@@ -16,8 +35,24 @@
       light: ['Read the situation. Press Listen if you want to hear it.', 'Tap a colour. Green means OK. Yellow means be careful. Red means not OK: tell a safe adult.'],
       circle: ['Look at the person.', 'Tap the circle where they belong.', 'Not right? Try another circle. There is no rush.'],
       body: ['Tap each private body part on the picture.', 'The counter shows how many you found.'],
+      'privacy-house': ['Tap a picture.', 'Close the door of a private room.', 'Tap the room.'],
+      'stop-sign': ['Press Start camera.', 'Hold up your open hand like this \u270B.', 'Say: Stop, I don\'t like that!'],
+      'emotion-mirror': ['Pick a face.', 'Press Start camera.', 'Copy the face.'],
+      balloon: ['Press Start microphone.', 'Blow slowly like blowing a candle.', 'Or press and hold the balloon.'],
       wrong: 'Not this box. Try another box.' },
-    my: { title: 'Cara bermain', got: 'Faham', open: 'Langkah', listen: 'Dengar', show: 'Tunjukkan', replay: 'Ulang', stop: 'Berhenti', ld: { drag: 'Lihat: seret gambar ke kotaknya.', tap: 'Atau: tekan gambar, kemudian tekan kotaknya.', pick2: 'Tekan gambar yang anda pilih.', social: 'Tekan jawapan yang anda pilih.', faces: 'Tekan setiap muka yang menunjukkan perasaan ini.', light: 'Tekan satu warna.', circle: 'Tekan bulatan tempat mereka berada.', body: 'Tekan setiap bahagian badan peribadi pada gambar.', tryit: 'Sekarang giliran anda!', done: 'Semua gambar sudah di tempatnya.' },
+    my: { title: 'Cara bermain', got: 'Faham', open: 'Langkah', listen: 'Dengar', show: 'Tunjukkan', replay: 'Ulang', stop: 'Berhenti',
+      ld: {
+        drag: 'Lihat: seret gambar ke kotaknya.',
+        tap: 'Atau: tekan gambar, kemudian tekan kotaknya.',
+        pick2: 'Tekan gambar yang anda pilih.',
+        social: 'Tekan jawapan yang anda pilih.',
+        faces: 'Tekan setiap muka yang menunjukkan perasaan ini.',
+        light: 'Tekan satu warna.',
+        circle: 'Tekan bulatan tempat mereka berada.',
+        body: 'Tekan setiap bahagian badan peribadi pada gambar.',
+        tryit: 'Sekarang giliran anda!',
+        done: 'Semua gambar sudah di tempatnya.'
+      },
       order: ['Tekan gambar, kemudian tekan kotaknya. Atau seret gambar ke kotaknya.', 'Kotak betul: gambar kekal. Kotak salah: cuba kotak lain.', 'Susun semua gambar mengikut urutan.'],
       pick2: ['Lihat dua gambar itu.', 'Tekan gambar yang menjawab soalan.', 'Baca sebabnya. Kemudian tekan Seterusnya.'],
       social: ['Baca cerita itu.', 'Tekan A atau B. Pilih reaksi yang anda rasa lebih baik.', 'Baca sebabnya. Kemudian tekan Seterusnya.'],
@@ -25,8 +60,24 @@
       light: ['Baca situasi itu. Tekan Dengar jika mahu mendengarnya.', 'Tekan satu warna. Hijau bermaksud OK. Kuning bermaksud berhati-hati. Merah bermaksud tidak OK: beritahu orang dewasa yang selamat.'],
       circle: ['Lihat orang itu.', 'Tekan bulatan tempat mereka berada.', 'Tidak betul? Cuba bulatan lain. Tidak perlu tergesa-gesa.'],
       body: ['Tekan setiap bahagian badan peribadi pada gambar.', 'Pembilang menunjukkan berapa banyak yang anda jumpa.'],
+      'privacy-house': ['Ketik satu gambar.', 'Tutup pintu bilik peribadi.', 'Ketik bilik itu.'],
+      'stop-sign': ['Tekan Mulakan kamera.', 'Angkat tapak tangan terbuka begini \u270B.', 'Sebut: Berhenti, saya tidak suka itu!'],
+      'emotion-mirror': ['Pilih satu muka.', 'Tekan Mulakan kamera.', 'Tiru muka itu.'],
+      balloon: ['Tekan Mulakan mikrofon.', 'Tiup perlahan seperti meniup lilin.', 'Atau tekan dan tahan belon.'],
       wrong: 'Bukan kotak ini. Cuba kotak lain.' },
-    zh: { title: '怎么玩', got: '知道了', open: '步骤', listen: '听一听', show: '演示', replay: '再看一次', stop: '停止', ld: { drag: '请看：把图片拖到它的格子里。', tap: '或者：先点图片，再点它的格子。', pick2: '点你选的图片。', social: '点你选的答案。', faces: '点每一张表现这种心情的脸。', light: '点一个颜色。', circle: '点他们所在的圆圈。', body: '在图片上点出每一个隐私部位。', tryit: '现在轮到你啦！', done: '图片都放好了。' },
+    zh: { title: '怎么玩', got: '知道了', open: '步骤', listen: '听一听', show: '演示', replay: '再看一次', stop: '停止',
+      ld: {
+        drag: '请看：把图片拖到它的格子里。',
+        tap: '或者：先点图片，再点它的格子。',
+        pick2: '点你选的图片。',
+        social: '点你选的答案。',
+        faces: '点每一张表现这种心情的脸。',
+        light: '点一个颜色。',
+        circle: '点他们所在的圆圈。',
+        body: '在图片上点出每一个隐私部位。',
+        tryit: '现在轮到你啦！',
+        done: '图片都放好了。'
+      },
       order: ['先点图片，再点它的格子。也可以把图片拖到格子里。', '格子对了：图片会留下。格子不对：试试别的格子。', '把所有图片按顺序放好。'],
       pick2: ['看一看这两张图片。', '点一下能回答问题的那张图片。', '读一读原因，然后按“下一步”。'],
       social: ['读一读这个故事。', '点 A 或 B，选你觉得更好的做法。', '读一读原因，然后按“下一步”。'],
@@ -34,31 +85,54 @@
       light: ['读一读这个情况。想听的话，按“听一听”。', '点一个颜色。绿色是可以。黄色是要小心。红色是不可以：告诉安全的大人。'],
       circle: ['看一看这个人。', '点一下他们所在的圆圈。', '不对吗？再试别的圆圈，不用着急。'],
       body: ['在图片上点出每一个隐私部位。', '计数器会显示你找到了几个。'],
+      'privacy-house': ['点一张图片。', '关上私密房间的门。', '点这个房间。'],
+      'stop-sign': ['按“打开摄像头”。', '像这样举起张开的手掌 \u270B。', '说：停下来，我不喜欢这样！'],
+      'emotion-mirror': ['选一个表情。', '按“打开摄像头”。', '模仿这个表情。'],
+      balloon: ['按“打开麦克风”。', '像吹蜡烛一样慢慢吹气。', '或者按住气球。'],
       wrong: '不是这个格子，试试别的格子。' }
   };
-  var tries = {}, activeAuto = null, autoTimer = null;
+  var tries = {}, activeAuto = null, autoTimer = null, actHintTimer = null;
+  var hintedBaseline = {}, dismissedAt = {}, activeHintState = null;
   window.msiAutoDemoDelayMs = 12000;
+  window.msiActivityHintDelayMs = 8000;
   function T() { return TX[window.currentLang] || TX.en; }
   function seen() { try { return JSON.parse(localStorage.getItem('msiHowSeen') || '{}') || {}; } catch (e) { return {}; } }
   function markSeen(t) { try { var s = seen(); s[t] = 1; localStorage.setItem('msiHowSeen', JSON.stringify(s)); } catch (e) {} }
+  function calmMotion() {
+    return document.documentElement.classList.contains('msi-soft') ||
+      (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function isActType(t) { return t === 'privacy-house' || t === 'stop-sign' || t === 'emotion-mirror' || t === 'balloon'; }
+  function hostForBox(box) {
+    return (box && (box.closest('#privacyHousePage, #stopSignPage, #emotionMirrorPage, #cbbPanel, #bbPanel') || box.parentNode)) || null;
+  }
 
-  function render(box, open) {
-    var x = T(), t = box.dataset.type, watched = !!seen()[t];
+  function render(box, open, activeStep, staticIcon) {
+    var x = T(), t = box.dataset.type, watched = !!seen()[t], isAct = isActType(t);
     var playLbl = watched ? ('\uD83D\uDD01 ' + x.replay) : ('\uD83D\uDC46 ' + x.show);
+    var stepIdx = (typeof activeStep === 'number' && activeStep >= 0 && activeStep < x[t].length) ? activeStep : -1;
+    if (stepIdx >= 0) box.dataset.activeStep = String(stepIdx);
+    else delete box.dataset.activeStep;
+    if (staticIcon) box.dataset.staticIcon = staticIcon;
+    else delete box.dataset.staticIcon;
     if (!open) {
-      box.className = 'howto howto-bar';
+      box.className = 'howto howto-bar' + (isAct ? ' howto-activity' : '');
       box.innerHTML = '<div class="howto-head"><span>' +
         '<button type="button" class="howto-replay">' + playLbl + '</button>' +
         '<button type="button" class="howto-listen">\uD83D\uDD0A ' + x.listen + '</button>' +
         '<button type="button" class="howto-open" aria-expanded="false" aria-label="' + x.open + ' \u2013 ' + x.title + '">\u2753 ' + x.open + '</button>' +
         '</span></div>';
     } else {
-      box.className = 'howto';
+      box.className = 'howto' + (isAct ? ' howto-activity' : '');
       box.innerHTML = '<div class="howto-head"><strong>\uD83C\uDFAE ' + x.title + '</strong><span>' +
         '<button type="button" class="howto-replay">' + playLbl + '</button>' +
         '<button type="button" class="howto-listen">\uD83D\uDD0A ' + x.listen + '</button>' +
         '<button type="button" class="howto-got" aria-expanded="true">' + x.got + '</button></span></div>' +
-        '<ol class="howto-steps">' + x[t].map(function(s) { return '<li>' + s + '</li>'; }).join('') + '</ol>';
+        '<ol class="howto-steps">' + x[t].map(function(s, i) {
+          var cls = i === stepIdx ? ' class="howto-step-active" aria-current="step"' : '';
+          var badge = (i === stepIdx && staticIcon) ? ' <span class="howto-static-cue" aria-hidden="true">' + staticIcon + '</span>' : '';
+          return '<li' + cls + '>' + s + badge + '</li>';
+        }).join('') + '</ol>';
     }
   }
   function cancelAuto() {
@@ -66,15 +140,26 @@
     autoTimer = null;
     if (activeAuto) activeAuto.interacted = true;
   }
-  function autoBlocked() {
-    if (document.hidden || demo) return true;
-    if (document.querySelector('.modal-overlay.active, [data-msi-open]')) return true;
-    var wiz = document.getElementById('setupWizard'), rec = document.getElementById('recBar'), pop = document.getElementById('feedbackPopup');
+  function dialogBlocking(allowCalmHost) {
+    var openDlgs = document.querySelectorAll('.modal-overlay.active, [data-msi-open]');
+    for (var i = 0; i < openDlgs.length; i++) {
+      var el = openDlgs[i];
+      if (!el.getClientRects().length) continue;
+      if (allowCalmHost && el.id === 'calmNow') continue;
+      return true;
+    }
+    var wiz = document.getElementById('setupWizard'), rec = document.getElementById('recBar'),
+        pop = document.getElementById('feedbackPopup'), cq = document.getElementById('consequenceModal');
     if (wiz && wiz.style.display !== 'none') return true;
     if (rec && rec.style.display === 'block') return true;
     if (pop && pop.style.display && pop.style.display !== 'none') return true;
+    if (cq && cq.style.display && cq.style.display !== 'none') return true;
     var anyInline = [].some.call(document.querySelectorAll('body > div[id*="Modal"], main > div[id*="Modal"]'), function(m) { return m.style.display && m.style.display !== 'none'; });
     return anyInline;
+  }
+  function autoBlocked() {
+    if (document.hidden || demo) return true;
+    return dialogBlocking(false);
   }
   function scheduleAuto(page, t, delay) {
     clearTimeout(autoTimer);
@@ -93,12 +178,27 @@
   }
   document.addEventListener('click', function(e) {
     var b = e.target.closest && e.target.closest('.howto button'); if (!b) return;
-    var box = b.closest('.howto');
+    var box = b.closest('.howto'), t = box.dataset.type, host = hostForBox(box);
     cancelAuto();
-    if (b.classList.contains('howto-open')) { render(box, true); var g = box.querySelector('.howto-got'); if (g) g.focus(); }
-    else if (b.classList.contains('howto-got')) { render(box, false); var o = box.querySelector('.howto-open'); if (o) o.focus(); }
-    else if (b.classList.contains('howto-replay')) { markSeen(box.dataset.type); refresh(); window.liveDemo(box.parentNode, box.dataset.type).catch(function() {}); }
-    else if (b.classList.contains('howto-listen') && window.speak) window.speak(T()[box.dataset.type].join(' '));
+    if (b.classList.contains('howto-open')) {
+      markSeen('open_' + t);
+      render(box, true);
+      var g = box.querySelector('.howto-got'); if (g) g.focus();
+    } else if (b.classList.contains('howto-got')) {
+      markSeen('open_' + t);
+      if (isActType(t)) {
+        dismissedAt[t] = Date.now();
+        window.msiClearActivityHint(t);
+      }
+      render(box, false);
+      var o = box.querySelector('.howto-open'); if (o) o.focus();
+    } else if (b.classList.contains('howto-replay')) {
+      if (isActType(t)) window.msiClearActivityHint(t);
+      markSeen(t); refresh();
+      window.liveDemo(host, t).catch(function() {});
+    } else if (b.classList.contains('howto-listen') && window.speak) {
+      (window.msiAutoSpeak || window.speak)(T()[t].join(' '));
+    }
   });
   document.addEventListener('pointerdown', function(e) {
     if (!activeAuto || activeAuto.interacted) return;
@@ -118,9 +218,49 @@
     render(box, false);
     return page;
   }
+  var actWasVisible = {};
+  function ensureAct(id) {
+    var host = document.getElementById(id), t = ACT[id];
+    if (!host || !t || !host.getClientRects().length) return null;
+    var existing = host.querySelector('.howto[data-type="' + t + '"]');
+    var entering = !actWasVisible[id];
+    actWasVisible[id] = true;
+    if (existing) {
+      if (entering) {
+        var firstRe = !seen()['open_' + t];
+        if (firstRe) markSeen('open_' + t);
+        render(existing, firstRe, -1, '');
+      }
+      return host;
+    }
+    var box = document.createElement('div'); box.dataset.type = t;
+    if (id === 'privacyHousePage') {
+      var phMain = host.querySelector('#phMain'), phCount = host.querySelector('#phCount');
+      if (phMain && phCount) phMain.insertBefore(box, phCount);
+      else host.insertBefore(box, host.firstChild);
+    } else if (id === 'stopSignPage') {
+      var ssMain = host.querySelector('#ssMain'), ssTitle = host.querySelector('#ssTitle');
+      if (ssMain && ssTitle) ssMain.insertBefore(box, ssTitle.nextSibling);
+      else host.insertBefore(box, host.firstChild);
+    } else if (id === 'emotionMirrorPage') {
+      var emMain = host.querySelector('#emMain'), emTitle = host.querySelector('#emTitle');
+      if (emMain && emTitle) emMain.insertBefore(box, emTitle.nextSibling);
+      else host.insertBefore(box, host.firstChild);
+    } else {
+      host.insertBefore(box, host.firstChild);
+    }
+    var firstVisit = !seen()['open_' + t];
+    if (firstVisit) markSeen('open_' + t);
+    render(box, firstVisit);
+    return host;
+  }
   function refresh() {
     var ae = document.activeElement, cls = ae && ae.closest && ae.closest('.howto') && ae.classList && ae.classList[0];
-    document.querySelectorAll('.howto').forEach(function(b) { render(b, !!b.querySelector('.howto-steps')); });
+    document.querySelectorAll('.howto').forEach(function(b) {
+      var step = b.dataset.activeStep !== undefined ? parseInt(b.dataset.activeStep, 10) : -1;
+      var icon = b.dataset.staticIcon || '';
+      render(b, !!b.querySelector('.howto-steps'), step, icon);
+    });
     if (cls) { var nb = document.querySelector('.howto .' + cls); if (nb && nb !== document.activeElement) { try { nb.focus(); } catch (e) {} } }
   }
   var origShow = window.showPage;
@@ -134,6 +274,11 @@
         visibleEl = el;
       }
     });
+    Object.keys(ACT).forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el && el.getClientRects().length) ensureAct(id);
+      else delete actWasVisible[id];
+    });
     if (visibleEl) {
       if (!activeAuto || activeAuto.page !== visibleEl) {
         activeAuto = { id: visibleId, page: visibleEl, type: TYPE[visibleId], interacted: false };
@@ -145,6 +290,221 @@
       activeAuto = null;
     }
   }
+  window.msiGuideScan = scan;
+
+  function activeActHost(activity) {
+    var list = activity ? [activity] : ['balloon', 'privacy-house', 'stop-sign', 'emotion-mirror'];
+    for (var i = 0; i < list.length; i++) {
+      var act = list[i];
+      var ids = Object.keys(ACT).filter(function(k) { return ACT[k] === act; });
+      for (var j = 0; j < ids.length; j++) {
+        var el = document.getElementById(ids[j]);
+        if (el && el.getClientRects().length) {
+          ensureAct(ids[j]);
+          return { act: act, id: ids[j], host: el, box: el.querySelector('.howto[data-type="' + act + '"]') };
+        }
+      }
+    }
+    return null;
+  }
+
+  function palmSvgHtml() {
+    return '<svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true" focusable="false">' +
+      '<path d="M20 34V18a3 3 0 0 1 6 0v12h2V12a3 3 0 0 1 6 0v18h2V14a3 3 0 0 1 6 0v16h2V19a3 3 0 0 1 6 0v22c0 9-6 16-15 16s-15-6-15-15V34z" fill="#FFB74D" stroke="#6D4C41" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M20 36l-4-6a2.8 2.8 0 0 0-4.8 2.8L17 44" fill="#FFB74D" stroke="#6D4C41" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '</svg>';
+  }
+
+  function clearVisualCues(scope) {
+    var root = scope || document;
+    root.querySelectorAll('.howto-cue-ring').forEach(function(el) { el.classList.remove('howto-cue-ring'); });
+    root.querySelectorAll('.howto-float-hand, .howto-palm-cue, #emPartCue').forEach(function(el) { el.remove(); });
+  }
+
+  function addFloatHand(target) {
+    if (!target || !target.parentNode || calmMotion()) return;
+    var r = target.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    var h = document.createElement('span');
+    h.className = 'howto-float-hand';
+    h.setAttribute('aria-hidden', 'true');
+    h.textContent = '\uD83D\uDC46';
+    h.style.left = Math.round(Math.min(window.innerWidth - 44, r.left + r.width * 0.56)) + 'px';
+    h.style.top = Math.round(Math.min(window.innerHeight - 44, r.top + r.height * 0.42)) + 'px';
+    document.body.appendChild(h);
+  }
+
+  function showStopPalmCue(host, captionText) {
+    var calmMode = calmMotion();
+    var boxWrap = host.querySelector('#ssBox'), cardWrap = host.querySelector('#ssSceneCard') || host.querySelector('#ssScene');
+    var anchorAfter = (boxWrap && boxWrap.style.display !== 'none') ? boxWrap : cardWrap;
+    if (!anchorAfter || !anchorAfter.parentNode) return;
+    var cue = document.createElement('div');
+    cue.id = 'ssPalmCue';
+    cue.className = 'howto-palm-cue' + (calmMode ? ' is-still' : '');
+    cue.setAttribute('role', 'status');
+    cue.innerHTML =
+      '<div class="howto-palm-vis" aria-hidden="true">' +
+        palmSvgHtml() +
+        '<svg class="howto-palm-ring" viewBox="0 0 64 64" width="56" height="56"><circle cx="32" cy="32" r="27" fill="none" stroke="rgba(46,125,50,.22)" stroke-width="5"/><circle class="howto-palm-arc" cx="32" cy="32" r="27" fill="none" stroke="var(--nu-hint, #b8521f)" stroke-width="5" stroke-linecap="round" stroke-dasharray="169.65" stroke-dashoffset="' + (calmMode ? '0' : '169.65') + '"/></svg>' +
+      '</div>' +
+      '<div class="howto-palm-cap">' + captionText + '</div>';
+    anchorAfter.parentNode.insertBefore(cue, anchorAfter.nextSibling);
+  }
+
+  function showMirrorPartCue(host, captionText) {
+    var tgt = host.querySelector('#emTarget');
+    if (!tgt || !tgt.parentNode) return;
+    tgt.classList.add('howto-cue-ring');
+    var cue = document.createElement('div');
+    cue.id = 'emPartCue';
+    cue.className = 'howto-part-cue' + (calmMotion() ? ' is-still' : '');
+    cue.setAttribute('aria-hidden', 'true');
+    var emo = window.msiMirrorTarget ? window.msiMirrorTarget() : 'Happy';
+    var msgEl = host.querySelector('#emMsg');
+    var msgTxt = (msgEl && msgEl.textContent) ? msgEl.textContent : captionText;
+    cue.innerHTML = window.msiFaceSvg ? window.msiFaceSvg(emo) : '';
+    var span = document.createElement('span');
+    span.textContent = msgTxt;
+    cue.appendChild(span);
+    tgt.parentNode.insertBefore(cue, tgt.nextSibling);
+  }
+
+  window.msiClearActivityHint = function(activity) {
+    if (!activity) {
+      clearVisualCues(document);
+      document.querySelectorAll('.howto-activity').forEach(function(b) {
+        if (b.dataset.activeStep !== undefined || b.dataset.staticIcon) {
+          render(b, !!b.querySelector('.howto-steps'), -1, '');
+        }
+      });
+      activeHintState = null;
+      return;
+    }
+    var ids = Object.keys(ACT).filter(function(k) { return ACT[k] === activity; });
+    ids.forEach(function(id) {
+      var host = document.getElementById(id);
+      if (!host) return;
+      clearVisualCues(host);
+      host.querySelectorAll('.howto-float-hand').forEach(function(el) { el.remove(); });
+      var b = host.querySelector('.howto[data-type="' + activity + '"]');
+      if (b && (b.dataset.activeStep !== undefined || b.dataset.staticIcon)) {
+        render(b, !!b.querySelector('.howto-steps'), -1, '');
+      }
+    });
+    document.querySelectorAll('.howto-float-hand').forEach(function(el) { el.remove(); });
+    if (activeHintState && activeHintState.act === activity) activeHintState = null;
+  };
+
+  window.msiGuideHint = function(activity, stepIndex, opts) {
+    var found = activeActHost(activity);
+    if (!found || !found.box) return false;
+    var act = found.act, host = found.host, box = found.box;
+    var steps = T()[act] || [];
+    var idx = Math.max(0, Math.min(steps.length - 1, typeof stepIndex === 'number' ? stepIndex : 0));
+    clearVisualCues(document);
+    var calmMode = calmMotion();
+    var staticIcon = calmMode ? (act === 'stop-sign' ? '\u270B' : act === 'emotion-mirror' ? '\uD83D\uDE0A' : act === 'balloon' ? '\uD83D\uDC46\uD83C\uDF88' : '\uD83D\uDC46') : '';
+    render(box, true, idx, staticIcon);
+    activeHintState = { act: act, step: idx };
+
+    if (act === 'privacy-house') {
+      if (idx === 0) {
+        var card = host.querySelector('#phCard');
+        if (card) { card.classList.add('howto-cue-ring'); addFloatHand(card); }
+      } else if (idx === 1) {
+        var db = host.querySelector('#phDoor-bedroom'), dt = host.querySelector('#phDoor-bathroom');
+        if (db) db.classList.add('howto-cue-ring');
+        if (dt) dt.classList.add('howto-cue-ring');
+        if (db || dt) addFloatHand(db || dt);
+      } else {
+        var rb = host.querySelector('#phRoom-bedroom'), rt = host.querySelector('#phRoom-bathroom');
+        if (rb) rb.classList.add('howto-cue-ring');
+        if (rt) rt.classList.add('howto-cue-ring');
+        if (rb || rt) addFloatHand(rb || rt);
+      }
+    } else if (act === 'stop-sign') {
+      if (idx === 0) {
+        var ssBtn = host.querySelector('#ssStart');
+        if (ssBtn && ssBtn.style.display !== 'none') { ssBtn.classList.add('howto-cue-ring'); addFloatHand(ssBtn); }
+      } else {
+        showStopPalmCue(host, steps[idx]);
+      }
+    } else if (act === 'emotion-mirror') {
+      if (idx === 0) {
+        var facesEl = host.querySelector('#emFaces'), f1 = host.querySelector('.em-face');
+        if (facesEl) facesEl.classList.add('howto-cue-ring');
+        if (f1) addFloatHand(f1);
+      } else if (idx === 1) {
+        var emBtn = host.querySelector('#emStart');
+        if (emBtn && emBtn.style.display !== 'none') { emBtn.classList.add('howto-cue-ring'); addFloatHand(emBtn); }
+      } else {
+        showMirrorPartCue(host, steps[idx]);
+      }
+    } else if (act === 'balloon') {
+      if (idx === 0) {
+        var bs = host.querySelector('button[id$="Start"]');
+        if (bs) { bs.classList.add('howto-cue-ring'); addFloatHand(bs); }
+      } else {
+        var bal = host.querySelector('.bb-balloon');
+        if (bal) { bal.classList.add('howto-cue-ring'); addFloatHand(bal); }
+      }
+    }
+
+    if (!(opts && opts.silent)) {
+      var sp = window.msiAutoSpeak || window.speak;
+      if (sp) { try { sp(steps[idx]); } catch (e) {} }
+    }
+    return true;
+  };
+
+  function checkActivityHesitation() {
+    if (document.hidden || demo) return;
+    var found = activeActHost();
+    if (!found || !found.box) return;
+    var act = found.act, host = found.host, box = found.box;
+    var allowCalm = found.id === 'cbbPanel';
+    if (dialogBlocking(allowCalm)) return;
+    if (box.querySelector('.howto-steps')) return; // never show a hesitation hint while the guide is already open
+    var talking = ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending)) || (window.msiVoicePlaying && window.msiVoicePlaying());
+    if (talking) return;
+
+    var now = Date.now(), since = 0, delay = window.msiAutoDemoDelayMs, step = 0;
+    if (act === 'privacy-house') {
+      since = window.msiPrivacyHouseLastActAt ? window.msiPrivacyHouseLastActAt() : 0;
+      step = window.msiPrivacyHouseStep ? window.msiPrivacyHouseStep() : 0;
+      delay = window.msiAutoDemoDelayMs;
+    } else if (act === 'stop-sign') {
+      step = window.msiStopSignStep ? window.msiStopSignStep() : -1;
+      if (step < 0 || step >= 2) return;
+      if (step === 1) {
+        since = window.msiStopSignLastPalmAt ? window.msiStopSignLastPalmAt() : 0;
+        if (!since && window.msiStopSignIdleSince) since = window.msiStopSignIdleSince(); // no palm yet: count from the camera start
+        delay = window.msiActivityHintDelayMs;
+      } else {
+        since = window.msiStopSignIdleSince ? window.msiStopSignIdleSince() : 0;
+        delay = window.msiAutoDemoDelayMs;
+      }
+    } else if (act === 'emotion-mirror') {
+      step = window.msiMirrorStep ? window.msiMirrorStep() : -1;
+      if (step < 0) return;
+      since = window.msiMirrorLastProgressAt ? window.msiMirrorLastProgressAt() : 0;
+      delay = step === 2 ? window.msiActivityHintDelayMs : window.msiAutoDemoDelayMs;
+    } else if (act === 'balloon') {
+      since = window.msiBalloonLastBlowAt ? window.msiBalloonLastBlowAt() : 0;
+      delay = window.msiActivityHintDelayMs;
+      step = 2;
+    }
+    if (!since) return;
+    var effSince = Math.max(since, dismissedAt[act] || 0);
+    if (now - effSince < delay) return;
+    var key = act + '|' + host.id + '|' + step + '|' + effSince;
+    if (hintedBaseline[act] === key) return;
+    hintedBaseline[act] = key;
+    window.msiGuideHint(act, step);
+  }
+  actHintTimer = setInterval(checkActivityHesitation, 500);
+
   window.showPage = function() {
     var r = origShow.apply(this, arguments);
     stopDemo();
@@ -152,17 +512,28 @@
     autoTimer = null;
     activeAuto = null;
     tries = {};
+    hintedBaseline = {};
+    window.msiClearActivityHint();
     document.querySelectorAll('.tap-hintbox, .tap-wrong').forEach(function(z) { z.classList.remove('tap-hintbox', 'tap-wrong'); });
     scan();
     return r;
   };
   document.addEventListener('click', function() { setTimeout(scan, 80); }, true);   // some games open without showPage
   var origLang = window.updateLanguage;
-  window.updateLanguage = function() { var r = origLang.apply(this, arguments); stopDemo(); refresh(); if (window.msiUpdateSelfLock) msiUpdateSelfLock(); if (window.msiFxPaint) msiFxPaint(); return r; };
+  window.updateLanguage = function() {
+    var r = origLang.apply(this, arguments);
+    stopDemo();
+    window.msiClearActivityHint();
+    refresh();
+    scan();
+    if (window.msiUpdateSelfLock) msiUpdateSelfLock();
+    if (window.msiFxPaint) msiFxPaint();
+    return r;
+  };
 
   // ---- live demo: a finger works the real game on the real screen ----
   var demo = null, FX = 25, FY = 6, opener = null;
-  function calm() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  function calm() { return calmMotion(); }
   function restoreDemoSpot(d) {
     if (!d || !d.demoSpot) return;
     if (d.demoPrevOp === null || d.demoPrevOp === undefined) d.demoSpot.setAttribute('fill-opacity', '0');
@@ -210,7 +581,8 @@
   }
   function speakWait(d, text) {
     d.cap.textContent = text;
-    if (!window.speak) return wait(d, 1600);
+    var sp = window.msiAutoSpeak || window.speak;
+    if (!sp) return wait(d, 1600);
     return new Promise(function(res) {
       var settled = false;
       function finish() {
@@ -230,8 +602,24 @@
         if (!speaking) finish();
       }, Math.max(350, quietCap));
       d.timers.push(quietTimer);
-      try { window.speak(text, finish); } catch (e) { finish(); }
+      try { sp(text, finish); } catch (e) { finish(); }
     });
+  }
+
+  async function tapDemoEl(d, el, stepText, alive) {
+    if (!el || !el.getClientRects().length) return false;
+    el.scrollIntoView({ block: 'nearest' }); await wait(d, 60); if (!alive()) return false;
+    el.classList.add('ld-zone');
+    var sp = speakWait(d, stepText);
+    if (!calm()) {
+      var c = centre(el);
+      await go(d, c[0], c[1], 850); if (!alive()) { el.classList.remove('ld-zone'); return false; }
+      await press(d); if (!alive()) { el.classList.remove('ld-zone'); return false; }
+    }
+    await wait(d, 400); if (!alive()) { el.classList.remove('ld-zone'); return false; }
+    await sp; if (!alive()) { el.classList.remove('ld-zone'); return false; }
+    el.classList.remove('ld-zone');
+    return true;
   }
 
   window.liveDemo = async function(page, type) {
@@ -240,11 +628,14 @@
     markSeen(type);
     refresh();
     opener = document.activeElement;
-    var L = T().ld, ov = document.createElement('div'), d = { ov: ov, anims: [], timers: [], x: window.innerWidth - 70, y: window.innerHeight - 70 };
+    var tx = T(), L = tx.ld, ov = document.createElement('div'), d = { ov: ov, anims: [], timers: [], x: window.innerWidth - 70, y: window.innerHeight - 70 };
+    var calmMode = calm();
     ov.id = 'liveDemo'; ov.setAttribute('data-msi-open', '1');
-    ov.innerHTML = '<div class="ld-bar"><div class="ld-cap" role="status"></div><button type="button" class="ld-stop">■ ' + T().stop + '</button></div><span class="ld-f" aria-hidden="true">👆</span>';
+    ov.innerHTML = '<div class="ld-bar"><div class="ld-cap" role="status"></div><button type="button" class="ld-stop">■ ' + tx.stop + '</button></div>' +
+      (calmMode ? '' : '<span class="ld-f" aria-hidden="true">👆</span>');
     document.body.appendChild(ov);
-    d.cap = ov.querySelector('.ld-cap'); d.f = ov.querySelector('.ld-f'); d.f.style.transform = tf(d.x, d.y, 1);
+    d.cap = ov.querySelector('.ld-cap'); d.f = ov.querySelector('.ld-f');
+    if (d.f) d.f.style.transform = tf(d.x, d.y, 1);
     ov.addEventListener('click', stopDemo); ov.addEventListener('wheel', stopDemo, { passive: true }); ov.addEventListener('touchmove', stopDemo, { passive: true });
     ov.querySelector('.ld-stop').focus();
     demo = d;
@@ -258,25 +649,32 @@
         var p = centre(img), z = centre(zone), r = img.getBoundingClientRect();
         // 1. drag
         var spDrag = speakWait(d, L.drag);
-        await go(d, p[0], p[1], 900); if (!alive()) return;
-        await press(d); if (!alive()) return;
-        var g = img.cloneNode(false); g.removeAttribute('id'); g.className = 'ld-ghost';
-        g.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;';
-        ov.insertBefore(g, d.f); d.ghost = g; d.img = img; img.style.opacity = '.3';
-        await go(d, z[0], z[1], 1500, p); if (!alive()) return;
-        zone.classList.add('ld-zone'); await wait(d, 700); if (!alive()) return;
-        await spDrag; if (!alive()) return;
-        zone.classList.remove('ld-zone'); g.remove(); d.ghost = null; img.style.opacity = '';
-        // 2. tap, then tap
-        var spTap = speakWait(d, L.tap);
-        await go(d, p[0], p[1], 1000); if (!alive()) return;
-        await press(d); if (!alive()) return;
-        img.classList.add('ld-zone'); await wait(d, 500); if (!alive()) return;
-        await go(d, z[0], z[1], 1000); if (!alive()) return;
-        img.classList.remove('ld-zone'); await press(d); if (!alive()) return;
-        zone.classList.add('ld-zone'); await wait(d, 600); if (!alive()) return;
-        await spTap; if (!alive()) return;
-        zone.classList.remove('ld-zone');
+        if (!calmMode) {
+          await go(d, p[0], p[1], 900); if (!alive()) return;
+          await press(d); if (!alive()) return;
+          var g = img.cloneNode(false); g.removeAttribute('id'); g.className = 'ld-ghost';
+          g.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;';
+          ov.insertBefore(g, d.f); d.ghost = g; d.img = img; img.style.opacity = '.3';
+          await go(d, z[0], z[1], 1500, p); if (!alive()) return;
+          zone.classList.add('ld-zone'); await wait(d, 700); if (!alive()) return;
+          await spDrag; if (!alive()) return;
+          zone.classList.remove('ld-zone'); g.remove(); d.ghost = null; img.style.opacity = '';
+          // 2. tap, then tap
+          var spTap = speakWait(d, L.tap);
+          await go(d, p[0], p[1], 1000); if (!alive()) return;
+          await press(d); if (!alive()) return;
+          img.classList.add('ld-zone'); await wait(d, 500); if (!alive()) return;
+          await go(d, z[0], z[1], 1000); if (!alive()) return;
+          img.classList.remove('ld-zone'); await press(d); if (!alive()) return;
+          zone.classList.add('ld-zone'); await wait(d, 600); if (!alive()) return;
+          await spTap; if (!alive()) return;
+          zone.classList.remove('ld-zone');
+        } else {
+          img.classList.add('ld-zone'); zone.classList.add('ld-zone');
+          await spDrag; if (!alive()) return;
+          await speakWait(d, L.tap); if (!alive()) return;
+          img.classList.remove('ld-zone'); zone.classList.remove('ld-zone');
+        }
       } else if (type === 'body') {
         var spot = page.querySelector('#practiceBodySvg circle[data-part="mouth"]') || page.querySelector('#practiceBodySvg circle[data-part]');
         var fallbackBody = spot || pick(page, 'img, svg', 1, 120)[0];
@@ -286,7 +684,7 @@
         var spBody = speakWait(d, L.body);
         var cBody = centre(fallbackBody);
         if (!spot) { var br = fallbackBody.getBoundingClientRect(); cBody = [br.left + br.width / 2, br.top + br.height * 0.30]; }
-        await go(d, cBody[0], cBody[1], 1100); if (!alive()) return;
+        if (!calmMode) { await go(d, cBody[0], cBody[1], 1100); if (!alive()) return; }
         if (spot) {
           d.demoSpot = spot;
           d.demoPrevOp = spot.getAttribute('fill-opacity');
@@ -296,19 +694,74 @@
         await wait(d, 650); if (!alive()) return;
         await spBody; if (!alive()) return;
         restoreDemoSpot(d);
+      } else if (type === 'privacy-house') {
+        var phSteps = tx['privacy-house'];
+        var cardEl = page.querySelector('#phCard'), doorEl = page.querySelector('#phDoor-bedroom'), roomEl = page.querySelector('#phRoom-bedroom');
+        if (!cardEl || !cardEl.getClientRects().length) { await speakWait(d, phSteps[0]); return stopDemo(); }
+        if (!(await tapDemoEl(d, cardEl, phSteps[0], alive))) return;
+        if (!(await tapDemoEl(d, doorEl, phSteps[1], alive))) return;
+        if (!(await tapDemoEl(d, roomEl, phSteps[2], alive))) return;
+      } else if (type === 'stop-sign') {
+        var ssSteps = tx['stop-sign'];
+        var ssStartBtn = page.querySelector('#ssStart');
+        if (ssStartBtn && ssStartBtn.style.display !== 'none' && ssStartBtn.getClientRects().length) {
+          if (!(await tapDemoEl(d, ssStartBtn, ssSteps[0], alive))) return;
+        }
+        var card = document.createElement('div');
+        card.className = 'ld-palm-demo' + (calmMode ? ' is-still' : '');
+        card.innerHTML =
+          '<div class="howto-palm-vis" aria-hidden="true">' +
+            palmSvgHtml() +
+            '<svg class="howto-palm-ring" viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="27" fill="none" stroke="rgba(46,125,50,.22)" stroke-width="5"/><circle class="howto-palm-arc" cx="32" cy="32" r="27" fill="none" stroke="var(--nu-hint, #b8521f)" stroke-width="5" stroke-linecap="round" stroke-dasharray="169.65" stroke-dashoffset="' + (calmMode ? '0' : '169.65') + '"/></svg>' +
+          '</div>' +
+          '<div class="ld-palm-txt">' + ssSteps[1] + '</div>';
+        ov.appendChild(card);
+        await speakWait(d, ssSteps[1]); if (!alive()) return;
+        await wait(d, calmMode ? 500 : 1000); if (!alive()) return;
+        card.remove();
+        await speakWait(d, ssSteps[2]); if (!alive()) return;
+      } else if (type === 'emotion-mirror') {
+        var emSteps = tx['emotion-mirror'];
+        var emFace = page.querySelector('.em-face'), emStart = page.querySelector('#emStart'), emTgt = page.querySelector('#emTarget');
+        if (emFace && emFace.getClientRects().length) {
+          if (!(await tapDemoEl(d, emFace, emSteps[0], alive))) return;
+        }
+        if (emStart && emStart.style.display !== 'none' && emStart.getClientRects().length) {
+          if (!(await tapDemoEl(d, emStart, emSteps[1], alive))) return;
+        }
+        if (emTgt && emTgt.getClientRects().length) {
+          if (!(await tapDemoEl(d, emTgt, emSteps[2], alive))) return;
+        } else {
+          await speakWait(d, emSteps[2]); if (!alive()) return;
+        }
+      } else if (type === 'balloon') {
+        var bbSteps = tx.balloon;
+        var bbStart = page.querySelector('button[id$="Start"]'), bbBall = page.querySelector('.bb-balloon');
+        if (bbStart && bbStart.getClientRects().length) {
+          if (!(await tapDemoEl(d, bbStart, bbSteps[0], alive))) return;
+        }
+        await speakWait(d, bbSteps[1]); if (!alive()) return;
+        if (bbBall && bbBall.getClientRects().length) {
+          if (!(await tapDemoEl(d, bbBall, bbSteps[2], alive))) return;
+        }
       } else {
         var SEL = { pick2: '.situation-card', social: '[onclick*="electSocialScenario"]', faces: 'img', light: '[onclick^="selectAnswer"]', circle: '#rpChips [data-ring]' };
         var targets = pick(page, SEL[type], (type === 'faces' || type === 'pick2' || type === 'social') ? 2 : 1, type === 'faces' ? 50 : 30);
         if (!targets.length) return stopDemo();
         targets[0].scrollIntoView({ block: 'center' }); await wait(d, 80); if (!alive()) return;
         var spMain = speakWait(d, L[type]);
-        for (var i = 0; i < targets.length; i++) {
-          var c = centre(targets[i]);
-          await go(d, c[0], c[1], 1100); if (!alive()) return;
-          await press(d); if (!alive()) return;
-          await wait(d, 500); if (!alive()) return;
+        if (!calmMode) {
+          for (var i = 0; i < targets.length; i++) {
+            var c = centre(targets[i]);
+            await go(d, c[0], c[1], 1100); if (!alive()) return;
+            await press(d); if (!alive()) return;
+            await wait(d, 500); if (!alive()) return;
+          }
+        } else {
+          targets.forEach(function(tg) { tg.classList.add('ld-zone'); });
         }
         await spMain; if (!alive()) return;
+        targets.forEach(function(tg) { tg.classList.remove('ld-zone'); });
       }
       await speakWait(d, L.tryit);
     } finally { if (alive()) stopDemo(); }

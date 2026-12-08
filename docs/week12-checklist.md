@@ -12,20 +12,20 @@ Golden rule (marker's cross-check): **the same task list** appears in the slides
 ## Phase 1 — Before Week 10: decide and design
 
 ### A. User Task List (Presentation C3 — 3 marks)
-- [ ] A1. Pick 5–8 tasks that are **new to the users** (no "log in" or "open app")
-- [ ] A2. Write each task as one action sentence (e.g. "Play game 3.3 and pick the right reaction")
-- [ ] A3. Label each: **Data-driven** / **Event-driven** / **Both**
-- [ ] A4. One-line **justification** per label
-- [ ] A5. One-line "why this is new to the user" per task
+- [x] A1. Pick 5–8 tasks that are **new to the users** (no "log in" or "open app")
+- [x] A2. Write each task as one action sentence (e.g. "Play game 3.3 and pick the right reaction")
+- [x] A3. Label each: **Data-driven** / **Event-driven** / **Both**
+- [x] A4. One-line **justification** per label
+- [x] A5. One-line "why this is new to the user" per task
 - [ ] A6. Freeze the list → the experts walk through exactly these tasks
 
 ### B. Interface Flow (Presentation C4 — 3 marks)
-- [ ] B1. One flow diagram **per task** (reuse `docs/sitemap-*.svg`)
-- [ ] B2. Every screen in order, incl. in-between states (feedback pop-up, success, error)
-- [ ] B3. **All** routes to each screen: home card, nav bar, back button, shortcuts, "next game"
-- [ ] B4. Arrows labelled with the action ("tap Start", "timer ends")
-- [ ] B5. Click through the real app once to confirm each flow matches
-- [ ] B6. Keep a clean "official framework" diagram — this is the answer key you compare the experts' drawings against (G4)
+- [x] B1. One flow diagram **per task** (reuse `docs/sitemap-*.svg`)
+- [x] B2. Every screen in order, incl. in-between states (feedback pop-up, success, error)
+- [x] B3. **All** routes to each screen: home card, nav bar, back button, shortcuts, "next game"
+- [x] B4. Arrows labelled with the action ("tap Start", "timer ends")
+- [x] B5. Click through the real app once to confirm each flow matches
+- [x] B6. Keep a clean "official framework" diagram — this is the answer key you compare the experts' drawings against (G4)
 
 ### C. Evaluation method + infographic (method — 2 marks)
 - [ ] C1. State the method: **Moderated, in-person expert review** (heuristic evaluation + cognitive walkthrough of the tasks + framework drawing)

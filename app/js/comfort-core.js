@@ -268,6 +268,7 @@
         try { window.dispatchEvent(new CustomEvent('msi:calmclose')); } catch (e) {}
         if (fn) fn();
     }
+    calm.addEventListener('click', function(e) { if (e.target === calm) closeCalm(); });
     calmBtn.onclick = function() { openCalm(); };
     function paintBtn() { calmBtn.textContent = L().calm; calmBtn.setAttribute('aria-label', L().calmT); }
     paintBtn();

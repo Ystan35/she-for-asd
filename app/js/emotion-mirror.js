@@ -53,13 +53,13 @@
 
     var st = document.createElement('style');
     st.textContent =
-        '#emotionMirrorPage .em-face{min-width:72px;min-height:72px;padding:6px 8px;border:3px solid transparent;border-radius:18px;background:var(--nu-surface,#fff);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-weight:700;color:var(--nu-ink,#333)}' +
+        '#emotionMirrorPage .em-face{min-width:68px;min-height:60px;padding:4px 6px;border:3px solid transparent;border-radius:16px;background:var(--nu-surface,#fff);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:14px;font-weight:700;color:var(--nu-ink,#333)}' +
         '#emotionMirrorPage .em-face[aria-pressed="true"]{border-color:var(--nu-green,#2e7d32)}' +
-        '#emotionMirrorPage .em-face svg{width:48px;height:48px}' +
-        '#emotionMirrorPage .em-dot{height:14px;line-height:14px;font-size:13px;color:var(--nu-green,#2e7d32);font-weight:800}' +
+        '#emotionMirrorPage .em-face svg{width:40px;height:40px}' +
+        '#emotionMirrorPage .em-dot{height:12px;line-height:12px;font-size:12px;color:var(--nu-green,#2e7d32);font-weight:800}' +
         '#emDone figure{margin:0;background:var(--nu-surface,#fff);border-radius:16px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px}' +
         '#emDone figure svg{width:44px;height:44px}#emDone figure img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#ddd}' +
-        '#emTarget svg{width:96px;height:96px}' +
+        '#emTarget svg{width:72px;height:72px}' +
         '#emVideo{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}' +
         '@keyframes emPulse{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}' +
         '#emMeterWrap.em-pulse{animation:emPulse .8s ease-out 1}' +
@@ -68,24 +68,24 @@
 
     var page = document.createElement('div');
     page.id = 'emotionMirrorPage';
-    page.style.cssText = 'display:none;position:absolute;top:0;left:0;right:0;min-height:100vh;padding:20px 20px 200px 20px;background:linear-gradient(180deg,#F3E5F5 0%,#E1BEE7 100%);overflow-y:auto;z-index:1;box-sizing:border-box;';
+    page.style.cssText = 'display:none;position:absolute;top:0;left:0;right:0;min-height:100vh;padding:10px 16px 200px 16px;background:linear-gradient(180deg,#F3E5F5 0%,#E1BEE7 100%);overflow-y:auto;z-index:1;box-sizing:border-box;';
     page.innerHTML =
-        '<button id="emBack" type="button" style="display:flex;align-items:center;gap:8px;min-height:44px;padding:10px 20px;background:white;border:none;border-radius:30px;cursor:pointer;font-weight:600;font-size:14px;color:#718096;box-shadow:0 2px 10px rgba(0,0,0,0.1);margin-bottom:16px;"><span>←</span><span id="emBackText"></span></button>' +
+        '<button id="emBack" type="button" style="display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;background:white;border:none;border-radius:30px;cursor:pointer;font-weight:600;font-size:14px;color:#718096;box-shadow:0 2px 10px rgba(0,0,0,0.1);margin-bottom:6px;"><span>←</span><span id="emBackText"></span></button>' +
         '<div style="max-width:420px;margin:0 auto;text-align:center;">' +
             '<div id="emMain">' +
-            '<h1 id="emTitle" style="font-size:22px;margin:0 0 8px;color:#6a1b9a;"></h1>' +
+            '<h1 id="emTitle" style="font-size:20px;margin:0 0 4px;color:#6a1b9a;"></h1>' +
             '<div id="emTarget" aria-hidden="true"></div>' +
-            '<p id="emIntro" style="font-size:18px;font-weight:700;margin:6px 0;"></p>' +
-            '<div id="emFaces" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0;"></div>' +
-            '<div id="emBox" style="display:none;position:relative;width:100%;aspect-ratio:4/3;background:#222;border-radius:18px;overflow:hidden;margin:10px 0;">' +
+            '<p id="emIntro" style="font-size:16px;font-weight:700;margin:3px 0;"></p>' +
+            '<div id="emFaces" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 0;"></div>' +
+            '<div id="emBox" style="display:none;position:relative;width:100%;aspect-ratio:4/3;background:#222;border-radius:18px;overflow:hidden;margin:6px 0;">' +
                 '<video id="emVideo" playsinline muted></video>' +
                 '<div style="position:absolute;inset:12% 25%;border:3px dashed rgba(255,255,255,0.8);border-radius:24px;pointer-events:none;"></div>' +
             '</div>' +
-            '<div id="emMeterWrap" style="margin:10px 0;"><div id="emMeterLabel" style="font-size:14px;font-weight:700;margin-bottom:4px;"></div>' +
-                '<div id="emMeter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="height:22px;border-radius:12px;background:white;overflow:hidden;border:2px solid #ce93d8;"><div id="emFill" style="height:100%;width:0;background:var(--nu-green,#2e7d32);"></div></div></div>' +
-            '<p id="emMsg" role="status" aria-live="polite" style="font-size:16px;line-height:1.4;margin:8px 0;min-height:1.4em;"></p>' +
-            '<button id="emStart" type="button" style="min-height:48px;padding:12px 28px;border:none;border-radius:26px;background:#8e24aa;color:white;font-size:17px;font-weight:700;cursor:pointer;"></button>' +
-            '<p id="emPriv" style="font-size:13px;color:#555;margin:10px 0 0;"></p>' +
+            '<div id="emMeterWrap" style="margin:4px 0;"><div id="emMeterLabel" style="font-size:13.5px;font-weight:700;margin-bottom:3px;"></div>' +
+                '<div id="emMeter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="height:20px;border-radius:12px;background:white;overflow:hidden;border:2px solid #ce93d8;"><div id="emFill" style="height:100%;width:0;background:var(--nu-green,#2e7d32);"></div></div></div>' +
+            '<p id="emMsg" role="status" aria-live="polite" style="font-size:14.5px;line-height:1.3;margin:4px 0;min-height:1.25em;"></p>' +
+            '<button id="emStart" type="button" style="min-height:46px;padding:10px 26px;border:none;border-radius:26px;background:#8e24aa;color:white;font-size:16.5px;font-weight:700;cursor:pointer;"></button>' +
+            '<p id="emPriv" style="font-size:12.5px;color:#555;margin:6px 0 0;"></p>' +
             '</div>' +
             '<div id="emDone" style="display:none;">' +
                 '<h2 id="emAllTitle" style="font-size:22px;margin:0 0 8px;color:#6a1b9a;"></h2>' +
@@ -105,9 +105,12 @@
         faces.appendChild(b);
     });
 
-    var target = 'Happy', run = 0, stream = null, timer = 0, m = 0, holdStart = 0, lastHint = 0, shown = false, armed = true, praiseUntil = 0, photos = {}, doneShown = false;
+    var target = 'Happy', run = 0, stream = null, timer = 0, doneTimer = 0, pulseTimer = 0, m = 0, holdStart = 0, lastHint = 0, lastProgressAt = Date.now(), shown = false, armed = true, praiseUntil = 0, photos = {}, doneShown = false;
     window.msiMirrorCelebrations = 0; // counter for tests
     window.msiMirrorPhotoCount = function() { return Object.keys(photos).length; };
+    window.msiMirrorStep = function() { if (doneShown || page.style.display === 'none') return -1; return stream ? 2 : 1; };
+    window.msiMirrorLastProgressAt = function() { return (doneShown || page.style.display === 'none') ? 0 : lastProgressAt; };
+    window.msiMirrorTarget = function() { return target; };
     var apiPromise = null, opts = null;
 
     function setMsg(t) { $('emMsg').textContent = t; }
@@ -144,7 +147,8 @@
         $('emAllTitle').textContent = t.allTitle; $('emAllPraise').textContent = t.allPraise; $('emAgain').textContent = t.again;
         EMOS.forEach(function(e) {
             var f = document.createElement('figure'), im = document.createElement('img');
-            im.src = photos[e] || ''; im.alt = t.alt(t.name[e]);
+            if (photos[e]) im.src = photos[e];
+            im.alt = t.alt(t.name[e]);
             f.innerHTML = window.msiFaceSvg ? window.msiFaceSvg(e) : '';
             f.appendChild(im);
             var c = document.createElement('figcaption'); c.textContent = t.name[e]; c.style.fontWeight = '700'; f.appendChild(c);
@@ -152,17 +156,21 @@
         });
     }
     function showDone() {
+        doneTimer = 0;
         if (doneShown || page.style.display === 'none' || window.msiMirrorPhotoCount() < 4) return;
         stop(); doneShown = true; renderDone();
         $('emMain').style.display = 'none'; $('emDone').style.display = 'block';
         say(X().allPraise);
     }
     function clearPhotos() {
-        photos = {}; doneShown = false;
+        clearTimeout(doneTimer); doneTimer = 0;
+        photos = {}; doneShown = false; lastProgressAt = Date.now();
         $('emDone').style.display = 'none'; $('emMain').style.display = ''; $('emGrid').innerHTML = '';
+        if (window.msiClearActivityHint) window.msiClearActivityHint('emotion-mirror');
     }
     function choose(emo, speakIt) {
-        target = emo; m = 0; holdStart = 0; armed = true; praiseUntil = 0; setMeter(0);
+        target = emo; m = 0; holdStart = 0; armed = true; praiseUntil = 0; lastProgressAt = Date.now(); setMeter(0);
+        if (window.msiClearActivityHint) window.msiClearActivityHint('emotion-mirror');
         var t = X(); paint();
         setMsg(t.hint[emo]);
         if (speakIt) { lastHint = Date.now(); say(t.intro(t.name[emo]) + ' ' + t.hint[emo]); }
@@ -172,10 +180,13 @@
     // Stops camera and loop. Bumping the token makes any pending getUserMedia / model load / detection give up.
     function stop() {
         run++; clearTimeout(timer); timer = 0;
+        clearTimeout(doneTimer); doneTimer = 0;
+        clearTimeout(pulseTimer); pulseTimer = 0;
         var s = stream; stream = null; stopStream(s);
         var v = $('emVideo'); if (v) { try { v.pause(); } catch (e) {} v.srcObject = null; }
         $('emBox').style.display = 'none'; $('emStart').style.display = '';
         m = 0; holdStart = 0; praiseUntil = 0; setMeter(0);
+        if (window.msiClearActivityHint) window.msiClearActivityHint('emotion-mirror');
     }
     window.msiMirrorStop = stop;
 
@@ -212,7 +223,7 @@
             var v = $('emVideo'); v.srcObject = r[0];
             $('emBox').style.display = 'block';
             var p = v.play(); if (p && p.catch) p.catch(function() {});
-            setMsg(X().noFace); lastHint = Date.now(); m = 0; holdStart = 0; armed = true; praiseUntil = 0;
+            setMsg(X().noFace); lastHint = Date.now(); lastProgressAt = lastHint; m = 0; holdStart = 0; armed = true; praiseUntil = 0;
             tick(tok);
         }).catch(function(e) { if (e !== 0 && tok === run) friendly(); });
     }
@@ -253,11 +264,12 @@
 
     function celebrate() {
         var t = X(), w = $('emMeterWrap');
-        armed = false; holdStart = 0; lastHint = Date.now(); praiseUntil = lastHint + 2500; window.msiMirrorCelebrations++; setMeter(1);
-        var p = snap(); if (p) { photos[target] = p; paint(); if (window.msiMirrorPhotoCount() === 4) setTimeout(showDone, 2500); }
+        armed = false; holdStart = 0; lastHint = Date.now(); lastProgressAt = lastHint; praiseUntil = lastHint + 2500; window.msiMirrorCelebrations++; setMeter(1);
+        if (window.msiClearActivityHint) window.msiClearActivityHint('emotion-mirror');
+        var p = snap(); if (p) { photos[target] = p; paint(); if (window.msiMirrorPhotoCount() === 4) { clearTimeout(doneTimer); doneTimer = setTimeout(showDone, 2500); } }
         setMsg(t.praise(t.name[target])); say(t.praise(t.name[target]));
         w.classList.remove('em-pulse'); void w.offsetWidth; w.classList.add('em-pulse');
-        setTimeout(function() { w.classList.remove('em-pulse'); }, 900);
+        clearTimeout(pulseTimer); pulseTimer = setTimeout(function() { w.classList.remove('em-pulse'); }, 900);
     }
 
     $('emStart').onclick = start;
@@ -270,6 +282,7 @@
         var r = origShow.apply(this, arguments);
         if (pageId === 'emotionMirror') {
             page.style.display = 'block';
+            lastProgressAt = Date.now();
             if (!shown) { shown = true; loadApi().catch(function() {}); } // first open: fetch face-api, never at app start
             paint(); window.scrollTo(0, 0);
         } else {

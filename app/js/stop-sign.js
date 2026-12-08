@@ -32,7 +32,7 @@
     var st = document.createElement('style');
     st.textContent =
         '#stopSignPage button{font:inherit;color:var(--nu-ink,#333)}' +
-        '#ssScene{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px;background:#ddd;display:block;transition:transform .6s ease,opacity .6s ease}' +
+        '#stopSignPage #ssScene{width:100%;max-height:24vh;aspect-ratio:4/3;object-fit:cover;border-radius:18px;background:#ddd;display:block;transition:transform .6s ease,opacity .6s ease}' +
         '#ssScene.ss-back{transform:translateX(-8%) scale(.82);opacity:.85}' +
         '#ssVideo{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}' +
         '@media (prefers-reduced-motion:reduce){#ssScene{transition:none}}';
@@ -45,8 +45,8 @@
     page.innerHTML =
         '<button id="ssBack" type="button" style="display:flex;align-items:center;gap:8px;min-height:44px;padding:10px 20px;background:white;border:none;border-radius:30px;cursor:pointer;font-weight:600;font-size:14px;color:#718096;box-shadow:0 2px 10px rgba(0,0,0,0.1);margin-bottom:16px;"><span>←</span><span id="ssBackText"></span></button>' +
         '<div style="max-width:420px;margin:0 auto;text-align:center;">' +
-            '<h1 id="ssTitle" style="font-size:22px;margin:0 0 8px;color:#bf360c;"></h1>' +
             '<div id="ssMain">' +
+                '<h1 id="ssTitle" style="font-size:22px;margin:0 0 8px;color:#bf360c;"></h1>' +
                 '<div id="ssCount" style="font-weight:700;color:#bf360c;"></div>' +
                 '<img id="ssScene" alt="">' +
                 '<p id="ssIntro" style="font-size:18px;font-weight:700;margin:8px 0;"></p>' +
@@ -67,13 +67,16 @@
     anchor.parentNode.appendChild(page);
 
     var run = 0, stream = null, timer = 0, holdStart = 0, praiseUntil = 0, armed = true, scene = 0, doneN = 0, finished = false,
-        apiPromise = null, lastPalm = 0, camOn = false, fallback = false, nextTimer = 0, shown = false;
+        apiPromise = null, lastPalm = 0, camOn = false, fallback = false, nextTimer = 0, shown = false,
+        camStartAt = 0, pageEnterAt = Date.now();
     // 0: camera not started, 1: camera on and waiting for a palm, 2: palm held / praised, say the words (hooks for the guide hint)
     window.msiStopSignStep = function() {
         if (!camOn) return 0;
         return holdStart || Date.now() < praiseUntil ? 2 : 1;
     };
     window.msiStopSignLastPalmAt = function() { return lastPalm; };
+    // when the child last did something here: the last palm, else the camera start, else entering the page (guide hint timing)
+    window.msiStopSignIdleSince = function() { return stream ? (lastPalm || camStartAt) : pageEnterAt; };
 
     function setMsg(t) { $('ssMsg').textContent = t; }
     function paint() {
@@ -100,13 +103,14 @@
         var s = stream; stream = null; stopStream(s);
         var v = $('ssVideo'); if (v) { try { v.pause(); } catch (e) {} v.srcObject = null; }
         camOn = false; holdStart = 0; praiseUntil = 0;
+        if (window.msiClearActivityHint) window.msiClearActivityHint('stop-sign');
         $('ssBox').style.display = 'none'; $('ssStart').style.display = fallback ? 'none' : '';
     }
 
     // MediaPipe is ~23 MB, fetched the first time the page opens (then kept by the service worker), never at app start.
     function loadApi() {
+        if (window.msiGestureRecognizerStub) return Promise.resolve(window.msiGestureRecognizerStub); // tests: always the currently installed stub, never cached
         if (apiPromise) return apiPromise;
-        if (window.msiGestureRecognizerStub) return (apiPromise = Promise.resolve(window.msiGestureRecognizerStub)); // tests
         apiPromise = import(new URL('vendor/mediapipe/vision_bundle.mjs', document.baseURI).href).then(function(m) {
             return m.FilesetResolver.forVisionTasks('vendor/mediapipe/wasm').then(function(fileset) {
                 return m.GestureRecognizer.createFromOptions(fileset, { baseOptions: { modelAssetPath: 'vendor/mediapipe/gesture_recognizer.task' }, runningMode: 'VIDEO', numHands: 1 });
@@ -136,7 +140,7 @@
             var v = $('ssVideo'); v.srcObject = r[0];
             $('ssBox').style.display = 'block';
             var p = v.play(); if (p && p.catch) p.catch(function() {});
-            camOn = true; holdStart = 0; praiseUntil = 0; armed = true;
+            camOn = true; holdStart = 0; praiseUntil = 0; armed = true; camStartAt = Date.now();
             setMsg(X().hold);
             tick(tok, r[1]);
         }).catch(function(e) { if (e !== 0 && tok === run) friendly(); });
@@ -154,7 +158,7 @@
     function handle(res) {
         var now = Date.now(), g = res && res.gestures && res.gestures[0] && res.gestures[0][0];
         var palm = !!(g && g.categoryName === 'Open_Palm' && g.score >= MIN_SCORE);
-        if (palm) lastPalm = now;
+        if (palm) { lastPalm = now; if (window.msiClearActivityHint) window.msiClearActivityHint('stop-sign'); }
         if (!palm) { armed = true; holdStart = 0; return; } // other gestures just reset the hold, no message
         if (!armed || now < praiseUntil) return;
         if (!holdStart) holdStart = now;
