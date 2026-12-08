@@ -23,6 +23,8 @@ Put these files in `docs/montage/user/` (create the folder; git ignores it, so f
 - Clips longer than their slot are sped up (up to 2.5×) and then trimmed. Shorter clips hold their last frame.
 - Only film children with their parent's written consent, or use a team member's face.
 
+**No voiceover yet?** `make-voiceover.py` reads the captions with an offline computer voice (Kokoro TTS) and writes `user/voiceover.m4a`. See the top of that file for the one-time setup. A recorded `voiceover.m4a` replaces it.
+
 ## Rebuild the video
 Needs Node 18+, Playwright with Chromium, Python 3 and ffmpeg.
 
