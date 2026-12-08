@@ -1522,6 +1522,7 @@
         cue.className = 'order-cue';
         var slotsEl = document.createElement('div'), tray = document.createElement('div'), slotEl = {};
         slotsEl.className = 'order-slots';
+        tray.className = 'order-tray';
         tray.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;justify-content:center;';
         var next = document.createElement('button');
         next.type = 'button'; next.id = 'orderNext'; next.textContent = t('pickFinish') + ' ›';
