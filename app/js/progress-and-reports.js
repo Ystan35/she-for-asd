@@ -87,7 +87,6 @@
 
     // --- quiz results ---
     var lastOk = {};
-    window.msiRecord = record;
     function record(quiz, item, ok) {
         if (ok && lastOk[quiz] === item) return; // ignore repeat taps on an already-correct answer
         lastOk[quiz] = ok ? item : null;

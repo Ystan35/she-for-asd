@@ -125,7 +125,7 @@ function speakCard(titleId, textId) {
 }
 
 // Scenario data - 23 items from the traffic light pages
-scenarioData = [
+var scenarioData = [
     // Green Light items (9 items)
     { image: '2.1 hug.jpg', answer: 'green' },
     { image: '2.2 suncream.jpg', answer: 'green' },
@@ -247,8 +247,7 @@ var scenarioTexts = {
 
 var shuffledScenarios = [];
 
-// Scenario feedback texts
-var scenarioFeedbacks = {
+// Scenario feedback textsvar scenarioFeedbacks = {
     en: {
         '2.1 hug.jpg': 'You want this hug yourself. It feels warm and happy. This is a Green Light.',
         '2.2 suncream.jpg': 'Before swimming, Mom puts sunscreen on your face. This is for your health. It\'s a Green Light.',
@@ -325,8 +324,6 @@ var scenarioFeedbacks = {
         '2.2 hush.jpg': '有人说"如果你告诉任何人我碰了你，我会让你倒霉"。这是红灯。任何带有保密的触碰都必须立即告诉妈妈或爸爸。'
     }
 };
-
-var shuffledScenarios = [];
 
 function resetScenarioState() {
     shuffledScenarios = shuffleArray(scenarioData);
@@ -414,8 +411,8 @@ function selectAnswer(answer) {
         document.getElementById('yellowOption').style.borderColor = correct ? '#FFC107' : '#e51b0d';
         document.getElementById('yellowOption').style.background = correct ? '#FFF8E1' : '#FFEBEE';
     } else if (answer === 'red') {
-        document.getElementById('redOption').style.borderColor = correct ? '#e51b0d' : '#e51b0d';
-        document.getElementById('redOption').style.background = correct ? '#FFEBEE' : '#FFEBEE';
+        document.getElementById('redOption').style.borderColor = correct ? '#357a38' : '#e51b0d';
+        document.getElementById('redOption').style.background = correct ? '#E8F5E9' : '#FFEBEE';
     }
     
     // Get detailed feedback
