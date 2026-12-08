@@ -1065,9 +1065,43 @@ main > div[id][style*="height: calc("][style*="overflow-y: auto"]:not([style*="p
 .order-slot.due { border-color: var(--nu-green); background: var(--nu-soft); color: var(--nu-green); }
 .order-card { border: 1px solid var(--nu-line) !important; box-shadow: 0 2px 8px rgba(var(--nu-shadow-rgb),.06); min-height: 108px !important; }
 .order-card img { height: 72px !important; }
+/* Phones: keep the answer cards on screen without scrolling.
+   Slots sit in one short row, placed cards shrink to fit their slot (so nothing
+   below shifts), tray cards share one row, and picture heights follow screen height. */
 @media (max-width: 600px) {
-  .order-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .order-slot { min-height: 104px; }
+  #gamePlayPage:has(.order-slots) #gameDots { display: none !important; } /* same count as the step cue */
+  #gamePlayPage:has(.order-slots) #gamePrompt { margin-bottom: 8px !important; gap: 8px 10px !important; }
+  #gamePlayPage:has(.order-slots) #gameHint {
+    margin-bottom: 6px !important; padding: 5px 10px; flex-wrap: nowrap;
+    font-size: 14px !important; line-height: 1.3; text-align: left;
+  }
+  .order-cue { font-size: 14px; margin-bottom: 6px; }
+  .order-slots {
+    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+    gap: 6px; margin-bottom: 10px;
+  }
+  .order-slot {
+    height: clamp(60px, 10vh, 104px); min-height: 0; padding: 4px; gap: 2px;
+    border-radius: 12px; font-size: 13px; line-height: 1; overflow: hidden;
+  }
+  .order-slot > .order-card {
+    flex: 1 1 0 !important; width: 100%; min-width: 0 !important; max-width: none !important;
+    min-height: 0 !important; padding: 2px !important; box-shadow: none;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  /* a placed card shows its picture only; its name stays in aria-label and in the feedback line */
+  .order-slot > .order-card > div { display: none; }
+  .order-slot > .order-card img { height: 100% !important; width: 100% !important; }
+  .order-tray { gap: 8px !important; flex-wrap: nowrap !important; }
+  .order-tray > .order-card {
+    flex: 1 1 0 !important; min-width: 0 !important; max-width: 150px !important;
+    min-height: 0 !important; padding: 4px !important; font-size: 12px !important; line-height: 1.2;
+  }
+  .order-tray > .order-card img { height: clamp(44px, 8vh, 88px) !important; }
+}
+@media (max-width: 600px) and (min-height: 760px) {
+  .order-slot { height: 100px; }
+  .order-tray > .order-card img { height: 96px !important; }
 }
 
 .match-guide {
