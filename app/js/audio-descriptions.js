@@ -131,7 +131,7 @@
             '2-2': 'Learn the Green, Yellow, and Red touch traffic light examples.',
             '2-3': 'Look at real situations and choose Green, Yellow, or Red light.',
             '2-4': 'Practise the four safety steps: feel it, say No, move away, and tell an adult.',
-            '2-5': 'Press Start camera, hold up your open hand like a stop sign, and say: Stop, I don't like that!',
+            '2-5': 'Press Start camera, hold up your open hand like a stop sign, and say: Stop, I don\'t like that!',
             '3-1': 'Learn what happy, sad, angry, and scared faces look like and match the pictures.',
             '3-2': 'Notice how your heart, face, and body feel with each emotion.',
             '3-3': 'Practise calm, safe ways to handle big feelings like anger or frustration.',
