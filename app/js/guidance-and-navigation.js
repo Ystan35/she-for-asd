@@ -322,12 +322,15 @@
             if (top.id === 'consequenceModal' && window.msiConsequence) { msiConsequence.hide(false); return true; }
             if (top.id === 'cgSummary') { var cg = document.getElementById('cgClose'); if (cg) { cg.click(); return true; } }
             if (top.id === 'moodStart') { var ms = document.getElementById('mdSkip'); if (ms) { ms.click(); return true; } }
-            top.style.display = 'none'; top.removeAttribute('data-msi-open'); return true;
+            // .modal-overlay elements reopen via the .active class; inline display:none would keep them hidden forever
+            if (top.classList.contains('modal-overlay')) { top.classList.remove('active'); top.style.display = ''; }
+            else top.style.display = 'none';
+            top.removeAttribute('data-msi-open'); return true;
         }
         var open = document.querySelector('.modal-overlay.active');
         if (open) {
             if (open.id === 'photoPreviewModal' && window.msiClosePhotoPreview) window.msiClosePhotoPreview();
-            else open.classList.remove('active');
+            else { open.classList.remove('active'); open.style.display = ''; }
             return true;
         }
         var inline = [].filter.call(document.querySelectorAll('body > div[id*="Modal"], main > div[id*="Modal"]'), function(m) { return m.style.display && m.style.display !== 'none'; });

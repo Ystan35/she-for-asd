@@ -89,6 +89,7 @@ function msiPwCheck(pass) {
 function msiOpenSetPassword(next) {
     msiAfterSetPass = next || null;
     document.getElementById('setPasswordModal').classList.add('active');
+    document.getElementById('setPasswordModal').style.display = '';
     document.getElementById('newPassword').value = '';
     document.getElementById('confirmPassword').value = '';
     document.getElementById('setPassError').style.display = 'none';

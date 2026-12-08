@@ -19,6 +19,7 @@ document.getElementById('parentBtn').addEventListener('click', function() {
         msiOpenSetPassword(null);
     } else {
         document.getElementById('enterPasswordModal').classList.add('active');
+        document.getElementById('enterPasswordModal').style.display = '';
         document.getElementById('enterPassword').value = '';
         document.getElementById('enterPassError').style.display = 'none';
     }
