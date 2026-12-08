@@ -68,6 +68,7 @@
     "js/balloon-breath.js",
     "js/privacy-house.js",
     "js/stop-sign.js",
+    "js/password-eye.js",
     "js/offline-and-backup.js",
     "js/parent-analytics.js",
     "js/caregiver-summary.js",

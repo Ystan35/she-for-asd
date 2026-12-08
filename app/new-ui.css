@@ -2507,3 +2507,19 @@ body.focus-mode .howto-palm-arc {
     top: 71px; bottom: auto !important;
   }
 }
+
+/* Password fields: eye button inside the field (js/password-eye.js) and a clear hint above it */
+.pw-wrap { position: relative; display: block; width: 100%; }
+.pw-wrap input { width: 100%; box-sizing: border-box; padding-right: 56px !important; margin-bottom: 0 !important; }
+.modal .pw-wrap { margin-bottom: 15px; }
+.pw-wrap button.pw-eye, .modal-overlay .modal .pw-wrap button.pw-eye {
+  position: absolute !important; top: 50% !important; right: 4px !important; transform: translateY(-50%) !important;
+  width: 44px !important; min-width: 44px; height: 44px !important; min-height: 44px; padding: 0 !important; margin: 0 !important;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent !important; border: 0 !important; border-radius: 10px !important; box-shadow: none !important;
+  color: var(--nu-muted, #4d6270) !important; cursor: pointer;
+}
+.pw-wrap button.pw-eye:hover, .modal-overlay .modal .pw-wrap button.pw-eye:hover { background: var(--nu-soft, #e3eef5) !important; color: var(--nu-ink, #1f3340) !important; }
+.pw-wrap button.pw-eye:focus-visible { outline: 3px solid var(--nu-focus, #174a63) !important; outline-offset: 0; }
+.pw-wrap button.pw-eye[aria-pressed="true"] { color: var(--nu-green, #2f6f8f) !important; }
+.pw-hint { display: block; text-align: left; margin: 4px 0 6px; font-size: 15px; font-weight: 700; color: var(--nu-ink, #1f3340); }
