@@ -88,7 +88,11 @@
     "vendor/face-api/models/face_expression_model-weights_manifest.json",
     "vendor/face-api/models/face_expression_model.bin",
     "vendor/face-api/models/tiny_face_detector_model-weights_manifest.json",
-    "vendor/face-api/models/tiny_face_detector_model.bin"
+    "vendor/face-api/models/tiny_face_detector_model.bin",
+    "vendor/mediapipe/vision_bundle.mjs",
+    "vendor/mediapipe/wasm/vision_wasm_internal.js",
+    "vendor/mediapipe/wasm/vision_wasm_internal.wasm",
+    "vendor/mediapipe/gesture_recognizer.task"
   ],
   "media": [
     "1.2 bedroom.jpg",
