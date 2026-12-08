@@ -1,5 +1,6 @@
 (function() {
-    var KEY = { Happy: function(e) { return e.happy || 0; }, Sad: function(e) { return e.sad || 0; }, Angry: function(e) { return e.angry || 0; },
+    var KEY = { Happy: function(e) { return e.happy || 0; }, Sad: function(e) { return e.sad || 0; },
+                Angry: function(e) { return Math.min(1, (e.angry || 0) + 0.5 * (e.disgusted || 0)); },
                 Scared: function(e) { return Math.min(1, (e.fearful || 0) + 0.5 * (e.surprised || 0)); } };
 
     window.msiMirrorScore = function(expressions, target) {
@@ -111,7 +112,7 @@
 
     function setMsg(t) { $('emMsg').textContent = t; }
     function setMeter(v) {
-        var pct = Math.max(0, Math.min(100, Math.round(v * 200))); // 0.5 smoothed score = full meter
+        var pct = Math.max(0, Math.min(100, Math.round((v / 0.35) * 100))); // the 0.35 pass level fills the meter
         $('emMeter').setAttribute('aria-valuenow', pct); $('emFill').style.width = pct + '%';
     }
     function paint() {
@@ -228,23 +229,31 @@
 
     function handle(r) {
         var now = Date.now(), t = X();
-        m = m * 0.7 + (r ? window.msiMirrorScore(r.expressions, target) : 0) * 0.3;
+        var s = 0;
+        if (r) {
+            s = window.msiMirrorScore(r.expressions, target);
+            // Normalize against the strongest detected emotion: a good imitation passes even when
+            // face-api gives the right expression a low absolute probability (angry and fearful stay low).
+            var mx = 0, k;
+            for (k in r.expressions) if (r.expressions[k] > mx) mx = r.expressions[k];
+            if (mx > 0) s = Math.min(1, s / Math.max(mx, 0.3));
+        }
+        m = m * 0.7 + s * 0.3;
         if (m < 0.2) armed = true; // one celebration per success: re-arm only after the face is dropped
         if (now < praiseUntil) return; // let the praise and full meter stay visible
         setMeter(m);
         if (!r) { holdStart = 0; setMsg(t.noFace); return; }
-        if (m >= 0.5 && armed) {
+        if (m >= 0.35 && armed) {
             if (!holdStart) holdStart = now;
-            if (now - holdStart >= 1000) return celebrate();
+            if (now - holdStart >= 600) return celebrate();
         } else holdStart = 0;
-        if (m >= 0.5) { setMsg(t.hint[target]); return; }
         setMsg(t.hint[target]);
         if (now - lastHint >= 6000) { lastHint = now; say(t.hint[target]); }
     }
 
     function celebrate() {
         var t = X(), w = $('emMeterWrap');
-        armed = false; holdStart = 0; lastHint = Date.now(); praiseUntil = lastHint + 2500; window.msiMirrorCelebrations++; setMeter(0.5);
+        armed = false; holdStart = 0; lastHint = Date.now(); praiseUntil = lastHint + 2500; window.msiMirrorCelebrations++; setMeter(1);
         var p = snap(); if (p) { photos[target] = p; paint(); if (window.msiMirrorPhotoCount() === 4) setTimeout(showDone, 2500); }
         setMsg(t.praise(t.name[target])); say(t.praise(t.name[target]));
         w.classList.remove('em-pulse'); void w.offsetWidth; w.classList.add('em-pulse');
