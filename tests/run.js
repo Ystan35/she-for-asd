@@ -745,6 +745,12 @@ async function appTests() {
 
   // ---- Stop! hand sign (topic 2-5) ----
   // The recognizer is stubbed on window so the ~23 MB MediaPipe bundle and model are never loaded in the suite.
+  const ssOriginalMediaDevices = Object.getOwnPropertyDescriptor(Navigator.prototype, 'mediaDevices')
+    || Object.getOwnPropertyDescriptor(navigator, 'mediaDevices');
+  const ssRestoreMediaDevices = (p) => p.evaluate((desc) => {
+    if (desc) Object.defineProperty(navigator, 'mediaDevices', desc);
+    else delete navigator.mediaDevices;
+  }, ssOriginalMediaDevices ? { configurable: ssOriginalMediaDevices.configurable, enumerable: ssOriginalMediaDevices.enumerable, get: ssOriginalMediaDevices.get, set: ssOriginalMediaDevices.set } : null);
   const ssInstall = (p) => p.evaluate(() => {
     window.__palm = false; window.__stops = 0;
     window.msiGestureRecognizerStub = { recognizeForVideo: () => ({ gestures: window.__palm ? [[{ categoryName: 'Open_Palm', score: 0.9 }]] : [] }) };
@@ -844,6 +850,7 @@ async function appTests() {
       await page.evaluate(() => showPage('welcome'));
     }
     await page.evaluate(() => updateLanguage('en'));
+    await ssRestoreMediaDevices(page);
   });
 
   await test('Translations: en, my and zh have identical keys', async () => {

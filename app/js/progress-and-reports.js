@@ -338,15 +338,12 @@
         });
     }).observe(document.body, { attributes: true, attributeFilter: ['style'], subtree: true });
 
-    var origLang = window.updateLanguage;
-    window.updateLanguage = function() {
-        var r = origLang.apply(this, arguments);
+    msiGuardWrap('updateLanguage', function() {
         refreshPortalLabels();
         document.querySelectorAll('.fm-bar').forEach(function(b) { if (b._refresh) b._refresh(); });
         var rp = document.getElementById('progressReportPage');
         if (rp && rp.style.display === 'block') renderProgressReport();
-        return r;
-    };
+    });
     syncFocusClass();
     refreshPortalLabels();
 })();

@@ -192,9 +192,7 @@
     $('ssAgain').onclick = function() { reset(); paint(); stop(); setMsg(X().show); };
     document.addEventListener('visibilitychange', function() { if (document.hidden && camOn) { stop(); paint(); setMsg(X().show); } });
 
-    var origShow = window.showPage;
-    window.showPage = function(pageId) {
-        var r = origShow.apply(this, arguments);
+    msiGuardWrap('showPage', function(pageId) {
         if (pageId === 'stopSign') {
             page.style.display = 'block';
             if (!shown) { shown = true; loadApi().catch(function() {}); } // first open: fetch the model, never at app start
@@ -202,14 +200,10 @@
         } else if (page.style.display !== 'none') {
             page.style.display = 'none'; stop(); reset();
         }
-        return r;
-    };
-    var origLang = window.updateLanguage;
-    window.updateLanguage = function() {
-        var r = origLang.apply(this, arguments);
+    });
+    msiGuardWrap('updateLanguage', function() {
         if (camOn) { stop(); setMsg(X().show); }
         paint();
-        return r;
-    };
+    });
     paint();
 })();

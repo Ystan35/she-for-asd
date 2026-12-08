@@ -766,28 +766,22 @@
         };
     }
 
-    var origShow = window.showPage;
-    if (typeof origShow === 'function') {
-        window.showPage = function(id) {
-            var r = origShow.apply(this, arguments);
+    if (typeof window.showPage === 'function') {
+        msiGuardWrap('showPage', function(id) {
             if (id === 'parentPortal') renderPortalCard();
             if (id === 'progressReport') enhanceReportPage();
             syncOfflinePill();
             renderInstallUi();
-            return r;
-        };
+        });
     }
 
-    var origLang = window.updateLanguage;
-    if (typeof origLang === 'function') {
-        window.updateLanguage = function() {
-            var r = origLang.apply(this, arguments);
+    if (typeof window.updateLanguage === 'function') {
+        msiGuardWrap('updateLanguage', function() {
             renderPortalCard();
             if (window.currentPage === 'progressReport') enhanceReportPage();
             syncOfflinePill();
             renderInstallUi();
-            return r;
-        };
+        });
     }
 
     function init() {

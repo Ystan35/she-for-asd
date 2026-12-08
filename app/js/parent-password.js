@@ -146,3 +146,17 @@ function msiDialog(message, onOk, isConfirm) {
 }
 function msiAlert(message) { msiDialog(message, null, false); }
 function msiConfirm(message, onOk) { msiDialog(message, onOk, true); }
+// Shared wrapper helper for the showPage/updateLanguage chain: a failing module (or a failing hook)
+// is caught here, so one broken wrapper can no longer abort every other wrapper in the chain.
+function msiGuardWrap(name, hook) {
+    var orig = window[name];
+    if (typeof orig !== 'function' || typeof hook !== 'function') return;
+    window[name] = function() {
+        var r;
+        try { r = orig.apply(this, arguments); }
+        catch (e) { if (window.console && console.error) console.error(name + ' chain step failed:', e); }
+        try { hook.apply(this, arguments); }
+        catch (e) { if (window.console && console.error) console.error(name + ' hook failed:', e); }
+        return r;
+    };
+}
