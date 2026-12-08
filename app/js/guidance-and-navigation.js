@@ -1,4 +1,26 @@
 (function() {
+    // Lesson feedback pop-up: dialog semantics plus focus in on open and back to the opener on close
+    var fbPop = document.getElementById('feedbackPopup');
+    if (fbPop) {
+        fbPop.setAttribute('role', 'dialog');
+        fbPop.setAttribute('aria-modal', 'true');
+        fbPop.setAttribute('aria-labelledby', 'feedbackPopupText');
+        fbPop.setAttribute('tabindex', '-1');
+        var fbOpener = null, fbWasOpen = false;
+        function fbOpen() { return fbPop.style.display && fbPop.style.display !== 'none'; }
+        new MutationObserver(function() {
+            var on = fbOpen();
+            if (on && !fbWasOpen) {
+                fbOpener = document.activeElement;
+                setTimeout(function() { fbPop.focus(); }, 0);
+            } else if (!on && fbWasOpen) {
+                if (fbOpener && (document.activeElement === fbPop || fbPop.contains(document.activeElement))) { try { fbOpener.focus(); } catch (e) {} }
+                fbOpener = null;
+            }
+            fbWasOpen = on;
+        }).observe(fbPop, { attributes: true, attributeFilter: ['style'] });
+    }
+
     var KEY = 'msiIdleHints', DELAY_KEY = 'msiIdleDelay';
     function idleMs() { try { return (parseInt(localStorage.getItem(DELAY_KEY), 10) || 45) * 1000; } catch (e) { return 45000; } }
     var TXT = { en: { tap: 'Tap here', title: 'Gentle hints', desc: 'If your child does not tap for a while, gently highlight what to do next.', wait: 'Wait', sec: 's' },
