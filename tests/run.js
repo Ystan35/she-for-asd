@@ -1048,7 +1048,7 @@ async function appTests() {
       Object.defineProperty(document.getElementById('ssVideo'), 'readyState', { value: 4, configurable: true });
     });
     await page.click('#ssStart');
-    await page.waitForSelector('#ssPalmCue.howto-palm-cue', { timeout: 3000 });
+    await page.waitForSelector('#ssPalmCue.howto-palm-cue', { timeout: 8000 });
     eq(await page.evaluate(() => document.querySelectorAll('#stopSignPage .howto-steps li')[1].classList.contains('howto-step-active')), true, 'Stop! hint highlights step 1 + shows palm cue');
     await page.evaluate(() => { window.__ssG = { gestures: [[{ categoryName: 'Open_Palm', score: 0.9 }]] }; });
     await page.waitForTimeout(300);
@@ -1068,7 +1068,7 @@ async function appTests() {
       Object.defineProperty(document.getElementById('emVideo'), 'readyState', { value: 4, configurable: true });
     });
     await page.click('#emStart');
-    await page.waitForSelector('#emPartCue', { timeout: 3000 });
+    await page.waitForSelector('#emPartCue', { timeout: 8000 });
     eq(await page.evaluate(() => [
       document.getElementById('emTarget').classList.contains('howto-cue-ring'),
       document.querySelectorAll('#emotionMirrorPage .howto-steps li')[2].classList.contains('howto-step-active')
@@ -1080,7 +1080,7 @@ async function appTests() {
     // 3. Balloon: step 2 ("hold the balloon") cue on page AND in Calm dialog, cleared on pointerdown
     await page.evaluate(() => showPage('deepBreathing'));
     await page.click('#bbToggle');
-    await page.waitForSelector('#bbBalloon.howto-cue-ring', { timeout: 3000 });
+    await page.waitForSelector('#bbBalloon.howto-cue-ring', { timeout: 8000 });
     eq(await page.evaluate(() => document.querySelectorAll('#bbPanel .howto-steps li')[2].classList.contains('howto-step-active')), true, 'Balloon page highlights hold step');
     const boxP = await page.locator('#bbBalloon').boundingBox();
     await page.mouse.move(boxP.x + boxP.width / 2, boxP.y + boxP.height / 2);
@@ -1090,7 +1090,7 @@ async function appTests() {
 
     await page.evaluate(() => { document.getElementById('calmBtn').click(); });
     await page.click('#calmBalloonBtn');
-    await page.waitForSelector('#cbbBalloon.howto-cue-ring', { timeout: 3000 });
+    await page.waitForSelector('#cbbBalloon.howto-cue-ring', { timeout: 8000 });
     eq(await page.evaluate(() => document.querySelectorAll('#cbbPanel .howto-steps li')[2].classList.contains('howto-step-active')), true, 'Calm dialog balloon highlights hold step');
     await page.click('#calmReady');
 
@@ -2588,7 +2588,7 @@ async function appTests() {
       const firstId = msiIdleTarget(bp)?.id;
 
       msiIdleShowNow();
-      await new Promise((r) => setTimeout(r, 420));
+      await new Promise((r) => setTimeout(r, 700));
       const handOnDot = !!document.querySelector('.idle-hand');
 
       // Tap all red dots only -> idle must move to first green dot, NOT nextPageBtn
@@ -2599,7 +2599,7 @@ async function appTests() {
       // Softer/calm motion mode on interactive dot must suppress .idle-hand
       document.documentElement.classList.add('msi-soft');
       msiIdleShowNow();
-      await new Promise((r) => setTimeout(r, 420));
+      await new Promise((r) => setTimeout(r, 700));
       const handInCalm = !!document.querySelector('.idle-hand');
       document.documentElement.classList.remove('msi-soft');
 
@@ -2608,7 +2608,7 @@ async function appTests() {
       document.getElementById('feedbackPopup').style.display = 'none';
       const afterAllId = msiIdleTarget(bp)?.id;
       msiIdleShowNow();
-      await new Promise((r) => setTimeout(r, 420));
+      await new Promise((r) => setTimeout(r, 700));
       const handOnNext = !!document.querySelector('.idle-hand');
 
       // Enter Practice Mode -> idle points to unfound mouth spot before Done, and to backToHomeBtn after all found

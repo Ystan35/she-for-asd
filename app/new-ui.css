@@ -304,6 +304,12 @@ button:not([id*="motion"])[style*="gradient"][style*="#667eea"]:hover, button:no
 /* blue-tinted chips, borders, inputs */
 [style*="background: #E3F2FD"], [style*="background: rgb(227, 242, 253)"] { background: var(--nu-soft) !important; }
 .v-sel, .fb-text, .fb-input { border-color: var(--nu-line2) !important; border-radius: 12px !important; }
+/* Voice sliders: 44px tap target along the whole track */
+.v-lbl input[type="range"] { min-height: 44px !important; }
+#idleDelay { min-height: 44px; } /* Gentle hints wait time */
+/* Parent-portal helper text: AA contrast, 14px minimum */
+.v-lbl span, .sw-check small, .v-row small { color: #4a5b66 !important; }
+.v-row small { font-size: 14px !important; }
 .gender-tab { border-color: var(--nu-line2) !important; background: var(--nu-surface) !important; color: var(--nu-ink) !important; }
 .gender-tab.active, .gender-tab:hover:not(.active) { border: 2px solid var(--nu-green) !important; background: var(--nu-soft) !important; }
 .instruction-box { border: 1px solid var(--nu-line); box-shadow: none !important; border-radius: 14px !important; }
@@ -402,9 +408,10 @@ body > nav button span:first-child {
   line-height: 1;
 }
 body > nav button span:last-child {
-  font-size: 13px !important;
+  font-size: 14px !important;
   font-weight: 700 !important;
   color: var(--nu-muted) !important;
+  overflow-wrap: anywhere;
 }
 body > nav button[style*="E3F2FD"], body > nav button[style*="227, 242, 253"] {
   background: var(--nu-accent) !important;
@@ -655,7 +662,7 @@ h1 { overflow-wrap: anywhere; }
 .ux-help-dim { opacity: .55; }
 .ux-pending { outline: 4px solid var(--nu-green) !important; outline-offset: 3px; opacity: 1 !important; }
 .ux-ok { margin: 10px auto 0; display: block; min-height: 48px; padding: 10px 20px; border-radius: 12px; border: 0; background: var(--nu-green); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
-.ux-set { display: flex; align-items: center; gap: 10px; margin: 10px 0; font-size: 16px; }
+.ux-set { display: flex; align-items: center; gap: 10px; margin: 10px 0; min-height: 44px; font-size: 16px; }
 .ux-set input[type=checkbox] { width: 22px; height: 22px; }
 .ux-set select { min-height: 40px; font-size: 16px; }
 .ux-lvl button { min-height: 40px; margin-left: 8px; }
@@ -809,9 +816,9 @@ body [id^="socialScenario"] [id$="Options"] {
 
 /* Phone bottom bar: four buttons must fit side by side in every language */
 @media (max-width: 600px) {
-  body > nav { gap: 2px !important; padding-left: 6px !important; padding-right: 6px !important; }
-  body > nav > button { flex: 1 1 0 !important; min-width: 0 !important; padding: 8px 2px !important; }
-  body > nav > button > span:last-child { font-size: 12px !important; line-height: 1.2; overflow-wrap: anywhere; text-align: center; }
+  body > nav { gap: 2px !important; padding: 6px !important; } /* two-line 14px labels must keep the bar under 96px, where the floating buttons sit */
+  body > nav > button { flex: 1 1 0 !important; min-width: 0 !important; padding: 4px 2px !important; }
+  body > nav > button > span:last-child { font-size: 14px !important; line-height: 1.25; overflow-wrap: anywhere; text-align: center; }
 }
 
 /* One scrollbar: pages that were given their own scroll box use the window instead */
@@ -1935,7 +1942,7 @@ html.msi-motor-safe .order-card {
 .cg-bar { height: 12px; border-radius: 999px; background: var(--nu-soft); overflow: hidden; border: 1px solid var(--nu-line); }
 .cg-bar i { display: block; height: 100%; background: var(--nu-green); border-radius: 999px; }
 .cg-det { margin: 8px 0; }
-.cg-det summary { cursor: pointer; min-height: 36px; display: flex; align-items: center; font-weight: 700; color: var(--nu-green-dark); }
+.cg-det summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; color: var(--nu-green-dark); }
 .cg-mods { list-style: none; margin: 4px 0 0; padding: 0; }
 .cg-mods li { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed var(--nu-line); font-size: 14px; }
 .cg-overlay { position: fixed; inset: 0; z-index: 10000; background: rgba(31, 51, 64, .55); display: flex; align-items: flex-start; justify-content: center; overflow: auto; padding: 16px; }
@@ -1977,6 +1984,8 @@ button[style*="#a86400" i], button[style*="#a43a00" i], button[style*="#b12a00" 
 [style*="background: #FFF3E0" i] { background: var(--nu-hi2) !important; }
 /* portal and photos */
 .seg-btn.on.show { border-color: var(--nu-green) !important; background: var(--nu-hi) !important; color: var(--nu-green-dark) !important; }
+/* status filter chips can wrap: long BM labels like "Belum dirakam" must not clip */
+.vc-status-seg .seg-btn, .ph-status-seg .seg-btn { white-space: normal !important; }
 .seg-btn.on.guided { border: 2px dashed var(--nu-green-dark) !important; background: var(--nu-hi) !important; color: var(--nu-green-dark) !important; }
 .pr-done, .msi-done, .fm-btn.fm-finish { background: var(--nu-green) !important; color: #fff !important; box-shadow: none !important; }
 .ph-prev-actions { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -2014,9 +2023,11 @@ html.msi-large :is(#gamePrompt, #gameHint) { font-size: 20px !important; }
   #msiCrumbs ol > li { min-width: 0; flex: 0 1 auto; }
   #msiCrumbs ol > li::before { display: none !important; }
   #msiCrumbs .crumb-mod-wrap, #msiCrumbs .crumb-label, #msiCrumbs .crumb-link { max-width: 100% !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #msiCrumbs .crumb-label { white-space: normal !important; } /* long BM/ZH page names wrap instead of being cut to nothing */
   #msiCrumbs .crumb-mod-wrap { max-width: 100% !important; }
   /* Hear page becomes an icon button next to the language button */
   #msiAssistBar { position: absolute !important; top: 8px; right: 140px; margin: 0 !important; width: auto !important; }
+  #langBtn .lang-long { display: none; } /* "Bahasa Melayu" would cover the Hear page button */
   #msiAssistBar .msi-assist-btn { width: 46px; min-width: 46px; padding: 0 !important; font-size: 0 !important; gap: 0; }
   #msiAssistBar .msi-assist-btn .ic { font-size: 18px; width: 22px; height: 22px; }
   #msiAssistBar .msi-step-info { display: none !important; }
@@ -2286,17 +2297,19 @@ body.focus-mode #consequenceModal * {
   }
 }
 
-/* Tablet/desktop header: one row. The last crumb shrinks with an ellipsis instead of wrapping the
-   Hear page / Stop button onto a second row (that wrap moved the whole page while the child was tapping). */
+/* Tablet/desktop header: one row. The last crumb wraps to two lines instead of squeezing to an
+   unreadable ellipsis; earlier crumbs may shrink a little (their links keep their own ellipsis). */
 @media (min-width: 601px) {
   #msiCrumbs { flex-wrap: nowrap !important; }
   #msiCrumbs ol { flex: 1 1 auto; min-width: 0; }
-  #msiCrumbs ol > li:not(:last-child) { flex-shrink: 0 !important; }
+  #msiCrumbs ol > li:not(:last-child) { flex-shrink: 1 !important; min-width: 0; }
   #msiCrumbs ol > li:last-child { min-width: 0; flex: 0 1 auto; }
   #msiCrumbs ol > li:last-child .crumb-mod-wrap { min-width: 0; max-width: 100%; }
-  #msiCrumbs ol > li:last-child .crumb-label { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #msiCrumbs ol > li:last-child .crumb-label { display: block; overflow: hidden; white-space: normal; line-height: 1.25; }
   #msiAssistBar { flex: none !important; flex-wrap: nowrap !important; }
 }
+/* Breadcrumb links match the 44px dropdown toggle next to them */
+#msiCrumbs .crumb-link { min-height: 44px !important; }
 
 /* Guide-that-doubles-as-the-hint on interactive activities (Privacy House, Stop! Sign, Emotion Mirror, Balloon Breath) */
 .howto.howto-activity {
@@ -2500,10 +2513,11 @@ body.focus-mode .howto-palm-arc {
 }
 
 
-/* Phones and tablets, during a game: the Calm button moves from the bottom right
-   (where it covered the last answer card) to the empty right end of the Back button row. */
+/* Phones and tablets, during a game or the Stop sign: the Calm button moves from the bottom right
+   (where it covered answer buttons) to the empty right end of the Back button row. */
 @media (max-width: 899px) {
-  body.g-playing #calmBtn, body.g-playing.bottom-bar-on #calmBtn {
+  body.g-playing #calmBtn, body.g-playing.bottom-bar-on #calmBtn,
+  body.ss-playing #calmBtn, body.ss-playing.bottom-bar-on #calmBtn {
     top: 71px; bottom: auto !important;
   }
 }
