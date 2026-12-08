@@ -71,9 +71,10 @@ self.addEventListener('fetch', function(event) {
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req).then(function(res) {
-        if (res && res.ok) {
+        if (res && res.ok && !url.search) {
+          // Cache only query-less navigations so the cache does not grow with query strings
           var copy = res.clone();
-          caches.open(CACHE_NAME).then(function(c) { c.put(req, copy); }).catch(function() {});
+          caches.open(CACHE_NAME).then(function(c) { c.put(new Request(url.pathname), copy); }).catch(function() {});
         }
         return res;
       }).catch(function() {
@@ -88,9 +89,9 @@ self.addEventListener('fetch', function(event) {
   // Network-first with cache fallback: live code updates load fresh; cache serves when offline
   event.respondWith(
     fetch(req).then(function(res) {
-      if (res && res.status === 200) {
+      if (res && res.status === 200 && !url.search) {
         var copy = res.clone();
-        caches.open(CACHE_NAME).then(function(c) { c.put(req, copy); }).catch(function() {});
+        caches.open(CACHE_NAME).then(function(c) { c.put(new Request(url.pathname), copy); }).catch(function() {});
       }
       return res;
     }).catch(function() {
