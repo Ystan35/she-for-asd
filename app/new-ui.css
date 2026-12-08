@@ -2511,10 +2511,11 @@ body.focus-mode .howto-palm-arc {
 }
 
 
-/* Phones and tablets, during a game: the Calm button moves from the bottom right
-   (where it covered the last answer card) to the empty right end of the Back button row. */
+/* Phones and tablets, during a game or the Stop sign: the Calm button moves from the bottom right
+   (where it covered answer buttons) to the empty right end of the Back button row. */
 @media (max-width: 899px) {
-  body.g-playing #calmBtn, body.g-playing.bottom-bar-on #calmBtn {
+  body.g-playing #calmBtn, body.g-playing.bottom-bar-on #calmBtn,
+  body.ss-playing #calmBtn, body.ss-playing.bottom-bar-on #calmBtn {
     top: 71px; bottom: auto !important;
   }
 }

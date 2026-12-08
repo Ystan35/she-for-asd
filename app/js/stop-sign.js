@@ -197,6 +197,7 @@
     document.addEventListener('visibilitychange', function() { if (document.hidden && camOn) { stop(); paint(); setMsg(X().show); } });
 
     msiGuardWrap('showPage', function(pageId) {
+        document.body.classList.toggle('ss-playing', pageId === 'stopSign'); // moves the Calm button off the answer buttons
         if (pageId === 'stopSign') {
             page.style.display = 'block';
             if (!shown) { shown = true; loadApi().catch(function() {}); } // first open: fetch the model, never at app start
