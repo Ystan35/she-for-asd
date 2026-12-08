@@ -247,7 +247,8 @@ var scenarioTexts = {
 
 var shuffledScenarios = [];
 
-// Scenario feedback textsvar scenarioFeedbacks = {
+// Scenario feedback texts
+var scenarioFeedbacks = {
     en: {
         '2.1 hug.jpg': 'You want this hug yourself. It feels warm and happy. This is a Green Light.',
         '2.2 suncream.jpg': 'Before swimming, Mom puts sunscreen on your face. This is for your health. It\'s a Green Light.',
