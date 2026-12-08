@@ -1,0 +1,20 @@
+1
+00:00:00,100 --> 00:00:03,784
+Then he practises in twenty-two tap-only mini-games.
+
+2
+00:00:03,734 --> 00:00:06,026
+No dragging, no time pressure.
+
+3
+00:00:06,026 --> 00:00:11,781
+Games start with two choices and a highlighted answer, then slowly fade the help away.
+
+4
+00:00:11,781 --> 00:00:15,427
+Adam moves up a level only after two good rounds in a row.
+
+5
+00:00:15,427 --> 00:00:19,698
+And if he goes quiet, a gentle hint shows him where to tap.
+

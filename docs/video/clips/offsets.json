@@ -1,0 +1,26 @@
+{
+  "02-home": {
+    "start": 3.31,
+    "length": 14.39
+  },
+  "03-lesson": {
+    "start": 3.6,
+    "length": 18.99
+  },
+  "04-game": {
+    "start": 3.55,
+    "length": 22.03
+  },
+  "05-emotions": {
+    "start": 3.65,
+    "length": 13.57
+  },
+  "06-parent": {
+    "start": 3.4,
+    "length": 31.76
+  },
+  "07-language": {
+    "start": 3.88,
+    "length": 14.95
+  }
+}

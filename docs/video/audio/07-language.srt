@@ -1,0 +1,4 @@
+1
+00:00:00,100 --> 00:00:08,303
+It works in English, Bahasa Melayu and Chinese, on phones, tablets and laptops, and keeps working offline.
+

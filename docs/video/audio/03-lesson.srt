@@ -1,0 +1,24 @@
+1
+00:00:00,100 --> 00:00:01,310
+Meet Adam.
+
+2
+00:00:01,260 --> 00:00:07,550
+Each lesson shows one idea at a time, with a picture, and every line can be read aloud.
+
+3
+00:00:07,550 --> 00:00:10,401
+Here he learns the safe-touch traffic light.
+
+4
+00:00:10,401 --> 00:00:11,690
+Green is OK.
+
+5
+00:00:11,690 --> 00:00:13,878
+Yellow means stop and ask.
+
+6
+00:00:13,878 --> 00:00:16,938
+Red means say no, and tell a trusted adult.
+

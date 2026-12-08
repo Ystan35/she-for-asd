@@ -1,0 +1,16 @@
+1
+00:00:00,100 --> 00:00:05,126
+Behind a parent password, the Parent Portal puts families in control.
+
+2
+00:00:05,076 --> 00:00:10,336
+Parents choose which topics show, which need them present, and which stay hidden.
+
+3
+00:00:10,336 --> 00:00:16,300
+The Learning Report shows time spent, accuracy, and the pictures Adam finds hardest.
+
+4
+00:00:16,300 --> 00:00:22,406
+Parents can switch on Focus Mode, or record their own voice, so lessons sound like home.
+

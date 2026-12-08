@@ -66,6 +66,12 @@
                 '<path d="M23 36v-9a2 2 0 1 1 4 0v4M27 31v-7a2 2 0 1 1 4 0v7M31 31v-8a2 2 0 1 1 4 0v8M35 32v-5a2 2 0 1 1 4 0v10c0 5-3.5 8-8 8h-2c-3.5 0-6-2.2-6-6v-3z" fill="#fcf5eb" ' + STROKE + '/>' +
                 '<path d="M42 23c2.5 2 2.5 6 0 8M45.5 20.5c3.5 3.2 3.5 9.8 0 13" fill="none" stroke="var(--nu-green)" stroke-width="2" stroke-linecap="round"/>'
         },
+        '2-5': {
+            bg: '#fae3d4',
+            svg:
+                '<path d="M24 36v-9a2 2 0 1 1 4 0v4M28 31v-9a2 2 0 1 1 4 0v9M32 31v-8a2 2 0 1 1 4 0v8M36 32v-5a2 2 0 1 1 4 0v10c0 5-3.5 8-8 8h-2c-3.5 0-6-2.2-6-6v-3z" fill="#fcf5eb" ' + STROKE + '/>' +
+                '<circle cx="32" cy="32" r="21" fill="none" stroke="#eb7d73" stroke-width="2" stroke-dasharray="4 4"/>'
+        },
         // Module 3 topics
         '3-1': {
             bg: '#fdf1c2',

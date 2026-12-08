@@ -14,7 +14,8 @@ var subModulesData = {
             { id: '2-1', icon: '📚', titleKey: 'sub2_1', title: 'Conceptual Understanding: Types of Touch', color: '#26A69A' },
             { id: '2-2', icon: '🚦', titleKey: 'sub2_2', title: 'Establishing Core Rules: The "Safe Touch Traffic Light"', color: '#4DB6AC' },
             { id: '2-3', icon: '❓', titleKey: 'sub2_3', title: 'In-Depth Scenario Judgment Practice: "Is this Green, Yellow, or Red?"', color: '#26A69A' },
-            { id: '2-4', icon: '🎯', titleKey: 'sub2_4', title: 'Skill Training: "How to Respond to Yellow and Red Lights"', color: '#4DB6AC' }
+            { id: '2-4', icon: '🎯', titleKey: 'sub2_4', title: 'Skill Training: "How to Respond to Yellow and Red Lights"', color: '#4DB6AC' },
+            { id: '2-5', icon: '✋', titleKey: 'sub2_5', title: 'Stop! Hand Sign', color: '#26A69A' }
         ]
     },
     3: {
@@ -58,7 +59,7 @@ var translations = {
         module5: 'People and Boundaries',
         sub1_1: 'My Private Parts', sub1_2: 'Public or Private Place?', sub1_3: 'Privacy House',
         sub2_1: 'Types of Touch', sub2_2: 'The Touch Traffic Light',
-        sub2_3: 'Green, Yellow or Red?', sub2_4: 'What to Do at Yellow and Red',
+        sub2_3: 'Green, Yellow or Red?', sub2_4: 'What to Do at Yellow and Red', sub2_5: 'Stop! Hand Sign',
         typesOfTouchTitle: 'Types of Touch',
         typesOfTouchSubtitle: 'Click on the images to learn about different types of touch',
         touchFriendlyTitle: 'Friendly/Social Touch', touchFriendlyText: 'A handshake, a pat on the shoulder—everyone feels comfortable and safe',
@@ -465,7 +466,7 @@ var translations = {
         module5: 'Orang Sekeliling dan Sempadan',
         sub1_1: 'Bahagian Peribadi Saya', sub1_2: 'Tempat Awam atau Peribadi?', sub1_3: 'Rumah Privasi',
         sub2_1: 'Jenis Sentuhan', sub2_2: 'Lampu Isyarat Sentuhan',
-        sub2_3: 'Hijau, Kuning atau Merah?', sub2_4: 'Apa Perlu Buat pada Kuning dan Merah',
+        sub2_3: 'Hijau, Kuning atau Merah?', sub2_4: 'Apa Perlu Buat pada Kuning dan Merah', sub2_5: 'Isyarat Tangan Berhenti!',
         typesOfTouchTitle: 'Jenis Sentuhan',
         typesOfTouchSubtitle: 'Sila klik gambar untuk melihat jenis sentuhan yang berbeza',
         touchFriendlyTitle: 'Sentuhan Mesra/ Sosial', touchFriendlyText: 'Berpapasan tangan dan tepuk bahu, semua selesa dan selamat',
@@ -873,7 +874,7 @@ var translations = {
         module5: '人际关系与边界',
         sub1_1: '我的私密部位', sub1_2: '公共还是私密的地方？', sub1_3: '隐私小屋',
         sub2_1: '触碰的类型', sub2_2: '触碰红绿灯',
-        sub2_3: '绿灯、黄灯还是红灯？', sub2_4: '遇到黄灯和红灯怎么做',
+        sub2_3: '绿灯、黄灯还是红灯？', sub2_4: '遇到黄灯和红灯怎么做', sub2_5: '停！手势',
         typesOfTouchTitle: '触碰的类型',
         typesOfTouchSubtitle: '请点击图片查看不同的触碰类型',
         touchFriendlyTitle: '友好/社交触碰', touchFriendlyText: '击掌握手拍拍肩，大家舒服又安全',
