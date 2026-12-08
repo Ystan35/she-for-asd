@@ -783,13 +783,12 @@
             '2.4 tell police.jpg': tr('Ask police or a doctor for help whenever you are in danger away from home.', 'Minta bantuan polis atau doktor apabila anda dalam bahaya di luar rumah.', '当你遇到危险需要保护时，向警察或医生求助。')
         },
         '1-2-order': {
-            '1.2 home bedroom photo.jpg': tr('First go into your private bedroom before you change clothes.', 'Mula-mula masuk ke bilik tidur peribadi anda sebelum menukar baju.', '第一步先走进你的私密卧室，再准备换衣服。'),
-            '1.2 home bathroom photo.jpg': tr('First go inside a private bathroom where others cannot see you.', 'Mula-mula masuk ke bilik air peribadi anda supaya orang lain tidak nampak.', '第一步先进入只有你自己的私密浴室。'),
-            '1.2 door closed.jpg': tr('Always close the door before you take off clothes so nobody can see you.', 'Sentiasa tutup pintu sebelum anda menukar baju supaya tiada siapa nampak.', '一定要先把门关紧再换你的衣服，这样别人才看不见。'),
-            '1.2 home door photo.jpg': tr('Shut your door tight first to protect your private body while dressing.', 'Tutup pintu rapat dahulu untuk melindungi badan peribadi anda semasa berpakaian.', '先关紧房门再换衣，保护好你的隐私身体。'),
+            '1.2 dress bedroom.jpg': tr('First go into your private bedroom before you change clothes.', 'Mula-mula masuk ke bilik tidur peribadi anda sebelum menukar baju.', '第一步先走进你的私密卧室，再准备换衣服。'),
+            '1.2 dress bathroom.jpg': tr('First go inside a private bathroom where others cannot see you.', 'Mula-mula masuk ke bilik air peribadi anda supaya orang lain tidak nampak.', '第一步先进入只有你自己的私密浴室。'),
+            '1.2 dress door.jpg': tr('Always close the door before you take off clothes so nobody can see you.', 'Sentiasa tutup pintu sebelum anda menukar baju supaya tiada siapa nampak.', '一定要先把门关紧再换你的衣服，这样别人才看不见。'),
             '4.2 get dressed.jpg': tr('With the door closed, put on your clean clothes privately and neatly.', 'Setelah pintu tertutup, pakai baju bersih anda dengan kemas secara peribadi.', '关好门后再穿上你干净整齐的衣服。'),
             '1.2 tidy.jpg': tr('Keep your desk tidy next so your room looks neat before class.', 'Kemaskan meja anda seterusnya supaya bilik anda kelihatan teratur sebelum kelas.', '接着整理好你的书桌，让房间整整齐齐准备上课。'),
-            '1.2 school classroom photo.jpg': tr('Once dressed and tidy, you are ready to join your online class!', 'Setelah berpakaian kemas dan teratur, anda bersedia menyertai kelas!', '穿戴整齐、桌面整洁后，你就可以安心开始上课了！')
+            '1.2 dress classroom.jpg': tr('Once dressed and tidy, you are ready to join your online class!', 'Setelah berpakaian kemas dan teratur, anda bersedia menyertai kelas!', '穿戴整齐、桌面整洁后，你就可以安心开始上课了！')
         },
         '3-5-calm': {
             '3.2 hot.jpg': tr('Notice your body clue first—your hot face tells you a big feeling started.', 'Perhatikan petunjuk badan anda dahulu—muka panas menandakan perasaan besar bermula.', '第一步先觉察你的身体信号——脸发热说明强烈情绪来了。'),
