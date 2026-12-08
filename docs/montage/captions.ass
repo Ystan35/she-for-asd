@@ -1,0 +1,56 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cap,DM Sans,46,&H00FFFFFF,&H00FFFFFF,&H00000000,&H9E2A1F1F,1,0,0,0,100,100,0,0,3,14,0,2,200,200,56,1
+Style: Label,Manrope,38,&H00FFFFFF,&H00FFFFFF,&H006F561F,&H006F561F,1,0,0,0,100,100,0.5,0,3,16,0,7,40,40,34,1
+Style: Sub,Manrope,32,&H00402F1F,&H00402F1F,&H00FFFFFF,&H00FFFFFF,1,0,0,0,100,100,0,0,3,12,0,7,40,40,112,1
+Style: Ph,Manrope,30,&H00123A8A,&H00123A8A,&H00E8F3FF,&H00E8F3FF,1,0,0,0,100,100,0,0,3,12,0,9,40,40,34,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 1,0:00:00.15,0:00:02.97,Cap,,0,0,0,,Autistic children need lessons on body safety,
+Dialogue: 1,0:00:02.97,0:00:07.01,Cap,,0,0,0,,feelings and growing up that are visual, predictable and calm.
+Dialogue: 1,0:00:07.01,0:00:11.85,Cap,,0,0,0,,Most apps aren't built for them, so we built My Safety Island.
+Dialogue: 1,0:00:12.15,0:00:15.57,Cap,,0,0,0,,A parent sets it up once, in English,
+Dialogue: 1,0:00:15.57,0:00:19.85,Cap,,0,0,0,,Malay or Chinese, and the content adapts to the child.
+Dialogue: 2,0:00:12.20,0:00:19.90,Label,,0,0,0,,{\fad(200,150)}T1  First-run setup
+Dialogue: 1,0:00:20.15,0:00:25.85,Cap,,0,0,0,,Five picture-led modules, and every line can be read aloud.
+Dialogue: 2,0:00:20.20,0:00:25.90,Label,,0,0,0,,{\fad(200,150)}5 modules · read-aloud
+Dialogue: 1,0:00:26.15,0:00:35.85,Cap,,0,0,0,,Children judge real touch scenes, and learn where private\Nthings belong.
+Dialogue: 2,0:00:26.20,0:00:35.90,Label,,0,0,0,,{\fad(200,150)}T2  Traffic Light  ·  Privacy House
+Dialogue: 1,0:00:36.15,0:00:41.00,Cap,,0,0,0,,New: they practise a real Stop hand sign and copy
+Dialogue: 1,0:00:41.00,0:00:45.85,Cap,,0,0,0,,feeling faces in the camera, all processed on the device.
+Dialogue: 2,0:00:36.20,0:00:45.90,Label,,0,0,0,,{\fad(200,150)}NEW  Stop! Hand Sign  ·  Emotion Mirror
+Dialogue: 3,0:00:36.00,0:00:46.00,Ph,,0,0,0,,PLACEHOLDER: replace with user-stop.mp4, user-mirror.mp4
+Dialogue: 1,0:00:46.15,0:00:51.85,Cap,,0,0,0,,When upset, they calm down by blowing up a balloon with their\Nown breath.
+Dialogue: 2,0:00:46.20,0:00:51.90,Label,,0,0,0,,{\fad(200,150)}T3  Balloon Breath
+Dialogue: 3,0:00:46.00,0:00:52.00,Ph,,0,0,0,,PLACEHOLDER: replace with user-balloon.mp4
+Dialogue: 1,0:00:52.15,0:00:55.68,Cap,,0,0,0,,Tap only, one idea at a time, gentle hints and never a\N'wrong'.
+Dialogue: 1,0:00:55.68,0:00:57.85,Cap,,0,0,0,,Levels rise only when the child is ready.
+Dialogue: 2,0:00:52.02,0:00:53.48,Label,,0,0,0,,Designed for ASD  ›  Gentle hint after a quiet spell
+Dialogue: 2,0:00:53.52,0:00:54.98,Label,,0,0,0,,Designed for ASD  ›  Focus Mode: one card at a time
+Dialogue: 2,0:00:55.02,0:00:56.48,Label,,0,0,0,,Designed for ASD  ›  Errorless start: answer highlighted
+Dialogue: 2,0:00:56.52,0:00:57.98,Label,,0,0,0,,Designed for ASD  ›  T4  My Circles
+Dialogue: 1,0:00:58.15,0:01:05.85,Cap,,0,0,0,,In the Parent Portal, parents decide which topics their child\Ncan open.
+Dialogue: 2,0:00:58.20,0:01:05.90,Label,,0,0,0,,{\fad(200,150)}T5  Parent Portal · topic lock
+Dialogue: 1,0:01:06.15,0:01:12.85,Cap,,0,0,0,,They see exactly which questions their child struggles with.
+Dialogue: 2,0:01:06.20,0:01:12.90,Label,,0,0,0,,{\fad(200,150)}T6  Learning Report  (demo data)
+Dialogue: 1,0:01:13.15,0:01:19.85,Cap,,0,0,0,,And they can replace the computer voice with their own.
+Dialogue: 2,0:01:13.20,0:01:19.90,Label,,0,0,0,,{\fad(200,150)}T7  Record your own voice
+Dialogue: 1,0:01:20.15,0:01:21.91,Cap,,0,0,0,,Plus learning profiles, their own photos,
+Dialogue: 1,0:01:21.91,0:01:24.85,Cap,,0,0,0,,calm themes, offline use and direct feedback to our team.
+Dialogue: 2,0:01:20.02,0:01:21.23,Label,,0,0,0,,Parent Portal  ›  Learning profiles
+Dialogue: 2,0:01:21.27,0:01:22.48,Label,,0,0,0,,Parent Portal  ›  My photos
+Dialogue: 2,0:01:22.52,0:01:23.73,Label,,0,0,0,,Parent Portal  ›  Cool / Warm theme
+Dialogue: 2,0:01:23.77,0:01:24.98,Label,,0,0,0,,Parent Portal  ›  Feedback to the team
+Dialogue: 1,0:01:25.15,0:01:37.39,Cap,,0,0,0,,We asked [N] HCI and UX experts to walk through these
+Dialogue: 1,0:01:37.39,0:01:49.62,Cap,,0,0,0,,seven tasks and draw how they think the system fits together.
+Dialogue: 1,0:01:49.62,0:01:51.85,Cap,,0,0,0,,[Key finding.]
+Dialogue: 2,0:01:25.20,0:01:51.90,Label,,0,0,0,,{\fad(200,150)}Expert evaluation
+Dialogue: 3,0:01:25.00,0:01:52.00,Ph,,0,0,0,,PLACEHOLDER: replace with experts.mp4
+Dialogue: 1,0:01:52.15,0:01:59.85,Cap,,0,0,0,,My Safety Island: safe to learn, at their own pace.

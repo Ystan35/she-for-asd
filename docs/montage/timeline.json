@@ -1,0 +1,48 @@
+{
+  "_note": "Montage timeline (120 s). Each segment fills [start, end). 'src' is a recorded clip (raw/<id>.webm), a card PNG (cards/...), or a user clip (user/...) that replaces the stand-in when the file exists. 'label' is the small top-left tag; 'vo' is the voiceover line shown as the caption.",
+  "segments": [
+    { "id": "S01", "start": 0, "end": 12, "parts": [{ "card": "cards/C01-title.png", "dur": 12 }],
+      "vo": "Autistic children need lessons on body safety, feelings and growing up that are visual, predictable and calm. Most apps aren't built for them, so we built My Safety Island." },
+    { "id": "S02", "start": 12, "end": 20, "label": "T1  First-run setup", "parts": [{ "clip": "S02", "dur": 8 }],
+      "vo": "A parent sets it up once, in English, Malay or Chinese, and the content adapts to the child." },
+    { "id": "S03", "start": 20, "end": 26, "label": "5 modules · read-aloud", "parts": [{ "clip": "S03", "dur": 6 }],
+      "vo": "Five picture-led modules, and every line can be read aloud." },
+    { "id": "S04", "start": 26, "end": 36, "label": "T2  Traffic Light  ·  Privacy House", "parts": [{ "clip": "S04", "dur": 10 }],
+      "vo": "Children judge real touch scenes, and learn where private things belong." },
+    { "id": "S05", "start": 36, "end": 46, "label": "NEW  Stop! Hand Sign  ·  Emotion Mirror", "user": ["user/user-stop.mp4", "user/user-mirror.mp4"], "parts": [{ "clip": "S05", "dur": 10 }],
+      "vo": "New: they practise a real Stop hand sign and copy feeling faces in the camera, all processed on the device." },
+    { "id": "S06", "start": 46, "end": 52, "label": "T3  Balloon Breath", "user": ["user/user-balloon.mp4"], "parts": [{ "clip": "S06", "dur": 6 }],
+      "vo": "When upset, they calm down by blowing up a balloon with their own breath." },
+    { "id": "S07", "start": 52, "end": 58, "label": "Designed for ASD", "parts": [
+        { "clip": "S07a", "dur": 1.5, "sublabel": "Gentle hint after a quiet spell" },
+        { "clip": "S07b", "dur": 1.5, "sublabel": "Focus Mode: one card at a time" },
+        { "clip": "S07c", "dur": 1.5, "sublabel": "Errorless start: answer highlighted" },
+        { "clip": "S07d", "dur": 1.5, "sublabel": "T4  My Circles" }],
+      "vo": "Tap only, one idea at a time, gentle hints and never a 'wrong'. Levels rise only when the child is ready." },
+    { "id": "S08", "start": 58, "end": 66, "label": "T5  Parent Portal · topic lock", "parts": [{ "clip": "S08", "dur": 8 }],
+      "vo": "In the Parent Portal, parents decide which topics their child can open." },
+    { "id": "S09", "start": 66, "end": 73, "label": "T6  Learning Report  (demo data)", "parts": [{ "clip": "S09", "dur": 7 }],
+      "vo": "They see exactly which questions their child struggles with." },
+    { "id": "S10", "start": 73, "end": 80, "label": "T7  Record your own voice", "parts": [{ "clip": "S10", "dur": 7 }],
+      "vo": "And they can replace the computer voice with their own." },
+    { "id": "S11", "start": 80, "end": 85, "label": "Parent Portal", "parts": [
+        { "clip": "S11a", "dur": 1.25, "sublabel": "Learning profiles" },
+        { "clip": "S11b", "dur": 1.25, "sublabel": "My photos" },
+        { "clip": "S11c", "dur": 1.25, "sublabel": "Cool / Warm theme" },
+        { "clip": "S11d", "dur": 1.25, "sublabel": "Feedback to the team" }],
+      "vo": "Plus learning profiles, their own photos, calm themes, offline use and direct feedback to our team." },
+    { "id": "S12", "start": 85, "end": 112, "label": "Expert evaluation", "user": ["user/experts.mp4"], "parts": [
+        { "card": "cards/C12-expert.png", "dur": 4 },
+        { "card": "cards/C12-flow-T1.png", "dur": 2.7 },
+        { "card": "cards/C12-flow-T2.png", "dur": 2.7 },
+        { "card": "cards/C12-flow-T3.png", "dur": 2.7 },
+        { "card": "cards/C12-flow-T4.png", "dur": 2.7 },
+        { "card": "cards/C12-flow-T5.png", "dur": 2.7 },
+        { "card": "cards/C12-flow-T6.png", "dur": 2.7 },
+        { "card": "cards/C12-flow-T7.png", "dur": 2.7 },
+        { "card": "cards/C12-findings.png", "dur": 4.1 }],
+      "vo": "We asked [N] HCI and UX experts to walk through these seven tasks and draw how they think the system fits together. [Key finding.]" },
+    { "id": "S13", "start": 112, "end": 120, "parts": [{ "card": "cards/C13-close.png", "dur": 8 }],
+      "vo": "My Safety Island: safe to learn, at their own pace." }
+  ]
+}
