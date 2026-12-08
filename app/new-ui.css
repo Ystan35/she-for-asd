@@ -2026,6 +2026,7 @@ html.msi-large :is(#gamePrompt, #gameHint) { font-size: 20px !important; }
   #msiCrumbs .crumb-mod-wrap { max-width: 100% !important; }
   /* Hear page becomes an icon button next to the language button */
   #msiAssistBar { position: absolute !important; top: 8px; right: 140px; margin: 0 !important; width: auto !important; }
+  #langBtn .lang-long { display: none; } /* "Bahasa Melayu" would cover the Hear page button */
   #msiAssistBar .msi-assist-btn { width: 46px; min-width: 46px; padding: 0 !important; font-size: 0 !important; gap: 0; }
   #msiAssistBar .msi-assist-btn .ic { font-size: 18px; width: 22px; height: 22px; }
   #msiAssistBar .msi-step-info { display: none !important; }
