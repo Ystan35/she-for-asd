@@ -166,14 +166,18 @@
     };
     function guidedSubmit() {
         var pass = document.getElementById('guidedPass').value;
+        var wait = msiPwGateWait();
+        if (wait > 0) { var eg = document.getElementById('guidedError'); eg.textContent = msiPwGateMsg(); eg.style.display = 'block'; return; }
         msiPwCheck(pass).then(function(ok) {
             if (ok) {
+                msiPwGateOk();
                 document.getElementById('guidedModal').classList.remove('active');
                 guidedTarget = document.getElementById('guidedModal').dataset.sub;
                 openSubModule(guidedTarget);
             } else {
+                msiPwGateFail();
                 var e = document.getElementById('guidedError');
-                e.textContent = T().wrongPass; e.style.display = 'block';
+                e.textContent = (msiPwGateWait() > 0) ? msiPwGateMsg() : T().wrongPass; e.style.display = 'block';
             }
         });
     }

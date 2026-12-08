@@ -41,12 +41,16 @@ document.getElementById('savePasswordBtn').addEventListener('click', function() 
 document.getElementById('verifyPasswordBtn').addEventListener('click', function() {
     var enteredPass = document.getElementById('enterPassword').value;
     var errorEl = document.getElementById('enterPassError');
+    var wait = msiPwGateWait();
+    if (wait > 0) { errorEl.textContent = msiPwGateMsg(); errorEl.style.display = 'block'; return; }
     msiPwCheck(enteredPass).then(function(ok) {
         if (ok) {
+            msiPwGateOk();
             document.getElementById('enterPasswordModal').classList.remove('active');
             showPage('parentPortal');
         } else {
-            errorEl.textContent = translations[currentLang].passWrong;
+            msiPwGateFail();
+            errorEl.textContent = (msiPwGateWait() > 0) ? msiPwGateMsg() : translations[currentLang].passWrong;
             errorEl.style.display = 'block';
         }
     });
