@@ -622,9 +622,11 @@
                         showInvalidBackup(st);
                         return;
                     }
-                    Object.keys(prepared.localStorage).forEach(function(k) {
+                    // Keys not present in the backup are cleared, so the device ends up matching the backup
+                    BACKUP_KEYS.forEach(function(k) {
                         try {
-                            localStorage.setItem(k, prepared.localStorage[k]);
+                            if (Object.prototype.hasOwnProperty.call(prepared.localStorage, k)) localStorage.setItem(k, prepared.localStorage[k]);
+                            else localStorage.removeItem(k);
                         } catch (e) {}
                     });
                     setBackupStatus(st, L().restoreDone);
