@@ -298,6 +298,34 @@ async function appTests() {
     noErrors();
   });
 
+  await test('Password fields: hidden by default, eye button shows/hides, floating hint, translated, reset on close', async () => {
+    const r = await page.evaluate(() => {
+      const ids = ['enterPassword', 'newPassword', 'confirmPassword', 'guidedPass', 'voiceNextPassword', 'girlPassword'];
+      const out = {};
+      ids.forEach((id) => {
+        const i = document.getElementById(id), b = i.parentNode.querySelector('.pw-eye'), h = document.querySelector('label.pw-hint[for="' + id + '"]');
+        out[id] = [i.type, !!b && b.getAttribute('aria-pressed'), !!b && b.getAttribute('aria-controls') === id, !!h && h.textContent.length > 0, i.hasAttribute('placeholder')];
+      });
+      return out;
+    });
+    Object.entries(r).forEach(([id, v]) => eq(v, ['password', 'false', true, true, false], id));
+    const m = await page.evaluate(() => {
+      const ov = document.getElementById('enterPasswordModal'); ov.classList.add('active');
+      const i = document.getElementById('enterPassword'), b = i.parentNode.querySelector('.pw-eye');
+      const box = b.getBoundingClientRect();
+      b.click(); const shown = [i.type, b.getAttribute('aria-pressed'), b.getAttribute('aria-label')];
+      updateLanguage('zh'); const zh = [b.getAttribute('aria-label'), document.querySelector('label[for="enterPassword"]').textContent];
+      updateLanguage('en'); ov.classList.remove('active');
+      return { shown, zh, size: [box.width >= 44, box.height >= 44] };
+    });
+    await page.waitForTimeout(50);
+    eq(m.shown, ['text', 'true', 'Hide password']);
+    eq(m.zh, ['隐藏密码', '输入家长密码']);
+    eq(m.size, [true, true], 'eye button at least 44px');
+    eq(await page.$eval('#enterPassword', (i) => i.type), 'password', 'hidden again after the dialog closes');
+    noErrors();
+  });
+
   await test('Emotion Mirror: score mapping', async () => {
     const s = await page.evaluate(() => [
       msiMirrorScore({ happy: 0.9 }, 'Happy'),
