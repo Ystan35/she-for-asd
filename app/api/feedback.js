@@ -235,7 +235,8 @@ async function readBody(req) {
       try { finish(JSON.parse(text)); } catch (e) { finish({ __badJson: true }); }
     });
     req.on('error', () => finish({ __badJson: true }));
-    req.on('close', () => finish({}));
+    // Client disconnected mid-upload: ignore the request instead of processing it as empty
+    req.on('close', () => finish({ __aborted: true }));
   });
 }
 
@@ -393,6 +394,7 @@ module.exports = async function handler(req, res) {
 
   if (req.method === 'POST') {
     const b = await readBody(req);
+    if (b && b.__aborted) return; // client disconnected mid-upload: nothing to answer
     if (b && b.__tooLarge) return res.status(413).json({ error: 'Feedback message is too large.' });
     if (b && b.__badJson) return res.status(400).json({ error: 'Invalid request body.' });
 
