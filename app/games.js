@@ -1996,14 +1996,15 @@
         build: function(tier) {
             var lv = tier === 0 ? 0 : (tier || 1);
             var steps = lv >= 3
-                ? ['1.2 door closed.jpg', '4.2 get dressed.jpg', '1.2 tidy.jpg', '1.2 school classroom photo.jpg']
+                ? ['1.2 dress door.jpg', '4.2 get dressed.jpg', '1.2 tidy.jpg', '1.2 dress classroom.jpg']
                 : lv === 2
-                    ? ['1.2 home bathroom photo.jpg', '1.2 home door photo.jpg', '4.2 get dressed.jpg']
-                    : ['1.2 home bedroom photo.jpg', '1.2 door closed.jpg', '4.2 get dressed.jpg'];
+                    ? ['1.2 dress bathroom.jpg', '1.2 dress door.jpg', '4.2 get dressed.jpg']
+                    : ['1.2 dress bedroom.jpg', '1.2 dress door.jpg', '4.2 get dressed.jpg'];
+            // One cartoon child across every step (see docs/art/character-ref-*.png)
             var labels = {
-                '1.2 home bedroom photo.jpg': 'o12Room', '1.2 home bathroom photo.jpg': 'o12Bath',
-                '1.2 door closed.jpg': 'o12Door', '1.2 home door photo.jpg': 'o12Door',
-                '4.2 get dressed.jpg': 'o12Dress', '1.2 tidy.jpg': 'o12Tidy', '1.2 school classroom photo.jpg': 'o12Class'
+                '1.2 dress bedroom.jpg': 'o12Room', '1.2 dress bathroom.jpg': 'o12Bath',
+                '1.2 dress door.jpg': 'o12Door',
+                '4.2 get dressed.jpg': 'o12Dress', '1.2 tidy.jpg': 'o12Tidy', '1.2 dress classroom.jpg': 'o12Class'
             };
             var anchor = lv === 0 ? steps[0] : null;
             var activeSteps = anchor ? steps.slice(1) : steps.slice();
