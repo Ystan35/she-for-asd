@@ -237,7 +237,7 @@
         if (!('caches' in window) || !isHttp()) { cb(null); return; }
         Promise.all([
             fetch('offline-assets.json').then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }),
-            caches.open('msi-offline-v24')
+            caches.open('msi-offline-v25')
         ]).then(function(res) {
             var manifest = res[0], cache = res[1];
             if (!manifest) { cb(null); return; }
@@ -270,7 +270,7 @@
             .then(function(r) { return r.json(); })
             .then(function(manifest) {
                 var files = ['./'].concat(manifest.core || [], manifest.media || []);
-                return caches.open('msi-offline-v24').then(function(cache) {
+                return caches.open('msi-offline-v25').then(function(cache) {
                     var idx = 0, okCount = 0;
                     function worker() {
                         if (idx >= files.length) return Promise.resolve();
@@ -622,9 +622,11 @@
                         showInvalidBackup(st);
                         return;
                     }
-                    Object.keys(prepared.localStorage).forEach(function(k) {
+                    // Keys not present in the backup are cleared, so the device ends up matching the backup
+                    BACKUP_KEYS.forEach(function(k) {
                         try {
-                            localStorage.setItem(k, prepared.localStorage[k]);
+                            if (Object.prototype.hasOwnProperty.call(prepared.localStorage, k)) localStorage.setItem(k, prepared.localStorage[k]);
+                            else localStorage.removeItem(k);
                         } catch (e) {}
                     });
                     setBackupStatus(st, L().restoreDone);
@@ -764,28 +766,22 @@
         };
     }
 
-    var origShow = window.showPage;
-    if (typeof origShow === 'function') {
-        window.showPage = function(id) {
-            var r = origShow.apply(this, arguments);
+    if (typeof window.showPage === 'function') {
+        msiGuardWrap('showPage', function(id) {
             if (id === 'parentPortal') renderPortalCard();
             if (id === 'progressReport') enhanceReportPage();
             syncOfflinePill();
             renderInstallUi();
-            return r;
-        };
+        });
     }
 
-    var origLang = window.updateLanguage;
-    if (typeof origLang === 'function') {
-        window.updateLanguage = function() {
-            var r = origLang.apply(this, arguments);
+    if (typeof window.updateLanguage === 'function') {
+        msiGuardWrap('updateLanguage', function() {
             renderPortalCard();
             if (window.currentPage === 'progressReport') enhanceReportPage();
             syncOfflinePill();
             renderInstallUi();
-            return r;
-        };
+        });
     }
 
     function init() {

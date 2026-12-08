@@ -125,7 +125,7 @@ function speakCard(titleId, textId) {
 }
 
 // Scenario data - 23 items from the traffic light pages
-scenarioData = [
+var scenarioData = [
     // Green Light items (9 items)
     { image: '2.1 hug.jpg', answer: 'green' },
     { image: '2.2 suncream.jpg', answer: 'green' },
@@ -326,8 +326,6 @@ var scenarioFeedbacks = {
     }
 };
 
-var shuffledScenarios = [];
-
 function resetScenarioState() {
     shuffledScenarios = shuffleArray(scenarioData);
     currentScenarioIndex = 0;
@@ -414,8 +412,8 @@ function selectAnswer(answer) {
         document.getElementById('yellowOption').style.borderColor = correct ? '#FFC107' : '#e51b0d';
         document.getElementById('yellowOption').style.background = correct ? '#FFF8E1' : '#FFEBEE';
     } else if (answer === 'red') {
-        document.getElementById('redOption').style.borderColor = correct ? '#e51b0d' : '#e51b0d';
-        document.getElementById('redOption').style.background = correct ? '#FFEBEE' : '#FFEBEE';
+        document.getElementById('redOption').style.borderColor = correct ? '#357a38' : '#e51b0d';
+        document.getElementById('redOption').style.background = correct ? '#E8F5E9' : '#FFEBEE';
     }
     
     // Get detailed feedback

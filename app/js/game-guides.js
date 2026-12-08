@@ -336,7 +336,7 @@
 
   function showStopPalmCue(host, captionText) {
     var calmMode = calmMotion();
-    var boxWrap = host.querySelector('#ssBox'), cardWrap = host.querySelector('#ssSceneCard');
+    var boxWrap = host.querySelector('#ssBox'), cardWrap = host.querySelector('#ssSceneCard') || host.querySelector('#ssScene');
     var anchorAfter = (boxWrap && boxWrap.style.display !== 'none') ? boxWrap : cardWrap;
     if (!anchorAfter || !anchorAfter.parentNode) return;
     var cue = document.createElement('div');
@@ -479,6 +479,7 @@
       if (step < 0 || step >= 2) return;
       if (step === 1) {
         since = window.msiStopSignLastPalmAt ? window.msiStopSignLastPalmAt() : 0;
+        if (!since && window.msiStopSignIdleSince) since = window.msiStopSignIdleSince(); // no palm yet: count from the camera start
         delay = window.msiActivityHintDelayMs;
       } else {
         since = window.msiStopSignIdleSince ? window.msiStopSignIdleSince() : 0;

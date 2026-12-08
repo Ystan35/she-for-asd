@@ -67,10 +67,10 @@
                 '<path d="M42 23c2.5 2 2.5 6 0 8M45.5 20.5c3.5 3.2 3.5 9.8 0 13" fill="none" stroke="var(--nu-green)" stroke-width="2" stroke-linecap="round"/>'
         },
         '2-5': {
-            bg: '#d9f2ee',
+            bg: '#fae3d4',
             svg:
-                '<polygon points="27,18 37,18 45,26 45,38 37,46 27,46 19,38 19,26" fill="#eb7d73" ' + STROKE + '/>' +
-                '<path d="M25.5 36v-6.5a1.6 1.6 0 1 1 3.2 0v3M28.7 32.5v-6a1.6 1.6 0 1 1 3.2 0v6M31.9 32.5v-6.5a1.6 1.6 0 1 1 3.2 0v6.5M35.1 33v-4.5a1.6 1.6 0 1 1 3.2 0v7.5c0 3.6-2.6 5.8-6.4 5.8-3.8 0-6.4-2.2-6.4-5.8z" fill="#fcf5eb" stroke="#4a3b35" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'
+                '<path d="M24 36v-9a2 2 0 1 1 4 0v4M28 31v-9a2 2 0 1 1 4 0v9M32 31v-8a2 2 0 1 1 4 0v8M36 32v-5a2 2 0 1 1 4 0v10c0 5-3.5 8-8 8h-2c-3.5 0-6-2.2-6-6v-3z" fill="#fcf5eb" ' + STROKE + '/>' +
+                '<circle cx="32" cy="32" r="21" fill="none" stroke="#eb7d73" stroke-width="2" stroke-dasharray="4 4"/>'
         },
         // Module 3 topics
         '3-1': {

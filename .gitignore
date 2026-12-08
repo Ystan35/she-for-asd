@@ -4,3 +4,4 @@ node_modules/
 img/
 refs/
 public/assets/aistudio/*.md
+graphify-out/

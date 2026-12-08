@@ -2000,7 +2000,7 @@
                 : lv === 2
                     ? ['1.2 dress bathroom.jpg', '1.2 dress door.jpg', '4.2 get dressed.jpg']
                     : ['1.2 dress bedroom.jpg', '1.2 dress door.jpg', '4.2 get dressed.jpg'];
-            // One cartoon child across every step (see docs/art/character-ref-*.png)
+            // One cartoon child across every step - reference sheets in docs/art
             var labels = {
                 '1.2 dress bedroom.jpg': 'o12Room', '1.2 dress bathroom.jpg': 'o12Bath',
                 '1.2 dress door.jpg': 'o12Door',

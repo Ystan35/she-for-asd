@@ -87,7 +87,6 @@
 
     // --- quiz results ---
     var lastOk = {};
-    window.msiRecord = record;
     function record(quiz, item, ok) {
         if (ok && lastOk[quiz] === item) return; // ignore repeat taps on an already-correct answer
         lastOk[quiz] = ok ? item : null;
@@ -139,7 +138,7 @@
     }, true);
 
     // Topics with a practice task are done only when the task is finished, not just opened
-    var TASKS = { '1-1': 1, '1-2': 1, '2-3': 1, '3-1': 1, '4-1a': 1, '5-1': 1, '5-2': 1 };
+    var TASKS = { '1-1': 1, '1-2': 1, '2-3': 1, '2-5': 1, '3-1': 1, '4-1a': 1, '5-1': 1, '5-2': 1 };
     window.msiTaskDone = function(id) { var s = sub(id); if (!s.task) { s.task = 1; save(); } };
     window.msiEmotionMatchDone = function(key) {
         var s = sub('3-1'); s.matches = s.matches || {}; s.matches[key] = 1;
@@ -339,15 +338,12 @@
         });
     }).observe(document.body, { attributes: true, attributeFilter: ['style'], subtree: true });
 
-    var origLang = window.updateLanguage;
-    window.updateLanguage = function() {
-        var r = origLang.apply(this, arguments);
+    msiGuardWrap('updateLanguage', function() {
         refreshPortalLabels();
         document.querySelectorAll('.fm-bar').forEach(function(b) { if (b._refresh) b._refresh(); });
         var rp = document.getElementById('progressReportPage');
         if (rp && rp.style.display === 'block') renderProgressReport();
-        return r;
-    };
+    });
     syncFocusClass();
     refreshPortalLabels();
 })();

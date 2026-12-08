@@ -86,9 +86,21 @@ function msiPwCheck(pass) {
     if (stored !== pass) return Promise.resolve(false);
     return msiPwSet(pass).then(function() { return true; }, function() { return true; }); // migrate an old plain value
 }
+// Rate limiting on wrong password attempts, matching the server's 429 pattern: after 5 wrong tries a 30 second wait
+var MSI_PW_GATE = { tries: 0, until: 0, MAX: 5, WAIT: 30000 };
+var MSI_PW_GATE_TXT = { en: 'Too many tries. Please wait {s} seconds.', my: 'Terlalu banyak percubaan. Sila tunggu {s} saat.', zh: '尝试次数过多，请等待 {s} 秒。' };
+function msiPwGateWait() { return Math.max(0, MSI_PW_GATE.until - Date.now()); }
+function msiPwGateFail() {
+    MSI_PW_GATE.tries++;
+    if (MSI_PW_GATE.tries >= MSI_PW_GATE.MAX) { MSI_PW_GATE.until = Date.now() + MSI_PW_GATE.WAIT; MSI_PW_GATE.tries = 0; }
+    return msiPwGateWait();
+}
+function msiPwGateOk() { MSI_PW_GATE.tries = 0; MSI_PW_GATE.until = 0; }
+function msiPwGateMsg() { return (MSI_PW_GATE_TXT[currentLang] || MSI_PW_GATE_TXT.en).replace('{s}', Math.ceil(msiPwGateWait() / 1000)); }
 function msiOpenSetPassword(next) {
     msiAfterSetPass = next || null;
     document.getElementById('setPasswordModal').classList.add('active');
+    document.getElementById('setPasswordModal').style.display = '';
     document.getElementById('newPassword').value = '';
     document.getElementById('confirmPassword').value = '';
     document.getElementById('setPassError').style.display = 'none';
@@ -134,3 +146,17 @@ function msiDialog(message, onOk, isConfirm) {
 }
 function msiAlert(message) { msiDialog(message, null, false); }
 function msiConfirm(message, onOk) { msiDialog(message, onOk, true); }
+// Shared wrapper helper for the showPage/updateLanguage chain: a failing module (or a failing hook)
+// is caught here, so one broken wrapper can no longer abort every other wrapper in the chain.
+function msiGuardWrap(name, hook) {
+    var orig = window[name];
+    if (typeof orig !== 'function' || typeof hook !== 'function') return;
+    window[name] = function() {
+        var r;
+        try { r = orig.apply(this, arguments); }
+        catch (e) { if (window.console && console.error) console.error(name + ' chain step failed:', e); }
+        try { hook.apply(this, arguments); }
+        catch (e) { if (window.console && console.error) console.error(name + ' hook failed:', e); }
+        return r;
+    };
+}

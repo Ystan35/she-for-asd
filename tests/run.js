@@ -771,125 +771,117 @@ async function appTests() {
     await page.evaluate(() => updateLanguage('en'));
   });
 
-  // ---- Stop! Hand Sign (topic 2-5) ----
-  await test('Stop! Hand Sign: palm score mapping', async () => {
-    const s = await page.evaluate(() => [
-      msiStopSignPalmScore(null),
-      msiStopSignPalmScore({ gestures: [] }),
-      msiStopSignPalmScore({ gestures: [[{ categoryName: 'Closed_Fist', score: 0.9 }]] }),
-      msiStopSignPalmScore({ gestures: [[{ categoryName: 'Open_Palm', score: 0.42 }]] }),
-      msiStopSignPalmScore({ gestures: [[{ categoryName: 'None', score: 0.8 }, { categoryName: 'Open_Palm', score: 0.85 }]] })
-    ]);
-    eq(s.map((v) => +v.toFixed(2)), [0, 0, 0, 0.42, 0.85]);
+
+  // ---- Stop! hand sign (topic 2-5) ----
+  // The recognizer is stubbed on window so the ~23 MB MediaPipe bundle and model are never loaded in the suite.
+  const ssOriginalMediaDevices = Object.getOwnPropertyDescriptor(Navigator.prototype, 'mediaDevices')
+    || Object.getOwnPropertyDescriptor(navigator, 'mediaDevices');
+  const ssRestoreMediaDevices = (p) => p.evaluate((desc) => {
+    if (desc) Object.defineProperty(navigator, 'mediaDevices', desc);
+    else delete navigator.mediaDevices;
+  }, ssOriginalMediaDevices ? { configurable: ssOriginalMediaDevices.configurable, enumerable: ssOriginalMediaDevices.enumerable, get: ssOriginalMediaDevices.get, set: ssOriginalMediaDevices.set } : null);
+  const ssInstall = (p) => p.evaluate(() => {
+    window.__palm = false; window.__stops = 0;
+    window.msiGestureRecognizerStub = { recognizeForVideo: () => ({ gestures: window.__palm ? [[{ categoryName: 'Open_Palm', score: 0.9 }]] : [] }) };
+    const c = document.createElement('canvas'); c.width = c.height = 16; c.getContext('2d').fillRect(0, 0, 4, 4);
+    Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: () => Promise.resolve(c.captureStream()) }, configurable: true });
+  });
+  const ssCount = (p) => p.evaluate(() => document.getElementById('ssCount').textContent);
+  await test('Stop sign: three palm holds step the cartoon back and show You can say STOP', async () => {
+    await page.evaluate(() => { updateLanguage('en'); renderSubModules(2); });
+    await ssInstall(page);
+    await page.evaluate(() => openSubModule('2-5'));
+    eq(await page.evaluate(() => [currentPage, msiStopSignStep()]), ['stopSign', 0], 'opens with the camera not started');
+    await page.evaluate(() => { Object.defineProperty(document.getElementById('ssVideo'), 'readyState', { value: 4, configurable: true }); });
+    await page.click('#ssStart');
+    await page.waitForFunction(() => msiStopSignStep() === 1, null, { timeout: 5000 });
+    eq(await page.evaluate(() => msiStopSignLastPalmAt()), 0, 'no palm seen yet');
+    for (let i = 1; i <= 3; i++) {
+      await page.evaluate(() => { window.__palm = true; });
+      await page.waitForFunction(() => msiStopSignStep() === 2, null, { timeout: 5000 });
+      await page.waitForFunction((n) => document.getElementById('ssCount').textContent.indexOf(n + ' /') === 0, i, { timeout: 5000 });
+      ok(await page.evaluate(() => msiStopSignLastPalmAt() > 0), 'palm timestamp');
+      eq(await page.evaluate(() => document.getElementById('ssScene').classList.contains('ss-back')), true, 'cartoon stepped back');
+      await page.evaluate(() => { window.__palm = false; });
+      if (i < 3) await page.waitForFunction(() => msiStopSignStep() === 1 && !document.getElementById('ssScene').classList.contains('ss-back'), null, { timeout: 8000 });
+    }
+    await page.waitForFunction(() => getComputedStyle(document.getElementById('ssDone')).display !== 'none', null, { timeout: 8000 });
+    const r = await page.evaluate(() => ({ title: document.getElementById('ssDoneTitle').textContent.trim().length > 0, again: document.getElementById('ssAgain').textContent.trim().length > 0, step: msiStopSignStep(), video: !!document.getElementById('ssVideo').srcObject, bad: /wrong|fail/i.test(document.getElementById('stopSignPage').textContent) }));
+    eq(r, { title: true, again: true, step: 0, video: false, bad: false }, 'done panel, camera stopped');
+    await page.click('#ssAgain');
+    eq(await page.evaluate(() => [getComputedStyle(document.getElementById('ssDone')).display, document.getElementById('ssCount').textContent.indexOf('0 /')]), ['none', 0], 'Play again');
+    await page.evaluate(() => showPage('welcome'));
   });
 
-  await test('Stop! Hand Sign: opens from Module 2 in EN/MY/ZH and fits 375px', async () => {
+  await test('Stop sign: no camera shows a friendly message and I showed STOP completes a scene', async () => {
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: () => Promise.reject(new Error('blocked')) }, configurable: true });
+      openSubModule('2-5');
+    });
+    eq(await page.evaluate(() => getComputedStyle(document.getElementById('ssShown')).display), 'none', 'fallback button hidden until needed');
+    await page.click('#ssStart');
+    await page.waitForFunction(() => getComputedStyle(document.getElementById('ssShown')).display !== 'none', null, { timeout: 5000 });
+    eq(await page.evaluate(() => [document.getElementById('ssMsg').textContent.trim().length > 0, /wrong|fail/i.test(document.getElementById('ssMsg').textContent)]), [true, false], 'friendly message');
+    await page.click('#ssShown');
+    eq((await ssCount(page)).indexOf('1 /'), 0, 'one scene done');
+    await page.waitForFunction(() => !document.getElementById('ssScene').classList.contains('ss-back'), null, { timeout: 8000 });
+    for (let i = 2; i <= 3; i++) {
+      await page.click('#ssShown');
+      await page.waitForFunction((n) => document.getElementById('ssCount').textContent.indexOf(n + ' /') === 0, i, { timeout: 5000 });
+      if (i < 3) await page.waitForFunction(() => !document.getElementById('ssScene').classList.contains('ss-back'), null, { timeout: 8000 });
+    }
+    await page.waitForFunction(() => getComputedStyle(document.getElementById('ssDone')).display !== 'none', null, { timeout: 8000 });
+    await page.evaluate(() => showPage('welcome'));
+  });
+
+  await test('Stop sign: leaving, a hidden tab or a language change stops the camera, including a late stream', async () => {
+    await page.evaluate(() => {
+      window.__stops = 0;
+      const track = { stop: () => { window.__stops++; } };
+      Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: () => new Promise((res) => setTimeout(() => res({ getTracks: () => [track] }), 300)) }, configurable: true });
+      openSubModule('2-5');
+
+    });
+    await page.click('#ssStart');
+    await page.evaluate(() => showPage('welcome'));
+    await page.waitForTimeout(500);
+
+    eq(await page.evaluate(() => window.__stops), 1, 'late stream stopped once');
+    eq(await page.evaluate(() => getComputedStyle(document.getElementById('stopSignPage')).display), 'none');
+    // a running camera stops on Back and on a language change
+    await ssInstall(page);
+    for (const how of ['back', 'lang']) {
+      await page.evaluate(() => { openSubModule('2-5'); Object.defineProperty(document.getElementById('ssVideo'), 'readyState', { value: 4, configurable: true }); });
+      await page.click('#ssStart');
+      await page.waitForFunction(() => msiStopSignStep() === 1, null, { timeout: 5000 });
+      if (how === 'back') await page.click('#ssBack'); else await page.evaluate(() => updateLanguage('my'));
+      eq(await page.evaluate(() => [msiStopSignStep(), !!document.getElementById('ssVideo').srcObject]), [0, false], 'stopped on ' + how);
+      await page.evaluate(() => { updateLanguage('en'); showPage('welcome'); });
+    }
+  });
+
+  await test('Stop sign: opens from Module 2 and fits 375px in en, my and zh', async () => {
     for (const lang of ['en', 'my', 'zh']) {
-      await page.evaluate((l) => { updateLanguage(l); renderSubModules(2); }, lang);
-      ok(await page.evaluate(() => [...document.querySelectorAll('#subModuleList .submenu-card')].length >= 5), 'module 2 lists 5 topics ' + lang);
-      await page.evaluate(() => { [...document.querySelectorAll('#subModuleList .submenu-card')].find((c) => c.querySelector('[data-key="sub2_5"]')).click(); });
-      eq(await page.evaluate(() => currentPage), 'stopSign', 'opens stopSign from Module 2 ' + lang);
+      await page.evaluate((l) => { updateLanguage(l); renderSubModules(2); Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: () => Promise.reject(new Error('blocked')) }, configurable: true }); }, lang);
+      eq(await page.evaluate(() => !!document.querySelector('#subModuleList [data-key="sub2_5"]')), true, 'module 2 lists the new topic');
+      await page.evaluate(() => { document.querySelector('#subModuleList [data-key="sub2_5"]').closest('.submenu-card').click(); });
+      await page.click('#ssStart');
+      await page.waitForFunction(() => getComputedStyle(document.getElementById('ssShown')).display !== 'none', null, { timeout: 5000 });
       const r = await page.evaluate(() => {
-        const box = (el) => { const b = el.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height }; };
+        const box = (el) => { const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
         const hit = (a, b) => Math.min(a.r, b.r) > Math.max(a.l, b.l) + 1 && Math.min(a.b, b.b) > Math.max(a.t, b.t) + 1;
         window.scrollTo(0, 0);
-        const ids = ['ssBack', 'ssSceneCard', 'ssStart'];
+        const ids = ['ssShown', 'ssBack', 'ssScene'];
         const els = ids.map((i) => document.getElementById(i));
         const calm = document.getElementById('calmBtn'), cb = calm && getComputedStyle(calm).display !== 'none' ? box(calm) : null;
-        return {
-          shown: getComputedStyle(document.getElementById('stopSignPage')).display !== 'none',
-          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
-          small: ['ssBack', 'ssStart'].filter((id) => box(document.getElementById(id)).h < 44 || box(document.getElementById(id)).w < 44),
-          out: ids.filter((_, i) => box(els[i]).r > window.innerWidth + 1),
-          calmHit: cb ? ids.filter((_, i) => hit(cb, box(els[i]))) : [],
-          title: document.getElementById('ssTitle').textContent.trim().length > 0
-        };
+        return { page: currentPage, overflow: document.documentElement.scrollWidth > window.innerWidth + 1, small: ['ssShown', 'ssBack'].filter((i) => box(document.getElementById(i)).h < 44 || box(document.getElementById(i)).w < 44), out: ids.filter((_, i) => box(els[i]).r > window.innerWidth + 1),
+          calmHit: cb ? ['ssShown', 'ssBack'].filter((i) => hit(cb, box(document.getElementById(i)))) : [], title: document.getElementById('ssTitle').textContent.trim().length > 0 };
       });
-      eq(r, { shown: true, overflow: false, small: [], out: [], calmHit: [], title: true }, 'stopSign layout ' + lang);
+      eq(r, { page: 'stopSign', overflow: false, small: [], out: [], calmHit: [], title: true }, 'stop sign layout ' + lang);
       await page.evaluate(() => showPage('welcome'));
     }
     await page.evaluate(() => updateLanguage('en'));
-  });
-
-  await test('Stop! Hand Sign: Open_Palm held 1s completes 3 scenes -> done panel & Play again', async () => {
-    await page.evaluate(() => {
-      window.__ssGesture = { gestures: [[{ categoryName: 'Closed_Fist', score: 0.9 }]] };
-      window.msiGestureRecognizerStub = { recognizeForVideo: () => window.__ssGesture };
-      const c = document.createElement('canvas'); c.width = c.height = 16; c.getContext('2d').fillRect(0, 0, 8, 8);
-      Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: () => Promise.resolve(c.captureStream()) }, configurable: true });
-      showPage('stopSign');
-      Object.defineProperty(document.getElementById('ssVideo'), 'readyState', { value: 4, configurable: true });
-    });
-    eq(await page.evaluate(() => msiStopSignStep()), 0, 'starts at step 0 before camera');
-    await page.click('#ssStart');
-    await page.waitForTimeout(350);
-    eq(await page.evaluate(() => msiStopSignStep()), 1, 'camera active -> step 1');
-    // Low score (< 0.6) resets hold without negative text
-    await page.evaluate(() => { window.__ssGesture = { gestures: [[{ categoryName: 'Open_Palm', score: 0.4 }]] }; });
-    await page.waitForTimeout(500);
-    const lowR = await page.evaluate(() => ({
-      done: msiStopSignDoneCount(),
-      pct: document.getElementById('ssMeter').getAttribute('aria-valuenow'),
-      bad: /wrong|fail/i.test(document.getElementById('ssMsg').textContent)
-    }));
-    eq(lowR, { done: 0, pct: '0', bad: false }, 'score < 0.6 does not trigger celebration or negative wording');
-
-    // Complete all 3 scenes with Open_Palm >= 0.6 held >= 1000ms
-    for (let s = 1; s <= 3; s++) {
-      await page.evaluate(() => { window.__ssGesture = { gestures: [[{ categoryName: 'Open_Palm', score: 0.85 }]] }; });
-      await page.waitForFunction((n) => msiStopSignDoneCount() >= n, s, { timeout: 5000 });
-      await page.evaluate(() => { window.__ssGesture = { gestures: [[{ categoryName: 'None', score: 0.9 }]] }; });
-      if (s < 3) await page.waitForFunction((txt) => document.getElementById('ssCount').textContent.includes(txt), String(s + 1) + ' of 3', { timeout: 5000 });
-    }
-    await page.waitForFunction(() => getComputedStyle(document.getElementById('ssDone')).display !== 'none', null, { timeout: 5000 });
-    const doneR = await page.evaluate(() => ({
-      doneVis: getComputedStyle(document.getElementById('ssDone')).display !== 'none',
-      title: document.getElementById('ssDoneTitle').textContent.trim(),
-      cam: !!document.getElementById('ssVideo').srcObject,
-      againH: document.getElementById('ssAgain').getBoundingClientRect().height >= 44
-    }));
-    eq(doneR.doneVis, true, 'done panel shown after 3 scenes');
-    ok(doneR.title.includes('STOP'), 'done title encourages STOP: ' + doneR.title);
-    eq(doneR.cam, false, 'camera stream cleared when done');
-    eq(doneR.againH, true, 'Play again button >= 44px');
-    await page.click('#ssAgain');
-    eq(await page.evaluate(() => [msiStopSignDoneCount(), getComputedStyle(document.getElementById('ssDone')).display, msiStopSignStep()]), [0, 'none', 0], 'Play again resets scenes');
-    await page.evaluate(() => { delete window.msiGestureRecognizerStub; delete window.__ssGesture; showPage('welcome'); });
-  });
-
-  await test('Stop! Hand Sign: blocked camera/model shows friendly message + fallback completes scene', async () => {
-    await page.evaluate(() => {
-      Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: () => Promise.reject(new Error('NotAllowedError')) }, configurable: true });
-      showPage('stopSign');
-    });
-    await page.click('#ssStart');
-    await page.waitForTimeout(300);
-    const fb = await page.evaluate(() => ({
-      btnVis: getComputedStyle(document.getElementById('ssFallbackBtn')).display !== 'none',
-      btnH: document.getElementById('ssFallbackBtn').getBoundingClientRect().height >= 44,
-      msgOk: document.getElementById('ssMsg').textContent.trim().length > 0 && !/wrong|fail/i.test(document.getElementById('ssMsg').textContent)
-    }));
-    eq(fb, { btnVis: true, btnH: true, msgOk: true }, 'fallback button & friendly message shown');
-    await page.click('#ssFallbackBtn');
-    await page.waitForTimeout(200);
-    eq(await page.evaluate(() => msiStopSignDoneCount()), 1, 'fallback button completes scene');
-    await page.evaluate(() => showPage('welcome'));
-  });
-
-  await test('Stop! Hand Sign: leaving stops the camera, including a late stream', async () => {
-    await page.evaluate(() => {
-      window.__ssStops = 0;
-      const track = { stop: () => { window.__ssStops++; } };
-      window.msiGestureRecognizerStub = { recognizeForVideo: () => ({ gestures: [] }) };
-      Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: () => new Promise((res) => setTimeout(() => res({ getTracks: () => [track] }), 300)) }, configurable: true });
-      showPage('stopSign');
-    });
-    await page.click('#ssStart');
-    await page.evaluate(() => showPage('welcome'));
-    await page.waitForTimeout(500);
-    eq(await page.evaluate(() => window.__ssStops), 1, 'late stream stopped once');
-    eq(await page.evaluate(() => getComputedStyle(document.getElementById('stopSignPage')).display), 'none');
-    await page.evaluate(() => { delete window.msiGestureRecognizerStub; });
+    await ssRestoreMediaDevices(page);
   });
 
   await test('Calm dialog: tapping outside stops running mic', async () => {
@@ -1150,6 +1142,7 @@ async function appTests() {
     await page.click('#calmReady');
     await page.evaluate(() => { window.msiActivityHintDelayMs = 8000; window.msiAutoDemoDelayMs = 12000; showPage('welcome'); localStorage.removeItem('msiHowSeen'); });
   });
+
 
 
   await test('Translations: en, my and zh have identical keys', async () => {

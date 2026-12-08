@@ -1,0 +1,14 @@
+{
+  "voice": "en-US-AvaNeural",
+  "rate": "-4%",
+  "scenes": {
+    "01-title": "Every child deserves to understand their body, their feelings and their safety. But for autistic children, most health education moves too fast, says too much, and looks too busy.",
+    "02-home": "So we built My Safety Island. A calm, picture-led web app that teaches body safety, emotions, puberty and relationships, in five short modules.",
+    "03-lesson": "Meet Adam. Each lesson shows one idea at a time, with a picture, and every line can be read aloud. Here he learns the safe-touch traffic light. Green is OK. Yellow means stop and ask. Red means say no, and tell a trusted adult.",
+    "04-game": "Then he practises in twenty-two tap-only mini-games. No dragging, no time pressure. Games start with two choices and a highlighted answer, then slowly fade the help away. Adam moves up a level only after two good rounds in a row. And if he goes quiet, a gentle hint shows him where to tap.",
+    "05-emotions": "Feelings matter too. Adam learns to name emotions and find them in faces. And when it all gets too much, the Calm button opens a breathing ring to help him settle.",
+    "06-parent": "Behind a parent password, the Parent Portal puts families in control. Parents choose which topics show, which need them present, and which stay hidden. The Learning Report shows time spent, accuracy, and the pictures Adam finds hardest. Parents can switch on Focus Mode, or record their own voice, so lessons sound like home.",
+    "07-language": "It works in English, Bahasa Melayu and Chinese, on phones, tablets and laptops, and keeps working offline.",
+    "08-close": "And everything stays on the device. No sign-up. No tracking. My Safety Island. A safe place to learn."
+  }
+}

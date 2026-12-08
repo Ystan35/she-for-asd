@@ -1,4 +1,26 @@
 (function() {
+    // Lesson feedback pop-up: dialog semantics plus focus in on open and back to the opener on close
+    var fbPop = document.getElementById('feedbackPopup');
+    if (fbPop) {
+        fbPop.setAttribute('role', 'dialog');
+        fbPop.setAttribute('aria-modal', 'true');
+        fbPop.setAttribute('aria-labelledby', 'feedbackPopupText');
+        fbPop.setAttribute('tabindex', '-1');
+        var fbOpener = null, fbWasOpen = false;
+        function fbOpen() { return fbPop.style.display && fbPop.style.display !== 'none'; }
+        new MutationObserver(function() {
+            var on = fbOpen();
+            if (on && !fbWasOpen) {
+                fbOpener = document.activeElement;
+                setTimeout(function() { fbPop.focus(); }, 0);
+            } else if (!on && fbWasOpen) {
+                if (fbOpener && (document.activeElement === fbPop || fbPop.contains(document.activeElement))) { try { fbOpener.focus(); } catch (e) {} }
+                fbOpener = null;
+            }
+            fbWasOpen = on;
+        }).observe(fbPop, { attributes: true, attributeFilter: ['style'] });
+    }
+
     var KEY = 'msiIdleHints', DELAY_KEY = 'msiIdleDelay';
     function idleMs() { try { return (parseInt(localStorage.getItem(DELAY_KEY), 10) || 45) * 1000; } catch (e) { return 45000; } }
     var TXT = { en: { tap: 'Tap here', title: 'Gentle hints', desc: 'If your child does not tap for a while, gently highlight what to do next.', wait: 'Wait', sec: 's' },
@@ -402,12 +424,15 @@
             if (top.id === 'consequenceModal' && window.msiConsequence) { msiConsequence.hide(false); return true; }
             if (top.id === 'cgSummary') { var cg = document.getElementById('cgClose'); if (cg) { cg.click(); return true; } }
             if (top.id === 'moodStart') { var ms = document.getElementById('mdSkip'); if (ms) { ms.click(); return true; } }
-            top.style.display = 'none'; top.removeAttribute('data-msi-open'); return true;
+            // .modal-overlay elements reopen via the .active class; inline display:none would keep them hidden forever
+            if (top.classList.contains('modal-overlay')) { top.classList.remove('active'); top.style.display = ''; }
+            else top.style.display = 'none';
+            top.removeAttribute('data-msi-open'); return true;
         }
         var open = document.querySelector('.modal-overlay.active');
         if (open) {
             if (open.id === 'photoPreviewModal' && window.msiClosePhotoPreview) window.msiClosePhotoPreview();
-            else open.classList.remove('active');
+            else { open.classList.remove('active'); open.style.display = ''; }
             return true;
         }
         var inline = [].filter.call(document.querySelectorAll('body > div[id*="Modal"], main > div[id*="Modal"]'), function(m) { return m.style.display && m.style.display !== 'none'; });
