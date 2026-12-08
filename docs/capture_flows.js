@@ -283,7 +283,7 @@ const TASKS = {
   for (const n of names) {
     if (want.length && !want.includes(n)) continue;
     console.log(n);
-    try { await TASKS[n](); } catch (e) { note(n, 'FAILED ' + e.message.split('\n')[0]); }
+    try { await TASKS[n](); } catch (e) { process.exitCode = 1; note(n, 'FAILED ' + e.message.split('\n')[0]); }
   }
   await browser.close();
   console.log('\nNotes:\n' + log.join('\n'));
