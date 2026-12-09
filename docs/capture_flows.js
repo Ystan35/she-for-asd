@@ -2,7 +2,7 @@
 // Each task is walked through with real taps where the app allows it, so a broken route fails here (checklist B5).
 // Usage: serve the app first (cd app && python3 -m http.server 8123), then
 //   node docs/capture_flows.js          (all tasks)
-//   node docs/capture_flows.js T2 T5    (only these tasks)
+//   node docs/capture_flows.js T2 T7    (only these tasks)
 const path = require('path');
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -204,72 +204,138 @@ const TASKS = {
     await close(p);
   },
 
-  async T5() {
+  async T7() {
     const p = await newPage(setupState);
     await navTo(p, 'Parent Portal');
-    await snap(p, 'T5-01');
+    await snap(p, 'T7-01');
     const pw = vis(p, 'input[type="password"]');
     await pw.fill('9999');
     await click(p, p.locator('button').filter({ hasText: /^\s*(Enter|OK|Unlock)\s*$/ }).filter({ visible: true }).first(), 800);
-    await snap(p, 'T5-01b');
+    await snap(p, 'T7-01b');
     await pw.fill('1234');
     await click(p, p.locator('button').filter({ hasText: /^\s*(Enter|OK|Unlock)\s*$/ }).filter({ visible: true }).first(), 1000);
-    await snap(p, 'T5-02');
+    await snap(p, 'T7-02');
     await click(p, p.locator('#parentPortal button, #parentPortal a, #parentPortal [role="button"], #parentPortal div').filter({ hasText: /^Topics$/ }).filter({ visible: true }).last(), 1000);
     const g = '#parentTopicsPage button[onclick="msiSetTopic(\'4-2\',\'guided\')"]';
     await p.locator(g).scrollIntoViewIfNeeded();
     await p.evaluate((sel) => window.scrollBy(0, document.querySelector(sel).getBoundingClientRect().top - 330), g);
     await click(p, g, 700);
-    await snap(p, 'T5-03');
+    await snap(p, 'T7-03');
     await navTo(p, 'Contents');
-    await click(p, '.menu-card[data-module="4"]', 900); await p.evaluate(() => window.scrollTo(0, 0)); await snap(p, 'T5-04');
+    await click(p, '.menu-card[data-module="4"]', 900); await p.evaluate(() => window.scrollTo(0, 0)); await snap(p, 'T7-04');
     await click(p, p.locator('#subModuleList .submenu-card').filter({ hasText: /Boys/ }).first(), 1200);
-    await snap(p, 'T5-05');
+    await snap(p, 'T7-05');
     await vis(p, 'input[type="password"]').fill('1234');
     await click(p, p.locator('button').filter({ hasText: /^\s*(Enter|OK|Unlock)\s*$/ }).filter({ visible: true }).first(), 1500);
-    await snap(p, 'T5-07');
+    await snap(p, 'T7-07');
     // Hide: the topic is gone from Module 4
     await p.evaluate(() => { msiSetTopic('4-2', 'hide'); showPage('contents'); }); await wait(p, 600);
-    await click(p, '.menu-card[data-module="4"]', 900); await p.evaluate(() => window.scrollTo(0, 0)); await snap(p, 'T5-06');
+    await click(p, '.menu-card[data-module="4"]', 900); await p.evaluate(() => window.scrollTo(0, 0)); await snap(p, 'T7-06');
     await close(p);
   },
 
-  async T6() {
+  async T8() {
     const st = Object.assign({}, setupState, { msiProgress: JSON.stringify(demoProgress()) });
     const e = await newPage(setupState);
-    await e.evaluate(() => showPage('progressReport')); await wait(e, 900); await snap(e, 'T6-04'); await close(e);
+    await e.evaluate(() => showPage('progressReport')); await wait(e, 900); await snap(e, 'T8-04'); await close(e);
     const p = await newPage(st);
     await navTo(p, 'Parent Portal');
     await vis(p, 'input[type="password"]').fill('1234');
     await click(p, p.locator('button').filter({ hasText: /^\s*(Enter|OK|Unlock)\s*$/ }).filter({ visible: true }).first(), 1000);
-    await snap(p, 'T6-01');
+    await snap(p, 'T8-01');
     await click(p, p.locator('#parentPortal button, #parentPortal a, #parentPortal [role="button"], #parentPortal div').filter({ hasText: /^Learning Report$/ }).filter({ visible: true }).last(), 1200);
-    await snap(p, 'T6-02');
+    await snap(p, 'T8-02');
     await p.evaluate(() => window.scrollBy(0, 560)); // per-topic progress below the summary
-    await snap(p, 'T6-03');
+    await snap(p, 'T8-03');
     const rs = p.locator('button').filter({ hasText: /Reset/i }).filter({ visible: true }).first();
-    if (await rs.count()) { await click(p, rs, 900); await snap(p, 'T6-05'); } else note('T6-05', 'no Reset button on the report');
+    if (await rs.count()) { await click(p, rs, 900); await snap(p, 'T8-05'); } else note('T8-05', 'no Reset button on the report');
     await close(p);
   },
 
-  async T7() {
+  async T9() {
     const p = await newPage(setupState);
     await navTo(p, 'Parent Portal');
     await vis(p, 'input[type="password"]').fill('1234');
     await click(p, p.locator('button').filter({ hasText: /^\s*(Enter|OK|Unlock)\s*$/ }).filter({ visible: true }).first(), 1000);
     await click(p, p.locator('#parentPortal button, #parentPortal a, #parentPortal [role="button"], #parentPortal div').filter({ hasText: /^Voice$/ }).filter({ visible: true }).last(), 1000);
-    await snap(p, 'T7-01');
+    await snap(p, 'T9-01');
     await p.locator('#vRecMode').scrollIntoViewIfNeeded();
     await p.locator('#vRecMode').click({ force: true }); await wait(p, 900);
-    await snap(p, 'T7-02');
+    await snap(p, 'T9-02');
     await navTo(p, 'Contents');
     await click(p, '.menu-card[data-module="2"]', 900);
     await click(p, p.locator('#subModuleList .submenu-card').filter({ hasText: /Traffic Light/i }).first(), 1200);
     const sp = p.locator('#greenLightPage button[aria-label="Listen"], #greenLightPage button:has-text("🔊")').filter({ visible: true }).first();
-    if (await sp.count()) await click(p, sp, 900); else note('T7-03', 'no speaker button on the lesson');
-    await snap(p, 'T7-03');
-    await click(p, '#rbRec', 1500); await snap(p, 'T7-04');
-    await click(p, '#rbRec', 1200); await snap(p, 'T7-05');
+    if (await sp.count()) await click(p, sp, 900); else note('T9-03', 'no speaker button on the lesson');
+    await snap(p, 'T9-03');
+    await click(p, '#rbRec', 1500); await snap(p, 'T9-04');
+    await click(p, '#rbRec', 1200); await snap(p, 'T9-05');
+    await close(p);
+  },
+  // T5 and T6 use the camera. The cloud has no real hand or face, so the hand-sign and face models are stubbed
+  // (the same stubs tests/run.js uses); the camera picture itself is Chrome's fake test camera.
+  async T5() {
+    const p = await newPage(setupState);
+    await p.evaluate(() => { window.__palm = false; window.msiGestureRecognizerStub = { recognizeForVideo: () => ({ gestures: window.__palm ? [[{ categoryName: 'Open_Palm', score: 0.9 }]] : [] }) }; });
+    await navTo(p, 'Contents');
+    await click(p, '.menu-card[data-module="2"]', 900); await p.evaluate(() => window.scrollTo(0, 0)); await snap(p, 'T5-01');
+    await click(p, p.locator('#subModuleList .submenu-card').filter({ hasText: /Stop! Hand Sign/i }).first(), 1500);
+    await snap(p, 'T5-02');
+    const got = p.locator('#stopSignPage button').filter({ hasText: /Got it/ }).filter({ visible: true }).first();
+    if (await got.count()) await click(p, got, 700);
+    await click(p, '#ssStart', 2500);
+    await snap(p, 'T5-03');
+    for (let i = 1; i <= 3; i++) {
+      await p.evaluate(() => { window.__palm = true; });
+      await p.waitForFunction((n) => document.getElementById('ssCount').textContent.indexOf(n + ' /') === 0, i, { timeout: 8000 });
+      await wait(p, 700);
+      if (i === 1) await snap(p, 'T5-04');
+      await p.evaluate(() => { window.__palm = false; });
+      if (i < 3) await p.waitForFunction(() => msiStopSignStep() === 1 && !document.getElementById('ssScene').classList.contains('ss-back'), null, { timeout: 10000 });
+    }
+    await p.waitForFunction(() => getComputedStyle(document.getElementById('ssDone')).display !== 'none', null, { timeout: 10000 });
+    await wait(p, 600); await snap(p, 'T5-05');
+    await close(p);
+    // no camera: the friendly fallback with an "I showed STOP" button
+    const q = await newPage(setupState);
+    await q.evaluate(() => { Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: () => Promise.reject(new Error('blocked')) }, configurable: true }); openSubModule('2-5'); });
+    await wait(q, 1200);
+    const got2 = q.locator('#stopSignPage button').filter({ hasText: /Got it/ }).filter({ visible: true }).first();
+    if (await got2.count()) await click(q, got2, 700);
+    await click(q, '#ssStart', 2000); await snap(q, 'T5-03b');
+    await close(q);
+  },
+
+  async T6() {
+    const p = await newPage(setupState);
+    await p.evaluate(() => {
+      window.__faceResult = null;
+      window.faceapi = { nets: { tinyFaceDetector: { loadFromUri: () => Promise.resolve() }, faceExpressionNet: { loadFromUri: () => Promise.resolve() } },
+        TinyFaceDetectorOptions: function () {}, detectSingleFace: () => ({ withFaceExpressions: () => Promise.resolve(window.__faceResult) }) };
+    });
+    await navTo(p, 'Contents');
+    await click(p, '.menu-card[data-module="3"]', 900); await p.evaluate(() => window.scrollTo(0, 0));
+    await click(p, p.locator('#subModuleList .submenu-card').filter({ hasText: /Emotion Mirror/i }).first(), 1500);
+    await snap(p, 'T6-01');
+    const got = p.locator('#emotionMirrorPage button').filter({ hasText: /Got it/ }).filter({ visible: true }).first();
+    if (await got.count()) await click(p, got, 700);
+    await click(p, '.em-face[data-emo="Happy"]', 900); await snap(p, 'T6-02');
+    await click(p, '#emStart', 2500);
+    await p.evaluate(() => { window.__faceResult = { expressions: { happy: 0.45, neutral: 0.5 } }; }); await wait(p, 1500);
+    await snap(p, 'T6-03');
+    await p.evaluate(() => { window.__faceResult = { expressions: { happy: 0.95 } }; }); await wait(p, 1800);
+    await snap(p, 'T6-04');
+    const EX = { Sad: { sad: 0.95 }, Angry: { angry: 0.95 }, Scared: { fearful: 0.95, surprised: 0.95 } };
+    for (const emo of ['Sad', 'Angry', 'Scared']) {
+      await p.evaluate(() => { window.__faceResult = null; }); await wait(p, 2800);
+      if (await vis(p, '#emDone').count()) break;
+      await p.evaluate((e) => { const b = document.querySelector('.em-face[data-emo="' + e + '"]'); if (b) b.click(); }, emo); await wait(p, 800);
+      if (await vis(p, '#emStart').count()) await click(p, '#emStart', 1800);
+      await p.evaluate((x) => { window.__faceResult = { expressions: x }; }, EX[emo]); await wait(p, 2200);
+    }
+    await p.evaluate(() => { window.__faceResult = null; });
+    await p.waitForFunction(() => getComputedStyle(document.getElementById('emDone')).display !== 'none', null, { timeout: 15000 }).catch(() => note('T6-05', 'My faces did not appear; photos ' ));
+    await wait(p, 800); await snap(p, 'T6-05');
     await close(p);
   },
 };
