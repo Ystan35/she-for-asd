@@ -9,7 +9,7 @@ The experts test **these same tasks**, so freeze the list before the expert sess
 - **Both:** an event triggers the step, **and** stored data decides or records the result.
 
 > **Updated 8 Dec 2026** to match today's app and the montage (T3 is now Balloon Breath). All screenshots were retaken from the real app.
-> **Diagrams:** `docs/flow-legend.png`, `docs/flow-T1.png` … `flow-T7.png`, and the official framework `docs/framework-official.png`.
+> **Diagrams** (vertical, one step per row, readable at page width; T2 and T5 come in two parts): `docs/flow-legend.png`, `docs/flow-T1.png` … `flow-T7.png`, and the official framework `docs/framework-official.png`.
 > **Redo the screenshots** after the app changes: serve the app (`cd app && python3 -m http.server 8123`), run `node docs/capture_flows.js` (clicks through every task in a 1366 × 768 window, English, and saves `docs/fig/flows/<code>.png`), then `python -X utf8 docs/make_flows.py` to redraw the diagrams.
 > ⚠ = a guess or a team judgement that nobody has checked with real users yet.
 
@@ -69,7 +69,7 @@ Notation: `[Screen]` → *action* → `[Next screen]`. **Alt:** another way in. 
 - **Alt:** tap **Myself** → confirm pop-up → setup without a password · "Change" on step 2 goes back to step 1 · every answer can be changed later in Parent Portal → Topics / Voice / Game learning profile
 - **Data written:** role, password, child gender, voice, learning profile, hide setting, language
 
-### T2 Traffic Light lesson + "Green, Yellow or Red?" game (Child, Both) · `flow-T2.png`
+### T2 Traffic Light lesson + "Green, Yellow or Red?" game (Child, Both) · `flow-T2-part1.png` (lesson), `flow-T2-part2.png` (game)
 
 ```
 [Home] --Contents--> [Contents] --tap OK and Not OK Touch--> [Module 2]
@@ -105,7 +105,7 @@ Notation: `[Screen]` → *action* → `[Next screen]`. **Alt:** another way in. 
 - **States:** wrong twice → the right circle is outlined · levels 2 and 3 add more circles
 - **Data written:** each answer (right/wrong) → Learning Report, task done after level 3
 
-### T5 Lock a topic "With parent" → child meets the password gate (Parent + Child, Both) · `flow-T5.png`
+### T5 Lock a topic "With parent" → child meets the password gate (Parent + Child, Both) · `flow-T5-part1.png` (parent), `flow-T5-part2.png` (child)
 
 ```
 PARENT: [any screen] --sidebar Parent Portal--> (Enter Password) --correct--> [Parent Portal]
