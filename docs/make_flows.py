@@ -1,4 +1,4 @@
-"""Draws one interface-flow diagram per user task: docs/flow-legend.png and docs/flow-T1.png ... flow-T7.png.
+"""Draws one interface-flow diagram per user task: docs/flow-legend.png and docs/flow-T1.png ... flow-T9.png.
 Screens come from docs/fig/flows/<code>.png (e.g. T2-07.png); a missing one shows a placeholder.
 Style follows the app: cream paper, deep green, Manrope + DM Sans from app/fonts.
 Run: python -X utf8 docs/make_flows.py   (needs playwright + Chrome)"""
@@ -9,7 +9,13 @@ SHOTS = os.path.join(OUT, 'fig', 'flows')
 
 # Each task: rows of steps. step = (code, screen name, action to the next step or None).
 # alts = other ways into a screen (drawn dashed, green, above it). states = pop-ups / in-between states (orange, below it).
-# note = a line drawn between rows (used for T5, where the parent's setting changes the child's flow).
+# note = a line drawn between rows (used for T7, where the parent's setting changes the child's flow).
+# The report numbers the tasks differently from the screenshot codes: RENUMBER maps a code's task (T1..T6) to the label shown.
+RENUMBER = {}
+def L(t): return RENUMBER.get(t, t)
+STRIP_CODE = __import__('re').compile(r'\s*\(T\d-\d+\w?\)')
+def sc(x): return STRIP_CODE.sub('', x)
+
 TASKS = [
  ('T1', 'First-run setup', 'Parent', 'Data-driven',
   'The answers are saved on the device, and they decide which topics, voice and help level the child gets from then on.',
@@ -59,35 +65,55 @@ TASKS = [
     ('T4-05', 'Level 1 complete → Next level', None)]],
   {'T4-01': ['Home topic card', 'Contents → Module 5'], 'T4-03': ['Module 5 → Games card → Who Is It? (a related sort game)']},
   {'T4-04': ['Wrong twice → the right circle is outlined'], 'T4-05': ['Levels 2 and 3 add more circles; same steps']}, None),
- ('T5', 'Lock a topic "With parent" → child meets the password gate', 'Parent + Child', 'Both',
+ ('T7', 'Lock a topic "With parent" → child meets the password gate', 'Parent + Child', 'Both',
   'The saved topic setting changes what the child\'s tap does: it opens a password gate instead of the lesson.',
-  [[('T5-01', 'Enter Password pop-up', 'correct password'),
-    ('T5-02', 'Parent Portal', 'tap Topics'),
-    ('T5-03', 'Topics: Changes for Boys = With parent', None)],
-   [('T5-04', 'Module 4: Growing Up (topic tagged "With parent")', 'child taps Changes for Boys'),
-    ('T5-05', 'Learn together: password gate', 'parent types password'),
-    ('T5-07', 'Lesson opens: Voice Changes', None)]],
-  {'T5-01': ['Sidebar: Parent Portal (any screen)'], 'T5-04': ['Contents → Growing Up', 'Home topic card']},
-  {'T5-01': ['Wrong password → "Incorrect password!" (T5-01b)'], 'T5-03': ['Set to Hide → topic not shown at all (T5-06)'],
-   'T5-05': ['Cancel → back to Module 4']},
+  [[('T7-01', 'Enter Password pop-up', 'correct password'),
+    ('T7-02', 'Parent Portal', 'tap Topics'),
+    ('T7-03', 'Topics: Changes for Boys = With parent', None)],
+   [('T7-04', 'Module 4: Growing Up (topic tagged "With parent")', 'child taps Changes for Boys'),
+    ('T7-05', 'Learn together: password gate', 'parent types password'),
+    ('T7-07', 'Lesson opens: Voice Changes', None)]],
+  {'T7-01': ['Sidebar: Parent Portal (any screen)'], 'T7-04': ['Contents → Growing Up', 'Home topic card']},
+  {'T7-01': ['Wrong password → "Incorrect password!" (T7-01b)'], 'T7-03': ['Set to Hide → topic not shown at all (T7-06)'],
+   'T7-05': ['Cancel → back to Module 4']},
   'The saved setting is read every time Module 4 opens'),
- ('T6', 'Find the weak topic in the Learning Report', 'Parent', 'Data-driven',
+ ('T8', 'Find the weak topic in the Learning Report', 'Parent', 'Data-driven',
   'Every number and picture on this page is built from the child\'s saved progress and answers.',
-  [[('T6-01', 'Parent Portal', 'tap Learning Report'),
-    ('T6-02', 'Learning Progress: time, days, topics, accuracy, needs more practice', 'scroll'),
-    ('T6-03', 'Progress per topic, with quiz accuracy', None)]],
-  {'T6-01': ['Sidebar: Parent Portal → password']},
-  {'T6-02': ['No data yet → "Doing well — nothing flagged yet." (T6-04)'], 'T6-03': ['Reset progress → "Are you sure?" (T6-05)']}, None),
- ('T7', 'Record your own voice for a lesson line', 'Parent', 'Both',
+  [[('T8-01', 'Parent Portal', 'tap Learning Report'),
+    ('T8-02', 'Learning Progress: time, days, topics, accuracy, needs more practice', 'scroll'),
+    ('T8-03', 'Progress per topic, with quiz accuracy', None)]],
+  {'T8-01': ['Sidebar: Parent Portal → password']},
+  {'T8-02': ['No data yet → "Doing well — nothing flagged yet." (T8-04)'], 'T8-03': ['Reset progress → "Are you sure?" (T8-05)']}, None),
+ ('T9', 'Record your own voice for a lesson line', 'Parent', 'Both',
   'Record / Stop are microphone events; the recording is saved on the device and replaces the computer voice for that line.',
-  [[('T7-01', 'Voice settings', 'turn on Recording Mode'),
-    ('T7-02', 'Recording Mode on', 'open any lesson'),
-    ('T7-03', 'Lesson: line in the Recording bar', 'tap Record'),
-    ('T7-04', 'Recording… (timer)', 'tap Stop'),
-    ('T7-05', 'Saved: Listen / Re-take / Delete', None)]],
-  {'T7-01': ['Sidebar: Parent Portal → password → Voice'], 'T7-03': ['Or record from the phrase checklist on the Voice page']},
-  {'T7-01': ['Change reading voice, pitch and speed without recording'], 'T7-03': ['Tap the speaker on another line to bring it into the bar', 'Microphone blocked → explanation message'],
-   'T7-05': ['Finish → Recording Mode off; lessons play the parent voice']}, None),
+  [[('T9-01', 'Voice settings', 'turn on Recording Mode'),
+    ('T9-02', 'Recording Mode on', 'open any lesson'),
+    ('T9-03', 'Lesson: line in the Recording bar', 'tap Record'),
+    ('T9-04', 'Recording… (timer)', 'tap Stop'),
+    ('T9-05', 'Saved: Listen / Re-take / Delete', None)]],
+  {'T9-01': ['Sidebar: Parent Portal → password → Voice'], 'T9-03': ['Or record from the phrase checklist on the Voice page']},
+  {'T9-01': ['Change reading voice, pitch and speed without recording'], 'T9-03': ['Tap the speaker on another line to bring it into the bar', 'Microphone blocked → explanation message'],
+   'T9-05': ['Finish → Recording Mode off; lessons play the parent voice']}, None),
+ ('T5', 'Show the Stop! hand sign to the camera', 'Child', 'Both',
+  'Holding up an open palm in front of the camera is the event; finishing all 3 scenes marks the topic done. Camera frames stay in memory and are never saved.',
+  [[('T5-01', 'Module 2: OK and Not OK Touch', 'tap Stop! Hand Sign'),
+    ('T5-02', 'Stop! Hand Sign: scene 0 / 3 + how to play', 'tap Start camera'),
+    ('T5-03', 'Camera on: "Show STOP with your hand."', 'hold up an open palm for 1 s'),
+    ('T5-04', 'Palm seen: praise, the person steps back (1 / 3)', 'repeat for scenes 2 and 3'),
+    ('T5-05', '"You can say STOP!" + Play again', None)]],
+  {'T5-01': ['Contents → OK and Not OK Touch', 'Home topic card'], 'T5-02': ['Breadcrumb module menu']},
+  {'T5-03': ['No camera or permission blocked → "I showed STOP" button instead (T5-03b)', 'No palm for a while → gentle hint'],
+   'T5-04': ['Says aloud: "Stop, I don\'t like that!"']}, None),
+ ('T6', 'Copy a feeling face in Emotion Mirror', 'Child', 'Event-driven',
+  'The camera reads the child\'s face live and the "How close" meter moves with it. Nothing is stored: the photos are deleted on leaving the page.',
+  [[('T6-01', 'Emotion Mirror: pick a face + how to play', 'tap a face (happy)'),
+    ('T6-02', 'Target face chosen, hint "Mouth goes up."', 'tap Start camera'),
+    ('T6-03', 'Camera on: "How close" meter fills', 'make the face'),
+    ('T6-04', 'Meter full: "Great! That is a happy face!" (✓ on the face)', 'pick the next face … all 4'),
+    ('T6-05', 'My faces: 4 photos + "Great job!"', None)]],
+  {'T6-01': ['Contents → My Feelings → Emotion Mirror', 'Home topic card: My Feelings']},
+  {'T6-03': ['No face in view → "Move your face into the box."', 'No camera → "copy it with me" without the camera'],
+   'T6-05': ['Play again or leaving the page deletes the photos']}, None),
 ]
 
 
@@ -304,12 +330,12 @@ def global_nav():
 # ---------------------------------------------------------------- official framework (checklist B6)
 # The answer key for the experts' framework drawings: modules, screens, and how users move between them.
 MODULES = [('1', 'My Body: Public and Private', ['My Private Parts', 'Public or Private Place?', 'Privacy House']),
-           ('2', 'OK and Not OK Touch', ['Types of Touch', 'The Touch Traffic Light', 'Green, Yellow or Red?', 'What to Do at Yellow and Red', 'Say STOP! with Your Hand']),
+           ('2', 'OK and Not OK Touch', ['Types of Touch', 'The Touch Traffic Light', 'Green, Yellow or Red?', 'What to Do at Yellow and Red', 'Stop! Hand Sign']),
            ('3', 'My Feelings', ['Name the Feeling', 'Feelings in My Body', 'When Feelings Are Strong', 'Calm Down Tools', 'Emotion Mirror']),
            ('4', 'Growing Up', ['Body Changes', 'Keeping Clean Every Day', 'Changes for Boys', 'Changes for Girls']),
            ('5', 'People and Boundaries', ['Kinds of People I Know', 'Boundary Rules'])]
-TOPIC_TASK = {'The Touch Traffic Light': 'T2', 'Calm Down Tools': 'T3', 'Kinds of People I Know': 'T4', 'Changes for Boys': 'T5'}
-PORTAL = [('Learning Report', 'T6'), ('Parent Handbook', ''), ('Topics: Show / With parent / Hide', 'T5'), ('Voice + Recording Mode', 'T7'),
+TOPIC_TASK = {'The Touch Traffic Light': 'T2', 'Calm Down Tools': 'T3', 'Kinds of People I Know': 'T4', 'Changes for Boys': 'T7', 'Stop! Hand Sign': 'T5', 'Emotion Mirror': 'T6'}
+PORTAL = [('Learning Report', 'T8'), ('Parent Handbook', ''), ('Topics: Show / With parent / Hide', 'T7'), ('Voice + Recording Mode', 'T9'),
           ('My photos', ''), ('Feedback to the team', ''), ('Comfort and routine, themes', ''), ('Game learning profile', ''), ('Game progress and trends', '')]
 
 FW_CSS = """
@@ -380,7 +406,7 @@ def framework():
                 f'<b>{esc(title)}</b>' + (f'<span>{esc(sub)}</span>' if sub else '') + '</div>')
     head = ('<header><div class="tid" style="font-size:30px">FW</div><div><h1>My Safety Island: official system framework</h1>'
             '<div class="meta"><p class="why" style="margin:0">The answer key for the experts’ framework drawings (checklist B6, G4). '
-            'Child side in the middle, parent side on the right, first-run setup on the left. T1 to T7 mark where each task runs.</p></div></div></header>')
+            'Child side in the middle, parent side on the right, first-run setup on the left. T1 to T9 mark where each task runs.</p></div></div></header>')
     left = ('<div class="col"><h2>' + ic('person', 18) + 'First run</h2><div class="stack">' +
             box('open', 'Open the app', 'Any browser, laptop, tablet or phone; works offline once loaded') +
             box('s1', 'Setup step 1: Who is setting this up?', 'Parent, Guardian, Teacher or Myself; language EN / BM / 中文', tk='T1') +
@@ -422,9 +448,150 @@ def framework():
     return doc
 
 
+# ---------------------------------------------------------------- vertical layout (readable in the report)
+# One step per row: the screen on the left, its name, other ways in and in-between states on the right,
+# and the user's action on the arrow down to the next step. A task with two rows of steps becomes two images.
+V_CSS = """
+#v{width:1600px;padding:56px 64px 48px;background:var(--bg)}
+#v header{margin-bottom:28px}
+#v h1{font-size:46px}
+#v .chip{font-size:22px;padding:9px 18px 9px 14px}
+#v .why{font-size:24px;margin:14px 0 0;max-width:none;line-height:1.45}
+#v .part{display:inline-block;margin-top:10px;font:800 22px/1 Manrope;color:var(--green);background:var(--soft);border-radius:999px;padding:9px 16px}
+.vs{display:grid;grid-template-columns:780px 1fr;gap:40px;align-items:start;background:#fff;border:2px solid var(--line);border-radius:24px;padding:22px}
+.vs .frame{border-radius:14px}
+.vs .stone{width:58px;height:58px;font-size:26px;left:-22px;top:-22px}
+.vs h2{font:800 32px/1.2 Manrope;letter-spacing:-.3px}
+.vs .code{font:700 18px/1 'DM Sans';color:var(--muted);margin-top:8px;letter-spacing:.5px}
+.vs .lst{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+.vs .alt,.vs .state{font-size:22px;line-height:1.35;padding:12px 16px;border-radius:14px;gap:12px;font-weight:700}
+.vs .state{font-weight:400}
+.vs .alt .ic,.vs .state .ic{margin-top:3px}
+.va{display:flex;align-items:center;gap:18px;height:80px;padding-left:370px;color:var(--green);font:800 26px/1.2 Manrope}
+.va svg.arr{flex:none}
+.vnote{margin-top:26px;display:flex;gap:14px;align-items:center;padding:18px 22px;border-radius:16px;background:#dbe8e6;color:#1d5559;font:700 23px/1.35 'DM Sans'}
+#v footer{font-size:20px;margin-top:36px;gap:28px}
+#v footer .alt,#v footer .state{font-size:19px}
+"""
+ARROW = ('<svg class="arr" width="40" height="64" viewBox="0 0 40 80"><path d="M20 4 V66" stroke="#285d4f" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 12"/>'
+         '<path d="M8 56 L20 72 L32 56" fill="none" stroke="#285d4f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+
+
+def vstep(code, name, n, alts, states):
+    a = ''.join(f'<div class="alt">{ic("enter", 22)}<span>Also from: {esc(sc(x))}</span></div>' for x in alts)
+    st = ''.join(f'<div class="state">{ic("note", 22)}<span>{esc(sc(x))}</span></div>' for x in states)
+    return (f'<div class="vs"><div><div class="frame"><span class="stone">{n}</span><div class="screen">{shot_html(code)}</div></div></div>'
+            f'<div><h2>{esc(name)}</h2><div class="lst">{a}{st}</div></div></div>')
+
+
+def task_v(tid, title, user, kind, why, rows, alts, states, note):
+    bg, fg, icons = TYPES[kind]
+    lanes = user.split(' + ') if note else None
+    out, n = [], 0
+    for ri, row in enumerate(rows):
+        part = ''
+        if len(rows) > 1:
+            part = f'<span class="part">Part {ri + 1} of {len(rows)}' + (f' · {esc(lanes[ri])}' if lanes else '') + '</span>'
+        head = (f'<header><div class="tid">{L(tid)}</div><div><h1>{esc(title)}</h1><div class="meta">'
+                f'<span class="chip who">{ic("person", 22)}{esc(lanes[ri] if lanes else user)}</span>'
+                f'<span class="chip" style="background:{bg};color:{fg}">{"".join(ic(i, 22) for i in icons)}{esc(kind)}</span>{part}</div>'
+                f'<p class="why">{esc(why)}</p></div></header>')
+        body = head
+        for i, (code, name, act) in enumerate(row):
+            n += 1
+            body += vstep(code, name, n, alts.get(code, []), states.get(code, []))
+            if act and i < len(row) - 1:
+                body += f'<div class="va">{ARROW}<span>{esc(act)}</span></div>'
+        if ri < len(rows) - 1:
+            nxt = esc(note) if lanes else esc(row[-1][2] or '') + ' → continues in part ' + str(ri + 2)
+            body += f'<div class="vnote">{ic("data" if lanes else "enter", 26)}<span>{nxt}</span></div>'
+        elif ri > 0 and lanes:
+            body += f'<div class="vnote">{ic("data", 26)}<span>{esc(note)}</span></div>'
+        body += legend_html()
+        name = f'flow-{L(tid)}' + (f'-part{ri + 1}' if len(rows) > 1 else '')
+        out.append((name, f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS.replace("%(f)s", FONTS.as_uri())}{V_CSS}</style></head>'
+                          f'<body><div id="v">{body}</div></body></html>'))
+    return out
+
+
+def global_nav_v():
+    head = ('<header><div class="tid">' + ic('crumbs', 46).replace('class="ic"', 'class="ic" style="color:#fff"') + '</div><div><h1>Getting around: works from almost every screen</h1>'
+            '<p class="why">Drawn once here, so each task flow only shows its own extra ways in.</p></div></header>')
+    shot = (f'<div class="frame" style="margin:0 0 14px"><div class="screen">{shot_html("G-01")}</div></div><div class="base" style="margin:0 -14px 34px"></div>')
+    routes = ''.join(f'<div class="route"><div class="ib">{ic(i, 26)}</div><div><b>{esc(k)}</b><span>{esc(v)}</span></div></div>' for i, k, v in NAV)
+    css = '.vr{display:grid;grid-template-columns:1fr 1fr;gap:16px}.vr .route b{font-size:26px}.vr .route span{font-size:22px}.vr .route .ib{width:54px;height:54px}'
+    return (f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS.replace("%(f)s", FONTS.as_uri())}{V_CSS}{css}</style></head>'
+            f'<body><div id="v">{head}{shot}<div class="vr">{routes}</div></div></body></html>')
+
+
+def framework_v():
+    """Official framework, top to bottom in the order a new family meets it: setup, Parent Portal, then the child's side."""
+    css = """
+.fs{background:#fff;border:2px solid var(--line);border-radius:26px;padding:26px 28px}
+.fs h3{font:800 22px/1 Manrope;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:20px;display:flex;gap:10px;align-items:center}
+.fb{position:relative;background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:18px 20px}
+.fb b{font:800 26px/1.2 Manrope;display:block}.fb span{display:block;font-size:21px;color:var(--muted);line-height:1.4;margin-top:6px}
+.fb.hub{background:var(--green);border-color:var(--green);color:#fff}.fb.hub span{color:#dbe8e6}
+.fb.gate{background:var(--peach);border-color:var(--peach-line);color:var(--peach-ink)}.fb.gate span{color:var(--peach-ink)}
+.fr{display:grid;align-items:stretch;gap:0}
+.fx{display:grid;place-items:center;color:var(--green);font:800 40px/1 Manrope}
+.tk{font:800 17px/1 Manrope;background:var(--green);color:#fff;border-radius:999px;padding:6px 11px;flex:none}
+.fb > .tk{position:absolute;right:14px;top:14px}
+.fb.hub .tk{background:#fff;color:var(--green)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.tl{background:#fff;color:var(--ink);border-radius:12px;padding:12px 14px;font:700 21px/1.3 'DM Sans';display:flex;justify-content:space-between;gap:8px;align-items:center}
+.mods{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:18px}
+.mod{border:2px solid var(--sage);border-radius:16px;padding:12px}
+.mh{display:flex;gap:10px;align-items:flex-start;font:800 21px/1.2 Manrope;margin-bottom:8px;min-height:52px}
+.num{width:34px;height:34px;border-radius:10px;background:var(--soft);color:var(--green);display:grid;place-items:center;flex:none}
+.tp{font-size:19px;line-height:1.25;padding:8px 10px;border-radius:10px;background:var(--bg);margin-top:6px;display:flex;justify-content:space-between;gap:6px;align-items:center}
+.fb.hub .tl span{color:var(--ink);font-size:21px;margin:0}.fb.hub .tl .tk{background:var(--green);color:#fff}
+.tp.games{background:var(--soft);color:var(--green);font-weight:700}
+.tp .tk{font-size:14px;padding:4px 8px}
+.store{margin-top:26px;display:flex;gap:16px;align-items:flex-start;background:#dbe8e6;color:#1d5559;border-radius:18px;padding:20px 24px;font:400 21px/1.45 'DM Sans'}
+.store b{font:800 23px Manrope;display:block;margin-bottom:4px}
+.foot{margin-top:20px;font-size:21px;color:var(--muted)}
+"""
+    def b(title, sub='', cls='', tk=''):
+        return (f'<div class="fb {cls}">' + (f'<i class="tk">{tk}</i>' if tk else '') + f'<b>{esc(title)}</b>' + (f'<span>{esc(sub)}</span>' if sub else '') + '</div>')
+    arrow_r = '<div class="fx">→</div>'
+    head = ('<header><div class="tid" style="font-size:34px">FW</div><div><h1>My Safety Island: official system framework</h1>'
+            '<p class="why">The answer key for the experts’ framework drawings. Read it top to bottom, in the order a new family meets the app. '
+            'The task numbers mark where each task runs.</p></div></header>')
+    first = ('<div class="fs"><h3>' + ic('person', 22) + '1 · First run</h3><div class="fr" style="grid-template-columns:1fr 64px 1fr 64px 1fr">' +
+             b('Open the app', 'Browser on laptop, tablet or phone; works offline once loaded') + arrow_r +
+             b('Setup step 1', 'Who is setting this up? Parent, Guardian, Teacher or Myself. Language EN / BM / 中文', tk=L('T1')) + arrow_r +
+             b('Setup step 2', 'Password, child Boy/Girl, reading voice, learning profile, hide other-gender topic', tk=L('T1')) + '</div></div>')
+    tiles = ''.join(f'<div class="tl"><span>{esc(x)}</span>' + (f'<i class="tk">{L(t)}</i>' if t else '') + '</div>' for x, t in PORTAL)
+    parent = ('<div class="fs"><h3>' + ic('users', 22) + '2 · Parent side</h3><div class="fr" style="grid-template-columns:330px 64px 1fr;align-items:start">' +
+              b('Enter Password', 'Later visits: sidebar → Parent Portal on any screen. Wrong password → error', 'gate') + arrow_r +
+              f'<div class="fb hub"><b>Parent Portal</b><span>"Before your child starts" checklist → Start learning</span><div class="tiles">{tiles}</div></div>' +
+              '</div></div>')
+    mods = ''.join(
+        f'<div class="mod"><div class="mh"><span class="num">{n}</span>{esc(t)}</div>' +
+        ''.join(f'<div class="tp"><span>{esc(x)}</span>' + (f'<i class="tk">{L(TOPIC_TASK[x])}</i>' if x in TOPIC_TASK else '') + '</div>' for x in tops) +
+        '<div class="tp games"><span>Games</span>' + (f'<i class="tk">{L("T2")}</i>' if n == '2' else '') + '</div></div>' for n, t, tops in MODULES)
+    child = ('<div class="fs"><h3>' + ic('person', 22) + '3 · Child side</h3><div class="fr" style="grid-template-columns:1fr 64px 1fr">' +
+             b('Home', 'Start button + 5 topic cards (a card jumps straight to its module)', 'hub') + '<div class="fx">⇄</div>' +
+             b('Contents', 'The 5 modules', 'hub') + '</div>' +
+             f'<div class="mods">{mods}</div>'
+             '<div class="fr" style="grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:18px">' +
+             b('Topic pages', 'Picture cards read aloud, Back / Next, "Page 2 of 6". Some are activities: Balloon Breath, Privacy House, Stop sign, Emotion Mirror, My Circles') +
+             b('Mini-games', 'Worked example → 5 rounds → hint after a miss → answer after two → Well done. Help fades as the child improves') +
+             b('Learn together gate', 'A topic the parent set to "With parent" asks for the password first; "Hide" removes it', 'gate', L('T7')) +
+             '</div></div>')
+    down = lambda t: f'<div class="va" style="padding-left:700px">{ARROW}<span>{esc(t)}</span></div>'
+    store = ('<div class="store">' + ic('data', 30) + '<div><b>Saved on this device</b>Setup answers and password · topic settings · progress, answers and misses · '
+             'game levels · voice recordings and photos · comfort settings. Only feedback the parent chooses to send leaves the device.</div></div>')
+    foot = '<p class="foot">On every screen: sidebar (Home, Contents, Help, Parent Portal), breadcrumb, Back, language, Hear page, Calm button and gentle hints. See Figure 1.</p>'
+    body = head + first + down('tap Start') + parent + down('tap Start learning') + child + store + foot
+    return (f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS.replace("%(f)s", FONTS.as_uri())}{V_CSS}{css}</style></head>'
+            f'<body><div id="v">{body}</div></body></html>')
+
+
 if __name__ == '__main__':
     from playwright.sync_api import sync_playwright
-    jobs = [('flow-legend', global_nav())] + [(f'flow-{t[0]}', task(*t)) for t in TASKS] + [('framework-official', framework())]
+    jobs = [('flow-legend', global_nav_v())] + [j for t in TASKS for j in task_v(*t)] + [('framework-official', framework_v())]
     if len(__import__('sys').argv) > 1: jobs = [j for j in jobs if j[0] in __import__('sys').argv[1:]]
     tmp = pathlib.Path(tempfile.mkdtemp())
     with sync_playwright() as p:
@@ -434,7 +601,10 @@ if __name__ == '__main__':
         for name, doc in jobs:
             f = tmp / (name + '.html'); f.write_text(doc, encoding='utf-8')
             pg = br.new_page(viewport={'width': 2800, 'height': 1200}, device_scale_factor=2)
-            pg.goto(f.as_uri()); pg.evaluate(FW_JS if name == 'framework-official' else JS)
-            pg.locator('#c').screenshot(path=os.path.join(OUT, name + '.png')); pg.close()
+            pg.goto(f.as_uri())
+            vertical = pg.locator('#v').count() > 0
+            if vertical: pg.evaluate('document.fonts.ready')
+            else: pg.evaluate(FW_JS if name == 'framework-official' else JS)
+            pg.locator('#v' if vertical else '#c').screenshot(path=os.path.join(OUT, name + '.png')); pg.close()
         br.close()
     print('done', len(jobs))
