@@ -162,6 +162,8 @@
     }
     function isInteractiveTarget(page, target) {
         if (!target || target.id === 'feedbackPopup') return false;
+        // My Circles: the hint rings the whole row of circle buttons; a hand in its middle would land on one answer (often the wrong one)
+        if (target.id === 'rpChips') return false;
         if (target.classList && (target.classList.contains('menu-card') || target.classList.contains('submenu-card') || target.classList.contains('portal-card'))) return false;
         if (/^(nextPageBtn|backToHomeBtn|backToLearningBtn|backBtn|backToSubBtn|startBtn|homeBtn|contentsBtn|parentBtn)$/i.test(target.id || '')) return false;
         if (/next|start|continue|complete|back|done|←|下一|开始|继续|完成|seterusnya|mula|lengkap|selesai/i.test((target.id || '') + ' ' + (target.tagName === 'BUTTON' ? target.textContent.slice(0, 24) : ''))) return false;
