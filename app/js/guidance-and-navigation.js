@@ -167,7 +167,7 @@
         if (target.classList && (target.classList.contains('menu-card') || target.classList.contains('submenu-card') || target.classList.contains('portal-card'))) return false;
         if (/^(nextPageBtn|backToHomeBtn|backToLearningBtn|backBtn|backToSubBtn|startBtn|homeBtn|contentsBtn|parentBtn)$/i.test(target.id || '')) return false;
         if (/next|start|continue|complete|back|done|←|下一|开始|继续|完成|seterusnya|mula|lengkap|selesai/i.test((target.id || '') + ' ' + (target.tagName === 'BUTTON' ? target.textContent.slice(0, 24) : ''))) return false;
-        if (target.matches && target.matches('circle.bp-sparkle, circle[data-part], img[data-correct], [data-slot], .situation-card, #rpChips, [data-ring], .order-card, .match-pic, .pick-choice, .sort-bucket, .meter-size, [id$="Grid"], [id$="Options"]')) return true;
+        if (target.matches && target.matches('circle.bp-sparkle, circle[data-part], img[data-correct], [data-slot], .situation-card, [data-ring], .order-card, .match-pic, .pick-choice, .sort-bucket, .meter-size, [id$="Grid"], [id$="Options"]')) return true;
         if (target.querySelector && target.querySelector('.situation-card, [onclick^="selectAnswer"], [onclick*="electSocialScenario"]')) return true;
         if (target.closest && target.closest('#learningMode, #practiceMode, #gamePlayHost, #rpGame')) return true;
         return false;
