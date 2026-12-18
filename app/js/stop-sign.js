@@ -35,7 +35,9 @@
         '#stopSignPage #ssScene{width:100%;max-height:24vh;aspect-ratio:4/3;object-fit:cover;border-radius:18px;background:#ddd;display:block;transition:transform .6s ease,opacity .6s ease}' +
         '#ssScene.ss-back{transform:translateX(-8%) scale(.82);opacity:.85}' +
         '#ssVideo{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}' +
-        '@media (prefers-reduced-motion:reduce){#ssScene{transition:none}}';
+        '@media (prefers-reduced-motion:reduce){#ssScene{transition:none}}' +
+        // phones: Calm moves to the empty right end of the Back row, as in games, so it never covers the STOP button
+        '@media (max-width:899px){body.ss-on #calmBtn,body.ss-on.bottom-bar-on #calmBtn{top:20px;bottom:auto!important}}';
     document.head.appendChild(st);
 
     var BTN = 'min-height:48px;padding:12px 28px;border:none;border-radius:26px;background:#d84315;color:white!important;font-size:17px;font-weight:700;cursor:pointer;margin:6px 0;max-width:100%;box-sizing:border-box;';
@@ -198,11 +200,11 @@
 
     msiGuardWrap('showPage', function(pageId) {
         if (pageId === 'stopSign') {
-            page.style.display = 'block';
+            page.style.display = 'block'; document.body.classList.add('ss-on');
             if (!shown) { shown = true; loadApi().catch(function() {}); } // first open: fetch the model, never at app start
             reset(); stop(); paint(); window.scrollTo(0, 0);
         } else if (page.style.display !== 'none') {
-            page.style.display = 'none'; stop(); reset();
+            page.style.display = 'none'; document.body.classList.remove('ss-on'); stop(); reset();
         }
     });
     msiGuardWrap('updateLanguage', function() {
