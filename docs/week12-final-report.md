@@ -1,8 +1,8 @@
 # She for ASD: Final Report (Week 12)
 
-Draft, 9 December 2026. Editable copy: the Claude Doc "She for ASD: Final Report (Week 12)".
+Draft, updated 18 December 2026. Editable copy: the Claude Doc "She for ASD: Final Report (Week 12)".
 
-My Safety Island (SHE for ASD) is a calm, picture-led web app that teaches autistic children about body safety, feelings, growing up and boundaries, with a parent in control. This report covers the improved prototype, its task flows and interface design, and the expert usability evaluation. Text in **\[square brackets\]** is a placeholder for the team to fill in; no evaluation results have been collected yet.
+My Safety Island (SHE for ASD) is a calm, picture-led web app that teaches autistic children about body safety, feelings, growing up and boundaries, with a parent in control. This report covers the improved prototype, its task flows and interface design, and a moderated usability test with six autistic participants (16 December 2026). Text in **\[square brackets\]** is a placeholder for the team to fill in; the test results are still being scored.
 
 ## Cover details
 
@@ -17,7 +17,7 @@ My Safety Island (SHE for ASD) is a calm, picture-led web app that teaches autis
 | Source code     | [github.com/Ystan35/she-for-asd](https://github.com/Ystan35/she-for-asd) |
 | Evidence folder | Google Drive, "Anyone with the link: Viewer": \[ADD LINK\]               |
 
-The report follows the six required sections of the Week 12 brief (I1 to I6). The same nine tasks, T1 to T9, appear in the slides, the flow diagrams, the expert script and this report.
+The report follows the six required sections of the Week 12 brief (I1 to I6). Section 3 describes the nine designed tasks, T1 to T9. Section 6 reports the four child tasks, C1 to C4, that were tested with autistic participants; the same four appear in the slides.
 
 ## 1. System Concept (I1)
 
@@ -130,7 +130,7 @@ Each flow diagram shows every screen in order, in-between states (feedback, erro
 | T8   | Portal → Learning Report → needs more practice, often-wrong pictures → per-topic progress                                                    | Empty state "nothing flagged yet"; reset confirmation                                      | Everything on the page                                         |
 | T9   | Portal → Voice → Recording Mode → any lesson → Record → Stop → Listen → Finish                                                               | Microphone blocked message; Re-take or Delete                                              | One recording per line and language                            |
 
-Figures 1 to 11 (end of this section) show the legend, the nine flow diagrams and the official framework diagram. Each flow reads top to bottom, one screen per row, with the action on the arrow between rows; the two longest flows (T2 and T7) are split into two parts. The framework diagram is the answer key for the experts' drawings in Section 6.
+Figures 1 to 11 (end of this section) show the legend, the nine flow diagrams and the official framework diagram. Each flow reads top to bottom, one screen per row, with the action on the arrow between rows; the two longest flows (T2 and T7) are split into two parts. The framework diagram is the answer key for the experts' drawings in the expert review (6.10).
 
 ![Legend: routes that work from almost every screen](flow-legend.png)
 
@@ -262,7 +262,7 @@ The interface is built to be predictable: the same controls sit in the same plac
 | 2         | 27 Nov 2026          | Design critique of the running app at laptop and phone sizes: 9 usability and 4 consistency findings                                               |
 | 3         | 28 Nov to 7 Dec 2026 | Critique fixes, game scaffolding, guided setup, Focus Mode, cool/warm theme, Stop! Hand Sign, Emotion Mirror, Balloon Breath                       |
 | 4         | 7 to 8 Dec 2026      | Cartoon art for the dressing game, password eye toggle and floating hint, code-review fixes (contrast, dialog focus, password wait, offline cache) |
-| 5         | \[DATE\]             | Fixes from the expert evaluation in Section 6 \[FILL IN\]                                                                                          |
+| 5         | \[DATE\]             | Fixes from the usability test in Section 6 (action plan, 6.9) \[FILL IN\]                                                                                          |
 
 ### 5.3 Recent usability improvements
 
@@ -270,170 +270,140 @@ The interface is built to be predictable: the same controls sit in the same plac
 
 - **Password fields:** every password input now has an eye button to check what was typed, and the hint label floats to the upper left while typing instead of disappearing, so the parent keeps the instruction in view.
 
-- **Known open issue for the expert review:** with Recording Mode on, a lesson on a laptop shows a large empty panel to the left of the cards.
+- **Known open issue:** with Recording Mode on, a lesson on a laptop shows a large empty panel to the left of the cards.
 
 \[ADD 3 to 4 before/after screenshot pairs, e.g. dressing game, password field, lesson pop-up, phone game layout.\]
 
-## 6. Usability Evaluation: Expert Review (I6)
+## 6. Usability Testing with Autistic Participants (I6)
 
-**Status: not yet run.** The method below is planned; every result in 6.5 to 6.10 is a placeholder to be filled from the sessions. Do not submit with placeholder rows.
+**Status:** the test ran on 16 December 2026 with six participants. Their facilitator sheets and SUS forms are being scored, so the result rows in 6.6 to 6.9 are still placeholders. Fill them in before submitting.
 
 ### 6.1 Method and justification
 
-We use a moderated, in-person expert evaluation in place of end-user testing. It combines a cognitive walkthrough of tasks T1 to T9 with think-aloud, heuristic evaluation against Nielsen's 10 heuristics (severity 0 to 4), a framework drawing, the System Usability Scale (SUS) and a short interview.
+We ran a **moderated, face-to-face** usability test at Pondoku with six autistic participants, about 15 minutes each, on a laptop and a tablet. A facilitator sat beside each participant, gave one task at a time and recorded hints, time and wrong taps. No session was remote: the course allows remote testing only for the O3G3 group.
 
-- **Ethics and safety:** the content covers private body parts and unsafe touch. Testing it with autistic minors needs ethics approval, guardian consent and trained support we do not have this semester. Experts can judge content and flow without exposing children to it.
+- **Why the target users themselves:** the app is built for autistic learners, so the clearest test of whether they can find and finish an activity is to watch them try. Reviewers can judge layout, but not whether a picture card or a spoken prompt is enough for an autistic learner.
 
-- **Sample size:** five evaluators find most usability problems (Nielsen and Landauer, 1993). We are recruiting 8 to 10 so that at least 5 complete.
+- **Why visual supports in the session:** each task was given as a picture card, and a "My jobs today" visual schedule showed the whole session up front. Visual supports and visual schedules are evidence-based practices for autistic learners (Steinbrenner et al., 2020; Knight, Sartini and Spriggs, 2015), and W3C (2021) recommends adapting test materials for people with cognitive disabilities.
 
-- **Coverage:** timed tasks give completion, time and errors; heuristics catch problems users may not voice; SUS gives a comparable score; the framework drawing shows whether our structure matches the expert's mental model.
+- **Why a child-worded SUS:** the standard SUS statements are long and abstract. We reworded each item into short, literal sentences, kept Brooke's (1996) order and positive/negative pattern, and let participants answer by pointing at one of five faces.
 
-- **Target-user fit:** experts review against the personas in Section 2 and ASD criteria: predictable layout, low sensory load, literal language, errorless prompts, a calm way out on every screen.
+- **Ethics and consent:** consent for taking part and for recording was asked separately. For minors, both the guardian and the participant were asked. Anyone could pause or stop at any time, and the facilitator stopped a task straight away if a participant became upset.
 
-- **Limitation:** experts are not autistic children. Results show interface problems, not learning outcomes, and expert SUS scores are not end-user scores.
-
-\[CONFIRM with the lecturer: number of experts, whether SUS is required, whether remote sessions are allowed.\]
+- **Limitation, sample size:** six participants is well below the 20 the course recommends for SUS. Access to autistic participants was limited to one centre and one morning. The SUS mean is therefore a rough indicator only, and the task observations carry more weight than the score.
 
 ### 6.2 Procedure
 
-1.  Recruit 8 to 10 experts: HCI/UX lecturers, software developers, UX designers, ideally one special-education or ASD practitioner.
+Team roles: one coordinator checked consent, two facilitators gave the tasks and prompts, and two observers logged time, wrong taps and help given. The app was open at my-safety-island.vercel.app and had been set up beforehand in a language and reading voice the participant knows, with sound at medium volume. First-run setup was therefore not part of the test, and every task started on the Home screen.
 
-2.  Send a one-page system brief and the personas before the session.
+| Time | Length  | What happens                                                    |
+|------|---------|-----------------------------------------------------------------|
+| 0:00 | 1 min   | Hello. Show the "My jobs today" page and point to each picture  |
+| 0:01 | 3 min   | C1 Public or Private?                                           |
+| 0:04 | 3 min   | C2 Body Change & What Helps                                     |
+| 0:07 | 2–5 min | C3 Name the Feeling (changed on the day, see 6.3)               |
+| 0:09 | 5 min   | C4 My Circles                                                   |
+| 0:14 | 1 min   | All done: praise, tick the last job, then the child SUS         |
 
-3.  Consent (including recording and permission to name them) and expert profile form.
+For each task the facilitator read the task line, pointed at the first picture on the card, then stayed quiet and did not touch the screen. If a participant was stuck for about 30 seconds, the facilitator gave one hint by pointing at the step picture, and the hint was counted. A visible timer let participants see how long was left. Screen recordings captured every session, and phone videos captured participants' reactions where consent allowed it.
 
-4.  Walk through T1 to T9 on the same laptop (1366 × 768) with a working webcam and microphone, timed, thinking aloud, with screen and face recorded.
+### 6.3 Test tasks
 
-5.  Heuristic sheet: issues against the 10 heuristics plus ASD checks, severity 0 to 4.
+Four tasks were tested. All are new to the participants, none of whom had used the app before, and none is a routine action such as logging in. Each task starts and ends on the Home screen.
 
-6.  Framework drawing on blank A4: "Draw how you think this system is structured: main modules, screens, and how users move between them."
+| \#  | Task (what the facilitator says) | Target time | Type | Why this type |
+|-----|----------------------------------|-------------|------|---------------|
+| C1  | **Public or Private?** "Watch the example. Then tell me if each place is public or private. When you finish, tap Home." | 3 min | Both | Taps are events; each answer is saved to the game's progress, and two wrong answers bring up the right one |
+| C2  | **Body Change & What Helps** "Watch the example. Then match each body change to what helps. When you finish, tap Home." | 3 min | Both | Taps are events; the matches and the help level are saved |
+| C3  | **Name the Feeling** "Open My Feelings, then Name the Feeling. Learn each feeling face, then find all the faces that show it. When you finish, tap Home." | Not fixed (2–5 min) | Both | Taps and speaker buttons are events; finishing marks the topic done in saved progress |
+| C4  | **My Circles** "Learn My Circles. Then put each person in the right circle. When you finish, tap Home." | 5 min | Both | Tap-to-place is an event with instant feedback; the level reached is saved and shown in the Learning Report |
 
-7.  SUS questionnaire (10 items).
+**Change on the day:** C3 was planned as *Take a Break*: find the Calm button on a lesson page and breathe with the circle. On the day, participants went straight into the games instead of looking for the Calm button, so the team ran C3 as Name the Feeling (the lesson and the Emotion Face Match game). The Calm button was therefore not tested, and it is listed in Section 7 for the next round.
 
-8.  Five-question interview.
+The routes for C1 to C4 follow the global navigation in Section 3.2. C4 is task T4 in Section 3. C1 to C3 use the same module, Games card and breadcrumb routes as the other child tasks.
 
-9.  Merge, analyse and prioritise issues; plan the next iteration.
+### 6.4 Metrics
 
-#### Task time budget (15 minutes in total)
+| Metric | Definition |
+|--------|------------|
+| Result | **PASS:** finishes and taps Home without help, within the time. **PARTIAL:** finishes, but needed 1 hint, a reminder to tap Home, or went over the time by less than double. **FAIL:** 2 or more hints, the facilitator tapped the screen, not done at double the time, gave up or got upset and was stopped, or lost on a wrong screen and could not get back |
+| Time on task | Seconds from the end of the task instruction to tapping Home, read from the screen recording |
+| Wrong taps | Taps off the expected route, from the screen recording |
+| Hints | Number of hints given by the facilitator |
+| Path taken | The route the participant actually used, compared with the route in 6.3 and Section 3.2 |
+| Reactions | Facial expressions and comments from the phone video, with timestamps |
+| SUS | Odd items: answer − 1. Even items: 5 − answer. Sum × 2.5 gives 0 to 100. The benchmark is 68 (Sauro, 2011). Bangor, Kortum and Miller (2009) rate about 71 as "good" and 85 or more as "excellent" |
 
-The nine tasks are timed to fit about 15 minutes of walkthrough per expert. Targets are first estimates for the pilot to confirm; a task that runs past 1.5 times its target is stopped and counted as not completed.
+### 6.5 Participants
 
-| Task                                                               | Role played    | Target time                            |
-|--------------------------------------------------------------------|----------------|----------------------------------------|
-| T1 First-run setup                                                 | Parent         | 2:00                                   |
-| T2 Traffic Light lesson and game (skim the 6 pages, play 5 rounds) | Child          | 2:30                                   |
-| T3 Balloon Breath, one balloon                                     | Child          | 1:00                                   |
-| T4 My Circles, Level 1                                             | Child          | 1:30                                   |
-| T5 Stop! Hand Sign, 3 scenes                                       | Child          | 1:30                                   |
-| T6 Emotion Mirror, all four faces                                  | Child          | 2:00                                   |
-| T7 Lock a topic and meet the gate                                  | Parent + Child | 1:30                                   |
-| T8 Find the weak topic in the Learning Report                      | Parent         | 1:00                                   |
-| T9 Record and play back one line                                   | Parent         | 1:30                                   |
-| Total                                                              |                | 14:30, plus about 30 s of task reading |
+| ID  | Age         | App language | Device      | Session start | Screen recording | Phone video |
+|-----|-------------|--------------|-------------|---------------|------------------|-------------|
+| A   | \[FILL IN\] | Malay        | \[FILL IN\] | 10:19         | S1, 24 min       | P1–P4       |
+| B   | \[FILL IN\] | English      | \[FILL IN\] | 10:45         | S2, 10 min       | P5–P6       |
+| C   | \[FILL IN\] | English      | \[FILL IN\] | 10:55         | S3, 6 min        | P7          |
+| D   | \[FILL IN\] | Malay        | \[FILL IN\] | 11:01         | S4, 10 min       | P8–P9       |
+| E   | \[FILL IN\] | Malay        | \[FILL IN\] | 11:11         | S5, 11 min       | P10         |
+| F   | \[FILL IN\] | Malay        | \[FILL IN\] | 11:22         | S6, 11 min       | P11         |
 
-Experts do the tasks in number order: the child tasks come together after setup, so the expert switches role only twice, and T8 runs after the child tasks so the Learning Report has real answers to show.
+Participants are identified by letter only. No names appear in this report.
 
-Each session takes about 40 minutes: 5 for consent and briefing, 15 for the tasks, 10 for the heuristic sheet and framework drawing, and 10 for SUS and the interview. One member moderates, one takes notes and times tasks. A pilot with one lecturer or senior on \[DATE\] fixes timing. Scenario read to every expert: "You are the parent of Aiman, an 8-year-old autistic boy. You have just installed My Safety Island and want to set it up, try a few lessons the way Aiman would, and later check how he is doing."
+### 6.6 Results: task performance
 
-### 6.3 Metrics
+| Task | PASS / PARTIAL / FAIL (n of 6) | Mean time (s) | Mean wrong taps | Total hints | Main problem seen |
+|------|--------------------------------|---------------|-----------------|-------------|-------------------|
+| C1 Public or Private? | \[FILL IN\] | \[FILL IN\] | \[FILL IN\] | \[FILL IN\] | \[FILL IN\] |
+| C2 Body Change & What Helps | \[FILL IN\] | \[FILL IN\] | \[FILL IN\] | \[FILL IN\] | \[FILL IN\] |
+| C3 Name the Feeling | \[FILL IN\] | \[FILL IN\] | \[FILL IN\] | \[FILL IN\] | \[FILL IN\] |
+| C4 My Circles | \[FILL IN\] | \[FILL IN\] | \[FILL IN\] | \[FILL IN\] | \[FILL IN\] |
 
-| Metric             | Definition                                                                          |
-|--------------------|-------------------------------------------------------------------------------------|
-| Completion rate    | Tasks finished without help ÷ tasks attempted                                       |
-| Time on task       | Seconds from reading the task to the success screen, from the recording             |
-| Errors             | Wrong taps or turns off the expected path in Section 3                              |
-| Assists            | Times the moderator helped; an assisted task counts as not completed                |
-| Heuristic severity | 0 not a problem, 1 cosmetic, 2 minor, 3 major, 4 catastrophe                        |
-| Priority           | Average severity × number of experts who found the issue                            |
-| SUS                | Odd items: score − 1; even items: 5 − score; sum × 2.5 gives 0 to 100; benchmark 68 |
-| Framework match    | Parts of the official framework the expert drew correctly ÷ 9 parts                 |
+Overall pass rate: \[FILL IN\]%. Slowest task: \[FILL IN\]. Most wrong taps: \[FILL IN\]. \[ADD a chart of time on task per task.\]
 
-### 6.4 Participants
+### 6.7 Results: SUS
 
-| ID  | Name and title | Field       | Years       | Organisation | Date        |
-|-----|----------------|-------------|-------------|--------------|-------------|
-| E01 | \[FILL IN\]    | \[FILL IN\] | \[FILL IN\] | \[FILL IN\]  | \[FILL IN\] |
-| E02 | \[FILL IN\]    | \[FILL IN\] | \[FILL IN\] | \[FILL IN\]  | \[FILL IN\] |
-| E03 | \[FILL IN\]    | \[FILL IN\] | \[FILL IN\] | \[FILL IN\]  | \[FILL IN\] |
-| E04 | \[FILL IN\]    | \[FILL IN\] | \[FILL IN\] | \[FILL IN\]  | \[FILL IN\] |
-| E05 | \[FILL IN\]    | \[FILL IN\] | \[FILL IN\] | \[FILL IN\]  | \[FILL IN\] |
+| Participant | Item answers 1–10 | SUS (0–100) |
+|-------------|-------------------|-------------|
+| A           | \[FILL IN\]       | \[FILL IN\] |
+| B           | \[FILL IN\]       | \[FILL IN\] |
+| C           | \[FILL IN\]       | \[FILL IN\] |
+| D           | \[FILL IN\]       | \[FILL IN\] |
+| E           | \[FILL IN\]       | \[FILL IN\] |
+| F           | \[FILL IN\]       | \[FILL IN\] |
 
-\[Add rows E06 to E10 as sessions are completed.\]
+Mean \[FILL IN\], lowest \[FILL IN\], highest \[FILL IN\], against the benchmark of 68. \[ADD a bar chart of the six scores with a line at 68.\] With six participants and child-worded items, read the mean as a rough guide only.
 
-### 6.5 Results: task performance
+### 6.8 Results: recorded behaviour
 
-| Task | Completed (n/N) | Mean time (s) | Mean errors | Assists     | Main problem seen |
-|------|-----------------|---------------|-------------|-------------|-------------------|
-| T1   | \[FILL IN\]     | \[FILL IN\]   | \[FILL IN\] | \[FILL IN\] | \[FILL IN\]       |
-| T2   | \[FILL IN\]     | \[FILL IN\]   | \[FILL IN\] | \[FILL IN\] | \[FILL IN\]       |
-| T3   | \[FILL IN\]     | \[FILL IN\]   | \[FILL IN\] | \[FILL IN\] | \[FILL IN\]       |
-| T4   | \[FILL IN\]     | \[FILL IN\]   | \[FILL IN\] | \[FILL IN\] | \[FILL IN\]       |
-| T5   | \[FILL IN\]     | \[FILL IN\]   | \[FILL IN\] | \[FILL IN\] | \[FILL IN\]       |
-| T6   | \[FILL IN\]     | \[FILL IN\]   | \[FILL IN\] | \[FILL IN\] | \[FILL IN\]       |
-| T7   | \[FILL IN\]     | \[FILL IN\]   | \[FILL IN\] | \[FILL IN\] | \[FILL IN\]       |
-| T8   | \[FILL IN\]     | \[FILL IN\]   | \[FILL IN\] | \[FILL IN\] | \[FILL IN\]       |
-| T9   | \[FILL IN\]     | \[FILL IN\]   | \[FILL IN\] | \[FILL IN\] | \[FILL IN\]       |
+One row per notable moment, with the video and timestamp so it can be checked against the recording.
 
-Overall completion rate: \[FILL IN\]%. Slowest task: \[FILL IN\]. Most errors: \[FILL IN\]. \[ADD chart of time on task per task.\]
+| Participant | Task | Video and timestamp | What happened (path, wrong tap, reaction or comment) | Usability issue it shows |
+|-------------|------|---------------------|-------------------------------------------------------|--------------------------|
+| \[FILL IN\] | \[FILL IN\] | \[FILL IN\] | \[FILL IN\] | \[FILL IN\] |
 
-### 6.6 Results: SUS
+### 6.9 Analysis and action plan
 
-Per-expert SUS: \[FILL IN\]. Mean \[FILL IN\], minimum \[FILL IN\], maximum \[FILL IN\], against the 68 benchmark. With fewer than 10 respondents the mean is a rough indicator only.
+\[FILL IN after scoring: for each issue seen in more than one participant, the cause, which persona it affects most, the change, and how it will be checked.\]
 
-### 6.7 Results: heuristic issues
+| \#  | Issue       | Seen in (n of 6) | Recommended change | Effort      | Iteration   |
+|-----|-------------|------------------|--------------------|-------------|-------------|
+| 1   | \[FILL IN\] | \[FILL IN\]      | \[FILL IN\]        | \[FILL IN\] | \[FILL IN\] |
 
-Duplicate issues are merged and sorted by priority (severity × frequency).
+Evidence is in the Drive folder, shared as "Anyone with the link: Viewer": \[ADD LINK\]. It has one folder per participant (A to F), each holding the screen recording, the phone videos, the facilitator sheet and the SUS form. The blank task sheet, child SUS form and method infographic are also in the repository under `docs/week12/usability-test/`.
 
-| \#  | Issue       | Heuristic   | Screen / task | Found by (n) | Avg severity | Recommendation |
-|-----|-------------|-------------|---------------|--------------|--------------|----------------|
-| 1   | \[FILL IN\] | \[FILL IN\] | \[FILL IN\]   | \[FILL IN\]  | \[FILL IN\]  | \[FILL IN\]    |
-| 2   | \[FILL IN\] | \[FILL IN\] | \[FILL IN\]   | \[FILL IN\]  | \[FILL IN\]  | \[FILL IN\]    |
-| 3   | \[FILL IN\] | \[FILL IN\] | \[FILL IN\]   | \[FILL IN\]  | \[FILL IN\]  | \[FILL IN\]    |
+### 6.10 Expert review (in progress)
 
-\[ADD charts: issues per heuristic and severity distribution.\]
-
-### 6.8 Results: framework drawings
-
-Each drawing is scored against the official framework (Figure 11) on 9 parts: tick = understood, cross = missed, ~ = unclear.
-
-| Part of our framework          | E01 | E02 | E03 | E04 | E05 |
-|--------------------------------|-----|-----|-----|-----|-----|
-| Setup                          |     |     |     |     |     |
-| Home                           |     |     |     |     |     |
-| Contents                       |     |     |     |     |     |
-| 5 modules                      |     |     |     |     |     |
-| Topic pages                    |     |     |     |     |     |
-| Games                          |     |     |     |     |     |
-| Password gate (Learn together) |     |     |     |     |     |
-| Parent Portal and its tiles    |     |     |     |     |     |
-| Global navigation              |     |     |     |     |     |
-| Match (%)                      |     |     |     |     |     |
-
-Mean match: \[FILL IN\]%. Parts most often missed: \[FILL IN\]. Where an expert's picture differs from ours, navigation is unclear there and is added to 6.7. \[ADD photos of all drawings side by side.\]
-
-### 6.9 Results: recorded behaviour and quotes
-
-| Expert      | Time stamp  | Quote or observation | Task        | Linked issue \# |
-|-------------|-------------|----------------------|-------------|-----------------|
-| \[FILL IN\] | \[FILL IN\] | \[FILL IN\]          | \[FILL IN\] | \[FILL IN\]     |
-
-### 6.10 Analysis and action plan
-
-\[FILL IN after the sessions: for each top-priority issue, the cause, which persona it hurts most, the change, and how it will be checked.\]
-
-| \#  | Issue       | Recommended change | Effort      | Iteration   |
-|-----|-------------|--------------------|-------------|-------------|
-| 1   | \[FILL IN\] | \[FILL IN\]        | \[FILL IN\] | \[FILL IN\] |
-
-Evidence (consent forms, recordings, heuristic sheets, drawings, SUS) is in the Drive folder: \[ADD LINK\], organised as /Consent, /Screen, /Face, /Heuristic sheets, /Framework drawings, /SUS.
+An expert review with HCI, UX and development experts is still running alongside this test. It combines a timed walkthrough with think-aloud, heuristic evaluation against Nielsen's 10 heuristics (severity 0 to 4), a framework drawing and the standard SUS (Nielsen, 1994; Wharton et al., 1994). Its findings will be added here and merged into the action plan in 6.9. No expert results are reported yet.
 
 ## 7. Conclusion and Future Work
 
-My Safety Island has gone through four design iterations, each driven by a review of the running prototype. The design critique led to fixes for every critical issue and a single, predictable visual system, and the latest iteration made characters and password fields consistent across the app. The expert evaluation in Section 6 \[FILL IN: one sentence on the main result, e.g. completion rate, SUS mean and the top issue\].
+My Safety Island has gone through four design iterations, each driven by a review of the running prototype. The design critique led to fixes for every critical issue and a single, predictable visual system, and the latest iteration made characters and password fields consistent across the app. In the usability test in Section 6, six autistic participants worked through four tasks with picture cards. \[FILL IN: one sentence on the main result: pass rate, SUS mean against 68, and the top issue.\]
 
-- Apply the high-priority fixes from 6.10 and re-test the affected tasks.
+- Apply the high-priority fixes from 6.9 and re-test the affected tasks with the same participants where possible.
 
-- Run a small, ethics-approved study with 3 to 5 families and special-education teachers to measure real use.
+- Test the Calm button (the planned Take a Break task), which was replaced on the day and has not been tested with users.
+
+- Test with more participants, ideally 20 or more, across more than one centre, so the SUS score can be compared with the benchmark with more confidence.
+
+- Finish the expert review (6.10) and merge its issues into the action plan.
 
 - Test on more real phones and tablets, including real-microphone Balloon Breath and the camera activities.
 
@@ -445,27 +415,53 @@ My Safety Island has gone through four design iterations, each driven by a revie
 
 - Brooke, J. (1996). SUS: A "quick and dirty" usability scale. In P. W. Jordan et al. (Eds.), *Usability Evaluation in Industry* (pp. 189–194). Taylor & Francis.
 
+- Knight, V., Sartini, E., & Spriggs, A. D. (2015). Evaluating visual activity schedules as evidence-based practice for individuals with autism spectrum disorders. *Journal of Autism and Developmental Disorders, 45*(1), 157–178.
+
 - Nielsen, J. (1994). Heuristic evaluation. In J. Nielsen & R. L. Mack (Eds.), *Usability Inspection Methods*. John Wiley & Sons.
 
 - Nielsen, J., & Landauer, T. K. (1993). A mathematical model of the finding of usability problems. *Proceedings of INTERCHI '93*, 206–213.
 
-- Steinbrenner, J. R., et al. (2020). *Evidence-based practices for children, youth, and young adults with autism*. FPG Child Development Institute, UNC (NCAEP).
+- Sauro, J. (2011). *A practical guide to the System Usability Scale: Background, benchmarks & best practices*. Measuring Usability LLC.
 
-- Wharton, C., Rieman, J., Lewis, C., & Polson, P. (1994). The cognitive walkthrough method: A practitioner's guide. In *Usability Inspection Methods*. John Wiley & Sons.
+- Steinbrenner, J. R., et al. (2020). *Evidence-based practices for children, youth, and young adults with autism*. FPG Child Development Institute, UNC (NCAEP).
 
 - W3C (2018). *Web Content Accessibility Guidelines (WCAG) 2.1*.
 
+- W3C (2021). *Making Content Usable for People with Cognitive and Learning Disabilities*. W3C Working Group Note.
+
+- Wharton, C., Rieman, J., Lewis, C., & Polson, P. (1994). The cognitive walkthrough method: A practitioner's guide. In *Usability Inspection Methods*. John Wiley & Sons.
+
 ## Appendices
 
-**Appendix A, Consent form.** Study brief read; consent to screen and audio recording for the group and lecturer only; agree or not to be named with job title; free to stop at any time; recordings deleted after the course. Name, signature, date.
+**Appendix A, Consent.** Consent to take part and consent to be recorded are asked separately; for minors, from both the guardian and the participant. Recordings are for the group and lecturer only. Anyone can pause or stop at any time. Recordings are deleted after the course.
 
-**Appendix B, Expert profile form.** Name and title; field; years of experience; organisation; experience with autism or special needs; devices used daily.
+**Appendix B, Facilitator task sheet.** The session plan, setup checklist, the wording, route and hint rule for each task, the PASS / PARTIAL / FAIL rules, a record box per task (result, hints, time, wrong taps, tapped Home), and the participants' picture cards. File: `docs/week12/usability-test/2026-12-16-facilitator-task-list.pdf`.
 
-**Appendix C, Heuristic sheet.** For each of Nielsen's 10 heuristics: problem found, screen, severity 0 to 4, suggested fix. ASD checks: predictable layout, low sensory load, literal short language, errorless prompts, a calm way out on every screen.
+**Appendix C, Method infographic.** Session steps, team roles and what was tracked. File: `docs/week12/usability-test/2026-12-16-testing-plan-infographic.webp`. \[ADD the corrected infographic as a figure: 6 participants, tasks C1 to C4.\]
 
-**Appendix D, SUS questionnaire.** The standard 10 items, rated 1 (strongly disagree) to 5 (strongly agree).
+**Appendix D, Child SUS questionnaire.** Read aloud; the participant points to one of five faces: 1 No way, 2 No, 3 Not sure, 4 Yes, 5 Yes, a lot. File: `docs/week12/usability-test/2026-12-16-child-sus-form.pdf`.
 
-**Appendix E, Interview questions.**
+1.  I want to use this app again.
+
+2.  This app was confusing.
+
+3.  This app was easy to use.
+
+4.  I needed someone to help me use this app.
+
+5.  All the parts of this app fit together.
+
+6.  Some parts of this app felt mixed up.
+
+7.  Other kids could learn this app fast.
+
+8.  This app was hard work to use.
+
+9.  I knew what to do in this app.
+
+10. I had to learn a lot before I could start.
+
+**Appendix E, Expert review materials (in progress).** Heuristic sheet (Nielsen's 10 heuristics plus ASD checks, severity 0 to 4), the standard SUS, and these interview questions:
 
 1.  What was the biggest problem you met, and where?
 
@@ -477,4 +473,4 @@ My Safety Island has gone through four design iterations, each driven by a revie
 
 5.  If you could change one thing before release, what would it be?
 
-**Appendix F, Raw data.** Per-expert task logs (time, errors, assists, notes for T1 to T9), scanned forms and drawings, in the Drive folder \[ADD LINK\].
+**Appendix F, Raw data.** One folder per participant (A to F) in the Drive folder \[ADD LINK\]: the screen recording, the phone videos, the filled-in facilitator sheet and the SUS form.
