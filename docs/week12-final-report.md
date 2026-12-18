@@ -17,7 +17,7 @@ My Safety Island (SHE for ASD) is a calm, picture-led web app that teaches autis
 | Source code     | [github.com/Ystan35/she-for-asd](https://github.com/Ystan35/she-for-asd) |
 | Evidence folder | Google Drive, "Anyone with the link: Viewer": \[ADD LINK\]               |
 
-The report follows the six required sections of the Week 12 brief (I1 to I6). Section 3 describes the nine designed tasks, T1 to T9. Section 6 reports the four child tasks, C1 to C4, that were tested with autistic participants; the same four appear in the slides.
+The report follows the six required sections of the Week 12 brief (I1 to I6). Section 3 describes the four tested child tasks, C1 to C4, and nine more designed tasks, T1 to T9. Section 6 reports the test of C1 to C4 with autistic participants; the same four appear in the slides.
 
 ## 1. System Concept (I1)
 
@@ -75,13 +75,22 @@ The parent, guardian or teacher is a secondary user in every scenario: they run 
 
 ## 3. Core Task Flows and Interface Design (I3)
 
-Nine tasks were chosen that are new to users; none is "log in" or "open the app". Each is labelled by what drives it. Data-driven means stored data decides what the screen shows. Event-driven means the screen reacts to events as they happen (a tap, a timer, the microphone). Both means an event triggers the step and stored data decides or records the result.
+Thirteen tasks are described, all new to users; none is "log in" or "open the app". Four of them, C1 to C4, are the child tasks tested with six autistic participants on 16 December 2026 (Section 6). The other nine, T1 to T9, cover the rest of the app: they were designed and checked by script, but not yet tested with users. Each is labelled by what drives it. Data-driven means stored data decides what the screen shows. Event-driven means the screen reacts to events as they happen (a tap, a timer, the microphone). Both means an event triggers the step and stored data decides or records the result.
 
 ### 3.1 User task list
 
-The list is split by who does the task, and numbered in the order the experts do them: setup first, then the child tasks, then the parent tasks.
+The tested tasks come first. The designed tasks are split by who does them and numbered in the order the expert review uses: setup first, then the child tasks, then the parent tasks. C4 and T4 are the same task.
 
-#### Child tasks
+#### Tested child tasks (usability test, 16 December 2026)
+
+| ID | Task | Type | Why this type | Why it is new to the user |
+|----|------|------|---------------|---------------------------|
+| C1 | Public or Private? Open My Body: Public and Private, go to Games, play "Public or Private Place?" and sort 4 place photos into Public or Private | Both | Taps give instant feedback; each answer is saved to the game's progress, and two misses bring up the right answer | Judging real places by privacy, with a worked example first |
+| C2 | Body Change & What Helps: open Growing Up, go to Games, and in 3 rounds match each body change (for example pimples) to what helps (for example wash face gently) | Both | Taps are events; each match and the help level are saved, and misses go to the Learning Report | Matching a body change to a care action is a new way to play |
+| C3 | Name the Feeling: open My Feelings, then Name the Feeling; learn what a happy face looks like, then tap every happy face in Emotion Face Match; the same for sad, angry and scared | Both | Taps and the speaker buttons are events; finishing the 8 pages marks the topic done in saved progress | Finding every face that shows a feeling, not just one right answer |
+| C4 | My Circles (the same task as T4): learn the 5 circles in People and Boundaries, then put each person in the right circle, Level 1 of 3 | Both | Taps give instant feedback; answers are saved and the next level unlocks from stored progress | Sorting people into closeness circles is a new way to think about relationships |
+
+#### Designed child tasks (not yet tested with users)
 
 | ID  | Task                                                                                                                                                                                                                                               | Type         | Why this type                                                                                                                                                                                        | Why it is new to the user                                                                              |
 |-----|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------|
@@ -91,7 +100,7 @@ The list is split by who does the task, and numbered in the order the experts do
 | T5  | Open Stop! Hand Sign (Module 2), tap Start camera, and hold up an open palm for one second in each of the 3 scenes until "You can say STOP!" appears. With no camera, show the sign and press "I showed STOP"                                      | Both         | The live camera (hand detection) or the button press moves the scene back; finishing marks the topic done in the Learning Report                                                                     | Practising a real body response (the STOP hand) rather than only choosing an answer on screen          |
 | T6  | Open Emotion Mirror (Module 3), tap Start camera, pick a face (Happy, Sad, Angry or Scared) and copy it until the meter fills and the app praises you; repeat for all four                                                                         | Event-driven | The live camera reading of the child's face fills the meter; nothing is saved, and the photos are deleted on leaving the page                                                                        | Copying feeling faces in a camera mirror, with live feedback on how close the face is                  |
 
-#### Parent tasks
+#### Designed parent tasks (not yet tested with users)
 
 | ID  | Task                                                                                                                                                              | Type        | Why this type                                                                                 | Why it is new to the user                                        |
 |-----|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------|-----------------------------------------------------------------------------------------------|------------------------------------------------------------------|
@@ -116,10 +125,14 @@ These routes work from almost every screen, so each flow shows only its own extr
 
 ### 3.3 Interface flows
 
-Each flow diagram shows every screen in order, in-between states (feedback, errors, empty states), every route into a screen, and the action on each arrow. All routes were confirmed on 8 December 2026 by an automated script that taps through the real app at 1366 × 768.
+Each flow diagram shows every screen in order, in-between states (feedback, errors, empty states), every route into a screen, and the action on each arrow. All routes were confirmed by an automated script that taps through the real app at 1366 × 768: T1 to T9 on 8 December 2026, and C1 to C3 on 19 December 2026.
 
 | Task | Main path                                                                                                                                    | Key in-between states                                                                      | Data written or read                                           |
 |------|----------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|----------------------------------------------------------------|
+| C1   | Home → My Body topic card → Games → Public or Private Place? → Watch first → 4 places → Well done → Home | Worked example the first time; wrong once gives a hint; wrong twice shows the answer; idle hint | Each answer and the help level |
+| C2   | Home → Growing Up topic card → Games → Body Change & What Helps → 3 rounds → Well done → Home | Example button; wrong once gives a hint; wrong twice shows the right answer with a tick | Each match; misses for the Learning Report |
+| C3   | Home → My Feelings topic card → Name the Feeling → Happy page → Emotion Face Match (find all 5) → Next → Sad, Angry, Scared (8 pages) → Home | Wrong face: blue outline, "Try again!", then it un-picks itself; Show me, Listen and Steps buttons | Topic 3-1 marked done; answers counted for the Learning Report |
+| C4   | Same as T4 (Figure 8), started from the People and Boundaries topic card on Home | As T4 | As T4 |
 | T1   | Who is setting up? → password, child, voice, profile → Parent Portal → Start learning → Home                                                 | Passwords do not match; child or voice not picked                                          | Role, password, gender, voice, profile, hide setting, language |
 | T2   | Contents → Module 2 → Traffic Light pages 1 to 6 → Games → Green, Yellow or Red? → 5 rounds → Well done                                      | Watch first example; wrong once gives a hint; wrong twice shows the answer; idle hint      | Each answer, misses, clean rounds                              |
 | T3   | Module 3 → Calm Down Tools → Use my breath → Start microphone → blow about 4 s → Balloons: 1                                                 | Mic blocked falls back to press-and-hold; Calm button on any page is a second way in       | Nothing saved; "Your sound is never recorded"                  |
@@ -130,55 +143,67 @@ Each flow diagram shows every screen in order, in-between states (feedback, erro
 | T8   | Portal → Learning Report → needs more practice, often-wrong pictures → per-topic progress                                                    | Empty state "nothing flagged yet"; reset confirmation                                      | Everything on the page                                         |
 | T9   | Portal → Voice → Recording Mode → any lesson → Record → Stop → Listen → Finish                                                               | Microphone blocked message; Re-take or Delete                                              | One recording per line and language                            |
 
-Figures 1 to 11 (end of this section) show the legend, the nine flow diagrams and the official framework diagram. Each flow reads top to bottom, one screen per row, with the action on the arrow between rows; the two longest flows (T2 and T7) are split into two parts. The framework diagram is the answer key for the experts' drawings in the expert review (6.10).
+Figures 1 to 14 (end of this section) show the legend, the flows for the tested tasks C1 to C3 (Figures 2 to 4; C4 is the T4 flow, Figure 8), the nine flows for T1 to T9 and the official framework diagram. Each flow reads top to bottom, one screen per row, with the action on the arrow between rows; the two longest flows (T2 and T7) are split into two parts. The framework diagram is the answer key for the experts' drawings in the expert review (6.10).
 
 ![Legend: routes that work from almost every screen](flow-legend.png)
 
 *Figure 1. Legend for the flow diagrams and the global routes.*
 
+![C1 flow](flow-C1.png)
+
+*Figure 2. C1: Public or Private Place? game (child, tested on 16 December 2026).*
+
+![C2 flow](flow-C2.png)
+
+*Figure 3. C2: Body Change & What Helps game (child, tested).*
+
+![C3 flow](flow-C3.png)
+
+*Figure 4. C3: Name the Feeling, learn a face and find every face that shows it (child, tested).*
+
 ![T1 flow](flow-T1.png)
 
-*Figure 2. T1: first-run setup (parent).*
+*Figure 5. T1: first-run setup (parent).*
 
 ![T2 flow, part 1: lesson](flow-T2-part1.png)
 
 ![T2 flow, part 2: game](flow-T2-part2.png)
 
-*Figure 3. T2: Traffic Light lesson (part 1) and "Green, Yellow or Red?" game (part 2) (child).*
+*Figure 6. T2: Traffic Light lesson (part 1) and "Green, Yellow or Red?" game (part 2) (child).*
 
 ![T3 flow](flow-T3.png)
 
-*Figure 4. T3: calm down with Balloon Breath (child).*
+*Figure 7. T3: calm down with Balloon Breath (child).*
 
 ![T4 flow](flow-T4.png)
 
-*Figure 5. T4: My Circles lesson and practice (child).*
+*Figure 8. T4: My Circles lesson and practice (child); also task C4 in the usability test.*
 
 ![T5 flow](flow-T5.png)
 
-*Figure 6. T5: show the Stop! hand sign to the camera (child). The camera picture is Chrome's test camera; the hand detection was simulated for the screenshots.*
+*Figure 9. T5: show the Stop! hand sign to the camera (child). The camera picture is Chrome's test camera; the hand detection was simulated for the screenshots.*
 
 ![T6 flow](flow-T6.png)
 
-*Figure 7. T6: copy a feeling face in Emotion Mirror (child). The camera picture is Chrome's test camera; the face detection was simulated for the screenshots.*
+*Figure 10. T6: copy a feeling face in Emotion Mirror (child). The camera picture is Chrome's test camera; the face detection was simulated for the screenshots.*
 
 ![T7 flow, part 1: parent](flow-T7-part1.png)
 
 ![T7 flow, part 2: child](flow-T7-part2.png)
 
-*Figure 8. T7: lock a topic "With parent" (part 1, parent) and meet the password gate (part 2, child).*
+*Figure 11. T7: lock a topic "With parent" (part 1, parent) and meet the password gate (part 2, child).*
 
 ![T8 flow](flow-T8.png)
 
-*Figure 9. T8: find the topic that needs practice in the Learning Report (parent).*
+*Figure 12. T8: find the topic that needs practice in the Learning Report (parent).*
 
 ![T9 flow](flow-T9.png)
 
-*Figure 10. T9: record your own voice for a lesson line (parent).*
+*Figure 13. T9: record your own voice for a lesson line (parent).*
 
 ![Official system framework](framework-official.png)
 
-*Figure 11. Official system framework, the answer key for the experts' drawings.*
+*Figure 14. Official system framework, the answer key for the experts' drawings.*
 
 ## 4. Interactivity and Functionality (I4)
 
@@ -320,7 +345,7 @@ Four tasks were tested. All are new to the participants, none of whom had used t
 
 **Change on the day:** C3 was planned as *Take a Break*: find the Calm button on a lesson page and breathe with the circle. On the day, participants went straight into the games instead of looking for the Calm button, so the team ran C3 as Name the Feeling (the lesson and the Emotion Face Match game). The Calm button was therefore not tested, and it is listed in Section 7 for the next round.
 
-The routes for C1 to C4 follow the global navigation in Section 3.2. C4 is task T4 in Section 3. C1 to C3 use the same module, Games card and breadcrumb routes as the other child tasks.
+Section 3.1 lists the four tested tasks and Section 3.3 shows their flows, with every route in and in-between state: Figures 2 to 4 for C1 to C3, and Figure 8 for C4, which is task T4. All four also use the global routes in Section 3.2.
 
 ### 6.4 Metrics
 

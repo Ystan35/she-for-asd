@@ -82,6 +82,28 @@ async function grabState(p) {
 async function home(p) { await p.evaluate(() => { showPage('welcome'); window.scrollTo(0, 0); }); await wait(p, 700); }
 async function navTo(p, label) { await click(p, p.locator('nav a, nav button, .side-nav a, .side-nav button, aside a, aside button, [class*="nav"] button, [class*="nav"] a').filter({ hasText: label }).filter({ visible: true }).first(), 900); }
 
+// A sort game (two or three buckets): worked example, one wrong answer, then right answers to the end.
+async function sortGame(p, c) {
+  await snap(p, c + '-04a');
+  const got = p.locator('button').filter({ hasText: /Got it/ }).filter({ visible: true }).first();
+  if (await got.count()) await click(p, got, 1200);
+  await snap(p, c + '-04');
+  const ans = () => p.evaluate(() => { const x = document.querySelector('#gamePlayPage .sort-card:not(.done)'); return x && x.dataset.answer; });
+  const bucket = (b) => p.locator('#gamePlayPage .sort-bucket[data-bucket="' + b + '"]').filter({ visible: true }).first();
+  const all = await p.evaluate(() => [...document.querySelectorAll('#gamePlayPage .sort-bucket')].map((b) => b.dataset.bucket));
+  let a = await ans();
+  if (!a) { note(c, 'no data-answer on the card; buckets ' + all.join(',')); return; }
+  await click(p, bucket(all.find((b) => b !== a)), 1600); await snap(p, c + '-06');
+  for (let r = 0; r < 12; r++) {
+    const nx = p.locator('#gamePlayPage button, #feedbackPopup button').filter({ hasText: /Next|Continue|Finish/ }).filter({ visible: true }).first();
+    if (await nx.count()) await click(p, nx, 1300);
+    if (await p.locator('text=/Well done|Great job|All done|You finished/i').filter({ visible: true }).count()) break;
+    a = await ans(); if (!a) break;
+    if (await bucket(a).count()) { await click(p, bucket(a), 1500); if (r === 0) await snap(p, c + '-05'); }
+  }
+  await snap(p, c + '-07');
+}
+
 const TASKS = {
   async T1() {
     const p = await newPage(null);
@@ -201,6 +223,68 @@ const TASKS = {
       if (!placed) { note('T4', 'could not place a person'); break; }
     }
     await snap(p, 'T4-05');
+    await close(p);
+  },
+
+  // C1 to C3: the child tasks from the 16 Dec usability test, each started from a Home topic card as on the task cards.
+  async C1() {
+    const p = await newPage(setupState);
+    await home(p); await snap(p, 'C1-01');
+    await click(p, '.ht-card[data-module="1"]', 1100); await p.evaluate(() => window.scrollTo(0, 0)); await snap(p, 'C1-02');
+    await click(p, p.locator('#subModuleList .submenu-card').filter({ hasText: /Games/i }).first(), 900); await snap(p, 'C1-03');
+    await click(p, p.locator('#gamesListPage *:visible, [id*="gamesList"] *:visible').filter({ hasText: /^Public or Private Place\?$/ }).last(), 1500);
+    await sortGame(p, 'C1');
+    await close(p);
+  },
+
+  async C2() {
+    const p = await newPage(setupState);
+    await home(p);
+    await click(p, '.ht-card[data-module="4"]', 1100); await p.evaluate(() => window.scrollTo(0, 0)); await snap(p, 'C2-01');
+    await click(p, p.locator('#subModuleList .submenu-card').filter({ hasText: /Games/i }).first(), 900); await snap(p, 'C2-02');
+    await click(p, p.locator('#gamesListPage *:visible, [id*="gamesList"] *:visible').filter({ hasText: /^Body Change & What Helps$/ }).last(), 1500);
+    const got = p.locator('button').filter({ hasText: /Got it/ }).filter({ visible: true }).first();
+    if (await got.count()) await click(p, got, 1200);
+    await snap(p, 'C2-03');
+    const labels = () => p.locator('#gamePlayPage .match-label:not([disabled])').filter({ visible: true });
+    let first = true;
+    for (let r = 0; r < 8; r++) {
+      if (await p.locator('text=/Well done|Great job|All done/i').filter({ visible: true }).count()) break;
+      const n = await labels().count();
+      if (!n) { note('C2', 'no match labels at round ' + r); break; }
+      for (let k = 0; k < n; k++) {
+        const b = labels().nth(k);
+        if (await b.getAttribute('data-out')) continue;
+        await click(p, b, 1300);
+        if (await vis(p, '#matchNext').count()) break;
+        if (first) { await snap(p, 'C2-05'); first = false; }
+      }
+      if (r === 0) await snap(p, 'C2-04');
+      if (await vis(p, '#matchNext').count()) await click(p, '#matchNext', 1500);
+    }
+    await snap(p, 'C2-06');
+    await close(p);
+  },
+
+  async C3() {
+    const p = await newPage(setupState);
+    await home(p);
+    await click(p, '.ht-card[data-module="3"]', 1100); await p.evaluate(() => window.scrollTo(0, 0)); await snap(p, 'C3-01');
+    await click(p, p.locator('#subModuleList .submenu-card').filter({ hasText: /Name the Feeling/i }).first(), 1200); await snap(p, 'C3-02');
+    await click(p, '#nextEmotionHappyBtn', 1200); await snap(p, 'C3-03');
+    // tap every happy face (the grid shuffles, so find them by picture name)
+    await p.evaluate(() => {
+      const right = ['happy 1', 'happy 2', 'happy 4', 'happy 5', 'happy 6'];
+      document.querySelectorAll('#emotionMatchGrid > div').forEach((d) => {
+        const h = d.innerHTML.replace(/%20/g, ' ');
+        if (right.some((r) => h.includes(r + '.jpg'))) d.click();
+      });
+    });
+    await wait(p, 1500);
+    if (await vis(p, '#checkEmotionMatchBtn').count()) await click(p, '#checkEmotionMatchBtn', 1200);
+    await snap(p, 'C3-04');
+    await click(p, p.locator('#emotionMatchPage button').filter({ hasText: /Next/ }).filter({ visible: true }).last(), 1200);
+    await snap(p, 'C3-05');
     await close(p);
   },
 
@@ -345,7 +429,12 @@ const TASKS = {
   browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
   const want = process.argv.slice(2);
   const names = Object.keys(TASKS);
-  if (want.length && !want.includes('T1')) { const p = await newPage(null); await wizard(p, false); setupState = await grabState(p); await close(p); }
+  if (want.length && !want.includes('T1')) {
+    const p = await newPage(null); await wizard(p, false);
+    const go = p.locator('button').filter({ hasText: /Start learning/i }).filter({ visible: true }).first();
+    if (await go.count()) await click(p, go, 600); // finishes setup, as T1 does
+    setupState = await grabState(p); await close(p);
+  }
   for (const n of names) {
     if (want.length && !want.includes(n)) continue;
     console.log(n);
