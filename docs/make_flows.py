@@ -1,4 +1,4 @@
-"""Draws one interface-flow diagram per user task: docs/flow-legend.png and docs/flow-T1.png ... flow-T9.png.
+"""Draws one interface-flow diagram per user task: docs/flow-legend.png, flow-T1.png ... flow-T9.png and flow-C1.png ... flow-C3.png (the tasks tested on 16 Dec 2026).
 Screens come from docs/fig/flows/<code>.png (e.g. T2-07.png); a missing one shows a placeholder.
 Style follows the app: cream paper, deep green, Manrope + DM Sans from app/fonts.
 Run: python -X utf8 docs/make_flows.py   (needs playwright + Chrome)"""
@@ -13,7 +13,7 @@ SHOTS = os.path.join(OUT, 'fig', 'flows')
 # The report numbers the tasks differently from the screenshot codes: RENUMBER maps a code's task (T1..T6) to the label shown.
 RENUMBER = {}
 def L(t): return RENUMBER.get(t, t)
-STRIP_CODE = __import__('re').compile(r'\s*\(T\d-\d+\w?\)')
+STRIP_CODE = __import__('re').compile(r'\s*\([TC]\d-\d+\w?\)')
 def sc(x): return STRIP_CODE.sub('', x)
 
 TASKS = [
@@ -114,7 +114,41 @@ TASKS = [
   {'T6-01': ['Contents → My Feelings → Emotion Mirror', 'Home topic card: My Feelings']},
   {'T6-03': ['No face in view → "Move your face into the box."', 'No camera → "copy it with me" without the camera'],
    'T6-05': ['Play again or leaving the page deletes the photos']}, None),
+
+ # C1 to C3: child tasks from the usability test on 16 Dec 2026 (C4 is T4). Started from a Home topic card, as on the task cards.
+ ('C1', 'Public or Private Place? game', 'Child', 'Both',
+  'Taps are events with instant feedback; each answer is saved to the game\'s progress, and two wrong answers bring up the right one.',
+  [[('C1-01', 'Home', 'tap My Body: Public and Private'),
+    ('C1-02', 'Module 1: My Body: Public and Private', 'tap Games'),
+    ('C1-03', 'Games: My Body', 'tap Public or Private Place?'),
+    ('C1-04', 'Game: a place photo + Public / Private', 'tap the right one'),
+    ('C1-05', 'Feedback: "Yes!" + Next', 'Next … place 4'),
+    ('C1-07', 'Well done! Game finished, then tap Home', None)]],
+  {'C1-02': ['Contents → Module 1'], 'C1-03': ['Breadcrumb module menu → Games']},
+  {'C1-04': ['First time: worked example "Watch first" + Got it (C1-04a)', 'No tap for a while → gentle hint "Tap here"'],
+   'C1-05': ['Wrong once → hint, try again (C1-06)', 'Wrong twice → right answer shown']}, None),
+ ('C2', 'Body Change & What Helps game', 'Child', 'Both',
+  'Taps are events; each match and the help level are saved, and the Learning Report shows the misses.',
+  [[('C2-01', 'Module 4: Growing Up', 'tap Games'),
+    ('C2-02', 'Games: Growing Up', 'tap Body Change & What Helps'),
+    ('C2-03', 'Round 1 of 3: body change + 3 things that help', 'tap what helps'),
+    ('C2-04', 'Matched: ✓ + Next', 'Next … round 3'),
+    ('C2-06', 'Round 3 matched: Well done!, then tap Home', None)]],
+  {'C2-01': ['Home topic card: Growing Up', 'Contents → Module 4'], 'C2-03': ['Breadcrumb module menu → Games']},
+  {'C2-03': ['Example button: a worked example', 'Speaker buttons read each line aloud'],
+   'C2-04': ['Wrong once → hint, try again (C2-05)', 'Wrong twice → right answer shown with ✓']}, None),
+ ('C3', 'Name the Feeling: learn a face, then find every face that shows it', 'Child', 'Both',
+  'Taps and the speaker buttons are events; finding all the faces moves the topic on, and finishing marks it done in saved progress.',
+  [[('C3-01', 'Module 3: My Feelings', 'tap Name the Feeling'),
+    ('C3-02', 'Happy: what the face looks like (page 1 of 8)', 'Next'),
+    ('C3-03', 'Emotion Face Match: "Found 0 of 5"', 'tap every happy face'),
+    ('C3-04', '"You found them all! Tap Next."', 'Next'),
+    ('C3-05', 'Sad (page 3 of 8): same steps for sad, angry, scared', None)]],
+  {'C3-01': ['Home topic card: My Feelings', 'Contents → Module 3']},
+  {'C3-03': ['Show me / Listen / Steps buttons explain the game', 'Wrong face → blue outline, "Try again!", then it un-picks itself'],
+   'C3-05': ['After page 8 (scared faces): topic done, tap Home']}, None),
 ]
+
 
 
 
