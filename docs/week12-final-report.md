@@ -315,7 +315,7 @@ We ran a **moderated, face-to-face** usability test at Pondoku with six autistic
 
 - **Ethics and consent:** consent for taking part and for recording was asked separately. For minors, both the guardian and the participant were asked. Anyone could pause or stop at any time, and the facilitator stopped a task straight away if a participant became upset.
 
-- **Limitation, sample size:** six participants is well below the 20 the course recommends for SUS. Access to autistic participants was limited to one centre and one morning. The SUS mean is therefore a rough indicator only, and the task observations carry more weight than the score.
+- **Sample size:** autistic participants are a specialised group and hard to recruit, so the lecturer agreed that five or more participants is enough for this test. We tested six, at one centre in one morning.
 
 ### 6.2 Procedure
 
@@ -394,7 +394,7 @@ Overall pass rate: \[FILL IN\]%. Slowest task: \[FILL IN\]. Most wrong taps: \[F
 | E           | \[FILL IN\]       | \[FILL IN\] |
 | F           | \[FILL IN\]       | \[FILL IN\] |
 
-Mean \[FILL IN\], lowest \[FILL IN\], highest \[FILL IN\], against the benchmark of 68. \[ADD a bar chart of the six scores with a line at 68.\] With six participants and child-worded items, read the mean as a rough guide only.
+Mean \[FILL IN\], lowest \[FILL IN\], highest \[FILL IN\], against the benchmark of 68. \[ADD a bar chart of the six scores with a line at 68.\]
 
 ### 6.8 Results: recorded behaviour
 
@@ -426,7 +426,7 @@ My Safety Island has gone through four design iterations, each driven by a revie
 
 - Test the Calm button (the planned Take a Break task), which was replaced on the day and has not been tested with users.
 
-- Test with more participants, ideally 20 or more, across more than one centre, so the SUS score can be compared with the benchmark with more confidence.
+- Run the test at a second centre to see whether the results hold elsewhere.
 
 - Finish the expert review (6.10) and merge its issues into the action plan.
 
