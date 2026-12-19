@@ -213,7 +213,9 @@
             h += '</div>';
         });
         h += '<button class="pr-reset" onclick="resetProgress()">' + T.reset + '</button>';
-        document.getElementById('progressReportBody').innerHTML = h;
+        var body = document.getElementById('progressReportBody');
+        body.innerHTML = h;
+        if (window.msiGames) { var pc = msiGames.practiceCards(); if (pc.childNodes.length) body.insertBefore(pc, body.querySelector('.pr-reset')); }
     };
     function subTitle(id) {
         var t = translations[currentLang];

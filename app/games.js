@@ -553,11 +553,11 @@
     function practiceCard(g) {
         var rk = RULE[g.id], d = document.createElement('div');
         if (!rk) return d;
-        d.id = 'gamePractice'; d.style.cssText = 'max-width:520px;margin:20px auto 0;padding:14px 16px;background:white;border:2px dashed var(--nu-green);border-radius:14px;text-align:left;';
-        var h = document.createElement('div'); h.textContent = t('gamesPracticeH'); h.style.cssText = 'font-weight:800;color:var(--nu-green);margin-bottom:6px;';
+        d.className = 'game-practice'; d.style.cssText = 'max-width:520px;margin:12px auto 0;padding:14px 16px;background:white;border:2px dashed var(--nu-green);border-radius:14px;text-align:left;';
+        var h = document.createElement('div'); h.textContent = t(g.titleKey) + ': ' + t('gamesPracticeH'); h.style.cssText = 'font-weight:800;color:var(--nu-green);margin-bottom:6px;';
         var pp = document.createElement('p'); pp.textContent = t('p_' + rk); pp.style.cssText = 'margin:0 0 10px;font-size:15px;color:var(--nu-ink);line-height:1.5;';
         var lab = document.createElement('label'); lab.style.cssText = 'display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;color:var(--nu-ink);cursor:pointer;';
-        var cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'gamePracticeDone'; cb.checked = stat(g.id).real; cb.style.cssText = 'width:24px;height:24px;';
+        var cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'gamePracticeDone-' + g.id; cb.checked = stat(g.id).real; cb.style.cssText = 'width:24px;height:24px;';
         cb.onchange = function() { setStat(g.id, function(o) { o.real = cb.checked; }); };
         lab.appendChild(cb); lab.appendChild(document.createTextNode(t('gamesPracticeDone')));
         d.appendChild(h); d.appendChild(pp); d.appendChild(lab);
@@ -721,31 +721,10 @@
         var congrats = document.createElement('p');
         congrats.textContent = t('gamesCongrats'); congrats.style.cssText = 'font-size:17px;font-weight:700;color:var(--nu-ink);margin:0 0 10px;';
         r.appendChild(h);
-        r.appendChild(speakBtn(t('gamesDone') + ' ' + t('gamesCongrats')));
         r.appendChild(congrats);
 
-        if (promptedCount > 0 || independentAcc < 80 || play.tier === 0) {
-            var statLine = document.createElement('p');
-            statLine.id = 'gameIndepSummary';
-            statLine.className = 'g-indep-summary';
-            statLine.textContent = fmt(t('gamesIndepStat'), { n: independentAcc }) + (independentAcc < 80 && prof.tierControl === 'auto' ? ' · ' + t('gamesMasteryStay') : '');
-            r.appendChild(statLine);
-        }
-
-        var rk = RULE[g.id];
-        if (rk) {
-            var recap = document.createElement('div');
-            recap.id = 'gameRuleRecap';
-            recap.textContent = t('gamesRule') + ': ' + t(rk);
-            r.appendChild(recap);
-        }
-
-        function btn(id, label, primary, fn) {
-            var b = document.createElement('button'); b.id = id; b.type = 'button'; b.textContent = label; b.onclick = fn;
-            b.style.cssText = 'min-height:48px;padding:12px 24px;border-radius:14px;font-size:16px;font-weight:700;cursor:pointer;' +
-                (primary ? 'border:none;background:var(--nu-green);color:white;' : 'border:2px solid var(--nu-green);background:white;color:var(--nu-green);');
-            return b;
-        }
+        var g = play.g, rk = RULE[g.id];
+        function again(tier) { return function() { open(g.id, tier); }; }
         var pin = stat(g.id).pinnedTier;
         var nextTier;
         if (typeof pin === 'number' && pin >= 0 && pin <= 3) nextTier = pin;
@@ -753,14 +732,9 @@
         else if (masteryAcc >= 80 && (stat(g.id).masteryStreak || 0) >= 2 && play.tier < 3) nextTier = play.tier + 1;
         else nextTier = play.tier;
 
-        var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:12px;flex-wrap:wrap;justify-content:center;';
-        row.appendChild(btn('gameAgain', t('gamesAgain'), true, function() { open(g.id, nextTier); }));
-        if (play.tier > 0) {
-            row.appendChild(btn('gameEasier', t('gamesEasier'), false, function() { open(g.id, play.tier - 1); }));
-        }
-        row.appendChild(btn('gameToModule', t('gamesToModule'), false, function() { renderSubModules(g.module); }));
-        r.appendChild(row); r.appendChild(practiceCard(g));
-        gameSpeak(t('gamesDone') + ' ' + t('gamesCongrats'));
+        // the popup comes last, so nothing that runs after it can close it
+        msiEndPopup({ kind: 'game', title: REWARD[reward()] + ' ' + t('gamesDone'), say: rk ? t('gamesRule') + ': ' + t(rk) : t('gamesCongrats'),
+            ids: { next: 'gameNext', again: 'gameAgain' }, onAgain: again(nextTier), onNext: msiNextTarget(g.id) });
     }
 
     var RULE = {
@@ -1046,6 +1020,12 @@
             return ico + t0;
         },
         activeModule: function() { return listModule; },
+        // grown-up "practised it for real" tick for every game that has been played (shown in the Learning Report)
+        practiceCards: function() {
+            var box = document.createElement('div');
+            games.forEach(function(g) { if (stat(g.id).plays) box.appendChild(practiceCard(g)); });
+            return box;
+        },
         showList: function(m) { listModule = Number(m); showPage('gamesList'); },
         renderList: renderList, renderPlay: renderPlay,
         backFromList: function() { renderSubModules(listModule); },

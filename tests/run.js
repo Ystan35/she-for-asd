@@ -1743,13 +1743,13 @@ async function appTests() {
     noErrors();
   });
 
-  await test('Pace: after a game the grown-up gets a practise-it-for-real card with a tick, and the reward picture can be chosen', async () => {
+  await test('Pace: the grown-up gets a practise-it-for-real tick in the Learning Report, and the reward picture can be chosen', async () => {
     const r = await page.evaluate(async () => {
       msiGames.forget(); localStorage.setItem('msi_reward', JSON.stringify({ k: 'train' }));
       msiGames.open('1-2-place');
       const n = msiGames.games.find((g) => g.id === '1-2-place').build().cards.length;
       for (let i = 0; i < n; i++) { const w = document.getElementById('sortNext'); if (document.getElementById('gameHint').textContent.includes('Watch') && w) w.click(); document.querySelector('.sort-bucket[data-bucket="' + document.querySelector('.sort-card').dataset.answer + '"]').click(); const nx = document.getElementById('sortNext'); if (nx && nx.style.display !== 'none') nx.click(); }
-      const card = document.getElementById('gamePractice'); card.querySelector('input').click();
+      renderProgressReport(); const card = document.querySelector('#progressReportBody .game-practice'); card.querySelector('input').click();
       return { text: card.textContent.length > 60, reward: document.getElementById('gameResult').textContent.includes('🚂'), real: msiGames.stat('1-2-place').real };
     });
     eq(r, { text: true, reward: true, real: true });
@@ -1797,13 +1797,16 @@ async function appTests() {
     noErrors();
   });
 
-  await test('Game end: a congratulations message, Back to module and Play again', async () => {
+  await test('Game end: a congratulations star line, and a popup with Next, Do it again and Take a break', async () => {
     await page.evaluate(() => msiGames.open('2-1-types'));
     for (let i = 0; i < 4; i++) await page.evaluate(() => { const c = document.querySelector('.sort-card'); document.querySelector('.sort-bucket[data-bucket="' + c.dataset.answer + '"]').click(); const n = document.querySelector('#sortNext'); if (n && n.style.display !== 'none') n.click(); });
     const t = await page.textContent('#gameResult'); ok(t.includes('⭐') && t.includes('You finished the game'), t);
     ok(await page.evaluate(() => !!document.getElementById('gameAgain')), 'Play again');
-    await page.evaluate(() => document.getElementById('gameToModule').click());
-    eq(await page.evaluate(() => getComputedStyle(document.getElementById('subModulePage')).display), 'block', 'Back to module opens the module');
+    eq(await page.evaluate(() => [...document.querySelectorAll('#msiChoicePopup .msi-pop-choices button')].map((b) => b.id), ), ['gameNext', 'gameAgain', ''], 'Next, Do it again, Take a break');
+    ok(await page.evaluate(() => !/\d\s*%/.test(document.getElementById('msiChoicePopup').textContent + document.getElementById('gameResult').textContent)), 'no percentage shown to the child');
+    ok(await page.evaluate(() => !document.getElementById('gameToModule') && !document.getElementById('gameEasier') && !document.getElementById('gameIndepSummary')), 'old buttons are gone');
+    await page.evaluate(() => document.getElementById('gameNext').click());
+    eq(await page.evaluate(() => [getComputedStyle(document.getElementById('gamePlayPage')).display, msiGames.current().id !== '2-1-types']), ['block', true], 'Next opens the next game of the module');
     noErrors();
   });
 
@@ -3106,7 +3109,7 @@ async function appTests() {
       }
       const hist0 = msiGames.history().slice(-1)[0];
 
-      // Round B: Tier 1 without prompts, 1 mistake on first item (2/3 = 67% < 80%) -> stays on Tier 1 + #gameEasier works
+      // Round B: Tier 1 without prompts, 1 mistake on first item (2/3 = 67% < 80%) -> stays on Tier 1
       msiUxSet({ promptMode: 'off' });
       msiGames.open('2-4-pick', 1);
       document.querySelector('#gamePlayHost .pick-choice:not([data-right="1"])').click();
@@ -3124,7 +3127,6 @@ async function appTests() {
         document.querySelector('#gamePlayHost .pick-choice[data-right="1"]').click();
         document.getElementById('pickNext').click();
       }
-      const easierExists = !!document.getElementById('gameEasier');
       // Pace rule: ONE clean round is not enough to move up; a 2nd clean round in a row is required.
       document.getElementById('gameAgain').click(); // streak 1 -> stays on Tier 1
       for (let i = 0; i < 3; i++) {
@@ -3137,7 +3139,7 @@ async function appTests() {
         document.getElementById('pickNext').click();
       }
       const advancedTier = msiGames.stat('2-4-pick').lastTier;
-      document.getElementById('gameEasier').click(); // Rolls back Tier 2 -> Tier 1
+      msiGames.open('2-4-pick', 1); // an easier set is the caregiver's choice now (level lock), not a child button
       const rolledBackCount = document.querySelectorAll('#gamePlayHost .pick-choice').length;
       const rolledBackText = document.getElementById('gamePlayHost').textContent;
 
@@ -3155,17 +3157,17 @@ async function appTests() {
       const hasStage0Aria = [...document.querySelectorAll('#portalAnalyticsCard svg.pa-trend-svg .pa-hit')]
         .some((el0) => /Stage 0/i.test(el0.getAttribute('aria-label') || ''));
 
-      return { hist0, hasSummary, stayedTier, easierExists, advancedTier, rolledBackCount, rolledBackText, pinVal, hasIndepPill, hasPromptedDot, hasStage0Aria };
+      return { hist0, hasSummary, stayedTier, easierExists: !!document.getElementById('gameEasier'), advancedTier, rolledBackCount, rolledBackText, pinVal, hasIndepPill, hasPromptedDot, hasStage0Aria };
     });
     eq(masteryRes.hist0.tier, 0);
     eq(masteryRes.hist0.independentAcc, 0);
     ok(masteryRes.hist0.prompted > 0, 'prompted item count recorded');
-    eq(masteryRes.hasSummary, true, 'independent summary shown on prompted/low-independent finish');
+    eq(masteryRes.hasSummary, false, 'no score line is shown to the child');
     eq(masteryRes.stayedTier, 1, 'independentAcc < 80 stays on Tier 1');
-    eq(masteryRes.easierExists, true, '#gameEasier shown on Tier >= 1');
+    eq(masteryRes.easierExists, false, 'no child-facing Easier button');
     eq(masteryRes.advancedTier, 2, 'independentAcc >= 80 advances Tier 1 -> Tier 2');
-    eq(masteryRes.rolledBackCount, 3, '#gameEasier opens easier tier cleanly');
-    ok(/do not know|too tight|pushes me/i.test(masteryRes.rolledBackText), '#gameEasier restores Tier 1 scenario');
+    eq(masteryRes.rolledBackCount, 3, 'Tier 1 opens cleanly');
+    ok(/do not know|too tight|pushes me/i.test(masteryRes.rolledBackText), 'Tier 1 scenario');
     eq(masteryRes.pinVal, 0, 'caregiver level lock saves pinnedTier 0');
     eq(masteryRes.hasIndepPill, true, 'Analytics shows Independent accuracy pill');
     eq(masteryRes.hasPromptedDot, true, 'Analytics distinguishes guided sessions with hollow ring dot');
