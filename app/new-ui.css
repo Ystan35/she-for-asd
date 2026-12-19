@@ -1604,10 +1604,10 @@ html.msi-soft .floating-word { opacity: 1 !important; }
 }
 
 .msi-clue-box {
-  margin-top: 25px;
+  margin-top: 10px;
   background: #FFF8E1;
   border-radius: 16px;
-  padding: 20px;
+  padding: 10px 14px;
   border: 2px solid #F9A825;
 }
 .msi-clue-row {
@@ -1617,7 +1617,7 @@ html.msi-soft .floating-word { opacity: 1 !important; }
 }
 .msi-clue-ico { font-size: 28px; }
 .msi-clue-title { font-size: 18px; font-weight: 700; color: #6D4C00; }
-.msi-clue-desc { margin: 10px 0 0 0; color: #333; font-size: 14px; line-height: 1.55; }
+.msi-clue-desc { margin: 4px 0 0 0; color: #333; font-size: 14px; line-height: 1.4; }
 
 #feedbackPopup {
   position: fixed;
@@ -2316,3 +2316,226 @@ body.focus-mode .howto-palm-arc {
 }
 .msi-pop-resume { position: fixed; left: 50%; transform: translateX(-50%); bottom: 96px; z-index: 8999; min-height: 56px; padding: 10px 28px; border-radius: 999px; border: 2px solid var(--nu-green); background: var(--nu-green); color: #fff; font: 700 20px/1 inherit; cursor: pointer; box-shadow: 0 4px 14px rgba(var(--nu-shadow-rgb),.2); }
 @media (min-width: 900px) { .msi-pop-resume { bottom: 16px; } }
+
+/* ===== Fixed Next bar (js/progress-and-reports.js): Calm moves to the top row, the page-n-of-t strip hides,
+   and page roots leave room for bar + navigation so nothing sits under them ===== */
+body.msi-bar-on #calmBtn, body.msi-bar-on.bottom-bar-on #calmBtn { top: 71px; bottom: auto !important; }
+body.msi-bar-on #planStrip { display: none !important; }
+body.msi-bar-on :where(body, main) > div[id]:not(#photoBar):not(#reviewBar):not(#recBar):not(#langBox):not(#setupWizard):not([id*="Modal"]):not([id*="opup"]) { padding-bottom: 190px !important; }
+@media (min-width: 900px) { body.msi-bar-on :where(body, main) > div[id]:not(#photoBar):not(#reviewBar):not(#recBar):not(#langBox):not(#setupWizard):not([id*="Modal"]):not([id*="opup"]) { padding-bottom: 120px !important; } }
+/* One pager card at a time: it may use the room above the bar; the picture box gives way first (never below 120px) */
+.fm-cap { max-height: var(--fm-avail, none); display: flex; flex-direction: column; box-sizing: border-box; }
+.fm-cap > div[style*="justify-content: center"] { flex: 0 1 auto; min-height: 120px; }
+@media (max-width: 899px) {
+  body.msi-bar-on :where(body, main) > div[id] > button:first-child { margin-bottom: 6px !important; }
+  /* traffic-light pill row: the title already names the colour */
+  :is(#greenLightPage, #greenLightPage2, #yellowLightPage, #yellowLightPage2, #redLightPage, #redLightPage2) > div:nth-child(2):not(.card-grid) { display: none; }
+}
+.fm-cap > img { flex: 0 1 auto; min-height: 120px; object-fit: contain; }
+@media (max-width: 899px) {
+  body.msi-bar-on :where(body, main) > div[id] > p:not(.pr-sub) { margin-bottom: 8px !important; }
+  body.msi-bar-on :where(body, main) > div[id] > h1 { margin-top: 0 !important; margin-bottom: 4px !important; }
+  .fm-cap[style*="padding: 20px"] { padding: 12px 16px !important; }
+  .fm-cap > img[style*="margin: 0 auto 15px"] { margin-bottom: 8px !important; }
+}
+/* Phones, pager pages: content starts right under the fixed Back / Calm row (the repeated id outranks the long :not() chain above) */
+@media (max-width: 899px) {
+  :is(body.msi-lp, body.msi-bar-on, body.g-playing) #main-content#main-content#main-content#main-content#main-content#main-content#main-content#main-content > div[id] { --page-pt: 60px; }
+}
+.fm-pic { display: flex; justify-content: center; }
+.fm-cap > .fm-pic { flex: 0 1 auto; min-height: 120px; }
+.fm-pic img { width: auto !important; max-width: 100%; max-height: 100%; object-fit: contain; margin: 0 !important; }
+@media (max-width: 899px) {
+  #completeLearningContent { margin-top: 12px !important; padding: 16px 20px !important; }
+  #completeLearningText { margin-bottom: 6px !important; line-height: 1.5 !important; }
+  #deepBreathingPage > div[style*="height: 200px"] { height: 140px !important; margin-bottom: 12px !important; }
+}
+/* "How to play" guide bar: one slim row on phones */
+@media (max-width: 560px) {
+  .howto.howto-bar { padding: 4px 8px; margin: 2px auto 6px; width: auto; max-width: 100%; }
+  .howto.howto-bar .howto-head { gap: 5px; flex-wrap: nowrap; }
+  .howto.howto-bar .howto-head > span { gap: 5px; flex-wrap: nowrap; }
+  .howto.howto-bar button { min-height: 44px; padding: 0 10px; font-size: 13px; }
+}
+/* Hygiene drag quizzes on phones: slots and tray share one screen above the fixed Next bar */
+@media (max-width: 560px) {
+  #handWashingQuizTitle, #toothBrushingQuizTitle, #showeringQuizTitle { display: none; }
+  .drop-zone, .tooth-drop-zone, .shower-drop-zone { max-width: 72px !important; }
+  div:has(> .drop-zone), div:has(> .tooth-drop-zone), div:has(> .shower-drop-zone) { margin-bottom: 10px !important; gap: 8px !important; }
+  #handWashingQuizPage .tap-hint, #toothBrushingQuizPage .tap-hint, #showeringQuizPage .tap-hint { margin: 4px auto; padding: 6px 12px; }
+  #quizFeedback, #toothQuizFeedback, #showerQuizFeedback { margin-bottom: 4px !important; min-height: 24px !important; }
+  #handWashingQuizSubtitle, #toothBrushingQuizSubtitle, #showeringQuizSubtitle { margin-bottom: 6px !important; }
+}
+/* Question pages on phones: the page title is already in the top bar, so it stays for screen readers only; Listen sits beside its text */
+#scenarioTitle, [id^="socialScenario"][id$="Title"], [id$="MatchTitle"], #practiceTitle, #practiceSubtitle {
+  position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important; border: 0 !important;
+}
+/* Emotion face match: the question and its Listen button share a row */
+div:has(> [id$="MatchSubtitle"]) { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; margin-bottom: 8px !important; }
+div:has(> [id$="MatchSubtitle"]) > [id$="MatchCount"] { flex-basis: 100%; text-align: center; margin: 0 !important; }
+div:has(> [id$="MatchSubtitle"]) > p { margin: 0 !important; }
+/* meter: step 2 replaces step 1 once the size is right */
+.meter-sizes:has(~ .meter-tools:not(.locked)), .meter-step-head:has(+ .meter-sizes):has(~ .meter-tools:not(.locked)), .meter-tools.locked, .meter-step-head:has(+ .meter-tools.locked) { display: none !important; }
+@media (max-width: 560px) {
+  #handWashingQuizTitle, #toothBrushingQuizTitle, #showeringQuizTitle {
+    position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important; border: 0 !important;
+  }
+  #scenarioImageContainer { height: 172px !important; }
+  #scenarioCard > div:last-child { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 12px !important; }
+  #scenarioText { margin: 0 !important; flex: 1; text-align: left; }
+  #trafficLightOptions { margin: 10px 0 !important; gap: 10px !important; }
+  #trafficLightOptions button { padding: 10px 18px !important; }
+  div:has(> [id^="socialScenario"][id$="Question"]) { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 8px !important; }
+  [id^="socialScenario"] [id$="OptionA"] > div:first-child, [id^="socialScenario"] [id$="OptionB"] > div:first-child { padding: 2px 8px !important; font-size: 16px !important; }
+  [id^="socialScenario"] [id$="OptionA"] > div:last-child, [id^="socialScenario"] [id$="OptionB"] > div:last-child { display: flex; align-items: center; gap: 2px; padding: 6px 4px 6px 8px !important; }
+  [id^="socialScenario"] [id$="OptionA"] > div:last-child > p, [id^="socialScenario"] [id$="OptionB"] > div:last-child > p { flex: 1; text-align: left; }
+  [id^="socialScenario"] [id$="OptionA"] > div:last-child > button, [id^="socialScenario"] [id$="OptionB"] > div:last-child > button { margin: 0 !important; flex: none; }
+}
+/* Phones, every lesson page: Calm in the top row; the page-n-of-t strip becomes dots between Back and Calm, so neither covers an answer */
+@media (max-width: 899px) {
+  body.msi-lp #calmBtn, body.msi-lp.bottom-bar-on #calmBtn { top: 71px; bottom: auto !important; }
+  body.msi-lp:not(.msi-bar-on) #planStrip { top: 71px; bottom: auto; left: 50%; transform: translateX(-50%); width: max-content; max-width: 150px; min-height: 44px; padding: 4px 10px; justify-content: center; }
+  body.msi-lp #planStrip .ux-lab { display: none; }
+}
+
+/* ===== Games on phones and tablets: one screen, no scrolling. The page is a column as tall as the room above the
+   bottom navigation; the picture takes whatever the rest leaves (never below 120px), so nothing needs scrolling ===== */
+:root { --msi-nav-h: 86px; }
+@media (max-width: 899px) {
+  /* (the repeated id outranks the long :not() padding / min-height rules for lesson pages) */
+  body.g-playing #main-content#main-content#main-content#main-content#main-content#main-content#main-content#main-content > #gamePlayPage:not([style*="display: none"]) {
+    display: flex !important; flex-direction: column; box-sizing: border-box;
+    height: calc(100dvh - var(--crumbs-h, 61px) - var(--msi-nav-h)); min-height: 0 !important; padding-bottom: 8px !important;
+  }
+  #gamePlayPage > * { flex: none; }
+  #gamePlayPage > #gamePlayHost { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; margin-top: 0 !important; }
+  #gamePlayTitle { position: absolute !important; width: 1px; height: 1px; margin: -1px !important; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* "1 of 3" sits in the top row between Back and Calm */
+  #gameDots { position: fixed; top: 77px; left: 50%; transform: translateX(-50%); margin: 0 !important; z-index: 800; }
+  #gamePrompt { flex-wrap: nowrap !important; gap: 6px !important; margin: 0 auto 6px !important; align-items: center; justify-content: center; font-size: 14.5px !important; line-height: 1.3; width: 100%; }
+  #gamePrompt > span { flex: 1 1 auto; min-width: 0; text-align: left; }
+  #gamePrompt > button { flex: none; min-width: 48px; min-height: 48px !important; }
+  #gameRuleBtn, #gameExampleBtn { font-size: 0 !important; padding: 0 !important; width: 48px; }
+  #gameRuleBtn::before { content: "?"; font-size: 20px; }
+  #gameExampleBtn::before { content: "\1F440"; font-size: 20px; }
+  #gameHint { min-height: 0; margin: 0 auto 4px !important; padding: 3px 8px; font-size: 13px !important; line-height: 1.25; }
+  #gameHint:empty { display: none; }
+  /* pick: picture, question, three answers */
+  #gamePlayHost.g-pickhost > img { flex: 1 1 0; min-height: 120px; max-height: none !important; width: 100% !important; object-fit: contain !important; margin: 0 !important; }
+  #gamePlayHost.g-pickhost > :not(img):not(.sort-card) { flex: none; }
+  /* sort: the picture card gives way first */
+  #gamePlayHost > .sort-card, #gamePlayHost > div > .sort-card { display: flex !important; flex-direction: column; margin-bottom: 0 !important; min-height: 0; flex: 1 1 0; }
+  #gamePlayHost .sort-card > img { flex: 1 1 0; min-height: 120px; max-height: none !important; object-fit: contain; }
+  #gamePlayHost .sort-card > .sort-cap { flex: none; margin-top: 6px !important; }
+  #gamePlayHost .sort-bucket { min-height: 48px !important; }
+  #gamePlayHost button[aria-label]:not(.sort-bucket) { min-width: 48px !important; min-height: 48px !important; }
+  #gamePlayHost > #sortNext { min-height: 48px !important; padding-top: 8px !important; padding-bottom: 8px !important; }
+  #gamePlayHost > div:has(> div > .sort-bucket) { gap: 4px !important; }
+  /* four or more buckets: two columns, so the picture keeps its room */
+  #gamePlayHost > div:has(> div:nth-child(4) > .sort-bucket) { display: grid !important; grid-template-columns: 1fr 1fr; gap: 6px !important; }
+  #gamePlayHost > div:has(> div:nth-child(4) > .sort-bucket) > div { min-width: 0; gap: 4px !important; }
+  #gamePlayHost > div:has(> div:nth-child(4) > .sort-bucket) .sort-bucket { min-width: 0; padding-left: 6px !important; padding-right: 6px !important; font-size: 15px !important; }
+  #gamePlayHost .sort-card { padding: 4px !important; }
+  #gamePlayHost > #sortNext { margin: 0 auto !important; }
+  /* match: one picture, its options as slim rows */
+  .g-matchhost.g-match-single { display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto; min-height: 0; }
+  .g-matchhost .g-match-colhead { display: none; }
+  .g-matchhost .g-match-col:first-child { flex: 1 1 0; min-height: 0; gap: 6px; }
+  .g-matchhost .match-pic, .g-matchhost .match-pic.is-single { flex: 1 1 0; min-height: 120px !important; padding: 6px !important; }
+  .g-matchhost .match-pic { position: relative; }
+  .g-matchhost .match-pic img { position: absolute; inset: 6px; width: calc(100% - 12px) !important; height: calc(100% - 12px) !important; max-height: none; }
+  .g-matchhost .g-match-col:last-child { flex: none; gap: 6px; }
+  .g-matchhost .g-match-col:last-child > div { gap: 6px !important; }
+  .match-label { min-height: 50px !important; padding: 3px 10px !important; gap: 8px !important; }
+  .match-label .opt-txt { font-size: 15px !important; line-height: 1.2 !important; }
+  .match-label .opt-viz { width: 42px; height: 42px; }
+  .g-matchhost .match-cap { gap: 6px !important; }
+  .g-matchhost .match-cap > span { font-size: 15px !important; line-height: 1.25 !important; }
+}
+
+/* ===== My Circles practice on phones: wheel on top, a slim person card and the two circle buttons below ===== */
+@media (max-width: 899px) {
+  #relationshipPracticePage #rpGame { padding-bottom: 0 !important; gap: 6px; }
+  #relationshipPracticePage #rpWheel { max-width: min(100%, 235px, calc(100dvh - 500px)) !important; min-width: 190px; }
+  #relationshipPracticePage > button[onclick="backToRelationshipModule()"] { margin: 6px auto 0 !important; }
+  #relationshipPracticePage .rp-card:not(.rp-fin) { display: grid; grid-template-columns: 92px 1fr; column-gap: 10px; align-items: center; text-align: left; padding: 6px 12px; }
+  #relationshipPracticePage .rp-card .rp-fb { grid-column: 1 / -1; grid-row: 1; }
+  #relationshipPracticePage .rp-card .rp-art { grid-column: 1; grid-row: 2 / span 2; }
+  #relationshipPracticePage .rp-card .rp-art svg { width: 92px !important; }
+  #relationshipPracticePage .rp-card .rp-name { grid-column: 2; grid-row: 2; justify-content: flex-start; }
+  #relationshipPracticePage .rp-card .rp-name h2 { margin: 0; font-size: 20px; }
+  #relationshipPracticePage .rp-card #rpMsg { grid-column: 2; grid-row: 3; margin: 2px 0 0; font-size: 14px; line-height: 1.3; }
+  #relationshipPracticePage #rpSide { gap: 6px; }
+}
+
+/* ===== My Circles on phones: Back / Next row is the fixed bar ===== */
+@media (max-width: 899px) {
+  #relCircles .rc-nav { position: fixed; left: 12px; right: 12px; bottom: var(--msi-nav-h, 86px); z-index: 1500; max-width: 560px; margin: 0 auto !important; padding: 8px; box-sizing: border-box; background: #fff; border-radius: 18px; box-shadow: 0 4px 15px rgba(0,0,0,.12); }
+  #relCircles .rc-nav button { min-height: 64px; border-radius: 14px !important; }
+  #relCircles .rc-nav #rcNext { flex: 1 1 auto; font-size: 20px !important; }
+  #relationshipCategorisationPage #relCircles { margin-bottom: 0 !important; }
+  #relationshipCategorisationPage #relCircles > div:first-child { max-width: min(270px, calc(100dvh - 520px)) !important; min-width: 200px; }
+  #rcCard { margin-top: 6px !important; padding: 10px 14px !important; }
+}
+
+/* ===== Body parts on phones: one picture at a time (private, then public), sized to the room above the bar ===== */
+@media (max-width: 899px) {
+  #bpPageTitle { position: absolute !important; width: 1px; height: 1px; margin: -1px !important; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #bodyPartsPage .instruction-box { padding: 6px 12px !important; margin-bottom: 6px !important; }
+  #bodyPartsPage .gender-tabs { margin-bottom: 6px !important; }
+  #bodyPartsPage #bodyImageContainer #imageWrapper { flex-direction: column !important; align-items: center; padding: 4px !important; }
+  #bodyPartsPage #imageWrapper > div { flex: 0 0 auto !important; width: fit-content; margin: 0 auto; }
+  #bodyPartsPage #imageWrapper img { width: auto !important; max-width: 100%; height: calc(var(--fm-avail, 420px) - 56px); }
+  #bodyPartsPage #learningMode #bodyContainer > div:last-child { margin-top: 6px !important; }
+}
+@media (max-width: 899px) {
+  /* practice: the red "Private" legend repeats the instruction, so the picture and the two buttons share the screen */
+  #bodyPartsPage #practiceMode > div[style*="max-width: 450px"] { max-width: min(450px, 40vh, calc((100dvh - 430px) * .75)) !important; }
+  #bodyPartsPage #practiceMode > div:has(#bpPracticeLegendPrivate) { display: none !important; }
+  #bodyPartsPage #practiceMode > div[style*="margin-top: 30px"] { margin-top: 8px !important; }
+  #bodyPartsPage #practiceMode .instruction-box { margin-bottom: 6px !important; }
+}
+
+/* ===== Laptops: pages that were taller than the window ===== */
+@media (min-width: 900px) {
+  #relationshipPracticePage #rpWheel { max-width: min(520px, calc(100vh - 420px)); }
+  #relationshipPracticePage #rpGame { padding-bottom: 0; }
+  #boundariesRulesPage > div:has(> #boundariesQuestionCard) { display: grid; grid-template-columns: minmax(0, 1fr) 220px; column-gap: 20px; align-items: center; max-width: 960px !important; }
+  #boundariesRulesPage > div:has(> #boundariesQuestionCard) > #boundariesQuestionCard { grid-column: 1; grid-row: 1 / span 2; margin: 0 !important; }
+  #boundariesRulesPage > div:has(> #boundariesQuestionCard) > div { grid-column: 2; flex-direction: column; margin: 0 !important; }
+  #boundariesRulesPage > div:has(> #boundariesQuestionCard) > #boundariesProgressText { grid-column: 2; grid-row: 2; margin: 8px 0 0 !important; align-self: start; }
+}
+
+/* ===== Phones: longer languages (Malay) need a little more give ===== */
+@media (max-width: 560px) {
+  #relCircles .rc-nav { flex-wrap: nowrap; }
+  #relCircles .rc-nav #rcCount, #relCircles .rc-nav #rcNext, #relCircles .rc-nav #rcPrev { white-space: nowrap; }
+  #relCircles .rc-nav #rcNext { padding: 12px 14px !important; }
+  #rcImg { width: 64px !important; height: 64px !important; }
+  #rcWho { font-size: 14px !important; line-height: 1.35 !important; margin: 2px 0 !important; }
+  #rcTouch { font-size: 14px !important; }
+  #rcName { font-size: 19px !important; }
+  #relationshipCategorisationPage #relCircles > div:first-child { max-width: min(270px, calc(100dvh - 560px)) !important; min-width: 170px; }
+  #relationshipPracticePage #rpWheel { max-width: min(100%, 215px, calc(100dvh - 500px)) !important; min-width: 170px; }
+  #relationshipPracticePage .rp-lvl { font-size: 15px; }
+  #relationshipPracticePage .rp-card:not(.rp-fin) { padding: 4px 10px; }
+  #relationshipPracticePage .rp-card .rp-art svg { width: 76px !important; }
+  #relationshipPracticePage .rp-card:not(.rp-fin) { grid-template-columns: 76px 1fr; }
+  #relationshipPracticePage #rpChips button { min-height: 48px; }
+  #gamesListTitle { font-size: 19px !important; margin-bottom: 6px !important; }
+  #gamesList .game-card { padding: 8px 14px !important; }
+  #gamesOptions { margin-top: 6px !important; }
+  body [id^="socialScenario"] [id$="OptionA"] > div:last-child p, body [id^="socialScenario"] [id$="OptionB"] > div:last-child p { font-size: 14px !important; line-height: 1.3 !important; }
+  body [id^="socialScenario"] [id$="Question"] { font-size: 16px !important; line-height: 1.3 !important; }
+}
+@media (max-width: 560px) {
+  body [id^="socialScenario"] [id$="Question"] { margin: 0 !important; }
+  div:has(> [id^="socialScenario"][id$="Question"]) { margin-bottom: 4px !important; }
+  body [id^="socialScenario"] [id$="OptionA"] > div:last-child > button, body [id^="socialScenario"] [id$="OptionB"] > div:last-child > button { min-width: 36px !important; width: 36px; min-height: 48px !important; padding: 0 !important; }
+  body [id^="socialScenario"] [id$="OptionA"] > div:last-child, body [id^="socialScenario"] [id$="OptionB"] > div:last-child { padding: 4px 2px 4px 6px !important; }
+  body [id^="socialScenario"] [id$="OptionA"] > div:last-child p, body [id^="socialScenario"] [id$="OptionB"] > div:last-child p { font-size: 13px !important; line-height: 1.25 !important; }
+}
+@media (min-width: 900px) {
+  #trafficLightOptions { margin: 12px 0 !important; }
+  #trafficLightOptions button { padding: 12px 18px !important; }
+}
