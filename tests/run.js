@@ -1349,6 +1349,25 @@ async function appTests() {
     noErrors();
   });
 
+  await test('Sort game answer popup: 1st wrong tap opens nothing, 2nd wrong tap opens a reveal popup with the rule and one Next', async () => {
+    await page.evaluate(() => { updateLanguage('en'); msiUxSet({ promptMode: 'off' }); msiGames.open('2-1-sort', 1); });
+    const wrongTap = () => page.evaluate(() => { const c = document.querySelector('.sort-card'); const b = [...document.querySelectorAll('.sort-bucket')].find((x) => x.dataset.bucket !== c.dataset.answer && !x.dataset.out); b.click(); });
+    await page.evaluate(() => { document.querySelector('#sortNext') && document.querySelector('#sortNext').click(); }); // watch-first "Got it" if shown
+    await wrongTap();
+    eq(await page.evaluate(() => !!document.getElementById('msiChoicePopup')), false, 'no popup after the first wrong tap');
+    await page.waitForTimeout(450);
+    await wrongTap();
+    const r = await page.evaluate(() => {
+      const d = document.getElementById('msiChoicePopup');
+      return { open: !!d, tone: d && d.className.includes('msi-pop-reveal'), btns: d ? [...d.querySelectorAll('.msi-pop-choices button')].map((b) => b.id) : [], hint: document.getElementById('gameHint').textContent.replace('✓', '').trim(), text: d ? d.textContent : '' };
+    });
+    ok(r.open && r.tone, 'reveal popup opened'); eq(r.btns, ['sortNext']); ok(r.text.includes(r.hint.replace(/^This is the right answer\.\s*/, '').slice(0, 20)), 'popup carries the rule text: ' + r.text);
+    await page.evaluate(() => document.getElementById('sortNext').click());
+    eq(await page.evaluate(() => [!!document.getElementById('msiChoicePopup'), document.querySelectorAll('.sort-card').length]), [false, 1], 'Next closes it and shows the next picture');
+    await page.evaluate(() => msiGames.forget());
+    noErrors();
+  });
+
   await test('Sort games show one picture at a time; Next/Finish is pressed by the child; the game ends with a star', async () => {
     await page.evaluate(() => msiGames.open('2-1-types'));
     eq(await page.evaluate(() => document.querySelectorAll('.sort-card').length), 1);

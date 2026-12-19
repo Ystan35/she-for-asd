@@ -818,6 +818,14 @@
         };
     }
 
+    // Right or revealed answer: one big Next in the shared popup (opened synchronously inside the answer handler)
+    function answerPopup(id, step, hasMore, onNext) {
+        var title = t(step === 'reveal' ? 'gamesReveal' : 'gamesYes'), say = (play && play.lastSay) || '';
+        if (say.indexOf(title) === 0) say = say.slice(title.length).trim();
+        msiChoicePopup.open({ tone: step === 'reveal' ? 'reveal' : 'ok', title: title, say: say,
+            choices: [{ id: id, label: t(hasMore ? 'pickNext' : 'pickFinish') + ' ›', primary: true, onPick: onNext }] });
+    }
+
     function paintTierBar() {
         var bar = el('gameTierBar');
         if (bar) bar.remove();
@@ -1154,13 +1162,13 @@
         }
         var list = document.createElement('div'); list.style.cssText = 'display:flex;flex-direction:column;gap:10px;';
         var next = document.createElement('button');
-        next.type = 'button'; next.textContent = t('pickNext') + ' ›'; next.id = 'sortNext';
+        next.type = 'button'; next.textContent = t('pickNext') + ' ›'; next.id = 'sortNext'; // only used for the watch-first "Got it"; the answer Next lives in the popup
         next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:var(--nu-green);color:white;font-size:16px;font-weight:700;cursor:pointer;';
+        var goNext, moreSort;
         function wireSortNext() {
-            var hasMore = round.cards.some(function(x) { return !api.isDone(x.image); });
-            if (hasMore) {
-                next.textContent = t('pickNext') + ' ›';
-                next.onclick = function() {
+            moreSort = round.cards.some(function(x) { return !api.isDone(x.image); });
+            if (moreSort) {
+                goNext = function() {
                     armTransitionLock();
                     updateDots(); setHint('', ''); round.cur = null; window.scrollTo(0, 0);
                     host.innerHTML = ''; templates.sort(host, round, api);
@@ -1169,10 +1177,8 @@
                     var fbEl = host.querySelector('.sort-bucket'); if (fbEl) fbEl.focus();
                 };
             } else {
-                next.textContent = t('pickFinish') + ' ›';
-                next.onclick = function() {
+                goNext = function() {
                     armTransitionLock();
-                    next.style.display = 'none';
                     api.finish();
                 };
             }
@@ -1196,10 +1202,8 @@
                 var rb = btns[c.answer]; rb.style.borderColor = '#fff'; rb.style.boxShadow = '0 0 0 4px #2E7D32';
                 if (rb.textContent.indexOf('✓') < 0) rb.textContent = '✓ ' + rb.textContent;
                 if (step === 'reveal') { rb.classList.add('g-pulse', 'revealed'); }
-                rb.scrollIntoView({ block: 'center', behavior: 'auto' });
                 wireSortNext();
-                next.style.display = 'block';
-                next.focus();
+                answerPopup('sortNext', step, moreSort, goNext);
             });
             btns[k] = b; row.appendChild(b); row.appendChild(speakBtn(t(d[2]))); list.appendChild(row);
         });
@@ -1237,11 +1241,11 @@
                 }, msiGames.hintMs[lv]);
             }
         }
-        host.classList.add('g-pickhost'); host.appendChild(card); host.appendChild(list); host.appendChild(next);
+        host.classList.add('g-pickhost'); host.appendChild(card); host.appendChild(list); if (round.watching) host.appendChild(next);
         if (round.watching && !play.demoCancel) {
             setTimeout(function() { if (round.watching && currentPage === 'gamePlay') runPointerDemo(host, card, btns[c.answer]); }, 60);
         }
-        if (api.isDone(c.image) && !api.isFinished()) { wireSortNext(); next.style.display = 'block'; }
+        if (api.isDone(c.image) && !api.isFinished()) { wireSortNext(); answerPopup('sortNext', 'correct', moreSort, goNext); }
         if (api.isDone(c.image)) { card.classList.add('done'); var rb0 = btns[c.answer]; rb0.style.boxShadow = '0 0 0 4px #2E7D32'; if (rb0.textContent.indexOf('✓') < 0) rb0.textContent = '✓ ' + rb0.textContent; }
     };
 
@@ -1786,26 +1790,21 @@
         var labEl = document.createElement('div');
         labEl.style.cssText = 'display:flex;flex-direction:column;gap:10px;';
 
-        var next = document.createElement('button');
-        next.type = 'button'; next.id = 'matchNext'; next.textContent = t('pickNext') + ' ›';
-        next.style.cssText = 'display:none;min-height:48px;margin:14px auto 0;padding:12px 28px;border:none;border-radius:14px;background:var(--nu-green);color:white;font-size:16px;font-weight:700;cursor:pointer;';
+        var goNext, moreMatch;
         function wireMatchNext() {
-            var hasMore = round.pairs.some(function(x) { return !api.isDone(x.id); });
-            if (hasMore) {
-                next.textContent = t('pickNext') + ' ›';
-                next.onclick = function() {
+            moreMatch = round.pairs.some(function(x) { return !api.isDone(x.id); });
+            if (moreMatch) {
+                goNext = function() {
                     armTransitionLock();
-                    updateDots(); setHint('', ''); round.cur = null; window.scrollTo(0, 0);
+                    updateDots(); setHint('', ''); round.cur = null;
                     host.innerHTML = ''; templates.match(host, round, api);
                     var nextCap = play ? itemCaptionText(play) : '';
                     if (nextCap) gameSpeak(nextCap);
                     var ml = host.querySelector('.match-label:not([disabled])'); if (ml) ml.focus();
                 };
             } else {
-                next.textContent = t('pickFinish') + ' ›';
-                next.onclick = function() {
+                goNext = function() {
                     armTransitionLock();
-                    next.style.display = 'none';
                     api.finish();
                 };
             }
@@ -1854,20 +1853,18 @@
                 if (txtEl && txtEl.textContent.indexOf('✓') < 0) txtEl.textContent = '✓ ' + txtEl.textContent;
                 if (step === 'reveal') rb.classList.add('g-pulse', 'revealed');
                 wireMatchNext();
-                next.style.display = 'block';
-                next.scrollIntoView({ block: 'nearest', behavior: 'auto' });
-                next.focus();
+                answerPopup('matchNext', step, moreMatch, goNext);
             });
             labels[id] = b; row.appendChild(b); row.appendChild(speakBtn(t(p.labelKey))); labEl.appendChild(row);
         });
 
         colLeft.appendChild(headLeft); colLeft.appendChild(picEl);
         if (capEl) colLeft.appendChild(capEl);
-        colRight.appendChild(headRight); colRight.appendChild(labEl); colRight.appendChild(next);
+        colRight.appendChild(headRight); colRight.appendChild(labEl);
         wrap.appendChild(colLeft); wrap.appendChild(colRight);
         host.appendChild(wrap);
         if (!done) schedulePrompt(curPair.id, function() { return labels[curPair.id]; });
-        if (done && !api.isFinished()) { wireMatchNext(); next.style.display = 'block'; }
+        if (done && !api.isFinished()) { wireMatchNext(); answerPopup('matchNext', 'correct', moreMatch, goNext); }
     };
 
     register({
