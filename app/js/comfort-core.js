@@ -260,6 +260,7 @@
         try { window.dispatchEvent(new CustomEvent('msi:calmopen')); } catch (e) {}
         calmBalloon = false; paintCalm(); openDlg(calm); startRing();
     }
+    window.msiOpenCalm = openCalm;
     function closeCalm() {
         var fn = onCalmDone; onCalmDone = null;
         clearInterval(tick); if (anim) { try { anim.cancel(); } catch (e) {} anim = null; }

@@ -3681,6 +3681,80 @@ async function appTests() {
     }
   });
 
+  await test('Choice popup: 3 choices, focus, Tab trap, Esc pill, silent mode, fit, languages, Take a break returns', async () => {
+    const out = [];
+    for (const vp of [{ width: 375, height: 800 }, { width: 1280, height: 800 }]) {
+      const ctx = await browser.newContext({ viewport: vp });
+      await ctx.addInitScript(() => { localStorage.setItem('msiProfile', JSON.stringify({ role: 'parent', child: 'boy', voice: 'female', setupDone: true })); });
+      const pg = await ctx.newPage();
+      const errs = [];
+      pg.on('pageerror', (e) => errs.push(e.message));
+      await pg.goto('file://' + APP_FILE);
+      await pg.waitForTimeout(350);
+      const r = await pg.evaluate(async () => {
+        const o = {}; const log = []; window.speak = (t) => log.push(t); window.__ev = [];
+        window.addEventListener('msi:popupopen', () => window.__ev.push('o')); window.addEventListener('msi:popupclose', () => window.__ev.push('c'));
+        const media = document.createElement('div');
+        media.innerHTML = '<div style="height:170px;background:#ccd"></div><div style="height:170px;background:#cdc"></div>';
+        const picked = [];
+        msiChoicePopup.open({ title: 'Well done!', say: 'Because it is safe.', media,
+          choices: [{ id: 'cpA', label: 'A', primary: true, onPick: () => picked.push('A') }, { id: 'cpB', label: 'B' }, { id: 'cpC', label: 'C' }, { id: 'cpD', label: 'D' }] });
+        const d = document.getElementById('msiChoicePopup');
+        o.role = d.getAttribute('role'); o.modal = d.getAttribute('aria-modal'); o.open = msiChoicePopup.isOpen();
+        o.btns = d.querySelectorAll('.msi-pop-choices button').length; o.focus = document.activeElement.id; o.spokenOnOpen = log.length;
+        o.notModal = !d.querySelector('.modal');
+        const card = d.querySelector('.msi-pop-card'), last = d.querySelector('.msi-pop-choices').lastElementChild.getBoundingClientRect();
+        o.fit = card.scrollHeight <= card.clientHeight + 2 && last.bottom <= innerHeight;
+        // Esc -> pill, pill -> same popup
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        o.afterEsc = [msiChoicePopup.isOpen(), !!document.getElementById('msiPopResume')];
+        document.getElementById('msiPopResume').click();
+        o.afterPill = [msiChoicePopup.isOpen(), !document.getElementById('msiPopResume'), document.activeElement.id];
+        document.getElementById('cpA').click();
+        o.picked = picked.join(''); o.closed = !msiChoicePopup.isOpen();
+        // silent mode: no auto speak; Listen still speaks once
+        msiUxPreset('nonListener'); log.length = 0;
+        msiChoicePopup.open({ title: 'T', say: 'S', choices: [{ id: 'cpA', label: 'A' }] });
+        o.silentAuto = log.length;
+        document.getElementById('msiPopListen').click(); o.silentListen = log.length;
+        msiChoicePopup.close(); msiUxPreset('standard');
+        // end popup: exactly Next / Again / Break, labels follow the language
+        msiEndPopup({ title: 'You finished it!', onNext() { window.__nx = 1; }, onAgain() {}, ids: { next: 'epN', again: 'epA' } });
+        const lab = () => [...document.querySelectorAll('#msiChoicePopup .msi-pop-choices button')].map((b) => b.textContent);
+        o.en = lab(); updateLanguage('my'); o.my = lab(); updateLanguage('zh'); o.zh = lab(); updateLanguage('en');
+        o.primary = document.activeElement.id;
+        // Take a break -> Calm; closing Calm brings the popup back
+        let saved = 0; msiChoicePopup.close();
+        msiEndPopup({ title: 'x', onNext() {}, onBreak() { saved++; } });
+        [...document.querySelectorAll('#msiChoicePopup button')].find((b) => /break/i.test(b.textContent)).click();
+        o.calm = [saved, msiChoicePopup.isOpen(), !!document.getElementById('calmNow').hasAttribute('data-msi-open')];
+        document.getElementById('calmReady').click();
+        o.back = msiChoicePopup.isOpen(); msiChoicePopup.close();
+        o.ev = window.__ev.join('');
+        return o;
+      });
+      out.push(r);
+      eq(errs, [], vp.width + ' no page errors');
+      await ctx.close();
+    }
+    for (const r of out) {
+      eq([r.role, r.modal, r.open, r.btns, r.focus, r.notModal], ['dialog', 'true', true, 3, 'cpA', true], 'dialog basics, 4th choice dropped, primary focused');
+      eq(r.spokenOnOpen, 1, 'reads aloud on open'); eq(r.fit, true, 'card with 2-panel media fits the viewport');
+      eq(r.afterEsc, [false, true], 'Esc hides the popup and shows the resume pill'); eq(r.afterPill, [true, true, 'cpA'], 'pill reopens it');
+      eq([r.picked, r.closed], ['A', true]); eq([r.silentAuto, r.silentListen], [0, 1], 'silent mode: no auto speak, Listen speaks once');
+      eq(r.en, ['› Next', '↻ Do it again', '☾ Take a break']); eq(r.my[0], '› Seterusnya'); eq(r.zh[2], '☾ 休息一下'); eq(r.primary, 'epN');
+      eq(r.calm, [1, false, true], 'Take a break saves and opens Calm'); eq(r.back, true, 'closing Calm reopens the popup');
+      ok(r.ev.startsWith('o'), 'popupopen fired');
+    }
+    // Tab stays inside
+    const ctx = await browser.newContext({ viewport: { width: 375, height: 800 } });
+    await ctx.addInitScript(() => { localStorage.setItem('msiProfile', JSON.stringify({ role: 'parent', child: 'boy', voice: 'female', setupDone: true })); });
+    const pg = await ctx.newPage(); await pg.goto('file://' + APP_FILE); await pg.waitForTimeout(350);
+    await pg.evaluate(() => msiChoicePopup.open({ title: 'T', choices: [{ id: 'cpA', label: 'A' }, { id: 'cpB', label: 'B' }] }));
+    for (let i = 0; i < 6; i++) { await pg.keyboard.press('Tab'); ok(await pg.evaluate(() => !!document.activeElement.closest('#msiChoicePopup')), 'Tab stays in the popup'); }
+    await ctx.close();
+  });
+
   await browser.close();
 }
 

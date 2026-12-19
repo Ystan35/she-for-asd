@@ -53,6 +53,7 @@
     "js/boundaries-and-touch.js",
     "js/breathing-tool.js",
     "js/comfort-core.js",
+    "js/choice-popup.js",
     "js/content-translations.js",
     "js/contrast-guard.js",
     "js/emotion-pages.js",
