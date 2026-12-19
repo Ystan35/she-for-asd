@@ -2570,3 +2570,131 @@ div:has(> [id$="MatchSubtitle"]) > p { margin: 0 !important; }
   #boundariesQuestionCard { padding: 10px 14px !important; margin-bottom: 8px !important; }
   #boundariesYesBtn, #boundariesNoBtn { padding-top: 8px !important; padding-bottom: 8px !important; }
 }
+
+/* ===== Pictures (stage 1b): the room freed by popups and the fixed Next bar goes to the teaching picture.
+   One card at a time: the card is as tall as the room above the bar (--fm-avail); its picture takes what the text leaves and is never cropped.
+   (@layer msi-fit: layered !important beats the unlayered !important size caps above and in css/app.css) ===== */
+@layer msi-fit {
+  :is(#toothBrushingPage, #showerStepsPage, #morningHygienePage, #morningHygienePage2, #toiletRoutinePage, #handWashingPage, #wetDreamPage) .fm-cap:has(img) {
+    height: var(--fm-avail, 340px) !important; padding: 12px !important; gap: 10px !important; align-items: stretch !important; justify-content: center;
+  }
+  :is(#toothBrushingPage, #showerStepsPage, #morningHygienePage, #morningHygienePage2, #toiletRoutinePage, #handWashingPage, #wetDreamPage) .fm-cap > img {
+    flex: 1 1 0 !important; min-height: 160px !important; max-height: none !important; width: 100% !important; height: auto !important; object-fit: contain !important; border-radius: 12px;
+  }
+  /* hand washing: two pictures side by side, each at least 160 wide */
+  #handWashingPage .fm-cap > div:has(> img) { flex: 1 1 0; min-height: 160px; display: flex; gap: 6px !important; }
+  #handWashingPage .fm-cap > div > img { flex: 1 1 0; min-width: 0; max-height: none !important; height: 100% !important; width: auto !important; object-fit: contain !important; }
+  #handWashingPage { padding-left: 12px !important; padding-right: 12px !important; }
+  #handWashingPage .fm-cap:has(img) { padding-left: 0 !important; padding-right: 0 !important; }
+  #handWashingPage .fm-cap > h3 { padding: 0 14px; text-align: center; }
+  /* wet dream: picture above the text and its Listen button */
+  #wetDreamPage .fm-cap > div:has(> img) { flex: 1 1 0; min-height: 0; display: flex !important; flex-direction: column; align-items: stretch !important; gap: 8px !important; }
+  #wetDreamPage .fm-cap > div > img { flex: 1 1 0 !important; min-height: 160px !important; max-height: none !important; width: 100% !important; height: auto !important; object-fit: contain !important; }
+  #wetDreamPage .fm-cap > div > p { flex: none !important; text-align: left; }
+  #wetDreamPage .fm-cap > div > button { align-self: flex-end; margin-top: -48px; }
+}
+/* Laptops: two columns, picture left, words right (instead of a viewport-height cap) */
+@media (min-width: 900px) { @layer msi-fit {
+  :is(#toothBrushingPage, #showerStepsPage, #morningHygienePage, #morningHygienePage2, #toiletRoutinePage, #handWashingPage, #wetDreamPage) div:has(> .fm-cap) { max-width: min(1000px, 100%) !important; }
+  :is(#toothBrushingPage, #showerStepsPage, #morningHygienePage, #morningHygienePage2, #toiletRoutinePage, #handWashingPage) .fm-cap:has(img) {
+    flex-direction: row !important; align-items: center !important; gap: 32px !important; padding: 20px !important;
+  }
+  :is(#toothBrushingPage, #showerStepsPage, #morningHygienePage, #morningHygienePage2, #toiletRoutinePage) .fm-cap > img {
+    flex: 0 0 min(56%, calc(var(--fm-avail, 440px) - 40px)) !important; width: auto !important; height: 100% !important; min-height: 0 !important;
+  }
+  #handWashingPage .fm-cap > div:has(> img) { flex: 0 0 58% !important; height: 100%; min-height: 0; }
+  #handWashingPage .fm-cap > h3 { flex: 1 1 0; text-align: left; padding: 0; font-size: 24px !important; }
+  :is(#toothBrushingPage, #showerStepsPage, #morningHygienePage, #morningHygienePage2, #toiletRoutinePage) .fm-cap > h3 { flex: 1 1 0; font-size: 28px !important; line-height: 1.3; }
+  #wetDreamPage .fm-cap > div:has(> img) { flex-direction: row !important; align-items: center !important; gap: 28px !important; height: 100%; }
+  #wetDreamPage .fm-cap > div > img { flex: 0 0 min(52%, calc(var(--fm-avail, 440px) - 40px)) !important; width: auto !important; height: 100% !important; min-height: 0 !important; }
+  #wetDreamPage .fm-cap > div > p { flex: 1 1 0 !important; font-size: 22px !important; line-height: 1.5 !important; }
+  #wetDreamPage .fm-cap > div > button { margin-top: 0; align-self: center; }
+} }
+
+/* Skill trainer: each step is one card; its picture (or two) takes the room above the words */
+@layer msi-fit {
+  #skillTrainerPage .fm-cap { height: var(--fm-avail, 340px) !important; }
+  #skillTrainerPage .fm-cap > div:last-child { flex: 1 1 0; min-height: 0; display: flex !important; flex-direction: column; align-items: stretch !important; gap: 8px !important; padding: 10px 12px !important; }
+  #skillTrainerPage .fm-cap > div:last-child > div:first-child { flex: 1 1 0 !important; min-height: 160px; display: flex; gap: 6px; }
+  #skillTrainerPage .fm-cap > div:last-child > div:first-child > img { flex: 1 1 0; min-width: 0; width: auto !important; max-width: none !important; max-height: none !important; height: 100% !important; object-fit: contain; }
+  #skillTrainerPage .fm-cap > div:last-child > div:last-child { flex: none !important; display: flex; align-items: center; gap: 10px; }
+  #skillTrainerPage .fm-cap > div:last-child > div:last-child > p { margin: 0 !important; flex: 1; }
+}
+@media (min-width: 900px) { @layer msi-fit {
+  #skillTrainerPage > .fm-cap { max-width: 1000px; margin-left: auto !important; margin-right: auto !important; }
+  #skillTrainerPage .fm-cap > div:last-child { flex-direction: row; align-items: center !important; gap: 28px !important; padding: 16px 20px !important; }
+  #skillTrainerPage .fm-cap > div:last-child > div:first-child { flex: 0 0 58% !important; height: 100%; min-height: 0; }
+  #skillTrainerPage .fm-cap > div:last-child > div:last-child { flex: 1 1 0 !important; flex-direction: column; align-items: flex-start; }
+  #skillTrainerPage .fm-cap > div:last-child > div:last-child > p { font-size: 24px !important; line-height: 1.4 !important; }
+} }
+
+/* Bodily Responses: the pager shows one tall card; it fills the room above the bar (the pictures are portrait, so nothing is cropped) */
+@layer msi-fit {
+  [id^="bodyEmotion"] div[style*="repeat(3, 1fr)"] { grid-template-columns: minmax(0, 1fr) !important; justify-items: center; }
+  [id^="bodyEmotion"] div[style*="repeat(3, 1fr)"] > div.fm-cap {
+    height: var(--fm-avail, 300px) !important; width: min(100%, calc(var(--fm-avail, 300px) * .75)) !important; max-height: none !important;
+  }
+  [id^="bodyEmotion"] div[style*="repeat(3, 1fr)"] > div img { object-fit: contain !important; background: #fff; max-height: none !important; }
+}
+
+/* Social scenarios: scene picture whole, answer pictures never cropped (contain) and tall enough to read */
+@layer msi-fit {
+  :is(#socialScenarioPage, #socialScenario2Page, #socialScenario3Page, #socialScenario4Page) [id$="Card"] img { height: 160px !important; max-height: none !important; width: 100% !important; object-fit: contain !important; }
+  :is(#socialScenarioPage, #socialScenario2Page, #socialScenario3Page, #socialScenario4Page) [id$="OptionA"] img,
+  :is(#socialScenarioPage, #socialScenario2Page, #socialScenario3Page, #socialScenario4Page) [id$="OptionB"] img { height: 136px !important; max-height: none !important; object-fit: contain !important; background: #fff; }
+}
+@media (max-width: 899px) { @layer msi-fit {
+  /* the portrait scene of "cutting in line" sits beside its question instead of above it */
+  #socialScenario4Page:not([style*="display: none"]) { display: grid !important; grid-template-columns: 170px minmax(0, 1fr); column-gap: 10px; align-content: start; }
+  #socialScenario4Page > * { grid-column: 1 / -1; }
+  #socialScenario4Page > #socialScenario4Card { grid-column: 1; margin: 0 !important; }
+  #socialScenario4Page > #socialScenario4Card img { height: 240px !important; }
+  #socialScenario4Page > div:has(> #socialScenario4Question) { grid-column: 2; align-self: center; margin: 0 !important; display: block !important; text-align: left !important; }
+  #socialScenario4Page #socialScenario4Question { display: inline !important; text-align: left !important; flex: none !important; }
+  #socialScenario4Page > #socialScenario4Options { margin-top: 8px !important; }
+} }
+
+/* Traffic-light scenes: the wide picture runs edge to edge so its short side is at least 160 */
+@media (max-width: 899px) { @layer msi-fit {
+  #scenarioImageContainer { height: 240px !important; margin-left: -20px; margin-right: -20px; width: auto !important; }
+  #scenarioImage { max-height: none !important; width: 100% !important; height: 100% !important; object-fit: contain !important; }
+  #scenarioPage:has(#feedbackContainer[style*="block"]) #scenarioImageContainer { height: 172px !important; }
+} }
+
+/* Calm flower: big enough to follow (it grows 30% when breathing in) */
+@layer msi-fit {
+  #breathingFlower { width: 160px !important; height: 160px !important; }
+  #breathingFlower svg { width: 100%; height: 100%; }
+}
+@media (max-width: 899px) { @layer msi-fit { #deepBreathingPage > div[style*="height: 200px"] { height: 180px !important; margin-bottom: 8px !important; } } }
+@media (min-width: 900px) { @layer msi-fit { #breathingFlower { width: 240px !important; height: 240px !important; } } }
+
+/* Emotion mirror: the face to copy takes what the guide box leaves */
+@layer msi-fit {
+  #emTarget svg { width: clamp(72px, calc(100dvh - 683px), 190px) !important; height: auto !important; aspect-ratio: 1; }
+  #emotionMirrorPage:has(.howto-bar) #emTarget svg { width: clamp(72px, calc(100dvh - 590px), 190px) !important; }
+}
+@media (min-width: 900px) { @layer msi-fit { #emTarget svg { width: clamp(72px, calc(100dvh - 600px), 240px) !important; } #emotionMirrorPage:has(.howto-bar) #emTarget svg { width: clamp(72px, calc(100dvh - 507px), 240px) !important; } } }
+
+/* Social scenarios on laptops: scene and question on the left, the two answers beside them */
+@media (min-width: 900px) { @layer msi-fit {
+  :is(#socialScenarioPage, #socialScenario2Page, #socialScenario3Page, #socialScenario4Page):not([style*="display: none"]) {
+    display: grid !important; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 28px; align-content: start; max-width: 1100px; margin-left: auto !important; margin-right: auto !important;
+  }
+  :is(#socialScenarioPage, #socialScenario2Page, #socialScenario3Page, #socialScenario4Page) > * { grid-column: 1 / -1; }
+  :is(#socialScenarioPage, #socialScenario2Page, #socialScenario3Page, #socialScenario4Page) > .howto { grid-row: 1; }
+  :is(#socialScenarioPage, #socialScenario2Page, #socialScenario3Page, #socialScenario4Page) > [id$="Card"] { grid-column: 1; grid-row: 2; max-width: none !important; margin: 0 0 12px !important; }
+  :is(#socialScenarioPage, #socialScenario2Page, #socialScenario3Page, #socialScenario4Page) > div:has(> [id$="Question"]) { grid-column: 1; grid-row: 3; margin: 0 !important; }
+  :is(#socialScenarioPage, #socialScenario2Page, #socialScenario3Page, #socialScenario4Page) > [id$="Options"] { grid-column: 2; grid-row: 2 / span 2; align-self: start; margin: 0 !important; }
+  :is(#socialScenarioPage, #socialScenario2Page, #socialScenario3Page, #socialScenario4Page) [id$="Card"] img { height: clamp(240px, 46vh, 380px) !important; }
+  :is(#socialScenarioPage, #socialScenario2Page, #socialScenario3Page, #socialScenario4Page) [id$="OptionA"] img,
+  :is(#socialScenarioPage, #socialScenario2Page, #socialScenario3Page, #socialScenario4Page) [id$="OptionB"] img { height: clamp(200px, 36vh, 300px) !important; }
+  #scenarioImageContainer { height: 260px !important; }
+  #scenarioPage:has(#feedbackContainer[style*="block"]) #scenarioImageContainer { height: 220px !important; }
+  #deepBreathingPage > div[style*="height: 200px"] { height: 260px !important; margin-bottom: 8px !important; }
+} }
+@media (max-width: 899px) { @layer msi-fit {
+  :is(#socialScenarioPage, #socialScenario2Page, #socialScenario3Page) > [id$="Card"] { margin-bottom: 6px !important; }
+  :is(#socialScenarioPage, #socialScenario2Page, #socialScenario3Page, #socialScenario4Page) [id$="OptionA"] img,
+  :is(#socialScenarioPage, #socialScenario2Page, #socialScenario3Page, #socialScenario4Page) [id$="OptionB"] img { height: 128px !important; }
+} }

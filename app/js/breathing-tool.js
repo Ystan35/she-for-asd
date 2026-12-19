@@ -2,7 +2,7 @@ var breathingActive = false;
 var breathingTimer = null;
 
 var breathPhases = [
-    { phase: 'inhale', duration: 4000, scale: 1.8, textKey: 'breatheIn' },
+    { phase: 'inhale', duration: 4000, scale: 1.3, textKey: 'breatheIn' },
     { phase: 'exhale', duration: 6000, scale: 1.0, textKey: 'breatheOut' }
 ];
 
