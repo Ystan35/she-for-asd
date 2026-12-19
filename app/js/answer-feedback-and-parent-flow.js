@@ -406,7 +406,7 @@
     var origNext = window.loadNextScenario;
     window.loadNextScenario = function() {
         if (currentScenarioIndex - roundStart + 1 >= ROUND || currentScenarioIndex >= shuffledScenarios.length - 1) { roundBreak(); return; } // end of a round: take a break
-        solved = -1; resetOpts(); var r = origNext.apply(this, arguments); window.scrollTo({ top: 0, behavior: 'smooth' }); return r;
+        solved = -1; resetOpts(); var r = origNext.apply(this, arguments); return r;
     };
     function nextLabel() {
         var el = document.getElementById('nextScenarioText');
@@ -443,7 +443,7 @@
             onAgain: function() {
                 roundStart = currentScenarioIndex + 1;
                 if (roundStart >= shuffledScenarios.length) { roundStart = 0; } // the original code reshuffles at the end
-                solved = -1; resetOpts(); origNext(); counter(); window.scrollTo({ top: 0, behavior: 'smooth' });
+                solved = -1; resetOpts(); origNext(); counter();
             } });
     }
 

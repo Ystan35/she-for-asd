@@ -1173,7 +1173,7 @@
             if (moreSort) {
                 goNext = function() {
                     armTransitionLock();
-                    updateDots(); setHint('', ''); round.cur = null; window.scrollTo(0, 0);
+                    updateDots(); setHint('', ''); round.cur = null;
                     host.innerHTML = ''; templates.sort(host, round, api);
                     var nextCap = play ? itemCaptionText(play) : '';
                     if (nextCap) gameSpeak(nextCap);
@@ -2322,7 +2322,7 @@
             var hasMore = round.scenes.some(function(s) { return !api.isDone(s.id); });
             armTransitionLock();
             if (hasMore) {
-                updateDots(); setHint('', ''); window.scrollTo(0, 0);
+                updateDots(); setHint('', '');
                 host.innerHTML = ''; templates.pick(host, round, api);
                 var nextCap = play ? itemCaptionText(play) : '';
                 if (nextCap) gameSpeak(nextCap);
@@ -2586,7 +2586,7 @@
             var hasMore = round.scenes.some(function(s) { return !api.isDone(s.id); });
             armTransitionLock();
             if (hasMore) {
-                updateDots(); setHint('', ''); window.scrollTo(0, 0);
+                updateDots(); setHint('', '');
                 host.innerHTML = ''; templates.meter(host, round, api);
                 var nextCap = play ? itemCaptionText(play) : '';
                 if (nextCap) gameSpeak(nextCap);

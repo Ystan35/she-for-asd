@@ -47,7 +47,6 @@
     "icons.js",
     "js/accessibility.js",
     "js/answer-feedback-and-parent-flow.js",
-    "js/answer-scroll.js",
     "js/audio-descriptions.js",
     "js/badge-icons.js",
     "js/boundaries-and-touch.js",

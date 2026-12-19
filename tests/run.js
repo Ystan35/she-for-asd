@@ -2568,7 +2568,7 @@ async function appTests() {
     eq(await mp.isVisible('#moodStart'), false, '#moodStart must stay closed');
     await moodCtx.close();
 
-    // 4. P65, P98, P93, P50, P29, P46
+    // 4. P65, P98, P93, P50, P29
     const p4Res = await vp.evaluate(() => {
       // P65: opening Module 4 games list while currentModuleId = 1 speaks Module 4 game rule
       currentModuleId = 1;
@@ -2619,15 +2619,6 @@ async function appTests() {
       const statBtn = document.querySelector('#parentPhotosBody [data-pstat="all"]');
       const modTab = document.querySelector('#phModTabs [data-pmod="all"]');
 
-      // P46: updating child element text inside feedback panel triggers answer-scroll role=status assignment
-      const mainEl = document.querySelector('main');
-      const fakePanel = document.createElement('div');
-      fakePanel.id = 'testP46Feedback';
-      const fakeChild = document.createElement('span');
-      fakePanel.appendChild(fakeChild);
-      mainEl.appendChild(fakePanel);
-      fakeChild.textContent = 'Good job child mutation';
-
       return {
         gameRuleSpoken: spoken[0] || '',
         expectedRule: (window.translations && translations[currentLang] && translations[currentLang].r41) || 'Spot what grows and changes as you grow up',
@@ -2635,24 +2626,16 @@ async function appTests() {
         groundingCount: groundingLines.filter((l) => l === (translations[currentLang].groundingSubtitle || '')).length,
         recOpenWithTestLine,
         photoChecked: statBtn && statBtn.getAttribute('aria-checked'),
-        photoTabSelected: modTab && modTab.getAttribute('aria-selected'),
-        fakePanel
+        photoTabSelected: modTab && modTab.getAttribute('aria-selected')
       };
     });
     await vp.waitForTimeout(280);
-    const p46Role = await vp.evaluate(() => {
-      const p = document.getElementById('testP46Feedback');
-      const role = p ? p.getAttribute('role') : null;
-      if (p) p.remove();
-      return role;
-    });
     ok(p4Res.gameRuleSpoken.includes(p4Res.expectedRule), 'P65 spoke Module 4 rule (' + p4Res.expectedRule + '), got: ' + p4Res.gameRuleSpoken);
     eq(p4Res.modAfterOpen, 2, 'P98 currentModuleId updated to 2');
     eq(p4Res.groundingCount, 1, 'P93 groundingSubtitle must be spoken once, got ' + p4Res.groundingCount);
     eq(p4Res.recOpenWithTestLine, false, 'P50 Voice Test must not show recording bar prompt');
     eq(p4Res.photoChecked, 'true', 'P29 photo filter radio has aria-checked');
     eq(p4Res.photoTabSelected, 'true', 'P29 photo module tab has aria-selected');
-    eq(p46Role, 'status', 'P46 child text update must trigger answer-scroll reveal on parent panel');
   });
 
   await test('Idle dot progression, hybrid idle hand, liveDemo voice sync & mouth demo, and hesitation auto-demo bar', async () => {
