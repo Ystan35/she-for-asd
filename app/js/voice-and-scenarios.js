@@ -377,7 +377,6 @@ function loadCurrentScenario() {
     
     // Show/hide Back to Module button based on position
     document.getElementById('backToModuleScenarioBtn').style.display = isLastScenario ? 'inline-block' : 'none';
-    document.getElementById('nextScenarioBtn').style.display = isLastScenario ? 'none' : 'inline-flex';
     
     // Update button text for current language
     var t = translations[currentLang];

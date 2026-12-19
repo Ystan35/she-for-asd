@@ -245,7 +245,6 @@ function loadBoundariesQuestion() {
     document.getElementById('boundariesNoBtn').style.borderColor = '#E0E0E0';
     document.getElementById('boundariesNoBtn').style.background = 'white';
     document.getElementById('boundariesFeedback').style.display = 'none';
-    document.getElementById('boundariesNextQuestionBtn').style.display = 'inline-block';
     
     boundariesAnswered = false;
 }
@@ -273,13 +272,12 @@ function checkBoundariesAnswer(userAnswer) {
     document.getElementById('boundariesFeedback').dataset.result = isCorrect ? 'ok' : 'wrong';
     document.getElementById('boundariesFeedback').style.display = 'block';
     
-    // Hide arrow if this is the last question
-    if (currentBoundariesIndex >= boundariesQuestions.length - 1) {
-        document.getElementById('boundariesNextQuestionBtn').style.display = 'none';
-    }
-    
-    // Play feedback audio
-    speak(verdict + (t[q.feedbackKey] || ''));
+    // Answer popup: Next goes to the following question; after the last one the round-finished popup opens
+    var lastQ = currentBoundariesIndex >= boundariesQuestions.length - 1;
+    msiChoicePopup.open({ tone: isCorrect ? 'ok' : 'reveal', title: isCorrect ? msiPopText('well') : msiPopText('right') + ' ' + (q.correctAnswer ? (t.boundariesOk || 'OK') : (t.boundariesNotOk || 'Not OK')),
+        say: t[q.feedbackKey] || '',
+        choices: [{ id: 'boundariesNextQuestionBtn', label: msiPopText('next') + ' ›', primary: true,
+            onPick: function() { if (lastQ) { if (window.msiBoundariesEnd) msiBoundariesEnd(); } else loadNextBoundariesQuestion(); } }] });
 }
 
 function loadNextBoundariesQuestion() {

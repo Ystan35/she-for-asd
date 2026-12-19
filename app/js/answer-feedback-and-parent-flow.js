@@ -363,6 +363,8 @@
         }
     }
     var WORD = { en: 'Correct!', my: 'Betul!', zh: '正确！' };
+    var NEXTQ = { en: 'Next question', my: 'Soalan seterusnya', zh: '下一题' };
+
     function badge() {
         if (!msiFx()) return;
         var old = document.getElementById('msiBadge'); if (old) old.remove();
@@ -395,14 +397,11 @@
         var last = document.body.lastElementChild;
         if (last !== before && last && /🎉/.test(last.innerHTML) && last.style.position === 'fixed') last.remove();
         var opt = document.getElementById(answer + 'Option');
-        if (ok) { solved = currentScenarioIndex; badge(); }
-        else wrongTimer = setTimeout(function() { if (currentScenarioIndex === idxSnap && solved !== currentScenarioIndex) { opt.style.borderColor = base[opt.id].b; opt.style.background = base[opt.id].bg; } }, 1400);
-        // bring the explanation and Next button on screen
-        setTimeout(function() {
-            var nb = document.getElementById('nextScenarioBtn');
-            if (ok && nb) nb.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            else document.getElementById('feedbackContainer').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }, 250);
+        if (ok) {
+            solved = currentScenarioIndex;
+            msiChoicePopup.open({ tone: 'ok', title: WORD[currentLang] || WORD.en, say: document.getElementById('feedbackText').textContent,
+                choices: [{ id: 'nextScenarioBtn', label: (NEXTQ[currentLang] || NEXTQ.en) + ' ›', primary: true, onPick: function() { window.loadNextScenario(); } }] });
+        } else wrongTimer = setTimeout(function() { if (currentScenarioIndex === idxSnap && solved !== currentScenarioIndex) { opt.style.borderColor = base[opt.id].b; opt.style.background = base[opt.id].bg; } }, 1400);
     };
     var origNext = window.loadNextScenario;
     window.loadNextScenario = function() {
@@ -430,7 +429,6 @@
         solved = -1; // the scenario is shown fresh (also after a language switch), so it can be answered again
         var r = origLoadSc.apply(this, arguments);
         // the last question also gets Next, which leads to the round-finished message
-        document.getElementById('nextScenarioBtn').style.display = 'inline-flex';
         document.getElementById('backToModuleScenarioBtn').style.display = 'none';
         counter(); return r;
     };

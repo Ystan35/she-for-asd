@@ -1263,7 +1263,9 @@ async function appTests() {
     await page.evaluate((c) => checkBoundariesAnswer(!c), correct); // second tap is ignored
     eq(await page.evaluate((c) => getComputedStyle(document.getElementById(c ? 'boundariesNoBtn' : 'boundariesYesBtn')).borderColor, correct) !== 'rgb(229, 27, 13)', true, 'second tap ignored');
     await page.evaluate(() => { currentBoundariesIndex = boundariesQuestions.length - 1; loadBoundariesQuestion(); checkBoundariesAnswer(true); });
-    eq(await page.evaluate(() => document.getElementById('boundariesNextQuestionBtn').style.display), 'none');
+    ok(await page.evaluate(() => !!document.querySelector('#msiChoicePopup #boundariesNextQuestionBtn')), 'answer popup button');
+    await page.evaluate(() => document.getElementById('boundariesNextQuestionBtn').click()); // last question: its Next opens the round-finished popup
+    ok(await page.evaluate(() => !!document.getElementById('srNext')), 'round popup after the last question');
     noErrors();
   });
 
@@ -1982,7 +1984,7 @@ async function appTests() {
 
   await test('Voice: Next stops the previous voice before the next question starts', async () => {
     await openTopic(1, 'Green, Yellow or Red?');
-    await vp.evaluate(() => { selectAnswer('green'); window.__ev = []; }); // feedback is being spoken
+    await vp.evaluate(() => { selectAnswer(shuffledScenarios[currentScenarioIndex].answer); window.__ev = []; }); // right answer: popup, feedback is being spoken
     ok(await vp.evaluate(() => speechSynthesis.speaking), 'feedback speaking');
     await vp.locator('button:visible, [onclick]:visible').filter({ hasText: /Next/ }).first().click({ force: true });
     ok((await vp.evaluate(() => window.__ev)).includes('cancel'), 'voice was cut when Next was pressed');
@@ -1997,9 +1999,39 @@ async function appTests() {
   await test('Back: the phone Back button leaves Situations even after an answer shows its 🔊 feedback button', async () => {
     await vp.evaluate(() => { showPage('contents'); showPage('situations'); }); await vp.waitForTimeout(300);
     await vp.evaluate(() => document.getElementById('bedroomCard').click()); await vp.waitForTimeout(300);
-    ok(await vp.evaluate(() => document.getElementById('speakFeedbackBtn').offsetParent !== null), 'feedback 🔊 button visible');
+    ok(await vp.evaluate(() => !!document.getElementById('nextSituationBtn') && msiChoicePopup.isOpen()), 'answer popup open');
+    await vp.evaluate(() => msiBack()); await vp.waitForTimeout(300); // 1st Back closes the popup and keeps the page
+    ok(await vp.evaluate(() => !msiChoicePopup.isOpen() && !!document.getElementById('msiPopResume') && document.getElementById('situationsPage').style.display !== 'none'), '1st Back only closes the popup');
     await vp.evaluate(() => msiBack()); await vp.waitForTimeout(300);
     eq(await vp.evaluate(() => document.getElementById('situationsPage').style.display), 'none', 'still on Situations');
+  });
+
+  await test('1-2 questions: wrong tap shows the clue only (2nd wrong reveals), right tap opens the popup, its Next opens the following page', async () => {
+    const seq = [
+      ['situations', 'livingRoomCard', 'bedroomCard', 'nextSituationBtn', 'toilet'],
+      ['toilet', 'doorOpenCard', 'doorClosedCard', 'nextShowerBtn', 'shower'],
+      ['shower', 'showerPublicCard', 'showerPrivateCard', 'nextUnderwearBtn', 'underwear'],
+      ['underwear', 'classroomCard', 'underwearBedroomCard', 'nextDiscussBtn', 'discuss'],
+      ['discuss', 'eatingCard', 'secretCard', 'nextPictureBtn', 'picture'],
+      ['picture', 'sendingCard', 'tellingCard', 'nextVideoBtn', 'video'],
+      ['video', 'messyCard', 'tidyCard', 'completeVideoBtn', null]
+    ];
+    for (const [pg, bad, good, btn, nextPg] of seq) {
+      await vp.evaluate((p) => { showPage('contents'); showPage(p); }, pg); await vp.waitForTimeout(300);
+      await vp.evaluate((b) => document.getElementById(b).click(), bad); await vp.waitForTimeout(100);
+      const w = await vp.evaluate((p) => ({ pop: msiChoicePopup.isOpen(), clue: document.getElementById(p + 'WrongFeedback').offsetParent !== null }), pg);
+      eq(w, { pop: false, clue: true }, pg + ': wrong tap = clue, no popup');
+      await vp.evaluate((b) => document.getElementById(b).click(), good); await vp.waitForTimeout(100);
+      ok(await vp.evaluate((b) => msiChoicePopup.isOpen() && !!document.querySelector('#msiChoicePopup #' + b), btn), pg + ': right tap opens the popup');
+      await vp.evaluate((b) => document.getElementById(b).click(), btn); await vp.waitForTimeout(300);
+      if (nextPg) ok(await vp.evaluate((p) => document.getElementById(p + 'Page').style.display !== 'none', nextPg), pg + ': Next opens ' + nextPg);
+      else ok(await vp.evaluate(() => document.getElementById('videoPage').style.display === 'none'), 'last page leaves');
+    }
+    // 2nd wrong tap reveals the right answer
+    await vp.evaluate(() => { showPage('contents'); showPage('toilet'); }); await vp.waitForTimeout(300);
+    await vp.evaluate(() => document.getElementById('doorOpenCard').click()); await vp.waitForTimeout(450);
+    await vp.evaluate(() => document.getElementById('doorOpenCard').click()); await vp.waitForTimeout(100);
+    ok(await vp.evaluate(() => msiChoicePopup.isOpen() && /close/i.test(document.getElementById('msiPopSay').textContent)), '2nd wrong tap reveals the right answer');
   });
 
   await test('Voice: a "when the speech ends" action never runs on the page the child moved to', async () => {

@@ -133,14 +133,12 @@
             var tt = tr(), fb = st.out ? '<div class="rp-fb ' + (st.out.k === 'right' ? 'ok' : 'try') + '" role="status">' + (st.out.k === 'right' ? '✔ ' + (tt.feedbackCorrect || 'Correct!') : '↻ ' + (tt.feedbackWrong || 'Try again!')) + '</div>' : '';
             side += '<div class="rp-card' + (st.done ? ' ok' : (st.tries ? ' try' : '')) + '">' + fb + '<div class="rp-art">' + art(id, 150) + '</div>' +
                 '<div class="rp-name"><h2>' + pname(id) + '</h2><button type="button" id="rpListen" aria-label="' + t.listen + '">🔊</button></div>' +
-                '<p id="rpMsg" role="status">' + curMsg() + '</p>' +
-                (st.done ? '<button type="button" id="rpNext" class="rp-btn">' + t.next + '</button>' : '') + '</div>';
+                '<p id="rpMsg" role="status">' + curMsg() + '</p></div>';
             side += '<div id="rpChips">' + lv.rings.map(function(i) { return '<button type="button" data-ring="' + i + '"' + (i === st.help ? ' class="rp-help"' : '') + ' style="border-color:' + COL[i].s + ';background:' + COL[i].f + ';color:' + COL[i].s + '">' + (i === st.help ? '👉 ' : '') + ringName(i) + '</button>'; }).join('') + '</div>';
         }
         game.innerHTML = '<div id="rpWheel"><svg id="rpSvg" viewBox="0 0 440 440" role="img" aria-label="' + t.title + '">' + wheel() + '</svg></div><div id="rpSide">' + side + '</div>';
         bind();
         var k = keep && game.querySelector(keep); if (k) k.focus();
-        if (st.out) { var cd = game.querySelector('.rp-card'); if (cd && cd.scrollIntoView) cd.scrollIntoView({ block: 'nearest' }); }
         var f = st.focusNext && game.querySelector('#rpNext, #rpGo'); if (f) f.focus(); st.focusNext = false;
     }
     function bind() {
@@ -150,7 +148,6 @@
             c.onkeydown = function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(+c.getAttribute('data-ring')); } };
         });
         var l = document.getElementById('rpListen'); if (l) l.onclick = function() { say(curMsg()); };
-        var n = document.getElementById('rpNext'); if (n) n.onclick = next;
         var g = document.getElementById('rpGo'); if (g) { g.onclick = function() { newLevel(st.lvl === LV.length - 1 ? 0 : st.lvl + 1); render(); say(fmt(t.ask, { name: pname(cur()) })); }; }
     }
     function choose(i) {
@@ -159,14 +156,22 @@
         if (i === right) {
             st.done = true; st.flash = -1; st.help = -1; st.placed.push({ id: id, ring: i }); st.out = { k: 'right', ring: i }; st.focusNext = true;
             if (window.msiRecord) msiRecord('5-1', id, true);
-            render(); say(curMsg());
+            render(); donePopup(false);
         } else {
             st.tries++; st.flash = i; st.out = { k: 'wrong', ring: i };
             if (window.msiRecord) msiRecord('5-1', id, false);
-            if (st.tries >= 2) st.help = right;
+            if (st.tries >= 2) { // 2nd wrong tap: show the right answer instead of leaving the child stuck
+                st.done = true; st.flash = -1; st.help = -1; st.placed.push({ id: id, ring: right }); st.out = { k: 'right', ring: right };
+                render(); donePopup(true); return;
+            }
             render(); say(curMsg());
             setTimeout(function() { if (st.flash === i && !st.done) { st.flash = -1; render(); } }, 1400);
         }
+    }
+    function donePopup(reveal) {
+        var tt = tr(), t = T();
+        msiChoicePopup.open({ tone: reveal ? 'reveal' : 'ok', title: reveal ? msiPopText('right') + ' ' + ringName(P[cur()][1]) : (tt.feedbackCorrect || 'Correct!'), say: curMsg(),
+            choices: [{ id: 'rpNext', label: t.next + ' ›', primary: true, onPick: next }] });
     }
     function next() {
         st.idx++; st.tries = 0; st.done = false; st.flash = -1; st.help = -1; st.out = null;

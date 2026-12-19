@@ -189,29 +189,21 @@ document.getElementById('backToSubModuleBtn').addEventListener('click', function
     renderSubModules(currentModuleId || 1);
 });
 
+var lessonGo = {}, lessonWrong = {}, lessonLastWrong = {};
+
 // Situations page card click handlers
 document.getElementById('livingRoomCard').addEventListener('click', function() {
     this.style.transform = 'scale(0.95)';
     setTimeout(() => { this.style.transform = 'scale(1)'; }, 150);
     
-    document.getElementById('situationsFeedback').style.display = 'none';
-    document.getElementById('situationsWrongFeedback').style.display = 'block';
-    scrollFeedbackIntoView('situations');
-    
-    var t = translations[currentLang];
-    speak(t.feedbackWrongExp);
+    lessonAnswer('situations', false);
 });
 
 document.getElementById('bedroomCard').addEventListener('click', function() {
     this.style.transform = 'scale(0.95)';
     setTimeout(() => { this.style.transform = 'scale(1)'; }, 150);
     
-    document.getElementById('situationsWrongFeedback').style.display = 'none';
-    document.getElementById('situationsFeedback').style.display = 'block';
-    scrollFeedbackIntoView('situations');
-    
-    var t = translations[currentLang];
-    speak(t.feedbackExplanation);
+    lessonAnswer('situations', true);
 });
 
 // Speaker buttons for situations page
@@ -228,11 +220,11 @@ document.getElementById('speakFeedbackBtn').addEventListener('click', function(e
 });
 
 // Next Situation button
-document.getElementById('nextSituationBtn').addEventListener('click', function() {
+lessonGo.situations = function() {
     document.getElementById('situationsFeedback').style.display = 'none';
     document.getElementById('situationsWrongFeedback').style.display = 'none';
     showPage('toilet');
-});
+};
 
 // Speaker buttons for toilet page
 document.getElementById('speakToiletQuestionBtn').addEventListener('click', function(e) {
@@ -247,39 +239,55 @@ document.getElementById('speakToiletFeedbackBtn').addEventListener('click', func
     speak(t.toiletFeedbackExp);
 });
 
-// Bring the answer feedback into view inside its page (smooth unless reduced motion is requested)
-function scrollFeedbackIntoView(prefix) {
-    var ok = document.getElementById(prefix + 'Feedback');
-    var bad = document.getElementById(prefix + 'WrongFeedback');
-    var el = (ok && ok.style.display !== 'none') ? ok : bad;
-    if (!el) return;
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+// Two-card question pages: right card -> answer popup (its Next button keeps the old nextXBtn id);
+// wrong card -> on-page clue; 2nd wrong tap -> reveal popup with the right answer.
+var lessonQ = {
+    situations: { ok: 'feedbackCorrectText', exp: 'feedbackExplanation', card: 'bedroomCard', btn: 'nextSituationBtn', last: false },
+    toilet: { ok: 'toiletFeedbackCorrect', exp: 'toiletFeedbackExplanation', card: 'doorClosedCard', btn: 'nextShowerBtn' },
+    shower: { ok: 'showerFeedbackCorrect', exp: 'showerFeedbackExplanation', card: 'showerPrivateCard', btn: 'nextUnderwearBtn' },
+    underwear: { ok: 'underwearFeedbackCorrect', exp: 'underwearFeedbackExplanation', card: 'underwearBedroomCard', btn: 'nextDiscussBtn' },
+    discuss: { ok: 'discussFeedbackCorrect', exp: 'discussFeedbackExplanation', card: 'secretCard', btn: 'nextPictureBtn' },
+    picture: { ok: 'pictureFeedbackCorrect', exp: 'pictureFeedbackExplanation', card: 'tellingCard', btn: 'nextVideoBtn' },
+    video: { ok: 'videoFeedbackCorrect', exp: 'videoFeedbackExplanation', card: 'tidyCard', btn: 'completeVideoBtn', last: true }
+};
+function lessonAnswer(prefix, right) {
+    var c = lessonQ[prefix], t = translations[currentLang];
+    var clue = document.getElementById(prefix + 'WrongFeedback');
+    function text(id) { var e = document.getElementById(id); return e ? e.textContent : ''; }
+    function pop(reveal) {
+        if (clue) clue.style.display = 'none';
+        var lbl = document.querySelector('#' + c.card + ' span');
+        var say = text(c.exp);
+        if (reveal) say = msiPopText('right') + ' ' + (lbl ? lbl.textContent : '') + '. ' + say;
+        msiChoicePopup.open({ tone: reveal ? 'reveal' : 'ok', title: text(c.ok), say: say,
+            choices: [{ id: c.btn, label: (c.last ? t.completeVideo : msiPopText('next')) + ' ›', primary: true, onPick: lessonGo[prefix] }] });
+    }
+    if (right) { lessonWrong[prefix] = 0; pop(false); return; }
+    var now = Date.now();
+    if (now - (lessonLastWrong[prefix] || 0) < 400) return; // double tap counts once
+    lessonLastWrong[prefix] = now;
+    lessonWrong[prefix] = (lessonWrong[prefix] || 0) + 1;
+    if (lessonWrong[prefix] >= 2) { pop(true); return; }
+    document.getElementById(prefix + 'Feedback').style.display = 'none';
+    clue.style.display = 'block';
+    var d = clue.querySelector('.msi-clue-desc');
+    if (d) speak(d.textContent);
 }
+msiGuardWrap('showPage', function() { lessonWrong = {}; });
 
 // Toilet page card click handlers
 document.getElementById('doorOpenCard').addEventListener('click', function() {
     this.style.transform = 'scale(0.95)';
     setTimeout(() => { this.style.transform = 'scale(1)'; }, 150);
     
-    document.getElementById('toiletFeedback').style.display = 'none';
-    document.getElementById('toiletWrongFeedback').style.display = 'block';
-    scrollFeedbackIntoView('toilet');
-    
-    var t = translations[currentLang];
-    speak(t.toiletWrongExp);
+    lessonAnswer('toilet', false);
 });
 
 document.getElementById('doorClosedCard').addEventListener('click', function() {
     this.style.transform = 'scale(0.95)';
     setTimeout(() => { this.style.transform = 'scale(1)'; }, 150);
     
-    document.getElementById('toiletWrongFeedback').style.display = 'none';
-    document.getElementById('toiletFeedback').style.display = 'block';
-    scrollFeedbackIntoView('toilet');
-    
-    var t = translations[currentLang];
-    speak(t.toiletFeedbackExp);
+    lessonAnswer('toilet', true);
 });
 
 // Back from toilet page
@@ -290,11 +298,11 @@ document.getElementById('backFromToiletBtn').addEventListener('click', function(
 });
 
 // Next shower button
-document.getElementById('nextShowerBtn').addEventListener('click', function() {
+lessonGo.toilet = function() {
     document.getElementById('toiletFeedback').style.display = 'none';
     document.getElementById('toiletWrongFeedback').style.display = 'none';
     showPage('shower');
-});
+};
 
 // Speaker buttons for shower page
 document.getElementById('speakShowerQuestionBtn').addEventListener('click', function(e) {
@@ -314,24 +322,14 @@ document.getElementById('showerPublicCard').addEventListener('click', function()
     this.style.transform = 'scale(0.95)';
     setTimeout(() => { this.style.transform = 'scale(1)'; }, 150);
     
-    document.getElementById('showerFeedback').style.display = 'none';
-    document.getElementById('showerWrongFeedback').style.display = 'block';
-    scrollFeedbackIntoView('shower');
-    
-    var t = translations[currentLang];
-    speak(t.showerWrongExp);
+    lessonAnswer('shower', false);
 });
 
 document.getElementById('showerPrivateCard').addEventListener('click', function() {
     this.style.transform = 'scale(0.95)';
     setTimeout(() => { this.style.transform = 'scale(1)'; }, 150);
     
-    document.getElementById('showerWrongFeedback').style.display = 'none';
-    document.getElementById('showerFeedback').style.display = 'block';
-    scrollFeedbackIntoView('shower');
-    
-    var t = translations[currentLang];
-    speak(t.showerFeedbackExp);
+    lessonAnswer('shower', true);
 });
 
 // Back from shower page
@@ -342,11 +340,11 @@ document.getElementById('backFromShowerBtn').addEventListener('click', function(
 });
 
 // Next underwear button (from shower page)
-document.getElementById('nextUnderwearBtn').addEventListener('click', function() {
+lessonGo.shower = function() {
     document.getElementById('showerFeedback').style.display = 'none';
     document.getElementById('showerWrongFeedback').style.display = 'none';
     showPage('underwear');
-});
+};
 
 // Speaker buttons for underwear page
 document.getElementById('speakUnderwearQuestionBtn').addEventListener('click', function(e) {
@@ -378,24 +376,14 @@ document.getElementById('classroomCard').addEventListener('click', function() {
     this.style.transform = 'scale(0.95)';
     setTimeout(() => { this.style.transform = 'scale(1)'; }, 150);
     
-    document.getElementById('underwearFeedback').style.display = 'none';
-    document.getElementById('underwearWrongFeedback').style.display = 'block';
-    scrollFeedbackIntoView('underwear');
-    
-    var t = translations[currentLang];
-    speak(t.underwearWrongExp);
+    lessonAnswer('underwear', false);
 });
 
 document.getElementById('underwearBedroomCard').addEventListener('click', function() {
     this.style.transform = 'scale(0.95)';
     setTimeout(() => { this.style.transform = 'scale(1)'; }, 150);
     
-    document.getElementById('underwearWrongFeedback').style.display = 'none';
-    document.getElementById('underwearFeedback').style.display = 'block';
-    scrollFeedbackIntoView('underwear');
-    
-    var t = translations[currentLang];
-    speak(t.underwearFeedbackExp);
+    lessonAnswer('underwear', true);
 });
 
 // Back from underwear page
@@ -406,11 +394,11 @@ document.getElementById('backFromUnderwearBtn').addEventListener('click', functi
 });
 
 // Next discuss button (from underwear page)
-document.getElementById('nextDiscussBtn').addEventListener('click', function() {
+lessonGo.underwear = function() {
     document.getElementById('underwearFeedback').style.display = 'none';
     document.getElementById('underwearWrongFeedback').style.display = 'none';
     showPage('discuss');
-});
+};
 
 // Speaker buttons for discuss page
 document.getElementById('speakDiscussQuestionBtn').addEventListener('click', function(e) {
@@ -442,24 +430,14 @@ document.getElementById('eatingCard').addEventListener('click', function() {
     this.style.transform = 'scale(0.95)';
     setTimeout(() => { this.style.transform = 'scale(1)'; }, 150);
     
-    document.getElementById('discussFeedback').style.display = 'none';
-    document.getElementById('discussWrongFeedback').style.display = 'block';
-    scrollFeedbackIntoView('discuss');
-    
-    var t = translations[currentLang];
-    speak(t.discussWrongExp);
+    lessonAnswer('discuss', false);
 });
 
 document.getElementById('secretCard').addEventListener('click', function() {
     this.style.transform = 'scale(0.95)';
     setTimeout(() => { this.style.transform = 'scale(1)'; }, 150);
     
-    document.getElementById('discussWrongFeedback').style.display = 'none';
-    document.getElementById('discussFeedback').style.display = 'block';
-    scrollFeedbackIntoView('discuss');
-    
-    var t = translations[currentLang];
-    speak(t.discussFeedbackExp);
+    lessonAnswer('discuss', true);
 });
 
 // Back from discuss page
@@ -470,11 +448,11 @@ document.getElementById('backFromDiscussBtn').addEventListener('click', function
 });
 
 // Next picture button (from discuss page)
-document.getElementById('nextPictureBtn').addEventListener('click', function() {
+lessonGo.discuss = function() {
     document.getElementById('discussFeedback').style.display = 'none';
     document.getElementById('discussWrongFeedback').style.display = 'none';
     showPage('picture');
-});
+};
 
 // Speaker buttons for picture page
 document.getElementById('speakPictureQuestionBtn').addEventListener('click', function(e) {
@@ -506,24 +484,14 @@ document.getElementById('sendingCard').addEventListener('click', function() {
     this.style.transform = 'scale(0.95)';
     setTimeout(() => { this.style.transform = 'scale(1)'; }, 150);
     
-    document.getElementById('pictureFeedback').style.display = 'none';
-    document.getElementById('pictureWrongFeedback').style.display = 'block';
-    scrollFeedbackIntoView('picture');
-    
-    var t = translations[currentLang];
-    speak(t.pictureWrongExp);
+    lessonAnswer('picture', false);
 });
 
 document.getElementById('tellingCard').addEventListener('click', function() {
     this.style.transform = 'scale(0.95)';
     setTimeout(() => { this.style.transform = 'scale(1)'; }, 150);
     
-    document.getElementById('pictureWrongFeedback').style.display = 'none';
-    document.getElementById('pictureFeedback').style.display = 'block';
-    scrollFeedbackIntoView('picture');
-    
-    var t = translations[currentLang];
-    speak(t.pictureFeedbackExp);
+    lessonAnswer('picture', true);
 });
 
 // Back from picture page
@@ -534,11 +502,11 @@ document.getElementById('backFromPictureBtn').addEventListener('click', function
 });
 
 // Next video button (from picture page)
-document.getElementById('nextVideoBtn').addEventListener('click', function() {
+lessonGo.picture = function() {
     document.getElementById('pictureFeedback').style.display = 'none';
     document.getElementById('pictureWrongFeedback').style.display = 'none';
     showPage('video');
-});
+};
 
 // Speaker buttons for video page
 document.getElementById('speakVideoQuestionBtn').addEventListener('click', function(e) {
@@ -570,24 +538,14 @@ document.getElementById('messyCard').addEventListener('click', function() {
     this.style.transform = 'scale(0.95)';
     setTimeout(() => { this.style.transform = 'scale(1)'; }, 150);
     
-    document.getElementById('videoFeedback').style.display = 'none';
-    document.getElementById('videoWrongFeedback').style.display = 'block';
-    scrollFeedbackIntoView('video');
-    
-    var t = translations[currentLang];
-    speak(t.videoWrongExp);
+    lessonAnswer('video', false);
 });
 
 document.getElementById('tidyCard').addEventListener('click', function() {
     this.style.transform = 'scale(0.95)';
     setTimeout(() => { this.style.transform = 'scale(1)'; }, 150);
     
-    document.getElementById('videoWrongFeedback').style.display = 'none';
-    document.getElementById('videoFeedback').style.display = 'block';
-    scrollFeedbackIntoView('video');
-    
-    var t = translations[currentLang];
-    speak(t.videoFeedbackExp);
+    lessonAnswer('video', true);
 });
 
 // Back from video page
@@ -598,9 +556,9 @@ document.getElementById('backFromVideoBtn').addEventListener('click', function()
 });
 
 // Complete module from video page
-document.getElementById('completeVideoBtn').addEventListener('click', function() {
+lessonGo.video = function() {
     renderSubModules(1); // back to this module's topic list, like every other topic
-});
+};
 
 // Enter key submits password modals
 [['enterPassword', 'verifyPasswordBtn'], ['newPassword', 'savePasswordBtn'], ['confirmPassword', 'savePasswordBtn']].forEach(function(pair) {

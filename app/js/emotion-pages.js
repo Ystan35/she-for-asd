@@ -64,7 +64,7 @@
         emotionAngryMatch: ['emotionAngryMatchGrid', 'toggleEmotionAngrySelection', 'checkEmotionAngryMatch', 'nextEmotionAngryMatchBtn', 'emotionAngryMatchSubtitle'],
         emotionScaredMatch: ['emotionScaredMatchGrid', 'toggleEmotionScaredSelection', 'checkEmotionScaredMatch', 'nextEmotionScaredMatchBtn', 'emotionScaredMatchSubtitle']
     };
-    var T = { en: ['Found {n} of {t}', 'You found them all! Tap Next.'], my: ['Dijumpai {n} daripada {t}', 'Anda jumpa semuanya! Tekan Seterusnya.'], zh: ['已找到 {n} / {t}', '全部找到了！点击下一页。'] };
+    var T = { en: ['Found {n} of {t}', 'You found them all! Tap Next.', 'You found them all!'], my: ['Dijumpai {n} daripada {t}', 'Anda jumpa semuanya! Tekan Seterusnya.', 'Anda jumpa semuanya!'], zh: ['已找到 {n} / {t}', '全部找到了！点击下一页。', '全部找到了！'] };
     function x() { return T[currentLang] || T.en; }
     Object.keys(PAGES).forEach(function(k) {
         var c = PAGES[k], orig = window[c[1]];
@@ -75,6 +75,7 @@
         var sub = document.getElementById(c[4]);
         (document.getElementById('speakQuestion_' + k) || sub).insertAdjacentElement('afterend', counter);
         var check = document.getElementById(c[2] + 'Btn'); if (check) check.style.display = 'none'; // checked automatically now
+        var nb = document.getElementById(c[3]); if (nb) nb.style.display = 'none'; // Next lives in the popup
         var done = false;
         var LIST = { emotionMatch: 'selectedEmotionImages', emotionSadMatch: 'selectedEmotionSadImages', emotionAngryMatch: 'selectedEmotionAngryImages', emotionScaredMatch: 'selectedEmotionScaredImages' }[k];
         function found() { return (window[LIST] || []).filter(function(i) { return correct.indexOf(i) !== -1; }).length; }
@@ -82,7 +83,7 @@
             var n = found(), next = document.getElementById(c[3]);
             counter.textContent = n >= correct.length && correct.length ? '🎉 ' + x()[1] : '🔍 ' + x()[0].replace('{n}', n).replace('{t}', correct.length);
             counter.classList.toggle('all', n >= correct.length && correct.length > 0);
-            if (next) next.classList.toggle('pulse-next', done);
+            
         }
         window[c[1]] = function() {
             var r = orig.apply(this, arguments);
@@ -96,7 +97,8 @@
                     if (window.msiEmotionMatchDone) msiEmotionMatchDone(k);
                     paint();
                     var next = document.getElementById(c[3]);
-                    if (next) setTimeout(function() { next.scrollIntoView({ behavior: 'smooth', block: 'center' }); speak(x()[1]); }, 1600);
+                    if (next) msiChoicePopup.open({ tone: 'ok', title: msiPopText('well'), say: x()[2],
+                        choices: [{ id: c[3] + 'Pop', label: msiPopText('next') + ' ›', primary: true, onPick: function() { next.click(); } }] });
                 }, 900);
             }
             paint();

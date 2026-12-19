@@ -87,16 +87,8 @@
         if (pageId === 'relationshipPractice') questionsData = nextR();
         return origShow.apply(this, arguments);
     };
-    var origB = window.checkBoundariesAnswer;
-    window.checkBoundariesAnswer = function() {
-        var was = boundariesAnswered, r = origB.apply(this, arguments);
-        if (!was && boundariesAnswered && currentBoundariesIndex >= boundariesQuestions.length - 1) {
-            msiAfterSpeech(function() {
-                roundBreak(boundariesQuestions.length,
-                    function() { boundariesQuestions = nextB(); updateBoundariesRulesPage(); }, '5-2');
-            }, 1200);
-        }
-        return r;
+    window.msiBoundariesEnd = function() { // called by the last answer popup's button
+        roundBreak(boundariesQuestions.length, function() { boundariesQuestions = nextB(); updateBoundariesRulesPage(); }, '5-2');
     };
 
     // ---- Relationship practice (11 questions) ----
