@@ -2795,3 +2795,8 @@ div:has(> [id$="MatchSubtitle"]) > p { margin: 0 !important; }
   html.msi-large #relationshipCategorisationPage #relCircles > div:first-child { max-width: 72px !important; }
   html.msi-large #phCard { padding-top: 4px !important; padding-bottom: 4px !important; }
 } }
+
+/* Answer popup on phones: the two comic pictures take the height the card has left (never below 164) */
+@media (max-width: 639px) { @layer msi-fit {
+  .msi-pop .cq-img-wrap { height: clamp(164px, calc((100dvh - 440px) / 2), 210px) !important; }
+} }
