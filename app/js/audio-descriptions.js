@@ -626,7 +626,7 @@
         var pageEl = activePageElement();
         if (!pageEl) return null;
         // 1) Check focus-mode active card's Next if visible
-        var fmNext = pageEl.querySelector('.fm-next:not([disabled])');
+        var fmNext = document.querySelector('.fm-next:not([disabled])');
         if (fmNext && isShown(fmNext) && !/done/i.test(fmNext.className)) return fmNext;
         // 2) Check known Next IDs on the active page
         for (var i = 0; i < NEXT_BTN_IDS.length; i++) {

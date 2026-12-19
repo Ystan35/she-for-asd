@@ -233,7 +233,7 @@
     var FWD = /next|module|modul|模块|complete|finish|done|selesai|完成|lengkap|backToHome|seterusnya|下一/i;
     Object.keys(msiSubPages).forEach(function(s) {
         var a = msiSubPages[s], page = document.getElementById(a[a.length - 1]);
-        if (!page) return;
+        if (!page || page.id === 'videoPage') return; // the video page ends with its answer popup
         var has = [].some.call(page.querySelectorAll('button'), function(b) { return b !== page.firstElementChild && FWD.test((b.id || '') + ' ' + (b.getAttribute('onclick') || '') + ' ' + b.textContent); });
         if (has) return;
         var wrap = document.createElement('div'); wrap.style.cssText = 'text-align:center;margin-top:20px;';

@@ -24,22 +24,25 @@
     var FOCUS_PAGES = ['typesOfTouchPage', 'greenLightPage', 'greenLightPage2', 'yellowLightPage', 'yellowLightPage2', 'redLightPage', 'redLightPage2',
         'commonChangesBodyGrowthPage', 'commonChangesHairChangesPage', 'commonChangesSkinChangesPage', 'commonChangesEmotionalChangesPage', 'commonChangesOtherChangesPage',
         'morningHygienePage', 'morningHygienePage2', 'toiletRoutinePage', 'handWashingPage', 'toothBrushingPage', 'showerStepsPage',
-        'wetDreamPage', 'masturbationRulesPage', 'masturbationHygienePage', 'masturbationPrivacyPage', 'menstruationPage', 'skillTrainerPage', 'groundingPage'];
+        'wetDreamPage', 'masturbationRulesPage', 'masturbationHygienePage', 'masturbationPrivacyPage', 'menstruationPage', 'skillTrainerPage', 'groundingPage',
+        'emotionHappyPage', 'emotionSadPage', 'emotionAngryPage', 'emotionScaredPage', 'bodyEmotionHappyPage', 'bodyEmotionSadPage', 'bodyEmotionAngryPage', 'bodyEmotionScaredPage',
+        'voiceChangesPage', 'breastDevelopmentPage', 'completeLearningPage', 'deepBreathingPage',
+        'handWashingQuizPage', 'toothBrushingQuizPage', 'showeringQuizPage', 'bodyPartsPage'];
     var SITUATION_RIGHT = ['bedroomCard', 'doorClosedCard', 'showerPrivateCard', 'underwearBedroomCard', 'secretCard', 'tellingCard', 'tidyCard'];
     var SITUATION_WRONG = ['livingRoomCard', 'doorOpenCard', 'showerPublicCard', 'classroomCard', 'eatingCard', 'sendingCard', 'messyCard'];
     var TXT = {
         en: { title: 'Learning Progress', sub: 'Saved on this device only', time: 'Time learning', days: 'Active days', done: 'Topics completed', acc: 'Quiz accuracy',
               needs: 'Needs more practice', missed: 'Often answered wrong', noIssues: 'Doing well — nothing flagged yet.', notStarted: 'Not started', completed: 'Completed',
               last: 'Last', tries: 'tries', reset: 'Reset progress', resetConfirm: 'Clear all progress on this device?', min: 'min', h: 'h',
-              focusTitle: 'Focus Mode', focusDesc: 'For children who get overwhelmed by a busy screen. Lesson pages show one card at a time with big Back and Next buttons, each card is read aloud, and all movement and animations are turned off.', prev: 'Back', next: 'Next' },
+              focusTitle: 'Focus Mode', focusDesc: 'Turns off all movement and animations, for children who get overwhelmed by a busy screen. Lesson pages always show one card at a time with a big Next button at the bottom.', prev: 'Back', next: 'Next' },
         my: { title: 'Kemajuan Pembelajaran', sub: 'Disimpan pada peranti ini sahaja', time: 'Masa belajar', days: 'Hari aktif', done: 'Topik selesai', acc: 'Ketepatan kuiz',
               needs: 'Perlu lebih latihan', missed: 'Sering dijawab salah', noIssues: 'Bagus — tiada isu setakat ini.', notStarted: 'Belum mula', completed: 'Selesai',
               last: 'Terakhir', tries: 'cubaan', reset: 'Set semula kemajuan', resetConfirm: 'Padam semua kemajuan pada peranti ini?', min: 'min', h: 'j',
-              focusTitle: 'Mod Fokus', focusDesc: 'Untuk kanak-kanak yang mudah rasa terbeban dengan skrin yang sesak. Halaman pelajaran menunjukkan satu kad pada satu masa dengan butang Kembali dan Seterusnya yang besar, setiap kad dibaca dengan kuat, dan semua pergerakan serta animasi dimatikan.', prev: 'Kembali', next: 'Seterusnya' },
+              focusTitle: 'Mod Fokus', focusDesc: 'Mematikan semua pergerakan dan animasi, untuk kanak-kanak yang mudah rasa terbeban dengan skrin yang sesak. Halaman pelajaran sentiasa menunjukkan satu kad pada satu masa dengan butang Seterusnya yang besar di bawah.', prev: 'Kembali', next: 'Seterusnya' },
         zh: { title: '学习进度', sub: '仅保存在此设备上', time: '学习时间', days: '活跃天数', done: '已完成主题', acc: '测验正确率',
               needs: '需要更多练习', missed: '常答错的题目', noIssues: '表现良好——暂无需要关注的内容。', notStarted: '未开始', completed: '已完成',
               last: '最近', tries: '次', reset: '重置进度', resetConfirm: '清除此设备上的所有进度？', min: '分钟', h: '小时',
-              focusTitle: '专注模式', focusDesc: '适合容易被复杂画面弄得不知所措的孩子。课程页面每次只显示一张卡片，配有大号的“上一张”和“下一张”按钮，每张卡片都会朗读，并关闭所有动态效果和动画。', prev: '上一张', next: '下一张' }
+              focusTitle: '专注模式', focusDesc: '关闭所有动态效果和动画，适合容易被复杂画面弄得不知所措的孩子。课程页面始终每次只显示一张卡片，底部有大号的“下一张”按钮。', prev: '上一张', next: '下一张' }
     };
     function tx() { return TXT[currentLang] || TXT.en; }
 
@@ -247,8 +250,14 @@
     };
 
     // --- Focus Mode ---
-    function focusOn() { try { return localStorage.getItem(FOCUS_KEY) !== '0'; } catch (e) { return true; } } // on unless a parent turned it off
+    function focusOn() { return true; } // the one-card pager is always on
+    function calmMotion() { try { return localStorage.getItem(FOCUS_KEY) !== '0'; } catch (e) { return true; } } // the toggle now only switches animations off
+    var PHONE = '(max-width: 899px)';
     function findCards(page) {
+        if (page.id === 'bodyPartsPage') { // phones: the private and the public picture are two cards; laptops show both side by side
+            var iw = window.matchMedia(PHONE).matches && document.getElementById('imageWrapper');
+            return iw ? { box: iw, cards: [].slice.call(iw.children), noCap: true, onlyFwd: true } : null;
+        }
         var steps = [].filter.call(page.children, function(k) { return /Step\d+$/.test(k.id); });
         if (steps.length >= 2) return { box: steps[steps.length - 1], cards: steps };
         var best = null, cards = [];
@@ -263,81 +272,106 @@
         (page || document).querySelectorAll('.fm-box').forEach(function(el) { el.classList.remove('fm-box'); });
         (page || document).querySelectorAll('.fm-wait').forEach(function(el) { el.classList.remove('fm-wait'); });
         (page || document).querySelectorAll('.fm-hidden').forEach(function(el) { el.classList.remove('fm-hidden'); });
-        (page || document).querySelectorAll('.fm-bar').forEach(function(el) { el.remove(); });
+        dropBar();
     }
+    function dropBar() {
+        document.querySelectorAll('.fm-bar').forEach(function(el) { el.remove(); });
+        syncBarClass();
+    }
+    // body.msi-bar-on = a fixed Next bar is showing: the pager bar, or My Circles' own Prev / Next row
+    function syncBarClass() {
+        var rc = document.getElementById('relationshipCategorisationPage');
+        document.body.classList.toggle('msi-bar-on', !!document.querySelector('.fm-bar') || !!(rc && rc.style.display && rc.style.display !== 'none'));
+    }
+    function subOfLast(id) { var r = null; Object.keys(SUB_PAGES).forEach(function(s) { var a = SUB_PAGES[s]; if (a[a.length - 1] === id) r = s; }); return r; }
+    function isListen(b) { return b.getAttribute('aria-label') === 'Listen' || /🔊/.test(b.textContent) || b.classList.contains('q-listen'); }
     function applyFocus(page) {
         clearFocus(page);
-        var f = findCards(page);
-        if (!f) return;
+        var f = findCards(page), single = !f; // a page with one block still gets the fixed Next bar
+        var onlyFwd = single || (f && f.onlyFwd); // only the page's own Next / back-to-module buttons wait for the bar
+        var capEl = null; // single block: its picture box may give way when the text above is long
+        if (single) { f = { box: null, cards: [page] }; var im = page.querySelector('img'); if (im && im.parentElement !== page && page.id !== 'bodyPartsPage') { capEl = im.parentElement; capEl.classList.add('fm-cap'); } }
         var bar = document.createElement('div');
         bar.className = 'fm-bar';
-        if (f.cards.indexOf(f.box) === -1) f.box.classList.add('fm-box'); // one centred column while focusing
-        f.box.parentNode.insertBefore(bar, f.box.nextSibling); // bar sits right under the card
+        bar._page = page;
+        if (!single && f.cards.indexOf(f.box) === -1) f.box.classList.add('fm-box'); // one centred column while focusing
+        document.body.appendChild(bar); // fixed above the bottom navigation, never scrolls away
+        syncBarClass();
         // Other navigation buttons on the page (not the top Back) wait until the last card
         var others = [].filter.call(page.querySelectorAll('button'), function(b) {
-            return !b.closest('.fm-bar') && !f.cards.some(function(c) { return c.contains(b); }) && b !== page.firstElementChild && !/^backFrom/i.test(b.id || '') && b.textContent.trim().length > 1;
+            if (b.closest('.fm-bar') || b === page.firstElementChild || /^backFrom/i.test(b.id || '') || b.textContent.trim().length < 2) return false;
+            if (onlyFwd) return !isListen(b) && !b.closest('#practiceMode') && /next|complete|seterusnya|下一|完成|lengkap|module|modul|模块|contents|目录/i.test((b.id || '') + ' ' + b.textContent);
+            return !f.cards.some(function(c) { return c.contains(b); });
         });
+        var INNER_NEXT = { bodyPartsPage: 1 }; // its Next opens practice, not the end of the topic
         var fwd = others.find(function(b) { return /next|complete|seterusnya|下一|完成|lengkap/i.test((b.id || '') + ' ' + b.textContent); })
             || others.find(function(b) { return /module|modul|模块|contents|目录/i.test((b.id || '') + ' ' + b.textContent); }) || others[0];
         var idx = 0;
+        function fit() { // the visible card may use at most the room above the bar; its picture gives way first
+            if (!bar.isConnected || (single && !capEl)) return;
+            var cc = single ? capEl : f.cards[idx], room = bar.getBoundingClientRect().top - cc.getBoundingClientRect().top - 8, v = Math.max(room, 200) + 'px';
+            if (cc.style.getPropertyValue('--fm-avail') !== v) cc.style.setProperty('--fm-avail', v);
+        }
+        bar._fit = fit;
         function show(i, speakIt) {
             idx = i;
             var T = tx();
-            f.cards.forEach(function(c, j) { c.classList.toggle('fm-hidden', j !== i); });
+            if (!single) f.cards.forEach(function(c, j) { c.classList.toggle('fm-hidden', j !== i); if (!f.noCap) c.classList.add('fm-cap'); });
             others.forEach(function(b) { b.classList.add('fm-wait'); });
             var dots = f.cards.map(function(c, j) { return '<span class="fm-dot' + (j === i ? ' on' : '') + '"></span>'; }).join('');
-            bar.innerHTML = '<button class="fm-btn" ' + (i === 0 ? 'disabled' : '') + '>← ' + T.prev + '</button>' +
-                '<div class="fm-mid"><div>' + (i + 1) + ' / ' + f.cards.length + '</div><div>' + dots + '</div></div>' +
-                '<button class="fm-btn fm-next" ' + (i === f.cards.length - 1 ? 'disabled' : '') + '>' + T.next + ' →</button>';
-            var b = bar.querySelectorAll('button');
-            b[0].onclick = function() { show(idx - 1, true); };
-            b[1].onclick = function() { show(idx + 1, true); };
-            if (i === f.cards.length - 1 && fwd) { // last card: Next becomes the page's own next / back-to-module button
-                b[1].disabled = false;
-                b[1].classList.add('fm-finish');
-                b[1].textContent = fwd.textContent.replace(/[←→↩]/g, '').trim() + ' →';
-                b[1].onclick = function() { fwd.click(); };
-            } else if (i === f.cards.length - 1 && window.msiFinishTopic) { // no next step on this page: finish the topic
-                b[1].disabled = false;
-                b[1].classList.add('fm-finish');
-                b[1].textContent = '✓ ' + ({ en: 'Done', my: 'Selesai', zh: '完成' }[currentLang] || 'Done');
-                b[1].onclick = function() { msiFinishTopic(page); };
+            var n = f.cards.length;
+            bar.innerHTML = (n > 1 ? '<button class="fm-btn" ' + (i === 0 ? 'disabled' : '') + '>← ' + T.prev + '</button>' +
+                '<div class="fm-mid" aria-label="' + (i + 1) + ' / ' + n + '"><div class="fm-dots">' + dots + '</div></div>' : '') +
+                '<button class="fm-btn fm-next">' + T.next + ' →</button>';
+            var b = bar.querySelectorAll('button'), nx = b[b.length - 1];
+            if (n > 1) b[0].onclick = function() { show(idx - 1, true); };
+            nx.onclick = function() { show(idx + 1, true); };
+            if (i === n - 1) { // last card: Next goes on, to the end popup when the topic is finished
+                var end = subOfLast(page.id);
+                nx.classList.add('fm-finish');
+                if (end && !INNER_NEXT[page.id] && window.msiFinishTopic) { nx.onclick = function() { msiFinishTopic(page); }; }
+                else if (fwd) { nx.onclick = function() { fwd.click(); }; }
+                else if (window.msiFinishTopic) { nx.onclick = function() { msiFinishTopic(page); }; }
+                else nx.disabled = true;
             }
+            fit(); setTimeout(fit, 150); setTimeout(fit, 500); // fonts and pictures may move the card after the first paint
             if (speakIt) {
-                var top = f.cards[i].getBoundingClientRect().top + window.scrollY - 90;
-                window.scrollTo(0, Math.max(0, top));
+                window.scrollTo(0, 0);
                 var listen = f.cards[i].querySelector('[aria-label="Listen"]');
-                if (listen) listen.click(); else speak(f.cards[i].innerText.replace(/🔊/g, ''));
+                if (listen) listen.click(); else { var say = f.cards[i].innerText.replace(/🔊/g, '').trim(); if (say) speak(say); }
             }
         }
         show(0, false);
         bar._refresh = function() { show(idx, false); };
     }
-    function syncFocusClass() { document.body.classList.toggle('focus-mode', focusOn()); }
+    window.addEventListener('resize', function() { var b = document.querySelector('.fm-bar'); if (b && b._fit) b._fit(); });
+    function syncFocusClass() { document.body.classList.toggle('focus-mode', calmMotion()); }
     function refreshPortalLabels() {
         var T = tx();
         var a = document.getElementById('focusTitle'), b = document.getElementById('focusDesc'), c = document.getElementById('focusToggle');
         if (a) a.textContent = T.focusTitle;
         if (b) b.textContent = T.focusDesc;
-        if (c) c.checked = focusOn();
+        if (c) c.checked = calmMotion();
     }
     document.getElementById('focusToggle').addEventListener('change', function() {
         try { localStorage.setItem(FOCUS_KEY, this.checked ? '1' : '0'); } catch (e) {}
         syncFocusClass();
-        if (!this.checked) clearFocus();
     });
 
     // Watch page switches (pages are shown/hidden by inline style on body children)
     var lastVisible = {};
     new MutationObserver(function(muts) {
-        if (!muts.some(function(m) { return msiIsPage(m.target); })) return;
+        if (!muts.some(function(m) { return msiIsPage(m.target) || m.target.id === 'learningMode'; })) return;
         setCurrent(visiblePage());
         FOCUS_PAGES.forEach(function(id) {
             var el = document.getElementById(id);
             var vis = !!(el && el.style.display && el.style.display !== 'none');
+            if (id === 'bodyPartsPage' && vis) { var lm = document.getElementById('learningMode'); vis = !!lm && lm.style.display !== 'none'; } // practice mode has no pager
             if (vis && !lastVisible[id] && focusOn()) applyFocus(el);
+            else if (!vis && lastVisible[id]) { var bb = document.querySelector('.fm-bar'); if (bb && bb._page === el) clearFocus(el); }
             lastVisible[id] = vis;
         });
+        syncBarClass();
     }).observe(document.body, { attributes: true, attributeFilter: ['style'], subtree: true });
 
     msiGuardWrap('updateLanguage', function() {

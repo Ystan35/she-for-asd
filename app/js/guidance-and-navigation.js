@@ -61,8 +61,8 @@
 
         var all = [].slice.call(page.querySelectorAll('button, [onclick], .menu-card, .submenu-card, .situation-card')).filter(usable).filter(function(el) { return !el.closest('.howto'); });
         var isBack = function(el) { return /back|←/i.test((el.id || '').replace(/feedback/gi, '') + ' ' + (el.getAttribute('onclick') || '') + ' ' + el.textContent.slice(0, 20)); };
-        var fm = page.querySelector('.fm-next:not([disabled])');
-        if (usable(fm)) return fm;
+        var fm = document.querySelector('.fm-next:not([disabled])');
+        if (usable(fm) && page.id !== 'bodyPartsPage') return fm;
 
         // Body Parts page: guide through every unexplored red & green dot in Learning Mode before Next Page,
         // and every unfound private spot in Practice Mode before Done.
@@ -84,6 +84,7 @@
                 if (unvisited) return unvisited;
                 var nextBp = document.getElementById('nextPageBtn');
                 if (usable(nextBp)) return nextBp;
+                if (usable(fm)) return fm; // phones: the other picture's dots wait behind the bar's Next
             }
         }
 

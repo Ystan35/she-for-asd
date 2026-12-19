@@ -299,6 +299,7 @@
     function paintStrip() {
         var lp = lessonPage(), pos = lp ? lessonPagePos(lp) : null;
         calmBtn.style.display = lp ? 'block' : 'none';
+        document.body.classList.toggle('msi-lp', !!lp); // phones: Calm and the page-n-of-t dots move to the top row
         if (!lp || !pos) { strip.style.display = 'none'; return; }
         strip.innerHTML = '';
         var d = el('span', { class: 'ux-dots', role: 'img', 'aria-label': fmt(L().lesson, { n: pos.i + 1, t: pos.t }) });
