@@ -142,5 +142,5 @@
 
     // ---------- language and page changes ----------
     msiGuardWrap('updateLanguage', function() { paintText(); });
-    msiGuardWrap('showPage', function() { if (!el) removePill(); });
+    msiGuardWrap('showPage', function() { close(); }); // a popup never outlives its page
 })();

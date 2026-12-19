@@ -77,7 +77,6 @@
             '<div id="phDone" style="display:none;">' +
                 '<h2 id="phDoneTitle" style="font-size:22px;margin:0 0 8px;color:#4527a0;"></h2>' +
                 '<div id="phSummary"></div>' +
-                '<button id="phAgain" type="button" style="min-height:48px;padding:12px 28px;border:none;border-radius:26px;background:#5e35b1;color:white;font-size:17px;font-weight:700;cursor:pointer;margin-top:10px;"></button>' +
             '</div>' +
         '</div>';
     anchor.parentNode.appendChild(page);
@@ -117,7 +116,7 @@
     function setMsg(t) { $('phMsg').textContent = t; }
     function paint() {
         var t = X(), a = cur();
-        $('phBackText').textContent = t.back; $('phTitle').textContent = t.title; $('phAgain').textContent = t.again;
+        $('phBackText').textContent = t.back; $('phTitle').textContent = t.title;
         $('phCount').textContent = idx + ' / ' + ACTIONS.length;
         var card = $('phCard');
         if (a) {
@@ -157,7 +156,9 @@
     function finish() {
         finished = true; picked = false;
         $('phMain').style.display = 'none'; $('phDone').style.display = 'block';
-        paint(); say(X().doneSay);
+        paint();
+        msiEndPopup({ kind: 'lesson', title: X().doneTitle, say: X().doneSay, ids: { next: 'phNext', again: 'phAgain' },
+            onNext: msiNextTarget('1-3'), onAgain: function() { reset(); paint(); setMsg(X().pick); } });
     }
     function pick() {
         if (finished) return;
@@ -196,7 +197,6 @@
 
     $('phCard').onclick = pick;
     $('phBack').onclick = function() { reset(); renderSubModules(1); };
-    $('phAgain').onclick = function() { reset(); paint(); setMsg(X().pick); };
 
     var origShow = window.showPage;
     window.showPage = function(pageId) {

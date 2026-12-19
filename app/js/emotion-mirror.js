@@ -91,7 +91,6 @@
                 '<h2 id="emAllTitle" style="font-size:22px;margin:0 0 8px;color:#6a1b9a;"></h2>' +
                 '<div id="emGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"></div>' +
                 '<p id="emAllPraise" style="font-size:18px;font-weight:700;margin:12px 0;"></p>' +
-                '<button id="emAgain" type="button" style="min-height:48px;padding:12px 28px;border:none;border-radius:26px;background:#8e24aa;color:white;font-size:17px;font-weight:700;cursor:pointer;"></button>' +
             '</div>' +
         '</div>';
     anchor.parentNode.appendChild(page);
@@ -144,7 +143,7 @@
     }
     function renderDone() {
         var t = X(), g = $('emGrid'); g.innerHTML = '';
-        $('emAllTitle').textContent = t.allTitle; $('emAllPraise').textContent = t.allPraise; $('emAgain').textContent = t.again;
+        $('emAllTitle').textContent = t.allTitle; $('emAllPraise').textContent = t.allPraise;
         EMOS.forEach(function(e) {
             var f = document.createElement('figure'), im = document.createElement('img');
             if (photos[e]) im.src = photos[e];
@@ -160,7 +159,8 @@
         if (doneShown || page.style.display === 'none' || window.msiMirrorPhotoCount() < 4) return;
         stop(); doneShown = true; renderDone();
         $('emMain').style.display = 'none'; $('emDone').style.display = 'block';
-        say(X().allPraise);
+        msiEndPopup({ kind: 'lesson', title: X().allTitle, say: X().allPraise, ids: { next: 'emNext', again: 'emAgain' },
+            onNext: msiNextTarget('3-5'), onAgain: function() { clearPhotos(); paint(); } });
     }
     function clearPhotos() {
         clearTimeout(doneTimer); doneTimer = 0;
@@ -274,7 +274,6 @@
 
     $('emStart').onclick = start;
     $('emBack').onclick = function() { stop(); clearPhotos(); renderSubModules(3); };
-    $('emAgain').onclick = function() { clearPhotos(); paint(); };
     document.addEventListener('visibilitychange', function() { if (document.hidden) { stop(); paint(); } });
 
     var origShow = window.showPage;

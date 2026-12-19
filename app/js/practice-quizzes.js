@@ -72,19 +72,11 @@
             return out;
         };
     }
-    function roundBreak(n, more, back) {
-        var x = RT[currentLang] || RT.en, m = document.getElementById('shortRoundModal');
-        if (!m) { m = document.createElement('div'); m.id = 'shortRoundModal'; m.className = 'modal-overlay'; document.body.appendChild(m); }
-        m.innerHTML = '<div class="modal cg"><div class="cg-burst">🌟</div><h2></h2><p></p><button class="sr-more"></button><button class="sr-back cg-stay"></button></div>';
-        m.querySelector('h2').textContent = x.title;
-        m.querySelector('p').textContent = x.text.replace('{n}', n);
-        m.querySelector('.sr-more').textContent = '▶ ' + x.more;
-        m.querySelector('.sr-back').textContent = x.back;
-        m.querySelector('.sr-more').onclick = function() { m.classList.remove('active'); more(); };
-        m.querySelector('.sr-back').onclick = function() { m.classList.remove('active'); back(); };
-        m.classList.add('active');
+    function roundBreak(n, more, sub) {
+        var x = RT[currentLang] || RT.en;
         if (window.msiChime) msiChime('done');
-        setTimeout(function() { speak(x.title + ' ' + x.text.replace('{n}', n)); }, 750);
+        msiEndPopup({ kind: 'practice', title: x.title, say: x.text.replace('{n}', n), ids: { next: 'srNext', again: 'srMore' },
+            onNext: msiNextTarget(sub), onAgain: more });
     }
 
     // ---- Boundary Rules (16 questions) ----
@@ -101,8 +93,7 @@
         if (!was && boundariesAnswered && currentBoundariesIndex >= boundariesQuestions.length - 1) {
             msiAfterSpeech(function() {
                 roundBreak(boundariesQuestions.length,
-                    function() { boundariesQuestions = nextB(); updateBoundariesRulesPage(); },
-                    function() { renderSubModules(5); });
+                    function() { boundariesQuestions = nextB(); updateBoundariesRulesPage(); }, '5-2');
             }, 1200);
         }
         return r;
@@ -118,8 +109,7 @@
         if (q && n === q.answer && last) {
             setTimeout(function() { // after the original 2 s "well done" card
                 roundBreak(shuffledQuestions.length,
-                    function() { card.replaceChildren.apply(card, cardKids); questionsData = nextR(); updatePracticePage(); },
-                    function() { card.replaceChildren.apply(card, cardKids); renderSubModules(5); });
+                    function() { card.replaceChildren.apply(card, cardKids); questionsData = nextR(); updatePracticePage(); }, '5-1');
             }, 2300);
         }
         return r;

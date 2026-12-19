@@ -63,7 +63,6 @@
             '<div id="ssDone" style="display:none;">' +
                 '<div style="font-size:72px;" aria-hidden="true">✋</div>' +
                 '<h2 id="ssDoneTitle" style="font-size:22px;margin:0 0 8px;color:#bf360c;"></h2>' +
-                '<button id="ssAgain" type="button" style="' + BTN + '"></button>' +
             '</div>' +
         '</div>';
     anchor.parentNode.appendChild(page);
@@ -84,7 +83,7 @@
     function paint() {
         var t = X();
         $('ssBackText').textContent = t.back; $('ssTitle').textContent = t.title; $('ssStart').textContent = t.start; $('ssShown').textContent = t.shown;
-        $('ssPriv').textContent = t.priv; $('ssAgain').textContent = t.again; $('ssDoneTitle').textContent = t.doneTitle;
+        $('ssPriv').textContent = t.priv; $('ssDoneTitle').textContent = t.doneTitle;
         $('ssCount').textContent = doneN + ' / ' + SCENES.length;
         $('ssIntro').textContent = t.show;
         var im = $('ssScene'); im.alt = t.alt;
@@ -189,13 +188,13 @@
         stop(); finished = true;
         if (window.msiTaskDone) msiTaskDone('2-5');
         $('ssMain').style.display = 'none'; $('ssDone').style.display = 'block';
-        say(X().doneSay);
+        msiEndPopup({ kind: 'lesson', title: X().doneTitle, say: X().doneSay, ids: { next: 'ssNext', again: 'ssAgain' },
+            onNext: msiNextTarget('2-5'), onAgain: function() { reset(); paint(); stop(); setMsg(X().show); } });
     }
 
     $('ssStart').onclick = start;
     $('ssShown').onclick = function() { if (!finished && !nextTimer) celebrate(); };
     $('ssBack').onclick = function() { stop(); reset(); paint(); renderSubModules(2); };
-    $('ssAgain').onclick = function() { reset(); paint(); stop(); setMsg(X().show); };
     document.addEventListener('visibilitychange', function() { if (document.hidden && camOn) { stop(); paint(); setMsg(X().show); } });
 
     msiGuardWrap('showPage', function(pageId) {

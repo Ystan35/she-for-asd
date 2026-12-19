@@ -1885,9 +1885,39 @@ async function appTests() {
     await page.evaluate(async () => { renderSubModules(2); for (const p of msiSubPages['2-2']) { showPage(p.replace(/Page(\d*)$/, "$1")); await new Promise((r) => setTimeout(r, 20)); } });
     const lastId = await page.evaluate(() => msiSubPages['2-2'].slice(-1)[0]);
     await page.evaluate((id) => [...document.querySelectorAll('#' + id + ' button')].find((b) => /module/i.test(b.id)).click(), lastId);
-    ok(await page.evaluate(() => document.getElementById('congratsModal').classList.contains('active')), 'congratulations right after the lesson');
+    ok(await page.evaluate(() => !!document.querySelector('#msiChoicePopup #cgNext')), 'congratulations right after the lesson');
     eq(await page.evaluate(() => getComputedStyle(document.getElementById('gamePlayPage')).display), 'none', 'no game opened');
     eq(await page.evaluate(() => msiTopicDone('2-2')), true, 'lesson done without a game');
+    noErrors();
+  });
+
+  await test('End popup: lesson end shows Next / Do it again / Take a break; Next skips hidden topics and falls back to the topic list; break keeps progress', async () => {
+    await page.evaluate(async () => { updateLanguage('en'); renderSubModules(2); for (const p of msiSubPages['2-2']) { showPage(p.replace(/Page(\d*)$/, "$1")); await new Promise((r) => setTimeout(r, 20)); } });
+    const lastId = await page.evaluate(() => msiSubPages['2-2'].slice(-1)[0]);
+    await page.evaluate((id) => [...document.querySelectorAll('#' + id + ' button')].find((b) => /module/i.test(b.id)).click(), lastId);
+    const r = await page.evaluate(() => ({
+      labels: [...document.querySelectorAll('#msiChoicePopup .msi-pop-choices button')].map((b) => b.textContent),
+      noOldModal: !document.getElementById('congratsModal') && !document.querySelector('.cg-burst'),
+      primary: document.activeElement.id
+    }));
+    eq(r, { labels: ['› Next', '↻ Do it again', '☾ Take a break'], noOldModal: true, primary: 'cgNext' });
+    // Take a break: Calm opens, progress stays, the popup comes back when Calm closes
+    await page.click('.msi-pop-choices button:last-child');
+    eq(await page.evaluate(() => [document.getElementById('calmNow').hasAttribute('data-msi-open'), !!document.getElementById('msiChoicePopup'), msiTopicDone('2-2')]), [true, false, true]);
+    await page.click('#calmReady');
+    ok(await page.evaluate(() => !!document.getElementById('msiChoicePopup')), 'popup returns after Calm');
+    // Next opens the following topic (stubbed navigation), skipping a hidden one
+    const nav = await page.evaluate(() => {
+      const oo = window.openSubModule, orr = window.renderSubModules, om = window.msiTopicMode, log = [];
+      window.openSubModule = (id) => log.push('open ' + id); window.renderSubModules = (m) => log.push('list ' + m);
+      msiNextTarget('2-1')(); msiNextTarget('5-2')();
+      window.msiTopicMode = (id) => id === '2-2' ? 'hide' : 'show'; msiNextTarget('2-1')();
+      window.msiTopicMode = (id) => id === '5-2' ? 'hide' : 'show'; msiNextTarget('5-1')();
+      window.openSubModule = oo; window.renderSubModules = orr; window.msiTopicMode = om;
+      return log;
+    });
+    eq(nav, ['open 2-2', 'list 5', 'open 2-3', 'list 5'], 'next topic, last topic falls back to the list, hidden topics skipped');
+    await page.evaluate(() => { msiChoicePopup.close(); showPage('welcome'); });
     noErrors();
   });
 
@@ -3613,7 +3643,7 @@ async function appTests() {
       await pg.waitForSelector(nextSel, { state: 'visible' });
     }
 
-    // Scenario 4 on mobile 375x800: Option A opens popup with summary & fits inside mobile screen, Continue opens congratsModal -> Back to Module 3
+    // Scenario 4 on mobile 375x800: Option A opens popup with summary & fits inside mobile screen, Continue opens the end popup -> Next opens topic 3-4
     await pg.setViewportSize({ width: 375, height: 800 });
     await pg.click('#socialScenario4OptionA');
     await pg.waitForSelector('#consequenceModal[data-msi-open="1"]');
@@ -3632,9 +3662,9 @@ async function appTests() {
     eq(s4Mob.fits, true, 'Scenario 4 mobile popup with summary & Continue fits inside 375x800 viewport');
 
     await pg.click('#cqActionBtn');
-    await pg.waitForSelector('#congratsModal.active', { state: 'visible' });
-    await pg.click('#cgBack');
-    await pg.waitForSelector('#subModulePage', { state: 'visible' });
+    await pg.waitForSelector('#msiChoicePopup #cgNext', { state: 'visible' });
+    await pg.click('#cgNext');
+    await pg.waitForSelector('#deepBreathingPage', { state: 'visible' });
 
     eq(errs, [], 'No page errors during When Feelings Are Strong popup flow');
     await ctx.close();

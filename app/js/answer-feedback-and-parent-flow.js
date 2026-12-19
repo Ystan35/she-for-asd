@@ -195,34 +195,15 @@
         .observe(document.getElementById('setupWizard'), { childList: true });
 
     // ---------- Congratulations when a topic is finished ----------
-    var bypass = false;
-    var cg = document.createElement('div');
-    cg.id = 'congratsModal';
-    cg.className = 'modal-overlay';
-    cg.setAttribute('role', 'dialog');
-    cg.setAttribute('aria-modal', 'true');
-    cg.setAttribute('aria-labelledby', 'cgTitle');
-    document.body.appendChild(cg);
     function showCongrats(subId, btn, after) {
         var x = X(), title = subTitle(subId, true);
-        cg.innerHTML = '<div class="modal cg"><div class="cg-burst" aria-hidden="true">🎉⭐🎉</div><h2 id="cgTitle">' + x.cgTitle + '</h2><p></p>' +
-            '<button type="button" id="cgBack">' + x.cgBack + '</button><button type="button" id="cgStay" class="cg-stay">' + x.cgStay + '</button></div>';
-        cg.querySelector('p').textContent = fmt(x.cgText, { t: title });
-        cg.classList.add('active');
-        var backBtn = document.getElementById('cgBack');
-        if (backBtn) setTimeout(function() { backBtn.focus(); }, 30);
-        speak(x.cgTitle + ' ' + fmt(x.cgText, { t: title }));
-        document.getElementById('cgBack').onclick = function() {
-            cg.classList.remove('active');
-            var page = btn && btn.closest('body > div[id], main > div[id]');
-            if (btn) { bypass = true; btn.click(); bypass = false; } else if (after) after();
-            // "Back to topics" must always leave: if the button kept us on the same page, open this topic's list
-            if (page && page.style.display !== 'none' && page.offsetHeight > 0) renderSubModules(subId.split('-')[0]);
-        };
-        document.getElementById('cgStay').onclick = function() { cg.classList.remove('active'); };
+        msiChime('done');
+        msiEndPopup({ kind: 'lesson', title: x.cgTitle, say: fmt(x.cgText, { t: title }), ids: { next: 'cgNext', again: 'cgAgain' },
+            onNext: msiNextTarget(subId),
+            onAgain: function() { openSubModule(subId); } });
     }
     document.addEventListener('click', function(e) {
-        if (bypass || !window.msiSubPages || !e.target.closest) return;
+        if (!window.msiSubPages || !e.target.closest) return;
         var btn = e.target.closest('button');
         if (!btn || btn.closest('.fm-bar') || btn.closest('.modal-overlay') || btn.classList.contains('msi-done')) return;
         // Listen / replay buttons never finish a topic (e.g. "replayCompleteLearningBtn" contains "Complete")
@@ -456,25 +437,16 @@
     var origReset = window.resetScenarioState;
     if (origReset) window.resetScenarioState = function() { roundStart = 0; solved = -1; return origReset.apply(this, arguments); };
     function roundBreak() {
-        var x = RT[currentLang] || RT.en, m = document.getElementById('roundModal');
-        if (!m) { m = document.createElement('div'); m.id = 'roundModal'; m.className = 'modal-overlay'; document.body.appendChild(m); }
-        m.innerHTML = '<div class="modal cg"><div class="cg-burst">🌟</div><h2></h2><p></p><button id="rmMore"></button><button id="rmBack" class="cg-stay"></button></div>';
-        m.querySelector('h2').textContent = x.title;
-        var n = currentScenarioIndex - roundStart + 1;
+        var x = RT[currentLang] || RT.en, n = currentScenarioIndex - roundStart + 1;
         if (window.msiTaskDone) msiTaskDone('2-3');
-        m.querySelector('p').textContent = x.text.replace('{n}', n);
-        document.getElementById('rmMore').textContent = '▶ ' + x.more;
-        document.getElementById('rmBack').textContent = x.back;
-        m.classList.add('active');
         msiChime('done');
-        setTimeout(function() { speak(x.title + ' ' + x.text.replace('{n}', n)); }, SPEAK_DELAY);
-        document.getElementById('rmMore').onclick = function() {
-            m.classList.remove('active');
-            roundStart = currentScenarioIndex + 1;
-            if (roundStart >= shuffledScenarios.length) { roundStart = 0; } // the original code reshuffles at the end
-            solved = -1; resetOpts(); origNext(); counter(); window.scrollTo({ top: 0, behavior: 'smooth' });
-        };
-        document.getElementById('rmBack').onclick = function() { m.classList.remove('active'); renderSubModules(currentModuleId || 2); };
+        msiEndPopup({ kind: 'practice', title: x.title, say: x.text.replace('{n}', n), ids: { next: 'rmNext', again: 'rmMore' },
+            onNext: msiNextTarget('2-3'),
+            onAgain: function() {
+                roundStart = currentScenarioIndex + 1;
+                if (roundStart >= shuffledScenarios.length) { roundStart = 0; } // the original code reshuffles at the end
+                solved = -1; resetOpts(); origNext(); counter(); window.scrollTo({ top: 0, behavior: 'smooth' });
+            } });
     }
 
     // ---- Chime on the other quizzes ----
@@ -541,10 +513,6 @@
             });
         }, SPEAK_DELAY);
     }
-    // Fanfare when the congratulations pop-up opens
-    new MutationObserver(function() { var m = document.getElementById('congratsModal'); if (m && m.classList.contains('active')) msiChime('done'); })
-        .observe(document.getElementById('congratsModal'), { attributes: true, attributeFilter: ['class'] });
-
     var origLang = window.updateLanguage;
     window.updateLanguage = function() { var r = origLang.apply(this, arguments); nextLabel(); return r; };
     nextLabel();
