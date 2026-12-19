@@ -1809,8 +1809,10 @@ async function appTests() {
     await page.evaluate(() => { const sub = Object.keys(msiSubPages).find((x) => msiSubPages[x].length > 1); showPage(msiSubPages[sub][1].replace(/Page(\d*)$/, '$1')); });
     ok(/Public or Private Place\?$/.test(await crumb()) || !/Page \d+ of \d+/.test(await crumb()), await crumb());
     eq(await page.evaluate(() => getComputedStyle(document.getElementById('msiStepInfo')).display), 'none', 'redundant top step info is hidden');
-    ok(/Page 2 of \d+$/.test(await pill()), await pill());
-    await page.evaluate(() => updateLanguage('zh')); ok(/第 2 \/ \d+ 页$/.test(await pill()), await pill());
+    // the pager bar's dots take the place of the strip while it shows, so read the strip's text either way
+    const pillText = () => page.evaluate(() => document.getElementById('planStrip').textContent.replace(/\s+/g, ' ').trim());
+    ok(/Page 2 of \d+$/.test(await pillText()), await pillText());
+    await page.evaluate(() => updateLanguage('zh')); ok(/第 2 \/ \d+ 页$/.test(await pillText()), await pillText());
     await page.evaluate(() => updateLanguage('en'));
     await page.evaluate(() => showPage('typesOfTouch'));
     eq(await pill(), '', 'single-page lesson hides bottom progress pill');
@@ -1827,7 +1829,7 @@ async function appTests() {
     ok(await page.evaluate(() => !/\d\s*%/.test(document.getElementById('msiChoicePopup').textContent + document.getElementById('gameResult').textContent)), 'no percentage shown to the child');
     ok(await page.evaluate(() => !document.getElementById('gameToModule') && !document.getElementById('gameEasier') && !document.getElementById('gameIndepSummary')), 'old buttons are gone');
     await page.evaluate(() => document.getElementById('gameNext').click());
-    eq(await page.evaluate(() => [getComputedStyle(document.getElementById('gamePlayPage')).display, msiGames.current().id !== '2-1-types']), ['block', true], 'Next opens the next game of the module');
+    eq(await page.evaluate(() => [getComputedStyle(document.getElementById('gamePlayPage')).display !== 'none', msiGames.current().id !== '2-1-types']), [true, true], 'Next opens the next game of the module');
     noErrors();
   });
 
@@ -2313,6 +2315,19 @@ async function appTests() {
       ok(mRects.plan.bottom <= mRects.nav.top + 1, 'mobile #planStrip must sit strictly above <nav> in ' + lang + ': ' + JSON.stringify({ plan: mRects.plan, nav: mRects.nav }));
       ok(!overlap(mRects.calm, mRects.plan), 'mobile #calmBtn must not overlap #planStrip in ' + lang + ': ' + JSON.stringify({ calm: mRects.calm, plan: mRects.plan }));
     }
+    // A page with the fixed Next bar: Calm sits in the top row, the plan strip steps aside, nothing covers .fm-bar
+    await vp.evaluate(() => showPage('greenLight'));
+    await vp.waitForSelector('.fm-bar', { state: 'visible' });
+    await vp.waitForTimeout(200);
+    const bRects = await vp.evaluate(() => {
+      const box = (el) => { const r = el.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; };
+      const ps = document.getElementById('planStrip');
+      return { bar: box(document.querySelector('.fm-bar')), nav: box(document.querySelector('body > nav')), calm: box(document.getElementById('calmBtn')), planShown: !!ps && getComputedStyle(ps).display !== 'none', on: document.body.classList.contains('msi-bar-on'), next: document.querySelector('.fm-bar .fm-next').getBoundingClientRect().height };
+    });
+    ok(bRects.on && !bRects.planShown, 'msi-bar-on is set and #planStrip is hidden while the bar shows');
+    ok(!overlap(bRects.calm, bRects.bar) && !overlap(bRects.calm, bRects.nav), '#calmBtn must not overlap .fm-bar or <nav>: ' + JSON.stringify(bRects));
+    ok(bRects.calm.top < 120, '#calmBtn sits in the top row while the bar shows');
+    ok(bRects.bar.bottom <= bRects.nav.top + 1 && bRects.next >= 64, '.fm-bar sits above <nav> with a Next button of at least 64px: ' + JSON.stringify(bRects));
     await vp.evaluate(() => updateLanguage('en'));
   });
 
@@ -2661,6 +2676,8 @@ async function appTests() {
       // Tap all red dots only -> idle must move to first green dot, NOT nextPageBtn
       document.querySelectorAll('#bodySvg circle.bp-sparkle').forEach((c) => c.dispatchEvent(new MouseEvent('click', { bubbles: true })));
       document.getElementById('feedbackPopup').style.display = 'none';
+      const redT = msiIdleTarget(bp); const afterRedBar = !!redT && redT.classList.contains('fm-next'); // phones page the two pictures: the bar's Next opens the green dots
+      document.querySelector('.fm-bar .fm-next').click();
       const afterRedId = msiIdleTarget(bp)?.id;
 
       // Softer/calm motion mode on interactive dot must suppress .idle-hand
@@ -2673,7 +2690,7 @@ async function appTests() {
       // Tap all green dots too -> now idle may point to nextPageBtn, with NO .idle-hand on nav button
       document.querySelectorAll('#bodySvgPublic circle.bp-sparkle').forEach((c) => c.dispatchEvent(new MouseEvent('click', { bubbles: true })));
       document.getElementById('feedbackPopup').style.display = 'none';
-      const afterAllId = msiIdleTarget(bp)?.id;
+      const allT = msiIdleTarget(bp); const afterAllId = allT && (allT.id || (allT.classList.contains('fm-next') ? 'fm-next' : ''));
       msiIdleShowNow();
       await new Promise((r) => setTimeout(r, 420));
       const handOnNext = !!document.querySelector('.idle-hand');
@@ -2681,13 +2698,14 @@ async function appTests() {
       // Enter Practice Mode -> idle points to unfound mouth spot before Done, and to backToHomeBtn after all found
       document.getElementById('nextPageBtn').click();
       const practiceFirstPart = msiIdleTarget(bp)?.getAttribute('data-part');
-      return { firstId, handOnDot, afterRedId, handInCalm, afterAllId, handOnNext, practiceFirstPart };
+      return { firstId, handOnDot, afterRedBar, afterRedId, handInCalm, afterAllId, handOnNext, practiceFirstPart };
     });
     eq(bpRes.firstId, 'mouthSparkle', 'idle must start on first red dot');
     eq(bpRes.handOnDot, true, 'hybrid idle hand appears on interactive dot');
-    eq(bpRes.afterRedId, 'headSparkle', 'after red dots, idle moves to first green dot instead of Next Page');
+    eq(bpRes.afterRedBar, true, 'after the red dots, idle points to the bar Next (phones show one picture at a time)');
+    eq(bpRes.afterRedId, 'headSparkle', 'then idle moves to the first green dot instead of Next Page');
     eq(bpRes.handInCalm, false, 'Softer/calm mode suppresses moving idle hand');
-    eq(bpRes.afterAllId, 'nextPageBtn', 'after finishing all red+green dots, idle moves to Next Page');
+    eq(bpRes.afterAllId, 'fm-next', 'after finishing all red+green dots, idle moves to the bar Next (it opens Practice)');
     eq(bpRes.handOnNext, false, 'Next Page button keeps calm spotlight ring without moving hand');
     eq(bpRes.practiceFirstPart, 'mouth', 'Practice Mode idle points to unfound private spot instead of Done');
 
@@ -3809,6 +3827,50 @@ async function appTests() {
     await pg.evaluate(() => msiChoicePopup.open({ title: 'T', choices: [{ id: 'cpA', label: 'A' }, { id: 'cpB', label: 'B' }] }));
     for (let i = 0; i < 6; i++) { await pg.keyboard.press('Tab'); ok(await pg.evaluate(() => !!document.activeElement.closest('#msiChoicePopup')), 'Tab stays in the popup'); }
     await ctx.close();
+  });
+
+  // ---- No scroll: every child page and game fits above the bottom nav / Next bar, with popups closed ----
+  await test('No scroll: every child page and game fits above the nav and the Next bar (375x800 and 1280x800 in en and my, 375 in zh)', async () => {
+    const src = appSource().split('\n'), at = src.findIndex((l) => l.startsWith('function showPage('));
+    const ids = src.slice(at, at + 680).join('\n').match(/pageId === '([A-Za-z0-9]+)'/g).map((s) => s.match(/'(.+)'/)[1])
+      .filter((v, i, a) => a.indexOf(v) === i).filter((i) => !/^parent|^progressReport|^gamePlay$/.test(i));
+    ok(ids.length > 50, 'found the child pages (' + ids.length + ')');
+    const measure = (pg) => pg.evaluate(async () => {
+      await Promise.all([...document.images].filter((i) => i.offsetParent && !i.complete).map((i) => new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 1500); })));
+      await new Promise((r) => setTimeout(r, 250));
+      const els = [...document.querySelectorAll('main > div[id], body > div[id]')].filter((e) => e.offsetHeight > 0 && !/Modal|Popup|popup|recBar|setupWizard|photoBar|reviewBar|langBox|msiCrumbs|calm|plan/i.test(e.id));
+      const pageEl = els[els.length - 1];
+      let limit = innerHeight;
+      const navs = [...document.querySelectorAll('nav')].filter((n) => n.offsetHeight && getComputedStyle(n).position === 'fixed' && n.getBoundingClientRect().top > innerHeight / 2);
+      if (navs.length) limit = Math.min(limit, ...navs.map((n) => n.getBoundingClientRect().top));
+      const bar = document.querySelector('.fm-bar, #relCircles .rc-nav');
+      if (bar && bar.offsetHeight && getComputedStyle(bar).position === 'fixed') limit = Math.min(limit, bar.getBoundingClientRect().top);
+      let bottom = 0, who = '';
+      const bad = [];
+      if (pageEl) for (const e of pageEl.querySelectorAll('*')) {
+        if (e.closest('.fm-bar, #relCircles .rc-nav')) continue;
+        const dt = e.closest('details'); if (dt && !dt.open && e.tagName !== 'SUMMARY' && !e.closest('summary')) continue;
+        const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || cs.position === 'fixed') continue;
+        const r = e.getBoundingClientRect(); if (!(r.height > 0 && r.width > 0)) continue;
+        if (!(!e.children.length || e.tagName === 'BUTTON' || e.tagName === 'IMG' || e.tagName === 'SVG')) continue;
+        if (r.bottom > bottom) { bottom = r.bottom; who = e.tagName + '#' + e.id + ':' + (e.textContent || '').trim().slice(0, 14); }
+        if ((e.tagName === 'BUTTON' || e.onclick) && r.bottom > limit) bad.push(e.id || e.textContent.trim().slice(0, 14));
+      }
+      return { bottom: Math.round(bottom), limit: Math.round(limit), who, bad: bad.slice(0, 4) };
+    });
+    const offenders = [];
+    for (const [w, lang] of [[375, 'en'], [375, 'my'], [1280, 'en'], [1280, 'my'], [375, 'zh']]) {
+      const ctx = await browser.newContext({ viewport: { width: w, height: 800 } });
+      await ctx.addInitScript(() => { localStorage.setItem('msiProfile', JSON.stringify({ role: 'parent', child: 'boy', voice: 'female', setupDone: true })); });
+      const pg = await ctx.newPage(); await pg.goto('file://' + APP_FILE); await pg.waitForTimeout(800);
+      if (lang !== 'en') await pg.evaluate((l) => updateLanguage(l), lang);
+      const check = async (name) => { const m = await measure(pg); if (m.bottom > m.limit + 1 || m.bad.length) offenders.push(w + '/' + lang + ' ' + name + ' bottom=' + m.bottom + ' limit=' + m.limit + ' ' + m.who + ' [' + m.bad.join('|') + ']'); };
+      for (const id of ids) { await pg.evaluate((i) => { window.scrollTo(0, 0); showPage(i); }, id); await pg.waitForTimeout(60); await check(id); }
+      const games = await pg.evaluate(() => msiGames.games.map((g) => g.id));
+      for (const gid of games) { await pg.evaluate((g) => { window.scrollTo(0, 0); msiGames.open(g, 1); }, gid); await pg.waitForTimeout(60); await check('game:' + gid); }
+      await ctx.close();
+    }
+    eq(offenders, [], 'pages that scroll or hide a button below the fold');
   });
 
   await browser.close();
