@@ -195,7 +195,7 @@
         .observe(document.getElementById('setupWizard'), { childList: true });
 
     // ---------- Congratulations when a topic is finished ----------
-    function showCongrats(subId, btn, after) {
+    function showCongrats(subId) {
         var x = X(), title = subTitle(subId, true);
         msiChime('done');
         msiEndPopup({ kind: 'lesson', title: x.cgTitle, say: fmt(x.cgText, { t: title }), ids: { next: 'cgNext', again: 'cgAgain' },
@@ -205,7 +205,7 @@
     document.addEventListener('click', function(e) {
         if (!window.msiSubPages || !e.target.closest) return;
         var btn = e.target.closest('button');
-        if (!btn || btn.closest('.fm-bar') || btn.closest('.modal-overlay') || btn.classList.contains('msi-done')) return;
+        if (!btn || btn.closest('.fm-bar') || btn.closest('.modal-overlay')) return;
         // Listen / replay buttons never finish a topic (e.g. "replayCompleteLearningBtn" contains "Complete")
         if (btn.getAttribute('aria-label') === 'Listen' || /🔊|replay|speak|listen/i.test((btn.id || '') + ' ' + (btn.getAttribute('onclick') || '') + ' ' + btn.textContent)) return;
         var page = btn.closest('body > div[id], main > div[id]');
@@ -216,7 +216,7 @@
         if (!/module|modul|模块|complete|finish|done|selesai|完成|lengkap|backToHome/i.test((btn.id || '') + ' ' + (btn.getAttribute('onclick') || '') + ' ' + btn.textContent)) return;
         if (window.msiTopicDone && !msiTopicDone(sub)) return;
         e.preventDefault(); e.stopImmediatePropagation();
-        showCongrats(sub, btn);
+        showCongrats(sub);
     }, true);
 
     function subOfLastPage(pageId) {
@@ -227,22 +227,8 @@
     window.msiFinishTopic = function(page) {
         var sub = subOfLastPage(page.id);
         var toList = function() { renderSubModules(sub ? sub.split('-')[0] : (currentModuleId || 1)); };
-        if (sub && (!window.msiTopicDone || msiTopicDone(sub))) showCongrats(sub, null, toList); else toList();
+        if (sub && (!window.msiTopicDone || msiTopicDone(sub))) showCongrats(sub); else toList();
     };
-    // Topic end pages with no way forward get a Done button
-    var FWD = /next|module|modul|模块|complete|finish|done|selesai|完成|lengkap|backToHome|seterusnya|下一/i;
-    Object.keys(msiSubPages).forEach(function(s) {
-        var a = msiSubPages[s], page = document.getElementById(a[a.length - 1]);
-        if (!page || page.id === 'videoPage') return; // the video page ends with its answer popup
-        var has = [].some.call(page.querySelectorAll('button'), function(b) { return b !== page.firstElementChild && FWD.test((b.id || '') + ' ' + (b.getAttribute('onclick') || '') + ' ' + b.textContent); });
-        if (has) return;
-        var wrap = document.createElement('div'); wrap.style.cssText = 'text-align:center;margin-top:20px;';
-        var done = document.createElement('button'); done.className = 'msi-done'; done.id = 'doneBtn_' + page.id;
-        done.onclick = function() { msiFinishTopic(page); };
-        wrap.appendChild(done); page.appendChild(wrap);
-    });
-    function doneLabels() { document.querySelectorAll('.msi-done').forEach(function(b) { b.textContent = '✓ ' + ({ en: 'Done', my: 'Selesai', zh: '完成' }[currentLang] || 'Done'); }); }
-    doneLabels();
 
     // ---------- A Listen button for exercise questions that had none ----------
     function addListen(afterEl, id, getText) {
@@ -317,7 +303,6 @@
         var r = origLang.apply(this, arguments);
         if (currentPage === 'parentPortal') renderChecklist();
         decorate();
-        doneLabels();
         return r;
     };
 })();

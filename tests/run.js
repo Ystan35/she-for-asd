@@ -3830,7 +3830,7 @@ async function appTests() {
   });
 
   // ---- No scroll: every child page and game fits above the bottom nav / Next bar, with popups closed ----
-  await test('No scroll: every child page and game fits above the nav and the Next bar (375x800 and 1280x800 in en and my, 375 in zh)', async () => {
+  await test('No scroll: every child page and game fits above the nav and the Next bar (375x800 and 1280x800 in en and my, 375 in zh and in Large text, plus the leftover answer panels)', async () => {
     const src = appSource().split('\n'), at = src.findIndex((l) => l.startsWith('function showPage('));
     const ids = src.slice(at, at + 680).join('\n').match(/pageId === '([A-Za-z0-9]+)'/g).map((s) => s.match(/'(.+)'/)[1])
       .filter((v, i, a) => a.indexOf(v) === i).filter((i) => !/^parent|^progressReport|^gamePlay$/.test(i));
@@ -3858,16 +3858,27 @@ async function appTests() {
       }
       return { bottom: Math.round(bottom), limit: Math.round(limit), who, bad: bad.slice(0, 4) };
     });
+    // leftover answer / finished panels in their shown state (popups closed)
+    const STATES = [
+      ['scenario-feedback', () => { showPage('scenario'); let w = 0, wl = -1; shuffledScenarios.forEach((sc, i) => { const l = ((scenarioFeedbacks[currentLang] || {})[sc.image] || '').length; if (l > wl) { wl = l; w = i; } }); currentScenarioIndex = w; loadCurrentScenario(); selectAnswer(shuffledScenarios[w].answer === 'green' ? 'red' : 'green'); }],
+      ['boundaries-feedback', () => { showPage('boundariesRules'); document.getElementById('boundariesYesBtn').click(); msiChoicePopup.close(); }],
+      ['stopsign-done', () => { showPage('stopSign'); document.getElementById('ssMain').style.display = 'none'; document.getElementById('ssDone').style.display = 'block'; }],
+      ['privacyhouse-done', () => { showPage('privacyHouse'); document.getElementById('phMain').style.display = 'none'; document.getElementById('phDone').style.display = 'block'; }],
+      ['emotionmirror-done', () => { showPage('emotionMirror'); document.getElementById('emMain').style.display = 'none'; document.getElementById('emDone').style.display = 'block'; }],
+      ['game-result', () => { msiGames.open('2-2-order'); const $ = (s) => document.querySelector(s); ['2.4 say no.jpg', '2.4 run.jpg', '2.4 tell mom.jpg'].forEach((i) => $('.order-card[data-id="' + i + '"]').click()); const n = $('#orderNext'); if (n && n.style.display !== 'none') n.click(); msiChoicePopup.close(); }],
+    ];
     const offenders = [];
-    for (const [w, lang] of [[375, 'en'], [375, 'my'], [1280, 'en'], [1280, 'my'], [375, 'zh']]) {
+    for (const [w, lang, large] of [[375, 'en'], [375, 'my'], [1280, 'en'], [1280, 'my'], [375, 'zh'], [375, 'en', 'large']]) {
       const ctx = await browser.newContext({ viewport: { width: w, height: 800 } });
       await ctx.addInitScript(() => { localStorage.setItem('msiProfile', JSON.stringify({ role: 'parent', child: 'boy', voice: 'female', setupDone: true })); });
       const pg = await ctx.newPage(); await pg.goto('file://' + APP_FILE); await pg.waitForTimeout(800);
       if (lang !== 'en') await pg.evaluate((l) => updateLanguage(l), lang);
-      const check = async (name) => { const m = await measure(pg); if (m.bottom > m.limit + 1 || m.bad.length) offenders.push(w + '/' + lang + ' ' + name + ' bottom=' + m.bottom + ' limit=' + m.limit + ' ' + m.who + ' [' + m.bad.join('|') + ']'); };
+      if (large) await pg.evaluate(() => document.documentElement.classList.add('msi-large'));
+      const check = async (name) => { const m = await measure(pg); if (m.bottom > m.limit + 1 || m.bad.length) offenders.push(w + '/' + lang + (large ? '/large' : '') + ' ' + name + ' bottom=' + m.bottom + ' limit=' + m.limit + ' ' + m.who + ' [' + m.bad.join('|') + ']'); };
       for (const id of ids) { await pg.evaluate((i) => { window.scrollTo(0, 0); showPage(i); }, id); await pg.waitForTimeout(60); await check(id); }
       const games = await pg.evaluate(() => msiGames.games.map((g) => g.id));
       for (const gid of games) { await pg.evaluate((g) => { window.scrollTo(0, 0); msiGames.open(g, 1); }, gid); await pg.waitForTimeout(60); await check('game:' + gid); }
+      for (const [name, fn] of STATES) { await pg.evaluate('(' + fn.toString() + ')()'); await pg.waitForTimeout(500); await check('state:' + name); }
       await ctx.close();
     }
     eq(offenders, [], 'pages that scroll or hide a button below the fold');

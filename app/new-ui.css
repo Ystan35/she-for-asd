@@ -1978,7 +1978,7 @@ button[style*="#a86400" i], button[style*="#a43a00" i], button[style*="#b12a00" 
 /* portal and photos */
 .seg-btn.on.show { border-color: var(--nu-green) !important; background: var(--nu-hi) !important; color: var(--nu-green-dark) !important; }
 .seg-btn.on.guided { border: 2px dashed var(--nu-green-dark) !important; background: var(--nu-hi) !important; color: var(--nu-green-dark) !important; }
-.pr-done, .msi-done, .fm-btn.fm-finish { background: var(--nu-green) !important; color: #fff !important; box-shadow: none !important; }
+.pr-done, .fm-btn.fm-finish { background: var(--nu-green) !important; color: #fff !important; box-shadow: none !important; }
 .ph-prev-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .ph-prev-actions > button { width: auto !important; flex: 1 1 140px; min-width: 0; }
 .vc-status-seg .seg-btn { padding: 4px 8px; font-size: 13px; }
@@ -2340,7 +2340,8 @@ body.msi-bar-on :where(body, main) > div[id]:not(#photoBar):not(#reviewBar):not(
 }
 /* Phones, pager pages: content starts right under the fixed Back / Calm row (the repeated id outranks the long :not() chain above) */
 @media (max-width: 899px) {
-  :is(body.msi-lp, body.msi-bar-on, body.g-playing) #main-content#main-content#main-content#main-content#main-content#main-content#main-content#main-content > div[id] { --page-pt: 60px; }
+  /* layered !important outranks the unlayered !important padding chain above, whatever its selector */
+  @layer msi-fit { :is(body.msi-lp, body.msi-bar-on, body.g-playing) #main-content > div[id] { --page-pt: 60px !important; } }
 }
 .fm-pic { display: flex; justify-content: center; }
 .fm-cap > .fm-pic { flex: 0 1 auto; min-height: 120px; }
@@ -2402,11 +2403,11 @@ div:has(> [id$="MatchSubtitle"]) > p { margin: 0 !important; }
    bottom navigation; the picture takes whatever the rest leaves (never below 120px), so nothing needs scrolling ===== */
 :root { --msi-nav-h: 86px; }
 @media (max-width: 899px) {
-  /* (the repeated id outranks the long :not() padding / min-height rules for lesson pages) */
-  body.g-playing #main-content#main-content#main-content#main-content#main-content#main-content#main-content#main-content > #gamePlayPage:not([style*="display: none"]) {
-    display: flex !important; flex-direction: column; box-sizing: border-box;
-    height: calc(100dvh - var(--crumbs-h, 61px) - var(--msi-nav-h)); min-height: 0 !important; padding-bottom: 8px !important;
-  }
+  /* (@layer: layered !important beats the long unlayered :not() padding / min-height rules) */
+  @layer msi-fit { body.g-playing #main-content > #gamePlayPage:not([style*="display: none"]) {
+    display: flex !important; flex-direction: column !important; box-sizing: border-box;
+    height: calc(100dvh - var(--crumbs-h, 61px) - var(--msi-nav-h)) !important; min-height: 0 !important; padding-bottom: 8px !important;
+  } }
   #gamePlayPage > * { flex: none; }
   #gamePlayPage > #gamePlayHost { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; margin-top: 0 !important; }
   #gamePlayTitle { position: absolute !important; width: 1px; height: 1px; margin: -1px !important; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -2538,4 +2539,34 @@ div:has(> [id$="MatchSubtitle"]) > p { margin: 0 !important; }
 @media (min-width: 900px) {
   #trafficLightOptions { margin: 12px 0 !important; }
   #trafficLightOptions button { padding: 12px 18px !important; }
+}
+
+/* ===== Leftover answer panels: compact, never below the fold ===== */
+#boundariesFeedback { position: absolute !important; width: 1px; height: 1px; margin: -1px !important; padding: 0 !important; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0 !important; } /* the answer popup says the same; stays in the DOM as the live region */
+#feedbackContainer { margin: 8px 0 !important; padding: 8px 12px !important; }
+#feedbackContainer #feedbackText { font-size: 16px !important; line-height: 1.35; margin: 0 !important; }
+#scenarioPage:has(#feedbackContainer[style*="block"]) #scenarioProgress { margin-top: 0; }
+#scenarioPage:has(#feedbackContainer[style*="block"]) > div:last-child { margin-top: 6px !important; }
+@media (max-width: 899px) { #scenarioPage > button[onclick*="Back"], #scenarioPage:has(#feedbackContainer[style*="block"]) #trafficLightOptions { margin-bottom: 4px !important; } }
+@media (min-width: 900px) {
+  #scenarioCard > div:last-child { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 8px 12px !important; }
+  #scenarioText { margin: 0 !important; }
+}
+@media (max-width: 899px) {
+  /* a wrong answer's explanation repeats the situation, so the caption and counter step aside while it shows */
+  #scenarioPage:has(#feedbackContainer[style*="block"]) #scenarioCard > div:last-child,
+  #scenarioPage:has(#feedbackContainer[style*="block"]) > div:last-child { display: none !important; }
+}
+@media (min-width: 900px) {
+  #scenarioPage:has(#feedbackContainer[style*="block"]) > div:last-child { display: none !important; }
+  #scenarioPage:has(#feedbackContainer[style*="block"]) #trafficLightOptions button { padding-top: 6px !important; padding-bottom: 6px !important; }
+}
+@media (max-width: 899px) {
+  #boundariesRulesPage > div:has(> #boundariesQuestionCard) { margin-bottom: 0 !important; }
+  #boundariesRulesPage > div:has(> button) , #boundariesRulesPage > button[onclick*="Module"] { margin-top: 6px !important; }
+  #boundariesProgressText { margin: 4px 0 0 !important; }
+}
+@media (max-width: 899px) {
+  #boundariesQuestionCard { padding: 10px 14px !important; margin-bottom: 8px !important; }
+  #boundariesYesBtn, #boundariesNoBtn { padding-top: 8px !important; padding-bottom: 8px !important; }
 }
