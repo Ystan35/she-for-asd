@@ -2756,3 +2756,42 @@ div:has(> [id$="MatchSubtitle"]) > p { margin: 0 !important; }
   #gamePlayHost .order-slots:has(> :nth-child(5)) .order-slot { height: 64px !important; }
   #gamePlayHost .order-slots:has(> :nth-child(5)) ~ .order-tray > .order-card img { height: 112px !important; }
 } }
+
+/* ===== Single pictures that were cropped or tiny ===== */
+/* My Circles: the photo of the people is shown whole, full width of its card (the wheel gives way) */
+@media (max-width: 899px) { @layer msi-fit {
+  #relationshipCategorisationPage #relCircles > div:first-child { max-width: 150px !important; min-width: 0 !important; }
+  #rcCard { flex-direction: column !important; align-items: stretch !important; gap: 4px !important; padding: 10px 14px !important; }
+  #rcImg { width: 100% !important; height: 171px !important; border-radius: 14px !important; object-fit: contain !important; background: #fff; align-self: stretch; }
+} }
+@media (min-width: 900px) { @layer msi-fit {
+  #relCircles { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) !important; }
+  #rcImg { width: 100% !important; height: min(300px, calc(100vh - 460px)) !important; min-height: 240px; border-radius: 16px !important; object-fit: contain !important; background: #fff; align-self: stretch; }
+} }
+/* Two-card pages (public or private place, toilet, shower ...): the picture is never cropped and is at least 160 wide */
+@media (max-width: 899px) { @layer msi-fit {
+  .situation-card img { object-fit: contain !important; height: 190px !important; max-height: none !important; background: #fff; }
+  :root body div:has(> .situation-card) { gap: 8px !important; }
+} }
+@media (min-width: 900px) { @layer msi-fit {
+  .situation-card img { object-fit: contain !important; height: clamp(240px, 38vh, 340px) !important; max-height: none !important; background: #fff; }
+} }
+/* Privacy house: the picture to place is 160 square */
+@layer msi-fit { #phCard > img { width: 160px !important; height: 160px !important; max-height: none !important; object-fit: contain !important; } }
+@media (min-width: 900px) { @layer msi-fit { #phCard > img { width: 240px !important; height: 240px !important; } } }
+@media (max-width: 899px) { @layer msi-fit {
+  #relationshipCategorisationPage #relCircles > div:first-child { max-width: 136px !important; }
+  #rcCard { margin-top: 0 !important; }
+  html.msi-large #relationshipCategorisationPage #relCircles > div:first-child { max-width: 92px !important; }
+  html.msi-large #rcImg { height: 160px !important; }
+} }
+@media (max-width: 899px) { @layer msi-fit {
+  #privacyHousePage #phMsg { margin: 0 !important; }
+  #privacyHousePage #phCount { margin: 0 !important; }
+  html.msi-large #rcWho { margin: 2px 0 !important; }
+  html.msi-large #rcName { font-size: 18px !important; }
+} }
+@media (max-width: 899px) { @layer msi-fit {
+  html.msi-large #relationshipCategorisationPage #relCircles > div:first-child { max-width: 72px !important; }
+  html.msi-large #phCard { padding-top: 4px !important; padding-bottom: 4px !important; }
+} }
