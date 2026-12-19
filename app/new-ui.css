@@ -2698,3 +2698,61 @@ div:has(> [id$="MatchSubtitle"]) > p { margin: 0 !important; }
   :is(#socialScenarioPage, #socialScenario2Page, #socialScenario3Page, #socialScenario4Page) [id$="OptionA"] img,
   :is(#socialScenarioPage, #socialScenario2Page, #socialScenario3Page, #socialScenario4Page) [id$="OptionB"] img { height: 128px !important; }
 } }
+
+/* ===== Picture quizzes (hand washing, tooth brushing, showering): every tray picture is 96px; the numbered boxes become one slim row.
+   A box that is filled shows its picture edge to edge ===== */
+@media (max-width: 899px) { @layer msi-fit {
+  .draggable-img, .tooth-draggable-img, .shower-draggable-img { width: 96px !important; height: 96px !important; min-height: 0 !important; object-fit: contain !important; background: #fff; }
+  :is(#draggableContainer, #toothDraggableContainer, #showerDraggableContainer) { display: grid !important; grid-template-columns: repeat(3, 96px); justify-content: center; gap: 2px 10px !important; margin: 0 auto !important; max-height: none !important; }
+  div:has(> .drop-zone, > .tooth-drop-zone, > .shower-drop-zone) { display: flex !important; flex-wrap: nowrap; justify-content: center; gap: 4px !important; margin-bottom: 4px !important; }
+  .drop-zone, .tooth-drop-zone, .shower-drop-zone { position: relative; flex: 1 1 0 !important; min-width: 0 !important; width: auto !important; max-width: 44px !important; height: 44px !important; padding: 0 !important; box-sizing: border-box; border-width: 2px !important; align-items: center !important; justify-content: center !important; }
+  .drop-zone > img, .tooth-drop-zone > img, .shower-drop-zone > img { position: absolute; inset: 0; width: 100% !important; height: 100% !important; margin: 0 !important; border-radius: 8px !important; object-fit: cover !important; }
+  .drop-zone > span, .tooth-drop-zone > span, .shower-drop-zone > span { position: relative; z-index: 1; font-size: 14px; }
+  .drop-zone.filled > span, .tooth-drop-zone.filled > span, .shower-drop-zone.filled > span { display: none; }
+  #quizFeedback:empty, #toothQuizFeedback:empty, #showerQuizFeedback:empty { display: none; }
+  #quizFeedback:not(:empty) + .tap-hint, #toothQuizFeedback:not(:empty) + .tap-hint, #showerQuizFeedback:not(:empty) + .tap-hint { display: none; }
+} }
+
+/* ===== Order games: answer cards in a 3-column grid, every picture at least 104 high; the numbered slots use the same 3 columns ===== */
+@layer msi-fit {
+  #gamePlayHost .order-tray { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; width: 100%; max-width: 520px; margin-left: auto !important; margin-right: auto !important; }
+  #gamePlayHost .order-tray > .order-card { flex: none !important; min-width: 0 !important; max-width: none !important; min-height: 0 !important; padding: 3px !important; }
+  #gamePlayHost .order-tray > .order-card img { height: 104px !important; width: 100% !important; object-fit: contain !important; }
+  #gamePlayHost .order-slots { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; grid-auto-flow: row !important; grid-auto-columns: auto !important; gap: 8px !important; width: 100%; max-width: 520px; margin-left: auto !important; margin-right: auto !important; margin-bottom: 8px !important; }
+  #gamePlayHost .order-slot { height: 72px !important; min-height: 0 !important; }
+  #gamePlayHost .order-slots:not(:has(> :nth-child(4))) .order-slot { height: 104px !important; }
+}
+@media (min-width: 900px) { @layer msi-fit {
+  #gamePlayHost .order-tray > .order-card img { height: 128px !important; }
+  #gamePlayHost .order-slot { height: 80px !important; }
+  #gamePlayHost .order-slots:not(:has(> :nth-child(4))) .order-slot { height: 128px !important; }
+} }
+/* Large text: the words take more room, so slots and quiz rows tighten (pictures stay at 96 or more) */
+@media (max-width: 899px) { @layer msi-fit {
+  html.msi-large #gamePlayHost .order-slot { height: 44px !important; padding: 0 !important; }
+  html.msi-large #gamePlayHost .order-slots:not(:has(> :nth-child(4))) .order-slot { height: 96px !important; }
+  html.msi-large #gamePlayHost .order-tray > .order-card img { height: 96px !important; }
+  html.msi-large .drop-zone, html.msi-large .tooth-drop-zone, html.msi-large .shower-drop-zone { height: 38px !important; max-width: 38px !important; }
+  html.msi-large :is(#draggableContainer, #toothDraggableContainer, #showerDraggableContainer) { gap: 0 10px !important; }
+} }
+@media (max-width: 899px) { @layer msi-fit {
+  html.msi-large #gamePlayHost .order-slots:has(> :nth-child(5)) { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 4px !important; }
+  html.msi-large :is(#handWashingQuizPage, #toothBrushingQuizPage, #showeringQuizPage) .tap-hint { margin: 0 auto !important; padding: 4px 10px !important; }
+} }
+
+/* ===== Emotion faces ===== */
+@media (max-width: 899px) { @layer msi-fit {
+  /* match: three columns, so every face is at least 104 wide */
+  [id^="emotion"][id$="MatchGrid"] { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; max-width: 100% !important; }
+  [id^="emotion"][id$="MatchGrid"] > div { width: auto !important; height: auto !important; aspect-ratio: 1; min-width: 0; }
+  [id^="emotion"][id$="MatchGrid"] > div > img { width: 100% !important; height: 100% !important; max-height: none !important; object-fit: contain !important; }
+  /* teaching page: the photo grows into the room the Next bar freed; the clue icon is 88 */
+  :is(#emotionHappyPage, #emotionSadPage, #emotionAngryPage, #emotionScaredPage) div[style*="max-width: 700px"] > div:first-child img { max-height: none !important; height: clamp(160px, calc(100dvh - 580px), 260px) !important; width: 100% !important; object-fit: contain !important; }
+  .face-ico { width: 88px !important; height: 88px !important; }
+  .face-ico svg { width: 100% !important; height: 100% !important; }
+} }
+@media (min-width: 900px) { @layer msi-fit {
+  #gamePlayHost .order-slots:has(> :nth-child(5)) { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+  #gamePlayHost .order-slots:has(> :nth-child(5)) .order-slot { height: 64px !important; }
+  #gamePlayHost .order-slots:has(> :nth-child(5)) ~ .order-tray > .order-card img { height: 112px !important; }
+} }
