@@ -100,6 +100,7 @@
         r.onclick = function() { open(o); };
         document.body.appendChild(r); paintText();
     }
+    window.msiPopText = function(k) { return X()[k] || ''; };
     window.msiChoicePopup = { open: open, close: close, isOpen: isOpen, dismiss: dismiss };
 
     // ---------- end popup: Next (primary), Do it again, Take a break ----------

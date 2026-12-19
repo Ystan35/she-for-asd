@@ -3084,16 +3084,17 @@ async function appTests() {
 
     // 6. Motor Guard: debounce post-Next lock & dwell 600ms hold
     await sp.evaluate(() => { msiUxSet({ gamePreset: 'standard', promptMode: 'off', motorGuard: 'debounce', tierControl: 'auto' }); msiGames.open('2-4-pick', 1); });
+    await sp.waitForTimeout(400);
     await sp.evaluate(() => { document.querySelector('#gamePlayHost .pick-choice[data-right="1"]').click(); document.getElementById('pickNext').click(); });
     const blockedAfterNext = await sp.evaluate(() => {
       document.querySelector('#gamePlayHost .pick-choice[data-right="1"]').click();
-      return document.getElementById('pickNext').style.display === 'none';
+      return !document.getElementById('pickNext');
     });
     eq(blockedAfterNext, true, 'debounce blocks stray tap within 350ms of Next');
     await sp.waitForTimeout(400);
     const worksAfterCooldown = await sp.evaluate(() => {
       document.querySelector('#gamePlayHost .pick-choice[data-right="1"]').click();
-      return document.getElementById('pickNext').style.display !== 'none';
+      return !!document.getElementById('pickNext');
     });
     eq(worksAfterCooldown, true, 'debounce allows intentional tap after 350ms cooldown');
 
@@ -3102,7 +3103,7 @@ async function appTests() {
     const shortClickBlocked = await sp.evaluate(() => {
       document.querySelector('#gamePlayHost .pick-choice[data-right="1"]').click();
       return {
-        stillWaiting: document.getElementById('pickNext').style.display === 'none',
+        stillWaiting: !document.getElementById('pickNext'),
         hintText: document.getElementById('gameHint').textContent
       };
     });
@@ -3114,7 +3115,7 @@ async function appTests() {
     });
     eq(await sp.evaluate(() => !!document.querySelector('#gamePlayHost .is-dwelling .g-dwell-fill')), true, 'dwell renders active progress indicator');
     await sp.waitForTimeout(680);
-    eq(await sp.evaluate(() => document.getElementById('pickNext').style.display !== 'none'), true, 'dwell activates choice after 600ms hold');
+    eq(await sp.evaluate(() => !!document.getElementById('pickNext')), true, 'dwell activates choice after 600ms hold');
 
     // 7. Mastery gating, Easier rollback, Caregiver Pin Tier, and Stage 0 / Independent Analytics
     const masteryRes = await sp.evaluate(() => {
@@ -3336,6 +3337,26 @@ async function appTests() {
     await ctx.close();
   });
 
+  // Popup helpers: wait for both comic images, and measure that the popup fits the viewport with no inner scroll
+  const popImgsLoaded = (pg) => pg.waitForFunction(() => {
+    const imgs = [...document.querySelectorAll('#msiChoicePopup .cq-panel-img')];
+    return imgs.length === 2 && imgs.every((img) => img.complete && img.naturalWidth > 0);
+  });
+  const popFit = (pg) => pg.evaluate(() => {
+    const card = document.querySelector('#msiChoicePopup .msi-pop-card');
+    const cr = card.getBoundingClientRect();
+    const btns = [...card.querySelectorAll('.msi-pop-btn')];
+    const wraps = [...card.querySelectorAll('.cq-img-wrap')].map((w) => w.getBoundingClientRect());
+    return {
+      inner: card.scrollHeight > card.clientHeight + 2,
+      hScroll: card.scrollWidth > card.clientWidth + 2 || document.documentElement.scrollWidth > window.innerWidth + 2,
+      inView: cr.top >= -1 && cr.bottom <= window.innerHeight + 1 && btns.every((b) => b.getBoundingClientRect().bottom <= window.innerHeight + 1),
+      minH: Math.min(...wraps.map((r) => r.height)),
+      stacked: wraps.length === 2 && wraps[1].top >= wraps[0].bottom - 1,
+      distinct: new Set([...card.querySelectorAll('.cq-panel-img')].map((i) => i.getAttribute('src'))).size === 2
+    };
+  });
+
   await test('Visual consequence comic popups: pick games, Calm Meter Step 2, EN/MY/ZH, boy/girl, silent mode, prompt pause, a11y, mobile & desktop fit', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } });
     await ctx.addInitScript(() => {
@@ -3406,171 +3427,140 @@ async function appTests() {
     const missingRelFiles = coverage.rels.filter((rel) => !fs.existsSync(path.join(ROOT, 'app', rel)));
     eq(missingRelFiles, [], 'Every mapped consequence image exists on disk under app/');
 
-    // 2. Wrong 1st choice -> hint popup with loaded <img> panels, Escape closes & focuses next untried choice; 2nd wrong -> reveal popup; Continue focuses #pickNext
+    // 2. Pick game: 1st wrong tap = small on-page hint only (no popup); 2nd wrong tap = reveal popup with the WRONG choice's comic + the right answer
     await pg.evaluate(() => msiGames.open('2-4-pick', 1));
     await pg.waitForSelector('#gamePlayHost .pick-choice');
-    const firstWrongKey = await pg.evaluate(() => document.querySelector('#gamePlayHost .pick-choice:not([data-right="1"])').dataset.key);
     await pg.click('#gamePlayHost .pick-choice:not([data-right="1"])');
-    await pg.waitForSelector('#consequenceModal[data-msi-open="1"]');
-    await pg.waitForFunction(() => {
-      const imgs = [...document.querySelectorAll('#consequenceModal .cq-panel-img')];
-      return imgs.length === 2 && imgs.every((img) => img.complete && img.naturalWidth > 0);
-    });
-    const hintState = await pg.evaluate(() => {
-      const m = document.getElementById('consequenceModal');
-      const card = m.querySelector('.cq-card');
-      const rect = card.getBoundingClientRect();
-      const btnRect = document.getElementById('cqActionBtn').getBoundingClientRect();
-      const p1Img = document.querySelector('#cqPanel1Art img.cq-panel-img');
-      const p2Img = document.querySelector('#cqPanel2Art img.cq-panel-img');
-      return {
-        outcome: card.getAttribute('data-outcome'),
-        p1Loaded: !!(p1Img && p1Img.complete && p1Img.naturalWidth > 0),
-        p2Loaded: !!(p2Img && p2Img.complete && p2Img.naturalWidth > 0),
-        distinctImgs: !!(p1Img && p2Img && p1Img.getAttribute('src') !== p2Img.getAttribute('src')),
-        btnText: document.getElementById('cqActionBtn').textContent.trim(),
-        badgeText: document.getElementById('cqStatusTitle').textContent.trim(),
-        fitsViewport: rect.width <= window.innerWidth && btnRect.bottom <= window.innerHeight + 2
-      };
-    });
-    eq(hintState.outcome, 'hint', '1st wrong tap opens hint outcome modal');
-    eq(hintState.p1Loaded, true, 'Panel 1 loads real/cartoon image cleanly');
-    eq(hintState.p2Loaded, true, 'Panel 2 loads real/cartoon image cleanly');
-    eq(hintState.distinctImgs, true, 'Panel 1 and Panel 2 show distinct images');
-    eq(hintState.btnText, 'Try another choice', 'Hint popup uses Try another choice CTA');
-    eq(hintState.fitsViewport, true, 'Desktop popup & CTA fit inside 1280x860 viewport');
-
-    // Verify resilient SVG fallback triggers if an image ever fails to load
-    const svgFallbackOk = await pg.evaluate(() => {
-      const p1Img = document.querySelector('#cqPanel1Art img.cq-panel-img');
-      p1Img.dispatchEvent(new Event('error'));
-      return document.querySelectorAll('#cqPanel1Art svg.cq-svg').length === 1;
-    });
-    eq(svgFallbackOk, true, 'Image error listener cleanly falls back to renderPanelSvg');
-
-    // Check Tab stays trapped inside #consequenceModal
-    await pg.keyboard.press('Tab');
-    const tabTarget = await pg.evaluate(() => !!document.activeElement.closest('#consequenceModal'));
-    eq(tabTarget, true, 'Tab stays trapped inside #consequenceModal');
-
-    // Press Escape to close hint popup
-    await pg.keyboard.press('Escape');
-    await pg.waitForTimeout(450);
-    eq(await pg.evaluate(() => msiConsequence.isOpen()), false, 'Escape closes #consequenceModal');
-    eq(await pg.evaluate(() => document.activeElement?.classList.contains('pick-choice') && !document.activeElement?.classList.contains('g-wrong-tried')), true, 'Closing hint popup moves focus to an untried pick-choice');
-
-    // Tap 2nd wrong choice -> reveal popup showing Safe choice + Continue
-    const secondWrongSel = `#gamePlayHost .pick-choice:not([data-right="1"]):not([data-key="${firstWrongKey}"])`;
-    await pg.click(secondWrongSel);
-    await pg.waitForSelector('#consequenceModal[data-msi-open="1"]');
-    const revealState = await pg.evaluate(() => ({
-      outcome: document.querySelector('#consequenceModal .cq-card').getAttribute('data-outcome'),
-      chosen: document.getElementById('cqChosen').textContent.trim(),
-      btnText: document.getElementById('cqActionBtn').textContent.trim()
+    await pg.waitForTimeout(500);
+    eq(await pg.evaluate(() => !document.getElementById('msiChoicePopup')), true, '1st wrong pick tap opens no popup');
+    ok((await pg.evaluate(() => document.getElementById('gameHint').textContent.trim())).length > 3, '1st wrong pick tap shows the small on-page hint');
+    const wrongKeys = await pg.evaluate(() => [...document.querySelectorAll('#gamePlayHost .pick-choice')].filter((b) => !b.dataset.right && !b.classList.contains('g-wrong-tried')).map((b) => b.dataset.key));
+    await pg.click(`#gamePlayHost .pick-choice[data-key="${wrongKeys[0]}"]`);
+    await pg.waitForSelector('#msiChoicePopup[data-msi-open="1"]');
+    await popImgsLoaded(pg);
+    const rev = await pg.evaluate(() => ({
+      cls: document.getElementById('msiChoicePopup').className,
+      title: document.getElementById('msiPopTitle').textContent.trim(),
+      say: document.getElementById('msiPopSay').textContent.trim(),
+      rightLabel: document.querySelector('#gamePlayHost .pick-choice[data-right="1"] .opt-txt').textContent.replace('✓', '').trim(),
+      tag1: document.querySelector('#msiChoicePopup .cq-panel-tag').textContent,
+      btn: document.getElementById('pickNext').textContent.trim()
     }));
-    eq(revealState.outcome, 'ok', '2nd wrong tap shows safe choice reveal with ok tone');
-    ok(revealState.chosen.includes('Safe choice:'), 'Reveal shows Safe choice label');
-    eq(revealState.btnText, 'Continue', 'Reveal popup uses Continue CTA');
-
-    await pg.click('#cqActionBtn');
-    await pg.waitForTimeout(40);
-    eq(await pg.evaluate(() => document.activeElement?.id), 'pickNext', 'Closing Continue popup focuses #pickNext');
-
-    // Advance to next scene and test correct choice popup + MY/ZH translations
+    ok(rev.cls.includes('msi-pop-reveal'), '2nd wrong tap opens a reveal-tone popup');
+    ok(rev.say.includes('The right answer is:') && rev.say.includes(rev.rightLabel), 'Reveal popup names the right answer: ' + rev.say);
+    ok(rev.tag1.includes('You picked:'), 'Reveal comic is the wrong choice the child made');
+    eq(rev.btn, 'Next ›', 'Reveal popup has one Next button #pickNext');
+    const fitD = await popFit(pg);
+    eq([fitD.inner, fitD.hScroll, fitD.inView, fitD.distinct], [false, false, true, true], 'Reveal popup: 2 distinct loaded panels, fits 1280x860 with no scroll');
+    eq(fitD.stacked, false, 'Panels sit side by side on desktop');
+    // Image error falls back to a drawn SVG
+    eq(await pg.evaluate(() => { document.querySelector('#msiChoicePopup .cq-panel-img').dispatchEvent(new Event('error')); return document.querySelectorAll('#msiChoicePopup svg.cq-svg').length === 1; }), true, 'Image error listener falls back to renderPanelSvg');
+    await pg.keyboard.press('Tab');
+    eq(await pg.evaluate(() => !!document.activeElement.closest('#msiChoicePopup')), true, 'Tab stays trapped inside the popup');
+    await pg.keyboard.press('Escape');
+    await pg.waitForSelector('#msiPopResume');
+    eq(await pg.evaluate(() => !document.getElementById('msiChoicePopup')), true, 'Escape hides the popup');
+    await pg.click('#msiPopResume');
+    await pg.waitForSelector('#pickNext');
     await pg.click('#pickNext');
+    eq(await pg.evaluate(() => !document.getElementById('msiChoicePopup') && document.querySelectorAll('#gamePlayHost .pick-choice').length > 0), true, 'Next closes the popup and shows the next scene');
+
+    // Right answer: popup shows the right-choice comic; labels follow EN/MY/ZH
     await pg.evaluate(() => { updateLanguage('my'); });
     await pg.click('#gamePlayHost .pick-choice[data-right="1"]');
-    await pg.waitForSelector('#consequenceModal[data-msi-open="1"]');
-    eq(await pg.textContent('#cqActionBtn'), 'Teruskan', 'Malay Continue label renders');
-    await pg.click('#cqActionBtn');
-
+    await pg.waitForSelector('#pickNext');
+    await popImgsLoaded(pg);
+    ok((await pg.evaluate(() => document.getElementById('msiPopTitle').textContent)).length > 1, 'Right answer opens the answer popup');
+    ok(await pg.evaluate(() => document.querySelector('#msiChoicePopup .cq-panel-tag').textContent.includes('Anda pilih:')), 'Malay panel tags render');
+    eq(await pg.textContent('#pickNext'), 'Seterusnya ›', 'Malay Next label renders');
     await pg.click('#pickNext');
     await pg.evaluate(() => { updateLanguage('zh'); });
     await pg.click('#gamePlayHost .pick-choice[data-right="1"]');
-    await pg.waitForSelector('#consequenceModal[data-msi-open="1"]');
-    eq(await pg.textContent('#cqActionBtn'), '继续', 'Chinese Continue label renders');
-    await pg.click('#cqActionBtn');
+    await pg.waitForSelector('#pickNext');
+    eq(await pg.textContent('#pickNext'), '完成 ›', 'Chinese Finish label renders on the last scene');
+    await pg.click('#pickNext');
     await pg.evaluate(() => { updateLanguage('en'); });
 
-    // 3. Calm Meter: Step 1 does NOT open popup; Step 2 DOES open popup (wrong + correct)
+    // 3. Calm Meter: Step 1 no popup; Step 2 wrong -> hint only; 2nd wrong -> reveal popup; right -> answer popup
     await pg.evaluate(() => msiGames.open('3-4-meter', 1));
     await pg.click('#gamePlayHost .meter-size[data-size="1"]');
-    await pg.waitForTimeout(40);
-    eq(await pg.evaluate(() => msiConsequence.isOpen()), false, 'Calm Meter Step 1 size tap stays inline (no modal)');
+    await pg.waitForTimeout(500);
+    eq(await pg.evaluate(() => !document.getElementById('msiChoicePopup')), true, 'Calm Meter Step 1 stays inline (no popup)');
     await pg.click('#gamePlayHost .meter-tool:not([data-right="1"])');
-    await pg.waitForSelector('#consequenceModal[data-msi-open="1"]');
-    eq(await pg.evaluate(() => document.querySelector('#consequenceModal .cq-card').getAttribute('data-outcome')), 'hint', 'Calm Meter Step 2 wrong tool opens hint modal');
-    await pg.click('#cqActionBtn');
-    await pg.waitForTimeout(30);
+    await pg.waitForTimeout(500);
+    eq(await pg.evaluate(() => !document.getElementById('msiChoicePopup')), true, 'Calm Meter Step 2 1st wrong tool opens no popup');
+    await pg.click('#gamePlayHost .meter-tool:not([data-right="1"]):not(.g-wrong)');
+    await pg.waitForSelector('#meterNext');
+    await popImgsLoaded(pg);
+    ok(await pg.evaluate(() => document.getElementById('msiChoicePopup').className.includes('msi-pop-reveal') && document.getElementById('msiPopSay').textContent.includes('The right answer is:')), 'Calm Meter 2nd wrong opens the reveal popup with the right answer');
+    await pg.click('#meterNext');
+    await pg.evaluate(() => msiGames.open('3-4-meter', 1));
+    await pg.click('#gamePlayHost .meter-size[data-size="1"]');
     await pg.click('#gamePlayHost .meter-tool[data-right="1"]');
-    await pg.waitForSelector('#consequenceModal[data-msi-open="1"]');
-    eq(await pg.evaluate(() => document.querySelector('#consequenceModal .cq-card').getAttribute('data-outcome')), 'ok', 'Calm Meter Step 2 right tool opens safe ok modal');
-    await pg.click('#cqActionBtn');
-    await pg.waitForTimeout(40);
-    eq(await pg.evaluate(() => document.activeElement?.id), 'meterNext', 'Closing Meter Step 2 popup focuses #meterNext');
+    await pg.waitForSelector('#meterNext');
+    await popImgsLoaded(pg);
+    ok(await pg.evaluate(() => document.getElementById('msiChoicePopup').className.includes('msi-pop-ok')), 'Calm Meter right tool opens the ok answer popup');
+    await pg.click('#meterNext');
+    eq(await pg.evaluate(() => !document.getElementById('msiChoicePopup')), true, 'Meter Next closes the popup');
 
-    // 4. Silent mode suppresses auto-speak while #cqSpeakBtn still speaks; delay2s prompt pauses on hint modal
-    const voiceAndTimer = await pg.evaluate(() => new Promise((resolve) => {
-      window.__spokeTexts = [];
-      const origSpeak = window.speak;
-      window.speak = function(txt) {
-        window.__spokeTexts.push(txt);
-        return origSpeak ? origSpeak.apply(this, arguments) : undefined;
-      };
+    // 4. Silent mode: popup does not auto-read, Listen still reads once
+    const speakSetup = () => pg.evaluate(() => {
+      window.__spoke = [];
+      const o = window.__origSpeak || (window.__origSpeak = window.speak);
+      window.speak = function(txt) { window.__spoke.push(txt); return o ? o.apply(this, arguments) : undefined; };
+      msiUxSet({ silentMode: true, promptMode: 'off', textDensity: 'full', motorGuard: 'standard', tierControl: 'auto', gamePreset: 'custom' });
+      msiGames.open('5-3-consent', 1);
+    });
+    await speakSetup();
+    await pg.click('#gamePlayHost .pick-choice:not([data-right="1"])');
+    await pg.waitForTimeout(500);
+    await pg.evaluate(() => { window.__spoke.length = 0; });
+    await pg.click('#gamePlayHost .pick-choice:not([data-right="1"]):not(.g-wrong-tried)');
+    await pg.waitForSelector('#msiChoicePopup');
+    await pg.waitForTimeout(300);
+    eq(await pg.evaluate(() => window.__spoke.length), 0, 'Silent mode: popup does not auto-read');
+    await pg.click('#msiPopListen');
+    eq(await pg.evaluate(() => window.__spoke.length), 1, 'Listen button still reads the popup in silent mode');
+    await pg.click('#pickNext');
+
+    // 5. Prompt pause: a delay2s prompt stays paused while a popup is open and resumes after it closes
+    const paused = await pg.evaluate(() => new Promise((resolve) => {
       msiUxSet({ silentMode: true, promptMode: 'delay2s', textDensity: 'full', motorGuard: 'standard', tierControl: 'auto', gamePreset: 'custom' });
       msiGames.open('5-3-consent', 1);
-      window.__spokeTexts.length = 0;
-      document.querySelector('#gamePlayHost .pick-choice:not([data-right="1"])').click();
-      setTimeout(() => {
-        const autoSpoke = window.__spokeTexts.slice();
-        const promptOpenCount = document.querySelectorAll('#gamePlayHost .g-prompt-target').length;
-        document.getElementById('cqSpeakBtn').click();
-        const afterManualSpeak = window.__spokeTexts.slice();
-        document.getElementById('cqActionBtn').click();
-        window.speak = origSpeak;
-        resolve({ autoSpoke, afterManualSpeak, promptOpenCount });
-      }, 2200);
+      msiChoicePopup.open({ title: 'Test', choices: [{ id: 'tmpPop', label: 'OK', primary: true }] });
+      setTimeout(() => resolve(document.querySelectorAll('#gamePlayHost .g-prompt-target').length), 2300);
     }));
-    eq(voiceAndTimer.autoSpoke.length, 0, 'Silent mode suppresses auto-TTS when modal opens');
-    eq(voiceAndTimer.afterManualSpeak.length, 1, 'Clicking #cqSpeakBtn reads consequence aloud even in silent mode');
-    eq(voiceAndTimer.promptOpenCount, 0, 'delay2s prompt timer stays paused while consequence modal is open');
+    eq(paused, 0, 'delay2s prompt timer stays paused while a popup is open');
+    await pg.click('#tmpPop');
+    await pg.waitForTimeout(2400);
+    ok(await pg.evaluate(() => document.querySelectorAll('#gamePlayHost .g-prompt-target').length) >= 1, 'delay2s prompt resumes after the popup closes');
+    await pg.evaluate(() => { window.speak = window.__origSpeak; msiUxSet({ silentMode: false, promptMode: 'off', textDensity: 'full', motorGuard: 'standard', tierControl: 'auto', gamePreset: 'standard' }); });
 
-    // Restore ux settings & check prompt resumes after modal closed
-    await pg.waitForTimeout(2300);
-    const resumedGlow = await pg.evaluate(() => document.querySelectorAll('#gamePlayHost .g-prompt-target').length);
-    ok(resumedGlow >= 1, 'delay2s prompt resumes cleanly after consequence modal closes');
-    await pg.evaluate(() => msiUxSet({ silentMode: false, promptMode: 'off', textDensity: 'full', motorGuard: 'standard', tierControl: 'auto', gamePreset: 'standard' }));
-
-    // 5. Mobile 375x800 layout check (zero horizontal scroll & Continue button fits vertically)
+    // 6. Mobile 375x800: stacked full-width panels (>=160px high) and the Next button fit with no inner scroll
     await pg.setViewportSize({ width: 375, height: 800 });
     await pg.evaluate(() => msiGames.open('4-2-care', 1));
     await pg.click('#gamePlayHost .pick-choice[data-right="1"]');
-    await pg.waitForSelector('#consequenceModal[data-msi-open="1"]');
-    const mob = await pg.evaluate(() => {
-      const m = document.getElementById('consequenceModal');
-      const card = m.querySelector('.cq-card');
-      const cr = card.getBoundingClientRect();
-      const br = document.getElementById('cqActionBtn').getBoundingClientRect();
-      const calm = document.getElementById('calmBtn');
-      const zOk = !calm || Number(getComputedStyle(m).zIndex) > Number(getComputedStyle(calm).zIndex || 0);
-      return {
-        hScroll: card.scrollWidth > card.clientWidth + 2,
-        docScroll: document.documentElement.scrollWidth > window.innerWidth + 2,
-        btnVisible: br.bottom <= window.innerHeight + 2 && cr.height <= window.innerHeight,
-        zOk: zOk
-      };
-    });
-    eq(mob.hScroll, false, 'No horizontal overflow inside mobile consequence card');
-    eq(mob.docScroll, false, 'No horizontal overflow on 375px mobile page');
-    eq(mob.btnVisible, true, 'Stacked 2-panel comic + Continue button fit inside 375x800 viewport');
-    eq(mob.zOk, true, 'Consequence modal overlays #calmBtn without overlapping modal copy');
-    await pg.click('#cqActionBtn');
+    await pg.waitForSelector('#pickNext');
+    await popImgsLoaded(pg);
+    const fitM = await popFit(pg);
+    eq([fitM.inner, fitM.hScroll, fitM.inView, fitM.stacked, fitM.distinct], [false, false, true, true, true], 'Right-answer popup fits 375x800: stacked, distinct, no scroll');
+    ok(fitM.minH >= 158, 'Each phone panel is at least 160px high: ' + fitM.minH);
+    await pg.click('#pickNext');
+    await pg.click('#gamePlayHost .pick-choice:not([data-right="1"])');
+    await pg.waitForTimeout(500);
+    await pg.click('#gamePlayHost .pick-choice:not([data-right="1"]):not(.g-wrong-tried)');
+    await pg.waitForSelector('#pickNext');
+    await popImgsLoaded(pg);
+    const fitR = await popFit(pg);
+    eq([fitR.inner, fitR.hScroll, fitR.inView, fitR.stacked], [false, false, true, true], 'Reveal popup (right answer + wrong-choice comic) fits 375x800');
+    ok(fitR.minH >= 158, 'Reveal panels are at least 160px high: ' + fitR.minH);
+    await pg.click('#pickNext');
 
     eq(errs, [], 'No page errors during consequence popup test suite');
     await ctx.close();
   });
 
-  await test('When Feelings Are Strong (3-3) scenarios: popup replaces bottom Continue across all 4 pages, girl photos, congrats & mobile fit', async () => {
+  await test('When Feelings Are Strong (3-3) scenarios: clue on 1st wrong, reveal popup on 2nd wrong, answer popup on right, all 4 pages, girl photos, congrats & mobile fit', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } });
     await ctx.addInitScript(() => {
       localStorage.setItem('msiProfile', JSON.stringify({ role: 'parent', child: 'boy', voice: 'female', setupDone: true }));
@@ -3602,87 +3592,87 @@ async function appTests() {
     const missingFiles = ssCov.rels.filter((rel) => !fs.existsSync(path.join(ROOT, 'app', rel)));
     eq(missingFiles, [], 'Every social scenario consequence image exists on disk');
 
-    // Navigate to Module 3 -> Topic 3-3 (When Feelings Are Strong)
     await pg.evaluate(() => openSubModule('3-3'));
     await pg.waitForSelector('#socialScenarioPage', { state: 'visible' });
 
-    // Scenario 1: Option B -> hint popup, bottom feedback/summary/next remain hidden
+    // Scenario 1: 1st wrong tap -> on-page clue only, no popup
     await pg.click('#socialScenarioOptionB');
-    await pg.waitForSelector('#consequenceModal[data-msi-open="1"]');
-    await pg.waitForFunction(() => [...document.querySelectorAll('#consequenceModal .cq-panel-img')].every((i) => i.complete && i.naturalWidth > 0));
-    const s1Hint = await pg.evaluate(() => ({
-      outcome: document.querySelector('#consequenceModal .cq-card').getAttribute('data-outcome'),
-      btn: document.getElementById('cqActionBtn').textContent.trim(),
-      sumVisible: document.getElementById('cqSummary').style.display !== 'none',
-      bottomFb: document.getElementById('socialScenarioFeedback').style.display,
-      bottomSum: document.getElementById('socialScenarioSummary').style.display,
-      bottomNext: document.getElementById('socialScenarioNextContainer').style.display
+    const clue = await pg.evaluate(() => ({
+      popup: !!document.getElementById('msiChoicePopup'),
+      fb: document.getElementById('socialScenarioFeedback').style.display,
+      txt: document.getElementById('socialScenarioFeedbackText').textContent.trim(),
+      sum: document.getElementById('socialScenarioSummary').style.display,
+      next: document.getElementById('socialScenarioNextContainer').style.display
     }));
-    eq(s1Hint.outcome, 'hint', 'Scenario 1 Option B opens hint consequence popup');
-    eq(s1Hint.btn, 'Try another choice', 'Scenario 1 Option B popup offers Try another choice');
-    eq(s1Hint.sumVisible, false, 'Hint popup hides takeaway summary until safe choice is chosen');
-    eq([s1Hint.bottomFb, s1Hint.bottomSum, s1Hint.bottomNext], ['none', 'none', 'none'], 'Bottom feedback, summary and Continue stay hidden on Scenario 1 B');
+    eq(clue.popup, false, '1st wrong tap on scenario 1 opens no popup');
+    eq(clue.fb, 'block', 'Scenario 1 wrong tap shows the small on-page clue');
+    ok(clue.txt.length > 5, 'Clue has text');
+    eq([clue.sum, clue.next], ['none', 'none'], 'Bottom summary and Continue stay hidden');
 
-    await pg.click('#cqActionBtn');
-    await pg.waitForTimeout(40);
-    eq(await pg.evaluate(() => msiConsequence.isOpen()), false, 'Clicking Try another choice closes popup');
-    eq(await pg.evaluate(() => document.activeElement?.id), 'socialScenarioOptionA', 'Closing hint focuses Option A');
-
-    // Scenario 1: Option A -> ok popup with takeaway summary, Continue advances straight to Scenario 2
+    // Right answer: popup with the right-choice comic; Next -> scenario 2
     await pg.click('#socialScenarioOptionA');
-    await pg.waitForSelector('#consequenceModal[data-msi-open="1"]');
-    await pg.waitForFunction(() => [...document.querySelectorAll('#consequenceModal .cq-panel-img')].every((i) => i.complete && i.naturalWidth > 0));
+    await pg.waitForSelector('#socialNext');
+    await popImgsLoaded(pg);
     const s1Ok = await pg.evaluate(() => ({
-      outcome: document.querySelector('#consequenceModal .cq-card').getAttribute('data-outcome'),
-      btn: document.getElementById('cqActionBtn').textContent.trim(),
-      sumText: document.getElementById('cqSummary').textContent.trim(),
-      bottomNext: document.getElementById('socialScenarioNextContainer').style.display
+      cls: document.getElementById('msiChoicePopup').className,
+      say: document.getElementById('msiPopSay').textContent.trim(),
+      btn: document.getElementById('socialNext').textContent.trim()
     }));
-    eq(s1Ok.outcome, 'ok', 'Scenario 1 Option A opens ok consequence popup');
-    eq(s1Ok.btn, 'Continue', 'Scenario 1 Option A popup shows Continue CTA');
-    ok(s1Ok.sumText.length > 10, 'Scenario 1 Option A popup shows takeaway summary');
-    eq(s1Ok.bottomNext, 'none', 'Bottom Next/Continue container stays hidden on Scenario 1 A');
-
-    await pg.click('#cqActionBtn');
+    ok(s1Ok.cls.includes('msi-pop-ok'), 'Scenario 1 right answer opens an ok popup');
+    ok(s1Ok.say.length > 20, 'Right-answer popup includes the result and the takeaway');
+    eq(s1Ok.btn, 'Next ›', 'Right-answer popup has a Next button');
+    await pg.click('#socialNext');
     await pg.waitForSelector('#socialScenario2Page', { state: 'visible' });
-    eq(await pg.evaluate(() => msiConsequence.isOpen()), false, 'Continue closes popup and opens Scenario 2');
+    eq(await pg.evaluate(() => !document.getElementById('msiChoicePopup')), true, 'Next closes the popup and opens scenario 2');
 
-    // Scenario 2 & 3 -> test Option B then Option A progression
-    for (const [n, optA, optB, nextSel] of [
-      [2, '#socialScenario2OptionA', '#socialScenario2OptionB', '#socialScenario3Page'],
-      [3, '#socialScenario3OptionA', '#socialScenario3OptionB', '#socialScenario4Page']
-    ]) {
-      await pg.click(optB);
-      await pg.waitForSelector('#consequenceModal[data-msi-open="1"]');
-      eq(await pg.evaluate(() => document.querySelector('#consequenceModal .cq-card').getAttribute('data-outcome')), 'hint', `Scenario ${n} Option B opens hint popup`);
-      await pg.click('#cqActionBtn');
-      await pg.click(optA);
-      await pg.waitForSelector('#consequenceModal[data-msi-open="1"]');
-      await pg.waitForFunction(() => [...document.querySelectorAll('#consequenceModal .cq-panel-img')].every((i) => i.complete && i.naturalWidth > 0));
-      eq(await pg.evaluate((num) => document.getElementById(`socialScenario${num}NextContainer`).style.display, n), 'none', `Bottom Continue stays hidden on Scenario ${n}`);
-      await pg.click('#cqActionBtn');
-      await pg.waitForSelector(nextSel, { state: 'visible' });
-    }
+    // Scenario 2: 2nd wrong tap -> reveal popup with the wrong-choice comic and the right answer
+    await pg.click('#socialScenario2OptionB');
+    await pg.waitForTimeout(500);
+    eq(await pg.evaluate(() => !document.getElementById('msiChoicePopup')), true, 'Scenario 2 1st wrong tap opens no popup');
+    await pg.click('#socialScenario2OptionB');
+    await pg.waitForSelector('#socialNext');
+    await popImgsLoaded(pg);
+    const s2Rev = await pg.evaluate(() => ({
+      cls: document.getElementById('msiChoicePopup').className,
+      title: document.getElementById('msiPopTitle').textContent.trim(),
+      right: document.getElementById('socialScenario2OptionAText').textContent.trim(),
+      tag: document.querySelector('#msiChoicePopup .cq-panel-tag').textContent
+    }));
+    ok(s2Rev.cls.includes('msi-pop-reveal'), 'Scenario 2 2nd wrong tap opens a reveal popup');
+    ok(s2Rev.title.includes('The right answer is:') && s2Rev.title.includes(s2Rev.right), 'Reveal popup names the right answer');
+    ok(s2Rev.tag.includes('You picked:'), 'Reveal comic shows the wrong choice the child made');
+    const fit2 = await popFit(pg);
+    eq([fit2.inner, fit2.hScroll, fit2.inView, fit2.distinct], [false, false, true, true], 'Scenario 2 reveal popup fits 1280x860 with distinct panels');
+    await pg.click('#socialNext');
+    await pg.waitForSelector('#socialScenario3Page', { state: 'visible' });
 
-    // Scenario 4 on mobile 375x800: Option A opens popup with summary & fits inside mobile screen, Continue opens the end popup -> Next opens topic 3-4
+    // Scenario 3: wrong then right
+    await pg.click('#socialScenario3OptionB');
+    await pg.click('#socialScenario3OptionA');
+    await pg.waitForSelector('#socialNext');
+    await popImgsLoaded(pg);
+    await pg.click('#socialNext');
+    await pg.waitForSelector('#socialScenario4Page', { state: 'visible' });
+
+    // Scenario 4 on mobile 375x800: right answer popup with summary fits; Next opens the end popup -> Next opens topic 3-4
     await pg.setViewportSize({ width: 375, height: 800 });
     await pg.click('#socialScenario4OptionA');
-    await pg.waitForSelector('#consequenceModal[data-msi-open="1"]');
-    await pg.waitForFunction(() => [...document.querySelectorAll('#consequenceModal .cq-panel-img')].every((i) => i.complete && i.naturalWidth > 0));
-    const s4Mob = await pg.evaluate(() => {
-      const card = document.querySelector('#consequenceModal .cq-card');
-      const br = document.getElementById('cqActionBtn').getBoundingClientRect();
-      return {
-        bottomNext: document.getElementById('socialScenario4NextContainer').style.display,
-        hScroll: card.scrollWidth > card.clientWidth + 2 || document.documentElement.scrollWidth > window.innerWidth + 2,
-        fits: card.getBoundingClientRect().height <= window.innerHeight && br.bottom <= window.innerHeight + 2
-      };
-    });
-    eq(s4Mob.bottomNext, 'none', 'Bottom Back to Module stays hidden on Scenario 4');
-    eq(s4Mob.hScroll, false, 'No horizontal overflow on Scenario 4 mobile consequence popup');
-    eq(s4Mob.fits, true, 'Scenario 4 mobile popup with summary & Continue fits inside 375x800 viewport');
-
-    await pg.click('#cqActionBtn');
+    await pg.waitForSelector('#socialNext');
+    await popImgsLoaded(pg);
+    const fit4 = await popFit(pg);
+    eq([fit4.inner, fit4.hScroll, fit4.inView, fit4.stacked, fit4.distinct], [false, false, true, true, true], 'Scenario 4 popup fits 375x800 with stacked distinct panels');
+    ok(fit4.minH >= 158, 'Phone panels are at least 160px high: ' + fit4.minH);
+    eq(await pg.evaluate(() => document.getElementById('socialScenario4NextContainer').style.display), 'none', 'Bottom Back to Module stays hidden on Scenario 4');
+    // Reveal on phone as well (fresh scenario 4 page)
+    await pg.evaluate(() => showPage('socialScenario4'));
+    await pg.click('#socialScenario4OptionB');
+    await pg.waitForTimeout(500);
+    await pg.click('#socialScenario4OptionB');
+    await pg.waitForSelector('#socialNext');
+    await popImgsLoaded(pg);
+    const fit4r = await popFit(pg);
+    eq([fit4r.inner, fit4r.hScroll, fit4r.inView], [false, false, true], 'Scenario 4 reveal popup fits 375x800');
+    await pg.click('#socialNext');
     await pg.waitForSelector('#msiChoicePopup #cgNext', { state: 'visible' });
     await pg.click('#cgNext');
     await pg.waitForSelector('#deepBreathingPage', { state: 'visible' });

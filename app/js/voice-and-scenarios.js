@@ -1731,11 +1731,15 @@ function msiResetSocialScenarioPage(pageId, ids) {
     if (pg) pg.scrollTop = 0;
     document.getElementById(ids.feedback).style.display = 'none';
     document.getElementById(ids.feedback).removeAttribute('data-result');
+    msiSocialWrong = {};
+    var fbi = document.getElementById(ids.feedback).querySelector('img'); if (fbi) fbi.style.display = '';
     document.getElementById(ids.summary).style.display = 'none';
     document.getElementById(ids.nextContainer).style.display = 'none';
     document.getElementById(ids.optA).style.border = 'none';
     document.getElementById(ids.optB).style.border = 'none';
 }
+
+var msiSocialWrong = {};   // wrong taps per scenario page (reset when the page is shown)
 
 function msiHandleSocialScenario(cfg, answer) {
     var t = translations[currentLang] || {};
@@ -1759,45 +1763,45 @@ function msiHandleSocialScenario(cfg, answer) {
     var nextEl = document.getElementById(cfg.nextContainer);
     var fbImg = document.getElementById(cfg.feedbackImage);
     var fbTxt = document.getElementById(cfg.feedbackText);
+    // The popup replaces the bottom summary / Continue flow
+    if (sumEl) sumEl.style.display = 'none';
+    if (nextEl) nextEl.style.display = 'none';
 
-    if (window.msiConsequence) {
-        // Keep bottom feedback/summary/continue hidden so the popup replaces the bottom Continue flow
-        if (fbEl) { fbEl.dataset.result = isRight ? 'ok' : 'wrong'; fbEl.style.display = 'none'; }
-        if (sumEl) sumEl.style.display = 'none';
-        if (nextEl) nextEl.style.display = 'none';
-
-        msiConsequence.show({
-            gameId: '3-3-social',
-            sceneKey: cfg.sceneKey,
-            choiceKey: cfg.sceneKey + answer,
-            pickedLabel: optionText,
-            step: isRight ? 'correct' : 'hint',
-            reason: resultText,
-            summary: isRight ? summaryText : '',
-            onClose: function(st) {
-                if (st === 'hint') {
-                    setTimeout(function() {
-                        var el = document.getElementById(cfg.optA);
-                        if (el) try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
-                    }, 15);
-                } else if (typeof cfg.onNext === 'function') {
-                    cfg.onNext();
-                }
-            }
-        });
-    } else {
-        if (fbImg) fbImg.src = isRight ? cfg.imgA : cfg.imgB;
+    var wrong = 0, reveal = false;
+    if (!isRight) {
+        var w = msiSocialWrong[cfg.sceneKey] || { n: 0, at: 0 }, now = Date.now();
+        if (w.n && now - w.at < 400) return;   // double tap is not a second mistake
+        w.n++; w.at = now; msiSocialWrong[cfg.sceneKey] = w;
+        wrong = w.n; reveal = wrong >= 2;
+    }
+    if (!isRight && !reveal) {
+        // 1st wrong tap: a small neutral clue on the page, no popup
+        if (fbImg) fbImg.style.display = 'none';
         if (fbTxt) fbTxt.textContent = resultText;
-        if (fbEl) { fbEl.dataset.result = isRight ? 'ok' : 'wrong'; fbEl.style.display = 'block'; }
-        if (sumEl) sumEl.style.display = 'block';
-        if (nextEl) nextEl.style.display = 'block';
+        if (fbEl) {
+            fbEl.dataset.result = 'wrong'; fbEl.style.display = 'block';
+            var fc = fbEl.firstElementChild;
+            if (fc) fc.style.cssText = 'background:var(--nu-soft,#f3f5f7);border:1px solid var(--nu-line2,#c9d1d9);border-radius:14px;padding:10px 14px;text-align:center;';
+        }
+    } else {
+        if (fbEl) { fbEl.dataset.result = isRight ? 'ok' : 'wrong'; fbEl.style.display = 'none'; }
+        var rightText = t[cfg.optATextKey] || cfg.optAFallback;
+        var title = reveal ? ((window.msiPopText && msiPopText('right')) || '') + ' ' + rightText : (window.msiPopText ? msiPopText('well') : '');
+        msiChoicePopup.open({
+            tone: reveal ? 'reveal' : 'ok',
+            title: title.trim(),
+            say: reveal ? resultText : resultText + (summaryText ? ' ' + summaryText : ''),
+            media: msiConsequence.panels({
+                gameId: '3-3-social', sceneKey: cfg.sceneKey, choiceKey: cfg.sceneKey + (reveal ? 'B' : 'A'),
+                pickedLabel: reveal ? optionText : '', reason: resultText
+            }),
+            choices: [{ id: cfg.nextId || 'socialNext', label: ((window.msiPopText && msiPopText('next')) || 'Next') + ' ›', primary: true,
+                onPick: function() { if (typeof cfg.onNext === 'function') cfg.onNext(); } }]
+        });
     }
 
-    speak(optionText, function() {
-        speak(resultText, function() {
-            if (isRight && summaryText) speak(summaryText);
-        });
-    });
+    // The popup reads itself aloud; only the on-page clue is spoken here
+    if (!isRight && !reveal) speak(optionText, function() { speak(resultText); });
 }
 
 function updateSocialScenarioPage() {

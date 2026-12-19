@@ -1039,166 +1039,51 @@
     }
 
     // -------------------------------------------------------------------------
-    // Modal DOM Controller
+    // Comic panels (built here, shown inside msiChoicePopup's media slot)
     // -------------------------------------------------------------------------
-    var modalEl = null;
-    var activeState = null;
-
-    function ensureModal() {
-        if (modalEl && modalEl.isConnected) return modalEl;
-        modalEl = document.createElement('div');
-        modalEl.id = 'consequenceModal';
-        modalEl.className = 'cq-overlay modal-overlay';
-        modalEl.setAttribute('role', 'dialog');
-        modalEl.setAttribute('aria-modal', 'true');
-        modalEl.setAttribute('aria-labelledby', 'cqStatusTitle');
-        modalEl.setAttribute('aria-describedby', 'cqDescText');
-        modalEl.style.display = 'none';
-        modalEl.innerHTML =
-            '<div class="cq-card modal" tabindex="-1">' +
-              '<div class="cq-head">' +
-                '<div id="cqStatusTitle" class="cq-badge"></div>' +
-                '<button id="cqSpeakBtn" type="button" class="cq-speak" aria-label="Listen">🔊</button>' +
-              '</div>' +
-              '<div id="cqChosen" class="cq-chosen"></div>' +
-              '<div class="cq-panels">' +
-                '<div class="cq-panel is-action">' +
-                  '<div id="cqPanel1Tag" class="cq-panel-tag"></div>' +
-                  '<div id="cqPanel1Art" class="cq-svg-wrap cq-img-wrap"></div>' +
-                '</div>' +
-                '<div class="cq-arrow" aria-hidden="true">' +
-                  '<svg viewBox="0 0 28 28" width="24" height="24"><path d="M5 14h16M15 8l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-                '</div>' +
-                '<div class="cq-panel is-outcome">' +
-                  '<div id="cqPanel2Tag" class="cq-panel-tag"></div>' +
-                  '<div id="cqPanel2Art" class="cq-svg-wrap cq-img-wrap"></div>' +
-                '</div>' +
-              '</div>' +
-              '<p id="cqDescText" class="cq-desc"></p>' +
-              '<p id="cqSummary" class="cq-summary" style="display:none;"></p>' +
-              '<div class="cq-foot">' +
-                '<button id="cqActionBtn" type="button" class="cq-btn"></button>' +
-              '</div>' +
-            '</div>';
-        document.body.appendChild(modalEl);
-
-        modalEl.querySelector('#cqSpeakBtn').addEventListener('click', function(e) {
-            e.stopPropagation();
-            if (activeState && activeState.speakText && typeof speak === 'function') {
-                speak(activeState.speakText);
-            }
-        });
-        modalEl.querySelector('#cqActionBtn').addEventListener('click', function() {
-            closeModal(false);
-        });
-        return modalEl;
-    }
-
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape' && isOpen()) {
-            e.preventDefault();
-            e.stopPropagation();
-            closeModal(false);
-        }
-    }, true);
-
-    function closeModal(silent) {
-        if (!modalEl || modalEl.style.display === 'none') return;
-        var st = activeState;
-        activeState = null;
-        modalEl.classList.remove('active');
-        modalEl.removeAttribute('data-msi-open');
-        modalEl.style.display = 'none';
-        try {
-            if (typeof window.msiStopSpeech === 'function') window.msiStopSpeech();
-            else if ('speechSynthesis' in window && window.speechSynthesis) window.speechSynthesis.cancel();
-        } catch (e) {}
-        if (typeof window.dispatchEvent === 'function') {
-            try { window.dispatchEvent(new CustomEvent('msi:consequenceclose', { detail: { silent: !!silent } })); } catch (e) {}
-        }
-        if (!silent && st && typeof st.onClose === 'function') {
-            st.onClose(st.step);
-        }
-    }
-
-    function show(opts) {
-        if (!opts) return;
-        var m = ensureModal();
-        var s = L();
-        var step = opts.step || 'correct';
-        var isHint = step === 'hint';
-        var isReveal = step === 'reveal';
-        var visualKey = isReveal && opts.rightKey ? opts.rightKey : opts.choiceKey;
-        var girl = isGirlProfile();
-        var imgs = resolveImages(opts.gameId, opts.sceneKey, visualKey, girl);
+    // opts: gameId, sceneKey, choiceKey (the choice whose comic is drawn), pickedLabel, reason
+    function panels(opts) {
+        opts = opts || {};
+        var s = L(), girl = isGirlProfile();
+        var imgs = resolveImages(opts.gameId, opts.sceneKey, opts.choiceKey, girl);
         var spec = imgs.spec;
-        var outcomeTone = isHint ? 'hint' : 'ok';
-
-        var card = m.querySelector('.cq-card');
-        card.setAttribute('data-outcome', outcomeTone);
-
-        var badge = m.querySelector('#cqStatusTitle');
-        badge.innerHTML = '<span class="cq-badge-ico" aria-hidden="true">' + (isHint ? '💡' : '✓') + '</span>' +
-            '<span>' + esc(isHint ? s.hintBadge : isReveal ? s.revealBadge : s.okBadge) + '</span>';
-
-        var chosenEl = m.querySelector('#cqChosen');
-        var actionLabel = (isReveal && opts.rightLabel) ? opts.rightLabel : (opts.pickedLabel || '');
-        if (isReveal && opts.rightLabel) {
-            chosenEl.innerHTML = '<span class="cq-chosen-k">' + esc(s.safeIs) + '</span> <span class="cq-chosen-v">' + esc(opts.rightLabel) + '</span>';
-            chosenEl.style.display = 'block';
-        } else if (opts.pickedLabel) {
-            chosenEl.innerHTML = '<span class="cq-chosen-k">' + esc(s.picked) + '</span> <span class="cq-chosen-v">' + esc(opts.pickedLabel) + '</span>';
-            chosenEl.style.display = 'block';
-        } else {
-            chosenEl.style.display = 'none';
-        }
-
         var cleanText = String(opts.reason || '').replace(/^✓\s*/, '').trim();
-
-        m.querySelector('#cqPanel1Tag').textContent = s.p1;
-        m.querySelector('#cqPanel2Tag').textContent = s.p2;
-        renderPanelMedia(m.querySelector('#cqPanel1Art'), 'action', spec, imgs.actionRel, imgs.actionSrc, girl, actionLabel);
-        renderPanelMedia(m.querySelector('#cqPanel2Art'), 'outcome', spec, imgs.outcomeRel, imgs.outcomeSrc, girl, cleanText);
-
-        m.querySelector('#cqDescText').textContent = cleanText;
-
-        var sumEl = m.querySelector('#cqSummary');
-        var cleanSummary = String(opts.summary || '').trim();
-        if (sumEl) {
-            if (cleanSummary) {
-                sumEl.textContent = cleanSummary;
-                sumEl.style.display = 'block';
-            } else {
-                sumEl.textContent = '';
-                sumEl.style.display = 'none';
-            }
-        }
-
-        var spk = m.querySelector('#cqSpeakBtn');
-        spk.setAttribute('aria-label', s.listen);
-
-        var actBtn = m.querySelector('#cqActionBtn');
-        actBtn.textContent = opts.ctaText || (isHint ? s.tryAgain : s.cont);
-
-        activeState = {
-            step: step,
-            speakText: cleanSummary ? (cleanText + '. ' + cleanSummary) : cleanText,
-            onClose: opts.onClose
-        };
-
-        m.style.display = 'flex';
-        m.classList.add('active');
-        m.setAttribute('data-msi-open', '1');
-        try { m.scrollTop = 0; } catch (e) {}
-        if (typeof window.dispatchEvent === 'function') {
-            try { window.dispatchEvent(new CustomEvent('msi:consequenceopen', { detail: { step: step } })); } catch (e) {}
-        }
-        try { actBtn.focus({ preventScroll: true }); } catch (e) { try { actBtn.focus(); } catch (e2) {} }
+        var root = document.createElement('div');
+        root.className = 'cq-panels';
+        root.setAttribute('data-outcome', spec.t === 'hint' ? 'hint' : 'ok');
+        root.innerHTML =
+            '<div class="cq-panel is-action"><div class="cq-panel-tag"></div><div class="cq-svg-wrap cq-img-wrap"></div></div>' +
+            '<div class="cq-arrow" aria-hidden="true"><svg viewBox="0 0 28 28" width="24" height="24"><path d="M5 14h16M15 8l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
+            '<div class="cq-panel is-outcome"><div class="cq-panel-tag"></div><div class="cq-svg-wrap cq-img-wrap"></div></div>';
+        var tags = root.querySelectorAll('.cq-panel-tag'), arts = root.querySelectorAll('.cq-img-wrap');
+        tags[0].textContent = opts.pickedLabel ? s.picked + ' ' + opts.pickedLabel : s.p1;
+        tags[1].textContent = s.p2;
+        renderPanelMedia(arts[0], 'action', spec, imgs.actionRel, imgs.actionSrc, girl, opts.pickedLabel || '');
+        renderPanelMedia(arts[1], 'outcome', spec, imgs.outcomeRel, imgs.outcomeSrc, girl, cleanText);
+        return root;
     }
 
-    function isOpen() {
-        return !!(modalEl && modalEl.isConnected && modalEl.style.display !== 'none');
+    // Back-compat wrappers over the shared popup (games and 3-3 now call msiChoicePopup directly)
+    function popupHasPanels() {
+        var p = document.getElementById('msiChoicePopup');
+        return !!(p && p.querySelector('.cq-panels'));
     }
+    function show(opts) {
+        if (!opts || !window.msiChoicePopup) return;
+        var s = L(), step = opts.step || 'correct';
+        var visualKey = step === 'reveal' && opts.rightKey ? opts.rightKey : opts.choiceKey;
+        var reason = String(opts.reason || '').replace(/^✓\s*/, '').trim();
+        var summary = String(opts.summary || '').trim();
+        msiChoicePopup.open({
+            tone: step === 'correct' ? 'ok' : 'reveal',
+            title: step === 'hint' ? s.hintBadge : step === 'reveal' ? s.revealBadge : s.okBadge,
+            say: summary ? reason + ' ' + summary : reason,
+            media: panels({ gameId: opts.gameId, sceneKey: opts.sceneKey, choiceKey: visualKey, pickedLabel: opts.pickedLabel, reason: reason }),
+            choices: [{ label: opts.ctaText || (step === 'hint' ? s.tryAgain : s.cont), primary: true, onPick: function() { if (opts.onClose) opts.onClose(step); } }]
+        });
+    }
+    function hide() { if (popupHasPanels()) msiChoicePopup.close(); }
+    function isOpen() { return popupHasPanels(); }
 
     function getAllChoiceKeys() {
         return Object.keys(CHOICE_SPECS);
@@ -1206,7 +1091,8 @@
 
     window.msiConsequence = {
         show: show,
-        hide: closeModal,
+        panels: panels,
+        hide: hide,
         isOpen: isOpen,
         resolveSpec: resolveSpec,
         resolveImages: resolveImages,

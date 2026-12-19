@@ -149,11 +149,10 @@
       return true;
     }
     var wiz = document.getElementById('setupWizard'), rec = document.getElementById('recBar'),
-        pop = document.getElementById('feedbackPopup'), cq = document.getElementById('consequenceModal');
+        pop = document.getElementById('feedbackPopup');
     if (wiz && wiz.style.display !== 'none') return true;
     if (rec && rec.style.display === 'block') return true;
     if (pop && pop.style.display && pop.style.display !== 'none') return true;
-    if (cq && cq.style.display && cq.style.display !== 'none') return true;
     var anyInline = [].some.call(document.querySelectorAll('body > div[id*="Modal"], main > div[id*="Modal"]'), function(m) { return m.style.display && m.style.display !== 'none'; });
     return anyInline;
   }
