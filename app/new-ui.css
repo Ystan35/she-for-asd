@@ -2748,7 +2748,7 @@ div:has(> [id$="MatchSubtitle"]) > p { margin: 0 !important; }
   [id^="emotion"][id$="MatchGrid"] > div > img { width: 100% !important; height: 100% !important; max-height: none !important; object-fit: contain !important; }
   /* teaching page: the photo grows into the room the Next bar freed; the clue icon is 88 */
   :is(#emotionHappyPage, #emotionSadPage, #emotionAngryPage, #emotionScaredPage) div[style*="max-width: 700px"] > div:first-child img { max-height: none !important; height: clamp(160px, calc(100dvh - 580px), 260px) !important; width: 100% !important; object-fit: contain !important; }
-  .face-ico { width: 88px !important; height: 88px !important; }
+  .face-ico { width: 100px !important; height: 100px !important; }
   .face-ico svg { width: 100% !important; height: 100% !important; }
 } }
 @media (min-width: 900px) { @layer msi-fit {
@@ -2799,4 +2799,50 @@ div:has(> [id$="MatchSubtitle"]) > p { margin: 0 !important; }
 /* Answer popup on phones: the two comic pictures take the height the card has left (never below 164) */
 @media (max-width: 639px) { @layer msi-fit {
   .msi-pop .cq-img-wrap { height: clamp(164px, calc((100dvh - 440px) / 2), 210px) !important; }
+} }
+
+/* ===== Laptops, games: the picture of the sort and match games uses the height the page has left (was capped at 210-220) ===== */
+@media (min-width: 900px) and (min-height: 640px) { @layer msi-fit {
+  #gamePlayHost .sort-card img { height: clamp(240px, 40vh, 330px) !important; max-height: none !important; object-fit: contain !important; }
+  #gamePlayHost .match-pic img { height: clamp(240px, 40vh, 330px) !important; max-height: none !important; }
+} }
+@media (min-width: 900px) { @layer msi-fit { .face-ico { width: 100px !important; height: 100px !important; } .face-ico svg { width: 100% !important; height: 100% !important; } } }
+
+/* Body Changes lessons: one card, its picture takes the room above the bar; two columns on laptops */
+@layer msi-fit {
+  [id^="commonChanges"] .fm-cap:has(> img) { height: var(--fm-avail, 340px) !important; padding: 12px !important; gap: 8px !important; align-items: stretch !important; }
+  [id^="commonChanges"] .fm-cap > img { flex: 1 1 0 !important; min-height: 160px !important; max-height: none !important; max-width: none !important; margin: 0 !important; width: 100% !important; height: auto !important; object-fit: contain !important; }
+}
+@media (min-width: 900px) { @layer msi-fit {
+  [id^="commonChanges"] div:has(> .fm-cap) { max-width: min(1000px, 100%) !important; }
+  [id^="commonChanges"] .fm-cap:not(.fm-hidden):has(> img) { display: grid !important; grid-template-columns: minmax(0, 52%) minmax(0, 1fr); grid-template-rows: 1fr 1fr; column-gap: 28px; padding: 20px !important; }
+  [id^="commonChanges"] .fm-cap > img { grid-row: 1 / span 2; grid-column: 1; height: 100% !important; min-height: 0 !important; }
+  [id^="commonChanges"] .fm-cap > h3 { grid-column: 2; grid-row: 1; align-self: end; font-size: 26px !important; text-align: left !important; }
+  [id^="commonChanges"] .fm-cap > div { grid-column: 2; grid-row: 2; align-self: start; }
+  [id^="commonChanges"] .fm-cap > div > p { font-size: 20px !important; line-height: 1.5 !important; }
+} }
+/* quiz pictures are never cropped, on laptops too */
+@layer msi-fit { .draggable-img, .tooth-draggable-img, .shower-draggable-img { object-fit: contain !important; background: #fff; } }
+@layer msi-fit { [id^="commonChanges"] .fm-cap > div { min-height: 0 !important; flex: none !important; } }
+@media (min-width: 900px) { @layer msi-fit { [id^="commonChanges"] .fm-cap > div { flex: none !important; } } }
+@media (min-width: 900px) and (min-height: 640px) { @layer msi-fit { #bodyContainer { max-width: min(1000px, 72vh) !important; } } }
+@layer msi-fit { #phCard .ph-emoji { display: block; width: 160px; font-size: 104px !important; line-height: 160px !important; text-align: center; } }
+@media (min-width: 900px) { @layer msi-fit { #phCard .ph-emoji { width: 240px; font-size: 150px !important; line-height: 240px !important; } } }
+/* Malay and Large text need more room for the words: laptops trim the game picture, phones trim the pictures a little */
+@media (min-width: 900px) and (min-height: 640px) { @layer msi-fit {
+  #gamePlayHost .sort-card img, #gamePlayHost .match-pic img { height: clamp(240px, 35vh, 300px) !important; }
+} }
+@media (max-width: 899px) { @layer msi-fit {
+  html.msi-large .situation-card img { height: 160px !important; }
+  html.msi-large #scenarioImageContainer { height: 190px !important; }
+  html.msi-large #scenarioPage:has(#feedbackContainer[style*="block"]) #scenarioImageContainer { height: 150px !important; }
+} }
+/* Large text on phones: the meter's size buttons give up their little bar icon so the words wrap less (the first step also stays readable) */
+@media (max-width: 899px) { @layer msi-fit {
+  html.msi-large .meter-size .meter-bars { display: none !important; }
+  html.msi-large .meter-size { padding-left: 12px !important; padding-right: 12px !important; }
+} }
+@media (max-width: 899px) { @layer msi-fit {
+  html.msi-large .meter-size { padding-top: 3px !important; padding-bottom: 3px !important; gap: 8px !important; }
+  html.msi-large .meter-sizes { gap: 4px !important; }
 } }

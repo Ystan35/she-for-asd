@@ -3830,7 +3830,7 @@ async function appTests() {
   });
 
   // ---- No scroll: every child page and game fits above the bottom nav / Next bar, with popups closed ----
-  await test('No scroll: every child page and game fits above the nav and the Next bar (375x800 and 1280x800 in en and my, 375 in zh and in Large text, plus the leftover answer panels)', async () => {
+  await test('No scroll: every child page and game fits above the nav and the Next bar (375x800 and 1280x800 in en and my, 375 in zh, Large text at 375 in en and my, plus the leftover answer panels)', async () => {
     const src = appSource().split('\n'), at = src.findIndex((l) => l.startsWith('function showPage('));
     const ids = src.slice(at, at + 680).join('\n').match(/pageId === '([A-Za-z0-9]+)'/g).map((s) => s.match(/'(.+)'/)[1])
       .filter((v, i, a) => a.indexOf(v) === i).filter((i) => !/^parent|^progressReport|^gamePlay$/.test(i));
@@ -3868,7 +3868,7 @@ async function appTests() {
       ['game-result', () => { msiGames.open('2-2-order'); const $ = (s) => document.querySelector(s); ['2.4 say no.jpg', '2.4 run.jpg', '2.4 tell mom.jpg'].forEach((i) => $('.order-card[data-id="' + i + '"]').click()); const n = $('#orderNext'); if (n && n.style.display !== 'none') n.click(); msiChoicePopup.close(); }],
     ];
     const offenders = [];
-    for (const [w, lang, large] of [[375, 'en'], [375, 'my'], [1280, 'en'], [1280, 'my'], [375, 'zh'], [375, 'en', 'large']]) {
+    for (const [w, lang, large] of [[375, 'en'], [375, 'my'], [1280, 'en'], [1280, 'my'], [375, 'zh'], [375, 'en', 'large'], [375, 'my', 'large']]) {
       const ctx = await browser.newContext({ viewport: { width: w, height: 800 } });
       await ctx.addInitScript(() => { localStorage.setItem('msiProfile', JSON.stringify({ role: 'parent', child: 'boy', voice: 'female', setupDone: true })); });
       const pg = await ctx.newPage(); await pg.goto('file://' + APP_FILE); await pg.waitForTimeout(800);
@@ -3882,6 +3882,49 @@ async function appTests() {
       await ctx.close();
     }
     eq(offenders, [], 'pages that scroll or hide a button below the fold');
+  });
+
+  // ---- Picture sizes: teaching pictures at least 160 (phone) / 240 (laptop), answer pictures at least 96, faces and bodies not cropped ----
+  await test('Picture sizes: teaching pictures >=160 at 375 and >=240 at 1280, answer pictures >=96, family photo / situation cards / Privacy House picture not cropped', async () => {
+    const page = (id) => "showPage('" + id + "')";
+    const game = (id) => "msiGames.open('" + id + "', 1)";
+    const T = 'teach', A = 'answer';
+    const SLOTS = [];
+    ['toothBrushingPage', 'showerSteps', 'morningHygiene', 'morningHygienePage2', 'toiletRoutinePage'].forEach((p) => SLOTS.push([p, page(p), '.fm-cap:not(.fm-hidden) > img', T]));
+    SLOTS.push(['commonChangesBodyGrowth', page('commonChangesBodyGrowth'), '.fm-cap:not(.fm-hidden) img', T], ['bodyParts', page('bodyParts'), '#bodyImage, #bodyImagePublic', T], ['handWashingPage', page('handWashingPage'), '.fm-cap:not(.fm-hidden) img', T], ['wetDream', page('wetDream'), '.fm-cap:not(.fm-hidden) img', T], ['skillTrainer', page('skillTrainer'), '.fm-cap:not(.fm-hidden) img', T]);
+    ['Happy', 'Sad', 'Angry', 'Scared'].forEach((e) => SLOTS.push(['bodyEmotion' + e, page('bodyEmotion' + e), '.fm-cap:not(.fm-hidden) img', T]));
+    ['Sad', 'Angry', 'Scared'].forEach((e) => SLOTS.push(['emotion' + e, page('emotion' + e), 'div[style*="max-width: 700px"] > div:first-child img', T], ['emotion' + e + ' clue icon', page('emotion' + e), '.fm-cap:not(.fm-hidden) .face-ico', A]));
+    ['socialScenario', 'socialScenario2', 'socialScenario3', 'socialScenario4'].forEach((p) => SLOTS.push([p + ' scene', page(p), '[id$="Card"] img', T], [p + ' options', page(p), '[id$="OptionA"] img, [id$="OptionB"] img', A]));
+    ['emotionMatch', 'emotionSadMatch', 'emotionAngryMatch', 'emotionScaredMatch'].forEach((p) => SLOTS.push([p, page(p), '[id$="MatchGrid"] img', A]));
+    SLOTS.push(['scenario', page('scenario'), '#scenarioImage', T], ['deepBreathing flower', page('deepBreathing'), '#breathingFlower', T],
+      ['emotionMirror (guide closed)', page('emotionMirror') + "; var g = document.querySelector('.howto-got'); if (g) g.click();", '#emTarget svg', T],
+      ['relationshipCategorisation', page('relationshipCategorisation'), '#rcImg', T], ['situations', page('situations'), '.situation-card img', T], ['toilet', page('toilet'), '.situation-card img', T],
+      ['privacyHouse', page('privacyHouse'), '#phCard > img, #phCard > .ph-emoji', T],
+      ['quiz showering', page('showeringQuiz'), '.shower-draggable-img', A], ['quiz tooth', page('toothBrushingQuizPage'), '.tooth-draggable-img', A], ['quiz hand', page('handWashingQuizPage'), '.draggable-img', A],
+      ['game sort', game('2-1-sort'), '#gamePlayHost .sort-card img', T], ['game match', game('3-1a-match'), '#gamePlayHost .match-pic img', T]);
+    ['4-1a-hygiene', '2-2-order', '3-5-calm', '1-2-order'].forEach((g) => SLOTS.push(['game ' + g, game(g), '.order-tray .order-card img', A]));
+    const bad = [], cropped = [];
+    for (const w of [375, 1280]) {
+      const ctx = await browser.newContext({ viewport: { width: w, height: 800 } });
+      await ctx.addInitScript(() => { localStorage.setItem('msiProfile', JSON.stringify({ role: 'parent', child: 'boy', voice: 'female', setupDone: true })); });
+      const pg = await ctx.newPage(); await pg.goto('file://' + APP_FILE); await pg.waitForTimeout(800);
+      for (const [name, reach, sel, role] of SLOTS) {
+        await pg.evaluate((r) => { window.scrollTo(0, 0); new Function(r)(); }, reach);
+        await pg.waitForTimeout(650);
+        const r = await pg.evaluate(async (s) => {
+          await Promise.all([...document.images].filter((i) => i.offsetParent && !i.complete).map((i) => new Promise((x) => { i.onload = i.onerror = x; setTimeout(x, 1500); })));
+          const els = [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
+          return { n: els.length, min: Math.min(...els.map((e) => { const b = e.getBoundingClientRect(); return Math.round(Math.min(b.width, b.height)); })), fit: els.map((e) => getComputedStyle(e).objectFit) };
+        }, sel);
+        const need = role === A ? 96 : (w === 375 ? 160 : 240);
+        if (!r.n) bad.push(w + ' ' + name + ': no picture found for ' + sel);
+        else if (r.min < need) bad.push(w + ' ' + name + ': ' + r.min + 'px < ' + need);
+        if (/rcImg|situation-card|phCard/.test(sel) && r.fit.some((f) => f === 'cover')) cropped.push(w + ' ' + name);
+      }
+      await ctx.close();
+    }
+    eq(bad, [], 'pictures below their minimum');
+    eq(cropped, [], 'pictures cropped with object-fit:cover');
   });
 
   await browser.close();
